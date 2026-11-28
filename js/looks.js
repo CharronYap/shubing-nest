@@ -300,7 +300,7 @@ function fitParts(o, k, who) {
   const f = OUTFIT_FIT[who], p = (f && f.per[k]) || {};
   return wrap(p.head, 24, o.head || '') + wrap(p.body, 60, o.body || '');
 }
-// who：'sloth'（預設）或 'egg'；SVG 各自是一張圖，clipPath 的 id 不會跟別張撞
+// who：哪一隻（OUTFIT_FIT 有寫的才行，預設 'sloth'）；SVG 各自是一張圖，clipPath 的 id 不會跟別張撞
 function outfitSvg(id, layer, who = 'sloth') {
   const k = outfitKey(id), o = OUTFITS[k];
   if (!o || outfitSkipped(k, who)) return '';
@@ -317,5 +317,18 @@ TOY_FACE.dino = { x: 0.39, top: 0.08, eyes: 0.6, cheeks: 0.7, w: 0.5 };
 ACCESSORY_TUNING.dino = { scarf: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 } };
 // 彈跳豬：小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
 ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot: 18 };
+// 其他六隻也能穿衣服（2026-11-28）：蛋蛋島只有薯餅、蛋黃哥的對位，這六隻是小窩自己對的。
+// 衣服的 0～100 框直接對到小窩的圖，四邊各多留 20%（js/wardrobe.js 的 OUT_FRAME：圖的 -20%～120%），帽子、披風才不會被切掉。
+// head、body 的起點是照每隻戴皇冠、腮紅的位置算的（ACCESSORY_TUNING 已經一隻一隻調過）：帽子對到皇冠的位置和寬度，
+// 領子放在臉頰下面一點；再看過 13 套的樣子。太空頭盔是帽子和面板分開畫的，per.space 要另外寫一次。
+const OUT_NEST = {
+  dog: { head: { x: -13.3, y: 8.7, s: 0.91, r: -5 }, body: { x: -13.3, y: 20.2, s: 0.96, r: -5 } },   // 皮蛋：3D 掃描，頭朝左下，圖大多是頭
+  moodeng: { head: { x: 1.7, y: 6.3, s: 0.87 }, body: { x: 1.7, y: 8.4, s: 0.91 } },   // 彈跳豬：圖只有頭，領子、圍裙掛在下巴下面
+  nyanko: { head: { x: -1, y: 2.6, s: 0.62 }, body: { x: -1, y: 7.6, s: 0.65 } },   // 貓咪老師：頭小、身體長
+  dino: { head: { x: -8.9, y: 7.7, s: 0.64 }, body: { x: -8.9, y: 10.5, s: 0.67 } },   // 龍龍：頭就是身體，帽子小小的戴在頂上
+  snoopy: { head: { x: -4.8, y: -0.2, s: 0.89 }, body: { x: -4.8, y: 12.6, s: 0.93 } },   // 史努比
+  piggy: { head: { x: -16.7, y: 11.3, s: 0.59, r: -10 }, body: { x: -16.7, y: -3, s: 0.62, r: -10 } },   // 火腿：頭在照片左邊，往左歪
+};
+Object.entries(OUT_NEST).forEach(([d, v]) => { OUTFIT_FIT[d] = { split: 36, head: v.head, body: v.body, per: { space: { head: v.head, body: v.body } }, skip: [] }; });
 return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, OUTFITS, OUTFIT_FIT, outfitSvg, outfitSkipped };
 })();
