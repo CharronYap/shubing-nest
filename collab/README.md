@@ -17,6 +17,7 @@
 | `tests/egg_nest_gift.cjs` | 蛋蛋島開始卡「過關送薯餅小窩」那一行（只有 ?collab=1 的 175、210 關有） |
 | `tests/grant_logic.test.mjs` | 過關送家具的單元測試（node 直接跑） |
 | `tests/egg_brand.cjs` | 蛋蛋島品牌標語（封面、載入、好友）預覽 |
+| `tests/egg_closet_unlock.cjs` | 蛋蛋島衣櫃聯名 3 件的解鎖（新存檔都鎖、打到第 235 關主題和外圈解鎖） |
 | `tests/egg_nest_chapter.cjs` | 蛋蛋島第 47 章「薯餅的小窩」：地圖、劇情小卡、第 231 關盤面 |
 | `shots/` | 測試截圖 |
 
@@ -39,7 +40,8 @@ node collab/tests/egg_closet_collab.cjs collab/shots
 ## 蛋蛋島的修改
 
 已推到 `BONK520/shubing` 的 `claude/collab-b-nest-1128`（沒有合併、沒有部署）。其中地圖月亮修正（`9119dd4`）使用者同意上線，
-2026-11-28 已單獨快轉到預設分支 `claude/sharp-ritchie-ch543o`（`3c9417d`，v=20261128b），GitHub Pages 部署 run #122 成功。
+2026-11-28 已單獨快轉到預設分支 `claude/sharp-ritchie-ch543o`（`3c9417d`，v=20261128b），GitHub Pages 部署 run #122 成功；
+字型修正 2026-11-29 也單獨上線（`8238574`，v=20261129a，run #123 成功）。
 備份套用方式，在蛋蛋島 repo 裡：
 
 ```bash

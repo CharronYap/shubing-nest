@@ -1,6 +1,6 @@
 /* 蛋蛋島衣櫃的小窩聯名預覽測試（Claude B）：在蛋蛋島 repo 根目錄跑 python3 -m http.server 8766，再 node 這個檔 <輸出資料夾>。
    1) 一般網址：衣櫃裡沒有聯名外觀（ITEMS 77 件）
-   2) ?collab=1：三件出現在各自分類、標「小窩聯名・準備中」、點了是試穿（不能穿上），截圖
+   2) ?collab=1：三件出現在各自分類（新存檔都鎖著，點了是試穿），截圖；解鎖方式另見 egg_closet_unlock.cjs
    3) 地圖月亮物件修正前後對照 */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
