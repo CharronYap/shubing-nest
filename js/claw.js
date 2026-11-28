@@ -13,7 +13,8 @@ const claw = { x:58, y:HOME, open:1, state:'idle', hold:null, dir:0, t:0, plan:n
 // 同一台機器兩種模式（CL-02，2026-11-28）：娃娃模式 5 顆扭蛋 5 隻娃娃（跟以前一樣），家具扭蛋模式 8 顆扭蛋 2 隻娃娃。
 // 夾走扭蛋補扭蛋、夾走娃娃補娃娃，各模式一直維持自己的數量。每天第一次免費、沒夾到的保底（S.misses）兩種模式共用。
 // 機台內容存在 S.earn.claw（CL-04）：扭蛋生成時就決定等級和裡面是什麼，換一批、切模式、離開、重整、重登都不重抽。
-//   S.earn.claw = { v:1, mode:'doll'|'furn', m:{doll:[…], furn:[…]}, seq, rp, got:[…] }
+//   S.earn.claw = { v:1, mode:'doll'|'furn', m:{doll:[…], furn:[…]}, seq, rp, got:[…], pc:{家具id:片數} }
+//   pc 是拼到一半的家具碎片（js/rarity.js 的 furnPick）
 //   m 裡每一格：{ id, t:'cap'|娃娃, k:'furn'|'wall'|'look'|'wish', g:'n'|'s'|'r', it:東西的 id, x, y }
 //   id 是穩定的編號，領過的記在 got（留最後 GOT_KEEP 個），同一顆不會領兩次；rp 是連續幾顆家具扭蛋開出來不是稀有（稀有保障）
 const TOY_N = 10, GOT_KEEP = 60, RARE_PITY = 9;
@@ -35,6 +36,10 @@ function clawData(){
   c.got = Array.isArray(c.got) ? c.got.filter(x => typeof x === 'string').slice(-GOT_KEEP) : [];
   c.seq = Number.isInteger(c.seq) && c.seq >= 0 ? c.seq : 0;
   c.rp = Number.isInteger(c.rp) && c.rp >= 0 ? c.rp : 0;
+  // 碎片：只留還沒拿到、真的要拼的家具；片數 1 到「要幾片 − 1」
+  const pc = c.pc && typeof c.pc === 'object' && !Array.isArray(c.pc) ? c.pc : {};
+  for (const id of Object.keys(pc)){ const n = pc[id], need = FURN[id] ? furnNeed(id) : 0; if (!Number.isInteger(n) || n < 1 || n >= need || FURN_OWN[id] || !furnGrade(id)) delete pc[id]; }
+  c.pc = pc;
   const got = new Set(c.got), seen = new Set();
   for (const k of Object.keys(CLAW_MODE)){
     const a = (Array.isArray(c.m[k]) ? c.m[k] : []).filter(x => entryOk(x) && !got.has(x.id) && !seen.has(x.id) && seen.add(x.id));
@@ -75,8 +80,7 @@ function furnCap(c, fr){
     g = x < GRADE.n.w ? 'n' : x < GRADE.n.w + GRADE.s.w ? 's' : 'r';
     if (g === 'r' && !left('r').length) g = Math.random() * (GRADE.n.w + GRADE.s.w) < GRADE.n.w ? 'n' : 's';
   }
-  const pool = left(g);
-  return {k:'furn', g, it:pool.length ? pickOne(pool) : ''};   // it 是空的：這一級拿完了，開出來換幣
+  return {k:'furn', g, it:furnPick(g, fr)};   // it 是空的：這一級拿完了，開出來換幣
 }
 const newDoll = c => ({id:cid(c), t:pickDoll()});
 function fillMachine(c, mode){
@@ -84,13 +88,18 @@ function fillMachine(c, mode){
   while (a.length < TOY_N) a.push(a.filter(e => e.t === 'cap').length < cap ? newCap(c) : newDoll(c));
   return a;
 }
-// 開扭蛋：生成時放的東西後來在小店買到了，就換同一級的另一件；同一級都拿完了換幣。回傳 {kind, id} 或 {kind:'coin', g, n}
+// 開扭蛋：生成時放的東西後來在小店買到了，就換同一級的另一件；同一級都拿完了換幣。
+// 回傳 {kind:'furn', id, g, pc}（拼好了，pc 是用了幾片）、{kind:'piece', id, g, n, need}（多一片碎片）或 {kind:'coin', g, n}
 function capOpen(c, e){
   if (e.k === 'furn'){
     let id = e.it && FURN[e.it] && !FURN_OWN[e.it] && furnGrade(e.it) === e.g ? e.it : '';
-    if (!id){ const fr = taken(c, 'furn'), l = gradeLeft(e.g).filter(i => !fr.has(i)); if (l.length) id = pickOne(l); }
+    if (!id){ const fr = taken(c, 'furn'); fr.delete(e.it); id = furnPick(e.g, fr); }
     c.rp = id && e.g === 'r' ? 0 : Math.min(RARE_PITY, c.rp + 1);   // 最多記到 9，滿了就等下一顆金色
-    return id ? {kind:'furn', id, g:e.g} : {kind:'coin', g:e.g, n:GRADE[e.g].sub || GRADE.s.sub};
+    if (!id) return {kind:'coin', g:e.g, n:GRADE[e.g].sub || GRADE.s.sub};
+    const need = GRADE[e.g].pc || 1, n = (c.pc[id] || 0) + 1;
+    if (n < need){ c.pc[id] = n; return {kind:'piece', id, g:e.g, n, need}; }
+    delete c.pc[id];
+    return {kind:'furn', id, g:e.g, pc:need};
   }
   if (e.k === 'wall'){
     let id = e.it && WALLS.includes(e.it) && !WALL_OWN[e.it] ? e.it : '';
@@ -579,11 +588,19 @@ function oddsOpen(){
     <ul class="cm-odds">${['n', 's', 'r'].map(row).join('')}</ul>
     <p class="cm-note">等級只算開出家具的扭蛋；扭蛋也會開出壁紙、衣服帽子和願望道具。扭蛋放進機台時就決定好了，換一批、切模式都不會變。</p>
     <p class="cm-note">稀有保障：連續開 ${RARE_PITY} 顆不是稀有的家具扭蛋，機台裡又沒有金色扭蛋，下一顆補進來的家具扭蛋就是金色的，還是要夾到才算。${allR ? '稀有家具你都拿到了。' : left ? `現在 ${c.rp}/${RARE_PITY}。` : '現在已經滿了。'}</p>
+    <p class="cm-note">碎片：特別家具 ${GRADE.s.pc} 片、稀有家具 ${GRADE.r.pc} 片拼成一件，普通家具一顆就是一件。拼到一半的會先放進扭蛋，一件拼好再換下一件。稀有家具只能用碎片拼，小店不賣。</p>
+    ${pcList(c)}
     <p class="cm-note">某一級的新家具都拿到了，普通換 ${GRADE.n.sub} 枚、特別換 ${GRADE.s.sub} 枚幣；稀有都拿到了就不再出現金色扭蛋。</p>
     <button class="btn y ok" aria-label="知道了">${CKS}</button></div>`;
   screen.appendChild(o);
   const ok = o.querySelector('.ok'); ok.focus({preventScroll:true});
   ok.onclick = () => { o.remove(); $('#clawMode .cm-i') && $('#clawMode .cm-i').focus({preventScroll:true}); };
+}
+// 拼到一半的家具：機率卡片裡列出來
+function pcList(c){
+  const a = Object.entries(c.pc).filter(([id]) => FURN[id]).sort((x, y) => GRADE[furnGrade(y[0])].star - GRADE[furnGrade(x[0])].star || y[1] - x[1]);
+  if (!a.length) return '';
+  return `<ul class="cm-pcs">${a.map(([id, n]) => `<li class="g-${furnGrade(id)}"><span class="tile">${furnSVG(id)}</span><b>${furnName(id)}</b><small>${n}/${furnNeed(id)}</small></li>`).join('')}</ul>`;
 }
 $('#clawMode') && $('#clawMode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -605,14 +622,16 @@ function showPrize(toy){
   c.got.push(e.id); if (c.got.length > GOT_KEEP) c.got.splice(0, c.got.length - GOT_KEEP);
   for (const k of Object.keys(c.m)) c.m[k] = c.m[k].filter(x => x.id !== e.id);
   const d = e.t;
-  let pic, bonus = false, gotFurn = null, grade = null, sub = null;   // gotFurn：夾到的是家具，卡片上標哪一間、給「去擺」
+  let pic, bonus = false, gotFurn = null, grade = null, sub = null, piece = null;   // gotFurn：夾到的是家具，卡片上標哪一間、給「去擺」；piece：開到一片碎片
   let got = '';                             // 夾到娃娃：'new' 第一隻、'spare' 家裡已經有（留著送人）、'coin' 已經留著一隻（換成幣）。見 js/earn.js dollGain()
   if (d === 'cap'){
     const r = capOpen(c, e);
     if (r.kind === 'furn'){
       FURN_OWN[r.id] = 1; pic = furnSVG(r.id); gotFurn = r.id; grade = r.g; if (typeof newFurnAdd === 'function') newFurnAdd(r.id);
       if (!FLOOR_OWN.cloud && CLOUD_SET.every(i=>FURN_OWN[i])){ FLOOR_OWN.cloud = 1; bonus = true; }
-    } else if (r.kind === 'coin'){ S.coins += r.n; renderHud(); sub = r; pic = `<span class="pz-coin">${COIN}</span>`; }
+      if (r.pc > 1) piece = r;
+    } else if (r.kind === 'piece'){ piece = r; grade = r.g; pic = pieceSVG(r.id, r.n, r.need); }
+    else if (r.kind === 'coin'){ S.coins += r.n; renderHud(); sub = r; pic = `<span class="pz-coin">${COIN}</span>`; }
     else if (r.kind === 'look'){ lookGet(r.id); pic = `<span class="lk-pic">${lookIcon(r.id)}</span>`; }
     else if (r.kind === 'wall'){ WALL_OWN[r.id] = 1; pic = `<span class="sw w-${r.id}"></span>`; }
     else { S.wish[r.id] = (S.wish[r.id]||0) + 1; pic = WISH[r.id].svg; evRefresh(); }
@@ -620,13 +639,15 @@ function showPrize(toy){
     got = dollGain(d); pic = `<img alt="" src="${SPR[d]}">`;
   }
   save();
-  const src = gotFurn && typeof furnSrc === 'function' ? furnSrc(gotFurn) : '';
+  const pid = gotFurn || (piece && piece.id), src = pid && typeof furnSrc === 'function' ? furnSrc(pid) : '';
   const gradeTag = k => `<p class="pz-gr g-${k}"><span aria-hidden="true">${'★'.repeat(GRADE[k].star)}</span>${GRADE[k].name}${src ? `<span class="pz-src">${src}</span>` : ''}</p>`;
   const o = document.createElement('div'); o.className = 'over';
   o.innerHTML = `<div class="pcard${grade === 'r' ? ' pz-rare' : ''}" role="dialog" aria-label="夾到了"><div class="pic">${pic}</div>
     ${bonus ? '<div class="bonus"><span class="cl"></span><span class="sw f-cloud"></span></div>' : ''}
     ${grade ? gradeTag(grade) : ''}
     ${gotFurn && typeof furnGo === 'function' ? `<p class="pz-nm"><b>${furnName(gotFurn)}</b>${furnRoomTag(gotFurn)}</p>` : ''}
+    ${piece && piece.kind === 'piece' ? `<p class="pz-nm pz-sp"><b>${furnName(piece.id)}的碎片 ${piece.n}/${piece.need}</b><small>再 ${piece.need - piece.n} 片就能拼好</small></p>` : ''}
+    ${piece && piece.kind === 'furn' ? `<p class="pz-nm pz-sp"><small>${piece.pc} 片碎片拼好了</small></p>` : ''}
     ${sub ? `<p class="pz-nm pz-sp"><b>${GRADE[sub.g].name}家具都拿到了，換成 ${sub.n} 枚幣</b></p>` : ''}
     ${got === 'spare' ? `<p class="pz-nm pz-sp"><b>家裡已經有${DOLL_NAME[d]}了，這隻可以送給朋友</b><small>先留著的話，牠會在娃娃機當店員，每天帶回 ${EARN_WORK_PAY} 枚</small></p>` : ''}
     ${got === 'coin' ? `<p class="pz-nm pz-sp"><b>多的${DOLL_NAME[d]}換成 ${SPARE_COIN} 枚幣</b><small>家裡一隻、留著送人的一隻都有了</small></p>` : ''}
@@ -636,6 +657,11 @@ function showPrize(toy){
   ok.onclick = () => { o.remove(); refill(); renderTray(); renderSet(); renderMode(); afterPrize(); save(); };
   const go = o.querySelector('.pz-go'); if (go) go.onclick = () => { ok.onclick(); furnGo(gotFurn); };
   const give = o.querySelector('.pz-give'); if (give) give.onclick = () => { ok.onclick(); spareGive(d); };
+}
+
+// 碎片的圖：家具淡淡的一層，下面一排小點標幾片／要幾片
+function pieceSVG(id, n, need){
+  return `<span class="pz-pc"><span class="pz-pcf">${furnSVG(id)}</span><span class="pz-dots" aria-label="${n}/${need} 片">${Array.from({length: need}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`;
 }
 
 /* ---------- 開機 ---------- */
