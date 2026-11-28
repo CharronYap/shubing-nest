@@ -174,7 +174,7 @@
 - 2026-11-28 22:30（UTC+8）使用者確認：普通家具拿完後維持換 3 枚幣。程式不用改。
 - 2026-11-28 22:25（UTC+8）使用者說「先上線試玩」→ 推送分支、開 PR #17（https://github.com/CharronYap/shubing-nest/pull/17），一般合併（merge commit `8065135`，沒有 force push）。GitHub Pages 22:26 發布完成，正式站 NEST_V 1128-17，`rarity.js`／`claw.js` 載入正常、沒有 console 錯誤（只開頁面確認，沒有操作存檔）。等使用者試玩驗收。
 - 2026-11-29（UTC+8）使用者追加家具碎片：特別 2 片、稀有 3 片；小店不賣稀有。實作、模擬、本機瀏覽器測試完成，NEST_V 1129-1；推送分支。
-- 2026-11-29 00:25（UTC+8）使用者說「上線試玩」→ 開 PR #18（https://github.com/CharronYap/shubing-nest/pull/18），一般合併（merge commit `de82360`，沒有 force push）。GitHub Pages 發布成功，正式站 NEST_V 1129-1，碎片相關函式載入正常、沒有 console 錯誤（只開頁面確認，沒有操作存檔）。等使用者試玩驗收。
+- 2026-11-29 00:20（UTC+8）使用者說「上線試玩」→ 開 PR #18（https://github.com/CharronYap/shubing-nest/pull/18），一般合併（merge commit `de82360`，沒有 force push）。GitHub Pages 發布成功，正式站 NEST_V 1129-1，碎片相關函式載入正常、沒有 console 錯誤（只開頁面確認，沒有操作存檔）。等使用者試玩驗收。
 
 ## 附錄：104 件物品 ID 分級對照（2026-11-28 使用者確認）
 
