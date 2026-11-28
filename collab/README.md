@@ -7,9 +7,10 @@
 |---|---|
 | `INVENTORY_EGG_ISLAND.md` | 蛋蛋島盤點：230 關、44 站、素材、衣櫃、12 個候選主題對照 |
 | `HANDOFF_B_TO_A.md` | 需要 Claude A 配合的事（請使用者轉交） |
-| `nest/collab-moon.js` | 月亮島四件樣品：夜燈（家具）、小模型、徽章（土產）、旅行地點（三張明信片和所有台詞） |
+| `nest/collab-moon.js` | 第一批月亮島四件樣品：夜燈（家具）、小模型、徽章（土產）、旅行地點（三張明信片和所有台詞） |
+| `nest/collab-dino.js` | 第二批恐龍谷四件樣品：展示架（家具）、龍龍蛋模型、腳印化石（土產）、旅行地點（三張明信片和所有台詞） |
 | `nest/collab-hook-furn.js`、`nest/collab-hook-trip.js` | 接進小窩的寫法（草稿，A 核准後接） |
-| `egg-island/*.patch`、`*.bundle` | 蛋蛋島的修改（推不上 BONK520/shubing 之前先放這裡） |
+| `egg-island/*.patch`、`*.bundle` | 蛋蛋島修改的備份（2026-11-28 已推到 BONK520/shubing 的 `claude/collab-b-nest-1128`，這裡留著當備份） |
 | `tests/nest_room_mix.cjs` | 小窩真實房間混搭測試（不改小窩檔案，用攔截插入） |
 | `tests/egg_closet_collab.cjs` | 蛋蛋島衣櫃聯名預覽測試 |
 | `shots/` | 測試截圖 |
@@ -30,9 +31,9 @@ node collab/tests/nest_room_mix.cjs collab/shots
 node collab/tests/egg_closet_collab.cjs collab/shots
 ```
 
-## 把蛋蛋島的修改套上去（還沒授權推送時）
+## 蛋蛋島的修改
 
-在蛋蛋島 repo 裡：
+已推到 `BONK520/shubing` 的 `claude/collab-b-nest-1128`（沒有合併、沒有部署）。備份套用方式，在蛋蛋島 repo 裡：
 
 ```bash
 git fetch /path/to/shubing-nest/collab/egg-island/collab-b-nest-1128.bundle claude/collab-b-nest-1128:claude/collab-b-nest-1128
