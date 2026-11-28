@@ -6,9 +6,9 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 
 | 編號 | 狀態 | 一句話 |
 |---|---|---|
-| H-01 | 等使用者核准樣品 | 聯名家具／土產／旅行怎麼接進小窩（載入順序） |
+| H-01 | 名稱已核准（2026-11-28），可以接 | 聯名家具／土產／旅行怎麼接進小窩（載入順序） |
 | H-02 | **請 A 現在知道就好** | 娃娃機獎品池的保護：聯名的東西一定要 `gift: 1`，新的分級規則也請把「聯名」當來源、不要進抽取池 |
-| H-03 | **使用者已決定：船票**（票價待定） | 旅行：蛋蛋島獨立一類（tier 5）、船票、回家日記和土產回憶的接口 |
+| H-03 | **使用者已決定：船票 60 枚** | 旅行：蛋蛋島獨立一類（tier 5）、船票、回家日記和土產回憶的接口 |
 | H-04 | **使用者已決定：過關送** | 蛋蛋島章末過關 → 小窩收到聯名家具：B 寫好領取草稿和測試，A 接進 wallet.js / account.js |
 | H-05 | A 做 CL-01 時順便 | B 數到的小窩家具數量和 PDF 附錄差 3 件 |
 | H-06 | 參考 | 全域名稱、id 已佔用的清單 |
@@ -43,8 +43,7 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 - B 照 `TV_ABROAD` 的格式寫好了兩個地點：「月亮島」`moonisle`、「恐龍谷」`dinovalley`（各三張明信片、八隻每隻兩句、六組兩隻一起的對話、兩件土產）。
 - `collab-hook-trip.js` 已改成**蛋蛋島獨立一類**：`tier: 5, egg: 1`、沒有 `abroad`；`TV_HOURS[5] = [24, 48]`（建議值）、`TV_TIER_NAME[5] = '蛋蛋島'`。
   現在的 `js/travel.js` 一般出門只抽 `tier <= 3`（第 132 行）、出國只抽 `abroad`（第 123 行），所以**接進來之後蛋蛋島地點不會被抽到**，要等 A 寫好下面第 1 點。
-- 船票 `TV_GOODS.boat`：用一次的道具（`once: 1`），圖示是票根 + 小帆船 + 海浪。**票價還沒決定**：`EGM_BOAT_PRICE = null` 時不放進 TV_GOODS（小店不會賣）。
-  測試時用 `window.EGM_BOAT_TEST_PRICE = 60` 才看得到（`nest_room_mix.cjs` 有設）。
+- 船票 `TV_GOODS.boat`：用一次的道具（`once: 1`），**60 枚**（使用者 2026-11-28 決定，跟機票一樣），圖示是票根 + 小帆船 + 海浪。
 - 要 A 在旅行系統做的：
   1. 出門時背包裡有 `boat`：從 `TV_PLACES` 裡 `egg` 的地點挑一個（跟機票 `ticket` 挑 `abroad` 的寫法一樣，第 123～134 行），路上時間用 `TV_HOURS[5]`；船票用掉。
   2. 機票和船票同時在背包：建議一次只用一張（先用放進去的那張，或跳一句請玩家二選一），A 決定。
@@ -86,7 +85,7 @@ B 只讀程式（main `1c5ad5b`，不含 `js/season.js`）數到：FURN 裡非�
   第二批加 `EGM_DC`、`EGM_DINO_SV`、`egmFernF`、`egmFernP`、`egmFoot`、`egmDinoEggP`、`egmRainCloud`、`egmRock`
 - FURN id：`egm_moonlamp`、`tvs_moonmodel`、`tvs_moonbadge`；第二批 `egm_dinoshelf`、`tvs_dinoeggmodel`、`tvs_footfossil`
 - 土產 id：`moonmodel`、`moonbadge`、`dinoeggmodel`、`footfossil`；旅行地點 id：`moonisle`、`dinovalley`
-- 第三次加：`EGM_BOAT_PRICE`（collab-hook-trip.js）、`TV_GOODS.boat`、`TV_HOURS[5]`、`TV_TIER_NAME[5]`、存檔欄位 `S.collabGot`、`window.EGM_BOAT_TEST_PRICE`（只給測試）
+- 第三次加：`EGM_BOAT_PRICE`（collab-hook-trip.js）、`TV_GOODS.boat`、`TV_HOURS[5]`、`TV_TIER_NAME[5]`、存檔欄位 `S.collabGot`
 - 之後聯名的 id 一律用 `egm_` / `EGM` 開頭。
 
 ---

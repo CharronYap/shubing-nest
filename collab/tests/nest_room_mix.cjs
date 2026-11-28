@@ -16,7 +16,6 @@ const PUT = [['bed', 'egm_moonlamp', 70, 70], ['bed', 'tvs_moonmodel', 52, 66], 
 const errors = [];
 async function page(b, q){
   const ctx = await b.newContext({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2 });
-  await ctx.addInitScript(() => { window.EGM_BOAT_TEST_PRICE = 60; });   // 船票價錢還沒決定，測試時暫用 60 才看得到船票
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(q + ' pageerror: ' + e.message));
   // 外部網路是故意擋掉的（net::ERR_FAILED），不算錯
