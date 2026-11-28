@@ -94,3 +94,25 @@ const SAME_TALK = {
 const FIGHT_LINE = {sloth: '……我有一點難過。', egg: '不想講話。', dog: '嗚……不跟你玩了。', moodeng: '哼！！不理你！！', nyanko: '哼。隨便你。', dino: '又不是我的錯。', snoopy: '這一章不寫你了。', piggy: '我不想吐槽你了。'};
 const MAKEUP_LINE = {sloth: '沒事了。坐我旁邊吧。', egg: '算了，吵架好累。', dog: '汪！我們和好！', moodeng: '好啦！！這次原諒你！！', nyanko: '……下不為例。', dino: '對不起嘛。來玩？', snoopy: '好吧，把你寫回來。', piggy: '行，我大人有大量。'};
 const SEAT_LINE = {sloth: '那我坐旁邊。', egg: '唉。', dog: '汪？被坐走了。', moodeng: '那是我的！！', nyanko: '哼，先讓你。', dino: '我本來就不想坐。', snoopy: '這個位置下次再演。', piggy: '我記住了。'};
+
+/* 晚上找地方睡（js/roam.js 用，2026-11-28）：睡著的時候，在這一間挑一個最適合睡的空位。
+   ROAM_SLEEP_SPOT：每一種可以坐的家具適不適合睡，分數越高越想睡那裡；0 是不睡那裡（凳子、木箱這種，寧可在原地睡）。
+     沒有列的家具（之後新加的），有座位的話算 1，跟以前一樣隨便找一個空位。
+   ROAM_SLEEP_FAV：每隻最喜歡睡的地方，加在上面的分數上（照個性）。別隻的專屬家具不會去睡（js/roam.js 照舊擋掉）。 */
+const ROAM_SLEEP_SPOT = {
+  bed: 10, boatbed: 9, rocketbed: 9, minitent: 8, cavetent: 8, hammock: 8, beanbag: 8, floorpad: 7,
+  sofa: 6, deckchair: 6, eggchair: 5, trampoline: 4, donutseat: 4, moonchair: 4, melon: 3, rainbowbench: 3, ydbench: 3,
+  carousel: 2, tub: 2, swimring: 2, puddlecushion: 2, trunk: 1,
+  shelf: 0, snackcab: 0, sliprack: 0, writedesk: 0, podium: 0, macaron: 0, stump: 0, crate: 0, meteorstool: 0,
+  rockhorse: 0, traincab: 0, bootstool: 0,
+};
+const ROAM_SLEEP_FAV = {
+  sloth: {hammock: 20, bed: 2},                                  // 自己的吊床
+  egg: {beanbag: 20, floorpad: 10, deckchair: 4},                // 越不用動的越好
+  dog: {donutseat: 10, bed: 3},                                  // 甜甜圈坐墊像狗窩
+  moodeng: {tub: 20, puddlecushion: 14, swimring: 10, trampoline: 6},   // 要泡在水裡睡
+  nyanko: {snackcab: 20, sofa: 3, eggchair: 3},                  // 守著點心櫃睡
+  dino: {cavetent: 20, minitent: 12},                            // 鑽進帳篷
+  snoopy: {shelf: 20, rocketbed: 6},                             // 睡在高的地方，像睡在屋頂上
+  piggy: {sofa: 6, rainbowbench: 3},
+};
