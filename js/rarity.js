@@ -10,9 +10,9 @@ const GRADE_IDS = {
       'hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium'],
 };
 const GRADE = {
-  n: { name: '普通', star: 1, w: 70, sub: 3 },   // sub：這一級新家具都拿完了，扭蛋換成幾枚幣
-  s: { name: '特別', star: 2, w: 25, sub: 5 },
-  r: { name: '稀有', star: 3, w: 5,  sub: 0 },   // 稀有拿完就不再生成稀有扭蛋，不換幣、不把別級升上來
+  n: { name: '普通', star: 1, w: 70, sub: 3, pc: 1 },   // sub：這一級新家具都拿完了，扭蛋換成幾枚幣
+  s: { name: '特別', star: 2, w: 25, sub: 5, pc: 2 },   // pc：幾片碎片拼成一件（2026-11-29 使用者決定：特別 2 片、稀有 3 片）
+  r: { name: '稀有', star: 3, w: 5,  sub: 0, pc: 3 },   // 稀有拿完就不再生成稀有扭蛋，不換幣、不把別級升上來
 };
 const GRADE_OF = {};
 Object.entries(GRADE_IDS).forEach(([g, ids]) => ids.forEach(id => { GRADE_OF[id] = g; }));
@@ -31,3 +31,18 @@ function furnSrc(id){
 }
 // 某一級還沒擁有、可以放進扭蛋的家具
 const gradeLeft = g => Object.keys(FURN).filter(id => furnGrade(id) === g && !FURN_OWN[id]);
+
+/* 家具碎片（使用者 2026-11-29 追加，CL-03 延伸）：特別、稀有的家具扭蛋開出來是一片碎片，集滿 GRADE.pc 片才拼成那件家具。
+   存檔：S.earn.claw.pc = { 家具id: 已經有幾片 }，只記還沒拼好的；拼好、或從別的地方拿到那件（例如小店買的特別家具），那一筆就拿掉。
+   碎片不能換幣、不能買賣；只會從娃娃機的扭蛋開出來。 */
+const furnNeed = id => (GRADE[furnGrade(id)] || GRADE.n).pc;
+const furnPieces = () => (S.earn && S.earn.claw && S.earn.claw.pc) || {};
+// 挑扭蛋裡放哪一件：拼到一半的先放（片數多的優先），同一件拼完再開始下一件，不會每件都散著一片
+function furnPick(g, skip){
+  const pool = gradeLeft(g).filter(id => !skip.has(id)); if (!pool.length) return '';
+  const pc = furnPieces(), half = pool.filter(id => pc[id] > 0);
+  if (!half.length) return pool[Math.floor(Math.random() * pool.length)];
+  const top = Math.max(...half.map(id => pc[id]));
+  const best = half.filter(id => pc[id] === top);
+  return best[Math.floor(Math.random() * best.length)];
+}

@@ -1572,3 +1572,15 @@ span.yd-kind{cursor:default}
 .g-n{color:#e14f93} .g-s{color:#7a62de} .g-r{color:#a86f00}
 .pz-src{font-size:11px;font-weight:800;color:var(--soft);background:var(--bg);border-radius:999px;padding:2px 8px}
 .pcard.pz-rare{box-shadow:0 8px 0 #f2cf6b,0 0 0 3px #ffe08a}
+/* 家具碎片（js/claw.js pieceSVG、pcList） */
+.pcard .pic .pz-pc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pcard .pic .pz-pcf svg{width:84px;height:84px;opacity:.45;filter:grayscale(.5)}
+.pz-dots{display:flex;gap:6px}
+.pz-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--soft);box-sizing:border-box}
+.pz-dots i.on{background:var(--ink);border-color:var(--ink)}
+.cm-pcs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:260px}
+.cm-pcs li{display:flex;align-items:center;gap:8px;font-size:13px}
+.cm-pcs .tile{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.cm-pcs .tile svg{width:100%;height:100%}
+.cm-pcs b{flex:1;font-weight:800}
+.cm-pcs small{font-weight:800;color:var(--soft)}

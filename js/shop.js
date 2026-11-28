@@ -22,17 +22,24 @@ function shopPrice(x){
 const shopOwned = x => !!(x.kind === 'furn' ? FURN_OWN[x.id] : x.kind === 'wall' ? WALL_OWN[x.id] : x.kind === 'floor' ? FLOOR_OWN[x.id] : (typeof shopKeyOwned === 'function' && shopKeyOwned(x.id)));
 const shopParse = s => { const [k, id] = String(s).split(':'); return {kind: {f: 'furn', w: 'wall', l: 'floor', k: 'key'}[k], id}; };
 const shopValid = x => (x.kind === 'furn' ? !!FURN[x.id] : x.kind === 'wall' ? WALLS.includes(x.id) : x.kind === 'floor' ? FLOORS.includes(x.id) : x.kind === 'key');
+// 稀有家具只能在娃娃機用碎片拼（js/rarity.js，2026-11-29 使用者決定），小店不賣。已經有的照樣留著、可以「去擺」
+const shopRare = id => typeof furnGrade === 'function' && furnGrade(id) === 'r';
 // 還沒有、小店可以賣的全部（'f:sofa'、'w:star'、'l:wood' 這種寫法）
 function shopPool(){
   return [
-    ...Object.keys(FURN).filter(id => !FURN_OWN[id] && !FURN[id].season && !FURN[id].gift && !SHOP_NO.furn.includes(id)).map(id => 'f:' + id),
+    ...Object.keys(FURN).filter(id => !FURN_OWN[id] && !FURN[id].season && !FURN[id].gift && !SHOP_NO.furn.includes(id) && !shopRare(id)).map(id => 'f:' + id),
     ...WALLS.filter(id => !WALL_OWN[id] && !SHOP_NO.wall.includes(id) && !(typeof GIFT_WALL !== 'undefined' && GIFT_WALL[id])).map(id => 'w:' + id),
     ...FLOORS.filter(id => !FLOOR_OWN[id] && !SHOP_NO.floor.includes(id) && !(typeof GIFT_FLOOR !== 'undefined' && GIFT_FLOOR[id])).map(id => 'l:' + id),
   ];
 }
 function shopStock(){
   const e = earnData(), t = todayStr();
-  if (e.shop && e.shop.d === t && Array.isArray(e.shop.items)) return e.shop;
+  if (e.shop && e.shop.d === t && Array.isArray(e.shop.items)){
+    // 改版前今天已經擺出來的稀有家具：還沒買的收起來（買過的留著顯示「有了」）
+    const keep = e.shop.items.filter(x => { const p = shopParse(x); return !(p.kind === 'furn' && shopRare(p.id) && !FURN_OWN[p.id]); });
+    if (keep.length !== e.shop.items.length){ e.shop.items = keep; save(); }
+    return e.shop;
+  }
   const pool = shopPool();
   const rnd = mulberry32(hashStr('shop' + t) ^ (S.seed || 1));
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
