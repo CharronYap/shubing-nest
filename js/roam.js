@@ -107,6 +107,13 @@ function roamHopTo(it, tx, ty, done){
   step();
 }
 const roamSeatTaken = (f, k, me) => roamEvery().some(o => o.uid !== me && ((o.sit === f.uid && o.seat === k) || (RS[o.uid] && RS[o.uid].sit === f.uid && RS[o.uid].seat === k)));
+// 晚上睡哪裡：這件家具對這隻有多適合睡（js/roamdata.js），越大越好；0 是不睡那裡
+function roamSleepScore(it, f){
+  const base = typeof ROAM_SLEEP_SPOT !== 'undefined' && f.id in ROAM_SLEEP_SPOT ? ROAM_SLEEP_SPOT[f.id] : (f.id === 'bed' ? 10 : 1);
+  const fav = typeof ROAM_SLEEP_FAV !== 'undefined' && ROAM_SLEEP_FAV[it.id] ? ROAM_SLEEP_FAV[it.id][f.id] || 0 : 0;
+  return base + fav;
+}
+const roamSleepFar = (it, f) => { const [x, y] = roamPos(it); return Math.hypot(f.x - x, f.y - y); };
 function roamSeats(it, want){
   const out = [];
   items.forEach(f => { if (f.kind !== 'furn' || !FURN[f.id].seats) return; if (want && !want(f)) return; FURN[f.id].seats.forEach((_, k) => { if (!roamSeatTaken(f, k, it.uid)) out.push([f, k]); }); });
@@ -261,14 +268,23 @@ function roamTick(){
     const st = roamSt(it);
     if (st.busy || now < st.rest) continue;
     if (typeof asleep === 'function' && asleep(it.id)){
-      // 晚上：還沒坐著的，自己找一個空位睡（床優先），之後就不動了
-      if (!st.slept && !REDUCE && moving < cap && !it.sit && st.sit === null){
-        const s = roamSeats(it, f => !FURN[f.id].own || (FURN[f.id].own === it.id && !it.guest)).sort((a, b) => (b[0].id === 'bed') - (a[0].id === 'bed'));
-        if (s.length){ roamSitOn(it, s[0][0], s[0][1]); moving++; }
+      // 晚上：還沒坐著的，自己找一個適合睡的空位（js/roamdata.js 的 ROAM_SLEEP_SPOT、ROAM_SLEEP_FAV：床、懶骨頭分數高，
+      // 凳子、木箱是 0 不睡；每隻有自己最喜歡睡的地方），一樣分數挑近的，之後就不動了。都沒有就在原地睡
+      // 同時在走的已經滿了：有好位子的先別睡，下一輪再走過去（以前這時候就直接在原地睡了，娃娃一多就大多睡在原地）。
+      // 別隻正在走過去的位子先跳過，不然兩隻會搶同一個
+      if (!st.slept && !REDUCE && !it.sit && st.sit === null){
+        const going = new Set(dolls.filter(o => o !== it && RS[o.uid] && RS[o.uid].busy && RS[o.uid].sleepTo).map(o => RS[o.uid].sleepTo));
+        const s = roamSeats(it, f => (!FURN[f.id].own || (FURN[f.id].own === it.id && !it.guest)) && roamSleepScore(it, f) > 0)
+          .filter(([f, k]) => !going.has(f.uid + ':' + k))
+          .sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]));
+        if (s.length){
+          if (moving >= cap) continue;
+          st.sleepTo = s[0][0].uid + ':' + s[0][1]; roamSitOn(it, s[0][0], s[0][1]); moving++;
+        }
       }
       st.slept = true; continue;
     }
-    if (st.slept){ st.slept = false; st.trips = st.tripMax || 3; }   // 睡醒：下一個動作是回家
+    if (st.slept){ st.slept = false; st.sleepTo = null; st.trips = st.tripMax || 3; }   // 睡醒：下一個動作是回家
     if (now < st.next) continue;
     const before = st.busy;
     roamAct(it, st, moving < cap);
