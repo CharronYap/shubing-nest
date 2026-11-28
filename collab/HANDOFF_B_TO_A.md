@@ -12,6 +12,7 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 | H-04 | **使用者已決定：過關送** | 蛋蛋島章末過關 → 小窩收到聯名家具：B 寫好領取草稿和測試，A 接進 wallet.js / account.js |
 | H-05 | A 做 CL-01 時順便 | B 數到的小窩家具數量和 PDF 附錄差 3 件 |
 | H-06 | 參考 | 全域名稱、id 已佔用的清單 |
+| H-07 | 可選、不急 | LINK-06 品牌標語在小窩那邊的位置，和「去蛋蛋島」的入口 |
 
 ---
 
@@ -87,6 +88,15 @@ B 只讀程式（main `1c5ad5b`，不含 `js/season.js`）數到：FURN 裡非�
 - 土產 id：`moonmodel`、`moonbadge`、`dinoeggmodel`、`footfossil`；旅行地點 id：`moonisle`、`dinovalley`
 - 第三次加：`EGM_BOAT_PRICE`（collab-hook-trip.js）、`TV_GOODS.boat`、`TV_HOURS[5]`、`TV_TIER_NAME[5]`、存檔欄位 `S.collabGot`
 - 之後聯名的 id 一律用 `egm_` / `EGM` 開頭。
+
+## H-07　品牌標語和互相前往的入口（可選，不急）
+
+PDF LINK-06 四句原句（不改字）：「薯於我們的小宇宙。」系列品牌、共同入口；「薯於你的小日子。」小窩首頁；
+「薯於你的小小幸福。」日常、載入畫面；「一起創造薯於我們的回憶。」聯動、好友、旅行。
+- 蛋蛋島那邊 B 已做（`?collab=1` 預覽）：封面底部「薯於我們的小宇宙。」＋「去薯餅的小窩」按鈕（連到 `https://charronyap.github.io/shubing-nest/`）、
+  載入畫面「薯於你的小小幸福。」、好友排行榜「一起創造薯於我們的回憶。」。截圖 `collab/shots/egg-brand-cover.png`。
+- 小窩那邊如果要放（A 決定位置）：首頁「薯於你的小日子。」、旅行或好友頁「一起創造薯於我們的回憶。」、
+  一顆「去薯餅蛋蛋島」的入口（`https://bonk520.github.io/shubing/`）。PDF 說「互相前往入口可選」，不做也可以。
 
 ---
 

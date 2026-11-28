@@ -16,6 +16,8 @@
 | `tests/egg_closet_collab.cjs` | 蛋蛋島衣櫃聯名預覽測試 |
 | `tests/egg_nest_gift.cjs` | 蛋蛋島開始卡「過關送薯餅小窩」那一行（只有 ?collab=1 的 175、210 關有） |
 | `tests/grant_logic.test.mjs` | 過關送家具的單元測試（node 直接跑） |
+| `tests/egg_brand.cjs` | 蛋蛋島品牌標語（封面、載入、好友）預覽 |
+| `tests/egg_nest_chapter.cjs` | 蛋蛋島第 47 章「薯餅的小窩」：地圖、劇情小卡、第 231 關盤面 |
 | `shots/` | 測試截圖 |
 
 ## 跑測試
