@@ -21,7 +21,7 @@ const LOOK_ITEMS = {};
 HATS.forEach(([id, name, price]) => LOOK_ITEMS['hat.' + id] = {kind:'hat', id, name, price});
 OUTFIT_LIST.forEach(([id, name, price]) => LOOK_ITEMS['outfit.' + id] = {kind:'outfit', id, name, price});
 const CLOSET_START = ['hat.none', 'outfit.none', 'outfit.sailor'];
-// 衣服現在只有薯餅和蛋黃哥對好位置（蛋蛋島的 OUTFIT_FIT），其他隻顯示「這套還在做」
+// 衣服：薯餅、蛋黃哥用蛋蛋島的對位，其他六隻是小窩自己對的（2026-11-28，js/looks.js 的 OUT_NEST）。沒寫對位的才顯示「這套還在做」
 const OUTFIT_OK = d => !!LOOKS.OUTFIT_FIT[d];
 
 // 換好之後講一句，照個性
@@ -80,10 +80,13 @@ function hatImg(name, d){
   const rot = tune.rot ? `transform:rotate(${tune.rot}deg);` : '';
   return `<img class="dz-hat" alt="" data-a="${place.anchor}" data-u="${(ax - .5).toFixed(3)}" data-fw="${fw.toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
 }
-// 衣服：蛋蛋島疊在整張照片上（左移 6%），這裡把蛋蛋島圖的外框對到小窩圖的外框
+// 衣服：蛋蛋島疊在整張照片上（左移 6%），這裡把蛋蛋島圖的外框對到小窩圖的外框。
+// 其他六隻沒有蛋蛋島的圖：衣服的框直接蓋在小窩的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉
+const OUT_FRAME = {x: -.2, y: -.2, k: 1.4};
 function outfitImg(id, layer, d){
   const svg = LOOKS.outfitSvg(id, layer, d);
   if (!svg) return '';
+  if (!ISLAND_BOX[d]) return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">`;
   const n = NEST_BOX[d], i = ISLAND_BOX[d];
   const sx = (n.x1 - n.x0) / (i.x1 - i.x0), sy = (n.y1 - n.y0) / (i.y1 - i.y0);
   return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(n.x0 + (-.06 - i.x0) * sx)};top:${pc(n.y0 - i.y0 * sy)};width:${pc(sx)};height:${pc(sy)}">`;
@@ -148,7 +151,7 @@ function wdPage(){
   return `<div class="wd-top"><span class="wd-ph">${dollPic(d, tryLook)}</span>
       <div><b>${DOLL_NAME[d]}</b><small>${wdTry ? '試穿中' : '現在穿的'}</small></div></div>
     <div class="wd-tabs"><button class="${wdTab === 'hat' ? 'on' : ''}" data-wt="hat">帽子・配件</button><button class="${wdTab === 'outfit' ? 'on' : ''}" data-wt="outfit">衣服</button></div>
-    ${cant ? `<p class="wd-note">${DOLL_NAME[d]}這套還在做，現在只有薯餅和蛋黃哥穿得下衣服。</p>` : ''}
+    ${cant ? `<p class="wd-note">${DOLL_NAME[d]}的衣服還在做。</p>` : ''}
     <div class="wd-grid">${tiles}</div>${bar}`;
 }
 function openWardrobe(d){
