@@ -8,8 +8,8 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 |---|---|---|
 | H-01 | 等使用者核准樣品 | 聯名家具／土產／旅行怎麼接進小窩（載入順序） |
 | H-02 | **請 A 現在知道就好** | 娃娃機獎品池的保護：聯名的東西一定要 `gift: 1`，新的分級規則也請把「聯名」當來源、不要進抽取池 |
-| H-03 | 等使用者決定 | 旅行：蛋蛋島分類要怎麼去、回家日記和土產回憶的接口 |
-| H-04 | 之後（P2-B） | 跨遊戲獎勵要用的帳號映射和領取紀錄 |
+| H-03 | **使用者已決定：船票**（票價待定） | 旅行：蛋蛋島獨立一類（tier 5）、船票、回家日記和土產回憶的接口 |
+| H-04 | **使用者已決定：過關送** | 蛋蛋島章末過關 → 小窩收到聯名家具：B 寫好領取草稿和測試，A 接進 wallet.js / account.js |
 | H-05 | A 做 CL-01 時順便 | B 數到的小窩家具數量和 PDF 附錄差 3 件 |
 | H-06 | 參考 | 全域名稱、id 已佔用的清單 |
 
@@ -28,7 +28,7 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 
 要複製到 `js/` 還是直接從 `collab/nest/` 載入，由 A 決定（NEST_JS 目前只會載 `js/<名字>.js`）。
 測試方法（不用改任何檔）：`node collab/tests/nest_room_mix.cjs`，它用 Playwright 攔截 index.html 插進上面三個檔，
-把月亮島的擺進臥室、恐龍谷的擺進客廳，舊風格和新風格各截一張，並檢查粉圓字型有沒有缺字（兩批共 114 段全部有字）。
+把月亮島的擺進臥室、恐龍谷的擺進客廳，舊風格和新風格各截一張，並檢查粉圓字型有沒有缺字（兩批加船票、過關通知共 119 段全部有字）。
 
 ## H-02　娃娃機獎品池的保護（請 A 現在就知道）
 
@@ -38,24 +38,42 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
   建議抽取池再多擋一個條件 `!FURN[id].collab`（B 的家具都有 `collab: 'egg'` 欄位），雙重保險。
 - 反過來：如果 A 的分級需要每件家具都有 `tier` 之類的欄位，請告訴 B，B 會把聯名家具補上「來源 = 聯名」而不是等級。
 
-## H-03　旅行：蛋蛋島分類（等使用者決定）
+## H-03　旅行：蛋蛋島用船票（使用者 2026-11-28 決定「旅行用船票」）
 
-- B 照 `TV_ABROAD` 的格式寫好了「月亮島」：三張明信片、八隻每隻兩句、六組兩隻一起的對話、兩件土產。
-  `collab-hook-trip.js` 先用 `tier: 4, abroad: 1`（跟出國一樣）只是為了測試能跑。
-- 要 A 的旅行系統決定的：
-  1. 蛋蛋島要不要獨立一個分類（PDF LINK-04「新增可選蛋蛋島分類，不依消消樂關卡順序」），還是算出國的一站。
-  2. 用什麼票：沿用機票，或新增「船票」（蛋蛋島開場就是「划船上島中…」）。票價要使用者決定。
-  3. 護照：`country` 寫「蛋蛋島」，章在 `stamp`。如果獨立分類，可能要另一本「蛋蛋島護照」或同一本多一頁。
+- B 照 `TV_ABROAD` 的格式寫好了兩個地點：「月亮島」`moonisle`、「恐龍谷」`dinovalley`（各三張明信片、八隻每隻兩句、六組兩隻一起的對話、兩件土產）。
+- `collab-hook-trip.js` 已改成**蛋蛋島獨立一類**：`tier: 5, egg: 1`、沒有 `abroad`；`TV_HOURS[5] = [24, 48]`（建議值）、`TV_TIER_NAME[5] = '蛋蛋島'`。
+  現在的 `js/travel.js` 一般出門只抽 `tier <= 3`（第 132 行）、出國只抽 `abroad`（第 123 行），所以**接進來之後蛋蛋島地點不會被抽到**，要等 A 寫好下面第 1 點。
+- 船票 `TV_GOODS.boat`：用一次的道具（`once: 1`），圖示是票根 + 小帆船 + 海浪。**票價還沒決定**：`EGM_BOAT_PRICE = null` 時不放進 TV_GOODS（小店不會賣）。
+  測試時用 `window.EGM_BOAT_TEST_PRICE = 60` 才看得到（`nest_room_mix.cjs` 有設）。
+- 要 A 在旅行系統做的：
+  1. 出門時背包裡有 `boat`：從 `TV_PLACES` 裡 `egg` 的地點挑一個（跟機票 `ticket` 挑 `abroad` 的寫法一樣，第 123～134 行），路上時間用 `TV_HOURS[5]`；船票用掉。
+  2. 機票和船票同時在背包：建議一次只用一張（先用放進去的那張，或跳一句請玩家二選一），A 決定。
+  3. 紙條和通知：`tvDest()`（第 98 行）蛋蛋島的地點寫「蛋蛋島的月亮島」之類，`dir` 已經寫「坐船去蛋蛋島」。
+  4. 護照：`country` 是「蛋蛋島」、章在 `stamp`。建議同一本護照多一頁「蛋蛋島」，或旅行頁面（第 815 行出國那一區下面）加一區「蛋蛋島」。
+  5. 第一張船票怎麼拿：沿用機票的做法（薯餅的更新信附一張，`js/mail.js` 的 `air1`）或直接在小店賣，A 和使用者決定。
 - B 多寫、但目前沒有程式讀的兩份資料（放在 `window.TV_EGG[地點]`）：
   - `diary`：回家日記，每隻 2 句（`{p}` 換地名）。現在 `tvDiaryOf()` 遇到出國地點會用 `abroad` 那幾句，要讀這份需要改 `js/traveldata.js` 第 320 行。
   - `memo`：擺在房間的土產，娃娃偶爾說的回憶（LINK-04「娃娃偶爾對展示物發出回憶對話」），需要新的接口。
 
-## H-04　跨遊戲獎勵（P2-B，之後）
+## H-04　過關送家具（使用者 2026-11-28 決定「家具用過關送」）
 
-LINK-05 要「帳號映射、獎勵 ID、可信達成憑證、領取狀態」。小窩已經有 `S.earn.wu`（連的蛋蛋島帳號 id）和第二個 Firebase app。
-B 的建議（還沒做、等 P2-B）：獎勵紀錄放在蛋蛋島的 plush-crush 專案，例如 `grants/{uid}` = `{ 獎勵ID: {from, t, got: {nest: 時間}} }`，
-達成條件從伺服器上的蛋蛋島存檔（`saves/{uid}` 的星星）判斷，不信任客戶端傳的數字；小窩那邊領取時寫 `got.nest`，重試不會重複入帳。
-Firestore 規則要改（plush-crush 是蛋蛋島的專案，規則由 B 寫，使用者在主控台發布）；小窩端的領取程式在 A 的 `js/wallet.js` 附近，到時候再對接。
+| 獎勵 id | 蛋蛋島條件 | 小窩收到 |
+|---|---|---|
+| `egg-dino-175` | 第 35 章恐龍谷，第 175 關有星星 | `egm_dinoshelf` 恐龍谷展示架 |
+| `egg-moon-210` | 第 42 章月亮島，第 210 關有星星 | `egm_moonlamp` 月亮島夜燈 |
+
+- **不用改 Firestore 規則**：判斷用 plush-crush 的 `saves/{蛋蛋島 uid}.stars`，現有規則就允許本人讀；小窩連上蛋蛋島帳號後就是本人。
+- 領取狀態記在小窩存檔 `S.collabGot = {獎勵 id: 時間}`。家具只有「有／沒有」，重試、兩台裝置同時領都不會多一件，不用在錢包記。
+- B 寫好的：`collab/nest/collab-grant.js`（ES module：`NEST_GIFTS`、`pendingGifts()`、`grantGifts()`、`giftText()`），
+  單元測試 `node collab/tests/grant_logic.test.mjs`（11 項通過，含「發兩次結果一樣」「兩邊的表一樣」）。
+- 要 A 做的：
+  1. `js/wallet.js` 的 `createWallet` 回傳物件加 `eggStars()`（程式碼在 collab-grant.js 最下面的註解）。
+  2. `js/account.js` 錢包對帳成功、`eggLinked()` 為真之後呼叫一次：`grantGifts(pendingGifts(await wallet.eggStars(), S.collabGot, id => !!FURN[id]))`，每件跳 `toast(giftText(x))`。
+     讀不到（離線、被擋）就跳過，下次再試，不要讓錢包對帳失敗。
+  3. `mergeBack`（兩台裝置的存檔合併）請把 `S.collabGot` 當成跟 `furnOwn` 一樣取聯集。
+  4. 這件事要等 H-01 把聯名家具接進 FURN 才有意義（`furnKnown` 會擋掉還沒接的家具）。
+- 蛋蛋島那邊（B 已做，`BONK520/shubing` 分支 `claude/collab-b-nest-1128`）：第 175、210 關開始卡寫「過關送薯餅小窩「…」」，
+  第一次過關跳提示。兩邊接好之前只在 `?collab=1` 顯示；上線時 B 把旗標拿掉。
 
 ## H-05　小窩家具數量（A 做 CL-01 時順便核對）
 
@@ -68,6 +86,7 @@ B 只讀程式（main `1c5ad5b`，不含 `js/season.js`）數到：FURN 裡非�
   第二批加 `EGM_DC`、`EGM_DINO_SV`、`egmFernF`、`egmFernP`、`egmFoot`、`egmDinoEggP`、`egmRainCloud`、`egmRock`
 - FURN id：`egm_moonlamp`、`tvs_moonmodel`、`tvs_moonbadge`；第二批 `egm_dinoshelf`、`tvs_dinoeggmodel`、`tvs_footfossil`
 - 土產 id：`moonmodel`、`moonbadge`、`dinoeggmodel`、`footfossil`；旅行地點 id：`moonisle`、`dinovalley`
+- 第三次加：`EGM_BOAT_PRICE`（collab-hook-trip.js）、`TV_GOODS.boat`、`TV_HOURS[5]`、`TV_TIER_NAME[5]`、存檔欄位 `S.collabGot`、`window.EGM_BOAT_TEST_PRICE`（只給測試）
 - 之後聯名的 id 一律用 `egm_` / `EGM` 開頭。
 
 ---

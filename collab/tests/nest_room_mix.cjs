@@ -16,6 +16,7 @@ const PUT = [['bed', 'egm_moonlamp', 70, 70], ['bed', 'tvs_moonmodel', 52, 66], 
 const errors = [];
 async function page(b, q){
   const ctx = await b.newContext({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(() => { window.EGM_BOAT_TEST_PRICE = 60; });   // 船票價錢還沒決定，測試時暫用 60 才看得到船票
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(q + ' pageerror: ' + e.message));
   // 外部網路是故意擋掉的（net::ERR_FAILED），不算錯
@@ -54,6 +55,11 @@ async function goRoomShot(p, room, file){
       trays: Object.keys(EGM_FURN).map(id => ROOM_FURN[FURN[id].room].includes(id)),
       clawPool: Object.keys(FURN).filter(id => !FURN[id].season && !FURN[id].gift && FURN[id].collab),
       places: Object.keys(EGM_TRIP).map(p => TV_PLACES[p] && TV_PLACES[p].name),
+      // 船票：蛋蛋島的地點是 tier 5、不是出國；一般出門（tier <= 3）和出國（abroad）都不會抽到
+      eggTier: Object.keys(EGM_TRIP).map(p => TV_PLACES[p].tier + (TV_PLACES[p].abroad ? 'abroad' : '') + (TV_PLACES[p].egg ? 'egg' : '')),
+      inNear: Object.keys(TV_PLACES).filter(x => !tvAb(x) && TV_PLACES[x].tier <= 3).filter(x => EGM_TRIP[x]),
+      inAbroad: Object.keys(TV_PLACES).filter(tvAb).filter(x => EGM_TRIP[x]),
+      boat: TV_GOODS.boat ? TV_GOODS.boat.name + ' ' + TV_GOODS.boat.price : null, hours5: TV_HOURS[5], tierName5: TV_TIER_NAME[5],
     }));
     console.log(tag, JSON.stringify(info));
     for (const sel of ['#cover button', '.cv-start', '#start']) { const e = await p.$(sel); if (e && await e.isVisible()) { await e.click().catch(() => {}); await p.waitForTimeout(800); } }
@@ -69,6 +75,7 @@ async function goRoomShot(p, room, file){
           box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fbf6ea;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px';
           box.innerHTML = [0, 1, 2].map(i => `<div style="width:396px">${tvCardHTML(pl, i, [['sloth'], ['dino', 'sloth'], ['dino']][i])}</div>`).join('')
             + `<div style="display:flex;gap:12px;align-items:flex-end;color:#3f6f93"><svg viewBox="0 0 24 24" width="52" height="52">${TV_PLACES[pl].stamp}</svg>`
+            + `<span style="width:52px;display:inline-block">${TV_GOODS.boat ? TV_GOODS.boat.ic : ''}</span>`
             + extra.map(id => `<div style="width:${FURN[id].w * 4.2}px">${furnSVG(id)}</div>`).join('') + '</div>';
           document.body.appendChild(box);
         }, [pl, extra]);
@@ -82,6 +89,9 @@ async function goRoomShot(p, room, file){
         Object.keys(EGM_TRIP).forEach(pl => { const t = TV_PLACES[pl], e = window.TV_EGG[pl];
           all.push(t.name, t.country, t.dir, ...t.sv.map(k => TV_SOUV[k].name), ...TV_CARDS[pl].map(c => c.name), ...Object.values(TV_LINES[pl]).flat(),
             ...TV_DUO[pl].flatMap(d => d.slice(2)), ...Object.values(e.diary).flat(), ...Object.values(e.memo).flat()); });
+        // 船票、蛋蛋島分類、過關送家具的通知（collab-grant.js 的 giftText）
+        if (TV_GOODS.boat) all.push(TV_GOODS.boat.name, TV_GOODS.boat.tip);
+        all.push(TV_TIER_NAME[5], '蛋蛋島的恐龍谷過關了，寄來「恐龍谷展示架」！在家具收納架裡。', '蛋蛋島的月亮島過關了，寄來「月亮島夜燈」！在家具收納架裡。');
         const bad = new Set(); all.forEach(s => [...s].forEach(ch => { if (!huninnHas(ch)) bad.add(ch); }));
         return { strings: all.length, missing: [...bad].join('') };
       });

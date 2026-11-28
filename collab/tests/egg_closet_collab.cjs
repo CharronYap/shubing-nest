@@ -21,12 +21,12 @@ async function open(b, q){
   const b = await chromium.launch();
   // 1) 一般網址
   let p = await open(b, '');
-  const plain = await p.evaluate(async () => { const m = await import('./js/cosmetics.js?v=20261128b'); return { n: m.ITEMS.length, nest: m.ITEMS.filter(i => /\.nest$/.test(i.id)).length }; });
+  const plain = await p.evaluate(async () => { const m = await import('./js/cosmetics.js' + ((document.querySelector('script[src*="main.js"]') || {}).src || '').replace(/^[^?]*/, '')); return { n: m.ITEMS.length, nest: m.ITEMS.filter(i => /\.nest$/.test(i.id)).length }; });
   console.log('plain', JSON.stringify(plain));
   await p.context().close();
   // 2) ?collab=1
   p = await open(b, '?collab=1');
-  const col = await p.evaluate(async () => { const m = await import('./js/cosmetics.js?v=20261128b'); return { n: m.ITEMS.length, nest: m.ITEMS.filter(i => /\.nest$/.test(i.id)).map(i => i.id) }; });
+  const col = await p.evaluate(async () => { const m = await import('./js/cosmetics.js' + ((document.querySelector('script[src*="main.js"]') || {}).src || '').replace(/^[^?]*/, '')); return { n: m.ITEMS.length, nest: m.ITEMS.filter(i => /\.nest$/.test(i.id)).map(i => i.id) }; });
   console.log('collab', JSON.stringify(col));
   await p.evaluate(() => document.getElementById('btn-closet').click());
   await p.waitForTimeout(1500);

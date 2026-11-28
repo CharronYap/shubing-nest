@@ -9,10 +9,13 @@
 | `HANDOFF_B_TO_A.md` | 需要 Claude A 配合的事（請使用者轉交） |
 | `nest/collab-moon.js` | 第一批月亮島四件樣品：夜燈（家具）、小模型、徽章（土產）、旅行地點（三張明信片和所有台詞） |
 | `nest/collab-dino.js` | 第二批恐龍谷四件樣品：展示架（家具）、龍龍蛋模型、腳印化石（土產）、旅行地點（三張明信片和所有台詞） |
-| `nest/collab-hook-furn.js`、`nest/collab-hook-trip.js` | 接進小窩的寫法（草稿，A 核准後接） |
-| `egg-island/*.patch`、`*.bundle` | 蛋蛋島修改的備份（2026-11-28 已推到 BONK520/shubing 的 `claude/collab-b-nest-1128`，這裡留著當備份） |
+| `nest/collab-hook-furn.js`、`nest/collab-hook-trip.js` | 接進小窩的寫法（草稿，A 接）；trip 裡有蛋蛋島分類（tier 5）和船票 |
+| `nest/collab-grant.js` | 過關送家具：小窩讀蛋蛋島存檔的星星、發家具（ES module 草稿，A 接） |
+| `egg-island/collab-b-nest.bundle` | 蛋蛋島聯名分支的備份（已推到 BONK520/shubing 的 `claude/collab-b-nest-1128`；月亮修正已另外上線） |
 | `tests/nest_room_mix.cjs` | 小窩真實房間混搭測試（不改小窩檔案，用攔截插入） |
 | `tests/egg_closet_collab.cjs` | 蛋蛋島衣櫃聯名預覽測試 |
+| `tests/egg_nest_gift.cjs` | 蛋蛋島開始卡「過關送薯餅小窩」那一行（只有 ?collab=1 的 175、210 關有） |
+| `tests/grant_logic.test.mjs` | 過關送家具的單元測試（node 直接跑） |
 | `shots/` | 測試截圖 |
 
 ## 跑測試
@@ -33,10 +36,10 @@ node collab/tests/egg_closet_collab.cjs collab/shots
 
 ## 蛋蛋島的修改
 
-已推到 `BONK520/shubing` 的 `claude/collab-b-nest-1128`（沒有合併、沒有部署）。備份套用方式，在蛋蛋島 repo 裡：
+已推到 `BONK520/shubing` 的 `claude/collab-b-nest-1128`（沒有合併、沒有部署）。其中地圖月亮修正（`9119dd4`）使用者同意上線，
+2026-11-28 已單獨快轉到預設分支 `claude/sharp-ritchie-ch543o`（`3c9417d`，v=20261128b），GitHub Pages 部署 run #122 成功。
+備份套用方式，在蛋蛋島 repo 裡：
 
 ```bash
-git fetch /path/to/shubing-nest/collab/egg-island/collab-b-nest-1128.bundle claude/collab-b-nest-1128:claude/collab-b-nest-1128
+git fetch /path/to/shubing-nest/collab/egg-island/collab-b-nest.bundle claude/collab-b-nest-1128:claude/collab-b-nest-1128
 ```
-
-或用 patch：`git am collab/egg-island/0001-map-moon-fix.patch collab/egg-island/0002-collab-nest-cosmetics.patch`（基準 `b692938`）。

@@ -3,6 +3,7 @@
 讀取來源：`BONK520/shubing` 預設分支 `claude/sharp-ritchie-ch543o`，commit `b692938`（2026-11-28 15:44 +08:00）。
 只讀程式碼與素材，沒有登入或改動線上遊戲。這台機器連不到 `*.github.io`（代理擋掉），**線上版實際是哪個版本沒有核對到**；
 近幾個 commit 訊息自己寫「v=20261128a，尚未上線」。
+（2026-11-28 補：查 GitHub Actions 的「pages build and deployment」紀錄，Pages 是從預設分支自動部署，`b692938` 當時已經在線上，那些「尚未上線」是 push 之前寫的。）
 
 ## 1. 規模
 
@@ -95,4 +96,4 @@ Claude B 的修改在 `claude/collab-b-nest-1128`（2026-11-28 已推到 BONK520
 
 ## 7. 這次盤點順便發現的問題
 
-- **B-FIX-01 地圖月亮看不到**：`js/mapart.js` 的 `moon` 物件兩段弧都是半圓、走同一邊，畫出來面積是 0（宇宙站、月亮島站都有放）。已修正並推到 `claude/collab-b-nest-1128`（`collab/shots/egg-map-moon-fix.png`），未上線。
+- **B-FIX-01 地圖月亮看不到**：`js/mapart.js` 的 `moon` 物件兩段弧都是半圓、走同一邊，畫出來面積是 0（宇宙站、月亮島站都有放）。已修正（`collab/shots/egg-map-moon-fix.png`），使用者同意後 2026-11-28 上線（預設分支 `3c9417d`，v=20261128b，Pages run #122 成功）。
