@@ -343,7 +343,7 @@ function roamBack(r){
 let roamGrab = null;
 const roamDropped = [];   // 玩家把娃娃放到新的地方之後要做的事（js/duo.js：放到龍龍旁邊，蛋黃哥就去塞）。每個收到放下的那一隻
 room.addEventListener('pointerdown', e => {
-  const el = (typeof dollUnder === 'function' && dollUnder(e)) || (e.target.closest && e.target.closest('.it')); if (!el) return;   // 被家具、背包蓋住的娃娃也算（room.js 的 dollUnder）
+  const el = (typeof itemUnder === 'function' && itemUnder(e)) || (e.target.closest && e.target.closest('.it')); if (!el) return;   // 被家具、背包蓋住的娃娃也算；點在娃娃透明的地方算下面那一個（room.js 的 itemUnder，FIX-08）
   const it = items.find(i => String(i.uid) === el.dataset.u); if (!it) return;
   if (it.kind !== 'doll'){ roamHold = Date.now() + 5000; return; }
   if (VISIT) return;
@@ -357,7 +357,8 @@ room.addEventListener('pointerdown', e => {
     st.x = null; st.y = null; st.sit = null;
   }
 }, true);
-addEventListener('pointerup', () => {
+// 放開：手指離開，或觸控被系統取消（pointercancel：來電、手勢被系統拿走）都要放開，不然抓著的狀態一直留著（FIX-08）
+const roamRelease = () => {
   const g = roamGrab; if (!g) return; roamGrab = null;
   const it = g.it, st = roamSt(it);
   const ref = g.away ? g.vis : g.home;
@@ -373,7 +374,9 @@ addEventListener('pointerup', () => {
   roamDolls().forEach(o => { const s = RS[o.uid]; if (s && s.sit !== null && items.some(q => q !== o && q.kind === 'doll' && q.sit === s.sit && q.seat === s.seat)) roamHome(o); });
 
   if (moved) roamDropped.forEach(f => { try { f(it); } catch (e) { console.info('[roam]', e); } });
-});
+};
+addEventListener('pointerup', roamRelease);
+addEventListener('pointercancel', roamRelease);
 // 動收納架（放東西、換分頁）時先停一下
 ['#items', '.tabs'].forEach(sel => { const e = document.querySelector(sel); if (e) e.addEventListener('pointerdown', () => { roamHold = Date.now() + 5000; }); });
 

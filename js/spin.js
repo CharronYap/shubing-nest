@@ -249,7 +249,9 @@ if (typeof rvEl === 'function'){ const prev = rvEl; rvEl = function(uid, v){
   }; }
 // 點牠、抓起牠：轉回正面看你（在自己家、在朋友家都一樣）
 room.addEventListener('pointerdown', e => {
-  const el = (typeof dollUnder === 'function' && dollUnder(e)) || (e.target.closest && e.target.closest('.doll')); if (!el) return;
+  // room.js 的 itemUnder（FIX-08）：點在娃娃透明的地方、下面是家具，就不是點這隻娃娃
+  const u = typeof itemUnder === 'function' ? itemUnder(e) : null; if (u && !u.classList.contains('doll')) return;
+  const el = u || (e.target.closest && e.target.closest('.doll')); if (!el) return;
   spinTouch = Date.now();
   el.classList.remove('flipx');
   if (SPS.get(el)) spinTo(el, 0, {rest: false});

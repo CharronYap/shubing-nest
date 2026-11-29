@@ -141,23 +141,70 @@ function startDrag(e,u){
 /* 娃娃被東西蓋住也拿得起來（2026-11-27）：手指按在某隻娃娃的框裡，最上面卻是家具（前面擺了高家具）、
    門邊的背包、過夜或旅行的紙條，就先拿娃娃。最上面本來就是娃娃（自己的、來過夜的客人）照舊；
    房間裡的按鈕（撿東西、信箱、相機、小店）照舊；去朋友家、選躲藏的家具時不搶。
-   roam.js、spin.js 按下去時也用 dollUnder 找娃娃（away.js 已經有一個 dollAt，不能同名），所以這一道要等它們都掛好之後才掛（DOMContentLoaded） */
-function dollUnder(e){
-  if('__doll' in e)return e.__doll;
-  let pick=null;const t=e.target;
-  if(!VISIT&&!(typeof hidePicking!=='undefined'&&hidePicking)&&t&&t.closest&&room.contains(t)&&!t.closest('.doll')&&t.closest('.it,.fx,.st-note')){
-    let bz=-1;
-    room.querySelectorAll('.it.doll').forEach(el=>{
-      const img=el.querySelector('.body img');if(!img)return;
-      const r=img.getBoundingClientRect();
-      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
-      const z=+getComputedStyle(el).zIndex||0;if(z>bz){bz=z;pick=el;}
-    });
-  }
-  e.__doll=pick;return pick;
+   FIX-08（2026-11-29）點擊範圍照圖的形狀：娃娃的圖（和衣服、帽子）四周是透明的，以前整個長方形都算點到這隻。
+   現在看手指下面（和旁邊 7px 內）有沒有不透明的顏色：
+   - 點在娃娃透明的地方：往下找真的點到的那一隻娃娃或家具，交給它；下面什麼都沒有才照舊拿這一隻。
+   - 點在家具、紙條上、下面有娃娃：要點到娃娃不透明的地方才拿娃娃（以前框到就算）。
+   roam.js、spin.js 按下去時也用 dollUnder／furnUnder 找東西（away.js 已經有一個 dollAt，不能同名），所以這一道要等它們都掛好之後才掛（DOMContentLoaded） */
+const HIT_A={};   // 圖的網址 → 縮小的不透明表 {w,h,a}；讀不到（還沒載好、跨網域）是 0，當作整張都點得到
+function hitMap(img){
+  const src=img.currentSrc||img.src;if(!src)return 0;
+  if(src in HIT_A)return HIT_A[src];
+  if(!img.complete||!img.naturalWidth)return 0;   // 還沒載好：這次照舊整張算，下次再讀
+  try{
+    const k=Math.min(1,160/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];
+    return HIT_A[src]={w,h,a};
+  }catch(e){return HIT_A[src]=0;}
 }
+// 這張圖在螢幕上 (cx, cy) 附近有沒有顏色。flip：左右翻面的娃娃。讀不到透明度回 null
+function imgHit(img,cx,cy,flip){
+  const r=img.getBoundingClientRect();if(!r.width||!r.height)return false;
+  const R=7;if(cx<r.left-R||cx>r.right+R||cy<r.top-R||cy>r.bottom+R)return false;
+  const m=hitMap(img);if(!m)return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom?null:false;
+  for(const [ox,oy] of [[0,0],[R,0],[-R,0],[0,R],[0,-R],[5,5],[-5,5],[5,-5],[-5,-5]]){
+    let u=(cx+ox-r.left)/r.width,v=(cy+oy-r.top)/r.height;if(u<0||u>=1||v<0||v>=1)continue;
+    if(flip)u=1-u;
+    if(m.a[Math.floor(v*m.h)*m.w+Math.floor(u*m.w)]>40)return true;
+  }
+  return false;
+}
+// 手指有沒有點在這隻娃娃身上（任何一張圖有顏色就算；有一張讀不到透明度、又在框裡，也算）
+function dollHit(el,cx,cy){
+  const flip=el.classList.contains('flipx');let unk=false;
+  for(const img of el.querySelectorAll('.body img')){const h=imgHit(img,cx,cy,flip);if(h)return true;if(h===null)unk=true;}
+  return unk;
+}
+function itemUnder(e){
+  if('__it' in e)return e.__it;
+  let pick=null;const t=e.target;
+  if(!VISIT&&!(typeof hidePicking!=='undefined'&&hidePicking)&&t&&t.closest&&room.contains(t)){
+    const own=t.closest('.it.doll');
+    if(own&&room.contains(own)){
+      if(!dollHit(own,e.clientX,e.clientY)){
+        // 點在這隻透明的地方：下面第一個真的點到的娃娃或家具
+        for(const x of document.elementsFromPoint(e.clientX,e.clientY)){
+          if(x===own||!x.classList||!x.classList.contains('it')||!room.contains(x))continue;
+          if(x.classList.contains('doll')?dollHit(x,e.clientX,e.clientY):true){pick=x;break;}
+        }
+      }
+    }else if(!t.closest('.doll')&&t.closest('.it,.fx,.st-note')){
+      let bz=-1;
+      room.querySelectorAll('.it.doll').forEach(el=>{
+        if(!dollHit(el,e.clientX,e.clientY))return;
+        const z=+getComputedStyle(el).zIndex||0;if(z>bz){bz=z;pick=el;}
+      });
+    }
+  }
+  e.__it=pick;return pick;
+}
+// 要改拿的娃娃（不是手指正上方那一個）；沒有回 null
+function dollUnder(e){const x=itemUnder(e);return x&&x.classList.contains('doll')?x:null;}
+// 點在娃娃透明的地方、下面是家具：改拿那件家具
+function furnUnder(e){const x=itemUnder(e);return x&&!x.classList.contains('doll')?x:null;}
 addEventListener('DOMContentLoaded',()=>room.addEventListener('pointerdown',e=>{
-  const el=dollUnder(e);if(!el)return;
+  const el=itemUnder(e);if(!el)return;
   const it=items.find(i=>String(i.uid)===el.dataset.u);if(!it)return;
   e.stopPropagation();startDrag(e,it.uid);
 },true));
