@@ -26,17 +26,18 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 | `collab-dino.js` | 第二批恐龍谷四件（2026-11-28 加）：只往 `EGM_FURN`、`EGM_TRIP` 裡加，不碰小窩的表 | 緊接 `'collab-moon'` | 用到 collab-moon 的 `egmEgg`、`EGM_FURN`、`EGM_TRIP` |
 | `collab-honey.js` | 第三批蜂蜜森林四件（2026-11-29 加）：一樣只往 `EGM_FURN`、`EGM_TRIP` 裡加 | 緊接 `'collab-dino'` | 用到 collab-moon 的 `egmEgg`、`egmStarD` |
 | `collab-bread.js` | 第四批麵包店四件（2026-11-29 加）：一樣只往 `EGM_FURN`、`EGM_TRIP` 裡加；麵包窯是廚房家具（`room: 'kitchen'`），只是擺設、不會煮東西 | 緊接 `'collab-honey'` | 用到 collab-moon 的 `egmEgg`、`egmStarD` |
-| `collab-hook-furn.js` | 把 `EGM_FURN` 放進 `FURN` 和 `ROOM_FURN` | 緊接 `'collab-bread'` | 同上 |
+| `collab-library.js` | 第五批圖書館四件（2026-11-29 加）：一樣只往 `EGM_FURN`、`EGM_TRIP` 裡加；閱讀椅可以坐一隻（`seats`） | 緊接 `'collab-bread'` | 用到 collab-moon 的 `egmEgg`；明信片會用 collab-dino 的 `egmRainCloud`、collab-bread 的 `egmWheat`（沒有就退回一般的雲、不畫麥田） |
+| `collab-hook-furn.js` | 把 `EGM_FURN` 放進 `FURN` 和 `ROOM_FURN` | 緊接 `'collab-library'` | 同上 |
 | `collab-hook-trip.js` | 照 `js/abroad.js` 最後那段，把地點、明信片、每隻的話、兩隻對話、土產放進 `TV_*` 和 `FURN` | `'abroad'` 後面、`'claw'` 前面 | `main` 一載入就畫房間，土產要先在 FURN 裡 |
 
 要複製到 `js/` 還是直接從 `collab/nest/` 載入，由 A 決定（NEST_JS 目前只會載 `js/<名字>.js`）。
 測試方法（不用改任何檔）：`node collab/tests/nest_room_mix.cjs`，它用 Playwright 攔截 index.html 插進上面三個檔，
-把月亮島的擺進臥室、恐龍谷的擺進客廳，舊風格和新風格各截一張，並檢查粉圓字型有沒有缺字（四批加船票、過關通知共 235 段全部有字）。
+把月亮島的擺進臥室、恐龍谷的擺進客廳，舊風格和新風格各截一張，並檢查粉圓字型有沒有缺字（五批加船票、過關通知共 293 段全部有字）。
 
 ## H-02　娃娃機獎品池的保護（請 A 現在就知道）
 
 - `js/claw.js` 第 445 行和 `js/shop.js` 第 28 行：**FURN 裡沒有 `season`、沒有 `gift` 的家具都會進娃娃機和小店**。
-- B 的聯名家具 `egm_moonlamp`、`egm_dinoshelf`、`egm_hivelamp`、`egm_breadoven` 都已經加 `gift: 1`，土產本來就有 `gift: 1`，所以就算接進來也不會被夾到或買到（測試裡 clawPool = []）。
+- B 的聯名家具 `egm_moonlamp`、`egm_dinoshelf`、`egm_hivelamp`、`egm_breadoven`、`egm_readchair` 都已經加 `gift: 1`，土產本來就有 `gift: 1`，所以就算接進來也不會被夾到或買到（測試裡 clawPool = []）。
 - 請 A 在做 CL-03 分級（普通／特別／稀有）時：照 PDF 第 5 頁「專屬、集齊獎勵、節日、旅行、**聯名**應另記來源，不要硬塞入三等級抽取池」，
   建議抽取池再多擋一個條件 `!FURN[id].collab`（B 的家具都有 `collab: 'egg'` 欄位），雙重保險。
 - 反過來：如果 A 的分級需要每件家具都有 `tier` 之類的欄位，請告訴 B，B 會把聯名家具補上「來源 = 聯名」而不是等級。
@@ -65,6 +66,7 @@ Claude B 負責蛋蛋島和雙遊戲聯名；Claude A 負責小窩的娃娃機�
 | `egg-moon-210` | 第 42 章月亮島，第 210 關有星星 | `egm_moonlamp` 月亮島夜燈 |
 | `egg-honey-145` | 第 29 章蜂蜜森林，第 145 關有星星（第三批，2026-11-29） | `egm_hivelamp` 蜂巢燈 |
 | `egg-bread-190` | 第 38 章麵包店，第 190 關有星星（第四批，2026-11-29） | `egm_breadoven` 麵包窯 |
+| `egg-library-185` | 第 37 章圖書館，第 185 關有星星（第五批，2026-11-29） | `egm_readchair` 閱讀椅 |
 
 - **不用改 Firestore 規則**：判斷用 plush-crush 的 `saves/{蛋蛋島 uid}.stars`，現有規則就允許本人讀；小窩連上蛋蛋島帳號後就是本人。
 - 領取狀態記在小窩存檔 `S.collabGot = {獎勵 id: 時間}`。家具只有「有／沒有」，重試、兩台裝置同時領都不會多一件，不用在錢包記。
@@ -92,6 +94,7 @@ B 只讀程式（main `1c5ad5b`，不含 `js/season.js`）數到：FURN 裡非�
 - 土產 id：`moonmodel`、`moonbadge`、`dinoeggmodel`、`footfossil`；旅行地點 id：`moonisle`、`dinovalley`
 - 第三批（蜂蜜森林）加：`EGM_HC`、`EGM_HONEY_SV`、`egmBee`、`egmHiveP`、`egmHoneyPotP`、`egmFlowerP`、`egmHex`；FURN id `egm_hivelamp`、`tvs_honeyjar`、`tvs_honeybox`；土產 id `honeyjar`、`honeybox`；旅行地點 id `honeywood`
 - 第四批（麵包店）加：`EGM_BC`、`EGM_BREAD_SV`、`egmBreadP`、`egmOvenP`、`egmFlourP`、`egmWheat`；FURN id `egm_breadoven`、`tvs_breadmagnet`、`tvs_recipecard`；土產 id `breadmagnet`、`recipecard`；旅行地點 id `bakery`
+- 第五批（圖書館）加：`EGM_LC`、`EGM_LIB_SV`、`egmShelfP`、`egmBookStackP`、`egmDeskLampP`；FURN id `egm_readchair`、`tvs_bookend`、`tvs_libcard`；土產 id `bookend`、`libcard`；旅行地點 id `library`
 - 第三次加：`EGM_BOAT_PRICE`（collab-hook-trip.js）、`TV_GOODS.boat`、`TV_HOURS[5]`、`TV_TIER_NAME[5]`、存檔欄位 `S.collabGot`
 - 之後聯名的 id 一律用 `egm_` / `EGM` 開頭。
 
