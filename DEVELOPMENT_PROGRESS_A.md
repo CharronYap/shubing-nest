@@ -277,6 +277,7 @@
 - 2026-11-29 14:12（UTC+8）朋友說「照這個順序開始，1129-2 一起上線」。CL-06 比較表和兩件決定的模擬做完（`tools/claw_sim.cjs`），等朋友選；CL-08 實作、測試完成，NEST_V 1129-2（同時把 PR #19～#22 的 js 推給有快取的瀏覽器）。
 - 2026-11-29 14:16（UTC+8）merge main（PR #22 衣服第三版，只改 js/looks.js 和 README）後重測全部通過、字型不用重切，推上 main：`cb1d58d` → `a5e1dab`（fast-forward，沒有 force）。GitHub Pages run #169（https://github.com/CharronYap/shubing-nest/actions/runs/46232729445）。雲端容器連不到 github.io，線上頁面沒辦法從這裡打開確認，請朋友打開看小窩指南最下面的版本是不是 1129-2。
 - 2026-11-29 20:10（UTC+8）朋友：「全部你決定先」。Claude 決定 D（特別 1、稀有 2）＋舊存檔碎片直接拼好、小店照原價並寫清楚稀有怎麼拿、CL-07 保留現狀；實作、重跑模擬、測試，NEST_V 1129-3。
+- 2026-11-29 20:15（UTC+8）merge main（PR #23 帽子，只改 js/looks.js）後重測全部通過、字型不用重切，推上 main：`8b0fc32` → `6ebeef1`（fast-forward，沒有 force）。GitHub Pages run #171（https://github.com/CharronYap/shubing-nest/actions/runs/46261272266）。
 
 ## 附錄：104 件物品 ID 分級對照（2026-11-28 使用者確認）
 
