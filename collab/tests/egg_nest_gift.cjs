@@ -11,7 +11,7 @@ const errors = [];
   for (const q of ['', '?collab=1']){
     const ctx = await b.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => {
-      const stars = {}, best = {}; for (let i = 1; i <= 210; i++) if (i !== 145 && i !== 175 && i !== 210) { stars[i] = 3; best[i] = 50000; }
+      const stars = {}, best = {}; for (let i = 1; i <= 210; i++) if (i !== 145 && i !== 175 && i !== 190 && i !== 210) { stars[i] = 3; best[i] = 50000; }
       const seen = []; for (const f of [1, 16, 21, 26, 31, 36, 41, 46, 51, 56, 61, 66, 71, 76, 81, 86, 91, 96, 101, 106, 111, 116, 121, 126, 131, 136, 141, 146, 151, 156, 161, 166, 171, 176, 181, 186, 191, 196, 201, 206]) seen.push('story:' + f);
       try { if (!localStorage.getItem('plushcrush.v1')) localStorage.setItem('plushcrush.v1', JSON.stringify({ v: 1, unlocked: 211, stars, best, boosters: {}, seen, t: Date.now() })); } catch (e) {}
     });
@@ -28,7 +28,7 @@ const errors = [];
     }
     await p.waitForTimeout(1500);
 
-    for (const n of [145, 175, 210, 174]){
+    for (const n of [145, 175, 190, 210, 174]){
       const node = p.locator(`button.node[aria-label^="第 ${n} 關"]`).first();
       if (!await node.count()) { out[q + n] = 'no node'; continue; }
       await node.evaluate(e => e.click());
