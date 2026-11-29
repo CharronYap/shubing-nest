@@ -40,6 +40,8 @@ function tvData(){
   if (!Array.isArray(t.pics)) t.pics = [];
   if (!t.pf) tvPicsFromMail(t);
   t.out = t.out.filter(o => o && Array.isArray(o.ds) && TV_PLACES[o.p] && Array.isArray(o.pcs));
+  // 補寄的旅程（FIX-02，見 tvMerge）：只有寄明信片、回家結算會看，不算在外面
+  if ('late' in t){ t.late = Array.isArray(t.late) ? t.late.filter(o => o && Array.isArray(o.ds) && TV_PLACES[o.p] && Array.isArray(o.pcs)) : []; if (!t.late.length) delete t.late; }
   // 想去的地方（04b）：不認得的地方（對方版本比較新）濾掉，最多 TV_WANT_MAX 個
   if ('want' in t){
     const w = Array.isArray(t.want) ? t.want.filter((x, i, a) => typeof x === 'string' && TV_PLACES[x] && a.indexOf(x) === i).slice(0, TV_WANT_MAX) : [];
@@ -238,14 +240,15 @@ function tvBagLine(b, p, n){
   return `這趟帶了${andJoin(nm)}，寄了${cards}張明信片。`;
 }
 function tvSouvLine(k){ const s = TV_SOUV[k]; return s ? `帶回來${s.unit || '一個'}${s.name}。` : '這趟沒有帶東西回來。'; }
-function tvReturn(o){
-  const t = tvData(), day = tvDate(o.t1);
-  t.out.splice(t.out.indexOf(o), 1);
+// late：補寄的那一趟（FIX-02）。娃娃人在別的旅程或家裡，不搬動牠、不改回家時間，其他（明信片、土產、日記、合照）照常
+function tvReturn(o, late){
+  const t = tvData(), day = tvDate(o.t1), L = late ? (t.late || []) : t.out;
+  if (L.includes(o)) L.splice(L.indexOf(o), 1);
+  if (late && t.late && !t.late.length) delete t.late;
   if (tvAb(o.p) && !t.pp[o.p]) t.pp[o.p] = day;   // 護照：第一次去的那一天蓋一個章
   o.ds.forEach(d => {
     const other = o.fam ? 'fam' : o.ds.find(x => x !== d) || '';
-    tvPutBack(d, o.hm[d]);
-    t.back[d] = o.t1;
+    if (!late){ tvPutBack(d, o.hm[d]); t.back[d] = o.t1; }
     const c = t.cnt[d] = t.cnt[d] || {}; c[o.p] = (c[o.p] || 0) + 1;
     const k = TV_SOUV[o.sv[d]] ? o.sv[d] : '', bg = tvBagOf(o), n = o.pcs.length;
     // 後面三格（1127-25 加的）：這趟的行李、寄了幾張明信片、帶回來的土產。以前的紀錄只有前四格，看的時候就不寫這一行
@@ -286,6 +289,10 @@ function tvSettle(now){
     while (o.sent < o.pcs.length && o.pcs[o.sent].at <= now){ tvDeliver(o, o.pcs[o.sent]); o.sent++; res.pc++; res.from.push(o); }
     if (o.t1 <= now){ res.back.push(...o.ds); tvReturn(o); }
   });
+  (t.late || []).slice().forEach(o => {
+    while (o.sent < o.pcs.length && o.pcs[o.sent].at <= now){ tvDeliver(o, o.pcs[o.sent]); o.sent++; res.pc++; res.from.push(o); }
+    if (o.t1 <= now){ res.back.push(...o.ds); tvReturn(o, true); }
+  });
   return res;
 }
 // 畫面跟著換：房間、收納架、信箱的數字
@@ -304,6 +311,7 @@ function tvCheck(){
 
   if (!tvOpened){
     tvOpened = true;
+    if (tvRepair(t, S.mail && S.mail.l, FURN_OWN)) changed = true;   // FIX-02：從旅行紀錄、信箱補回少算的土產和明信片
     const last = LAST_T || now;
     if (now - last >= 3 * 36e5){
       let vt = last + (tvPacked() ? 20 + Math.random() * 70 : 120 + Math.random() * 180) * 60000;
@@ -347,7 +355,9 @@ function tvLive(why){
    取法：
    - 行李用品的數量取多的、道具兩邊有的都算；收到的明信片、土產、去過幾次、日記、回來的時間：兩邊合起來，數字取大的。
    - 在外面的旅程：兩邊的都拿來，同一趟（id 一樣）只留一份、寄到第幾張取多的；
-     同一隻娃娃在兩台各出門一趟的，留出門時間比較早的那一趟，另一趟當作沒發生（行李不補）。
+     同一隻娃娃在兩台各出門一趟的（FIX-02 改，2026-11-29）：已經寄出明信片（玩家看過）的那一趟優先，一樣就留出門比較早的。
+     另一趟沒寄過明信片，當作沒發生（行李不補）；也寄過了，放進補寄清單 t.late：時間到照樣寄完剩下的明信片、帶回土產，但不搬動娃娃。
+     以前一律留比較早的那趟，被丟掉的那趟如果已經寄了第一張，第二、三張和土產就不見了。
    - 已經在另一台回過家的那一趟（回來的時間記過了）不再算在外面，不然會回家兩次、土產拿兩份。
    - 最後把房間對齊：留下來的旅程，娃娃不能還擺在房間裡；被拿掉的旅程，娃娃要回到原本的位置。 */
 function tvMerge(m, g){
@@ -381,12 +391,20 @@ function tvMerge(m, g){
   // 旅程
   const all = {};
   [...arr(t.out), ...arr(gt.out)].filter(okTrip).forEach(o => { const e = all[o.id]; if (!e) all[o.id] = JSON.parse(JSON.stringify(o)); else e.sent = Math.max(e.sent | 0, o.sent | 0); });
-  const keep = [], drop = [], busy = new Set();
-  Object.values(all).sort((a, b) => a.t0 - b.t0).forEach(o => {
+  const keep = [], drop = [], late = [], busy = new Set(), seen = o => ((o.sent | 0) > 0 ? 1 : 0);
+  Object.values(all).sort((a, b) => seen(b) - seen(a) || a.t0 - b.t0).forEach(o => {
     const done = o.ds.every(d => (t.back[d] || 0) >= o.t1);
-    if (done || o.ds.some(d => busy.has(d))) drop.push(o); else { keep.push(o); o.ds.forEach(d => busy.add(d)); }
+    if (done) drop.push(o);
+    else if (o.ds.some(d => busy.has(d))) (seen(o) ? late : drop).push(o);
+    else { keep.push(o); o.ds.forEach(d => busy.add(d)); }
   });
   t.out = keep;
+  // 補寄清單：兩邊的合起來（同一趟寄到第幾張取多的）；已經在外面的、已經回過家的（每隻的旅行紀錄都有這一趟的 id）不留
+  const kid = new Set(keep.map(o => o.id)), logged = o => o.ds.every(d => arr(t.log[d]).some(x => String(x).split('|')[7] === o.id));
+  const lat = {};
+  [...late, ...arr(t.late), ...arr(gt.late)].filter(okTrip).forEach(o => { const e = lat[o.id]; if (!e) lat[o.id] = JSON.parse(JSON.stringify(o)); else e.sent = Math.max(e.sent | 0, o.sent | 0); });
+  const lateL = Object.values(lat).filter(o => !kid.has(o.id) && !logged(o)).sort((a, b) => a.t0 - b.t0);
+  if (lateL.length) t.late = lateL; else delete t.late;
   // 房間對齊
   const H = Object.assign({}, m.home || {});
   if (m.yard && m.yard.rm && Array.isArray(m.yard.rm.items)) H.yard = m.yard.rm;   // 花園那一間的擺設存在 yard.rm（js/yard.js）
@@ -395,13 +413,37 @@ function tvMerge(m, g){
   keep.forEach(o => o.ds.forEach(d => { const r = where(d); if (!r) return; const it = H[r].items.find(i => i.kind === 'doll' && i.id === d); H[r].items.forEach(x => { if (x.sit === it.uid) x.sit = null; }); H[r].items.splice(H[r].items.indexOf(it), 1); }));
   let next = Math.max(m.uid || 0, g.uid || 0, ...rooms.map(r => Math.max(0, ...H[r].items.map(i => i.uid || 0)))) + 1;
   const out = obj(ma.out).d;   // 去朋友家過夜的那一隻不在房間裡是對的
-  drop.forEach(o => o.ds.forEach(d => {
+  [...drop, ...lateL].forEach(o => o.ds.forEach(d => {   // 補寄的那一趟也一樣：不在別的旅程上的娃娃回到原本的位置
     if (busy.has(d) || d === out || where(d) || !(m.dollN && m.dollN[d])) return;
     const h = obj(o.hm)[d]; if (!h || !rooms.includes(h.r)) return;
     H[h.r].items.push({uid: next++, kind: 'doll', id: d, x: typeof h.x === 'number' ? h.x : 50, y: typeof h.y === 'number' ? h.y : 90, sit: null, seat: 0});
   }));
   m.uid = Math.max(m.uid || 0, next);
+  tvRepair(t, m.mail && m.mail.l, m.furnOwn);
   return m;
+}
+
+/* 從可信的紀錄補回來（FIX-02，2026-11-29）：只補不減，補過再跑一次不會多給。回補了幾樣。
+   - 土產個數：旅行紀錄 log 每一筆第 7 格是帶回來的土產、第 8 格是那一趟的 id（合併時整行去重，同一趟只算一次）。
+     以前兩台合併取比較大的數字，兩台各帶回一片葉子會只剩一片；照紀錄數，比現在多才補。搬到雲端的舊紀錄不在這裡，所以只補不減。
+   - 有土產卻沒有那件家具（own 是 furnOwn）的補上。
+   - 明信片：信箱裡寄到過的（娃娃.pc.0#p=地方;c=第幾張，不含回家合照 g=），相簿的 cards 沒記到的補上。 */
+function tvRepair(t, ml, own){
+  if (!t || typeof t !== 'object') return 0;
+  const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
+  if (!obj(t.sv)) t.sv = {}; if (!obj(t.cards)) t.cards = {};
+  let n = 0;
+  const cnt = {};
+  Object.values(obj(t.log) || {}).forEach(l => (Array.isArray(l) ? l : []).forEach(x => { const k = String(x).split('|')[6]; if (k && TV_SOUV[k]) cnt[k] = (cnt[k] || 0) + 1; }));
+  Object.entries(cnt).forEach(([k, c]) => { if ((t.sv[k] | 0) < c){ t.sv[k] = c; n++; } });
+  if (obj(own)) Object.keys(t.sv).forEach(k => { if (!TV_SOUV[k] || !(t.sv[k] > 0)) return; const fid = tvSouvId(k); if (FURN[fid] && !own[fid]){ own[fid] = 1; n++; } });
+  (Array.isArray(ml) ? ml : []).forEach(o => {
+    const m = o && typeof o.k === 'string' && /^[a-z0-9_]+\.pc\.0#(.*)$/i.exec(o.k.split('@')[0]); if (!m) return;
+    const a = {}; m[1].split(';').forEach(kv => { const i = kv.indexOf('='); if (i > 0) a[kv.slice(0, i)] = kv.slice(i + 1); });
+    const c = +a.c; if ('g' in a || !TV_PLACES[a.p] || !(TV_CARDS[a.p] && TV_CARDS[a.p][c])) return;
+    if (!((t.cards[a.p] | 0) & (1 << c))){ t.cards[a.p] = (t.cards[a.p] | 0) | (1 << c); n++; }
+  });
+  return n;
 }
 
 /* ---------- 明信片的樣子 ---------- */
