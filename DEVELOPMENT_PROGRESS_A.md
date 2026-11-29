@@ -256,6 +256,7 @@
 - 2026-11-29 00:20（UTC+8）使用者說「上線試玩」→ 開 PR #18（https://github.com/CharronYap/shubing-nest/pull/18），一般合併（merge commit `de82360`，沒有 force push）。GitHub Pages 發布成功，正式站 NEST_V 1129-1，碎片相關函式載入正常、沒有 console 錯誤（只開頁面確認，沒有操作存檔）。等使用者試玩驗收。
 - 2026-11-29 13:57（UTC+8）交接給朋友。朋友的雲端 session 盤點 repo、讀 B 的交接、本機開頁面檢查，結果見「交接後盤點」。沒有改程式、沒有上線。
 - 2026-11-29 14:12（UTC+8）朋友說「照這個順序開始，1129-2 一起上線」。CL-06 比較表和兩件決定的模擬做完（`tools/claw_sim.cjs`），等朋友選；CL-08 實作、測試完成，NEST_V 1129-2（同時把 PR #19～#22 的 js 推給有快取的瀏覽器）。
+- 2026-11-29 14:16（UTC+8）merge main（PR #22 衣服第三版，只改 js/looks.js 和 README）後重測全部通過、字型不用重切，推上 main：`cb1d58d` → `a5e1dab`（fast-forward，沒有 force）。GitHub Pages run #169（https://github.com/CharronYap/shubing-nest/actions/runs/46232729445）。雲端容器連不到 github.io，線上頁面沒辦法從這裡打開確認，請朋友打開看小窩指南最下面的版本是不是 1129-2。
 - 2026-11-29（UTC+8）朋友說「照這個順序開始，1129-2 一起上線」。CL-06 比較表和兩件決定的模擬做完（`tools/claw_sim.cjs`），等朋友選；CL-08 實作、測試完成，NEST_V 1129-2（同時把 PR #19～#21 的 js 推給有快取的瀏覽器），推上 main。
 
 ## 附錄：104 件物品 ID 分級對照（2026-11-28 使用者確認）
