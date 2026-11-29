@@ -14,7 +14,7 @@ Claude A（小窩娃娃機、核心系統）的進度在 A 自己的 `DEVELOPMEN
 | 專案 | 分支 | commit | 備註 |
 |---|---|---|---|
 | 小窩 CharronYap/shubing-nest | `main` = `claude/nice-ptolemy-j6ul6h` 起點 | `1c5ad5b` | 跟 PDF 的清單基準一樣（NEST_V 1128-15） |
-| 蛋蛋島 BONK520/shubing | `claude/sharp-ritchie-ch543o`（預設分支，GitHub Pages 從這裡部署） | `b692938` → `3c9417d` → `8238574` | B 開工時是 `b692938`（已在線上，Pages run #121）；2026-11-28 使用者同意月亮修正上線，B 快轉到 `3c9417d`（v=20261128b，Pages run #122 成功） |
+| 蛋蛋島 BONK520/shubing | `claude/sharp-ritchie-ch543o`（預設分支，GitHub Pages 從這裡部署） | `b692938` → `3c9417d` → `8238574` → `ec724c9` | B 開工時是 `b692938`（已在線上，Pages run #121）；2026-11-28 使用者同意月亮修正上線，B 快轉到 `3c9417d`（v=20261128b，Pages run #122 成功） |
 
 ## 任務總表
 
@@ -27,10 +27,10 @@ Claude A（小窩娃娃機、核心系統）的進度在 A 自己的 `DEVELOPMEN
 | LINK-02 | P2-A | 月亮島四件樣品：夜燈、小模型、徽章、旅行明信片 | 已實作待驗收 | 同上 | 同上 | `collab/shots/nest-bedroom-old.png`、`nest-bedroom-paper.png`、`nest-postcards-moonisle.png` | 等使用者審；**沒有接進小窩**（H-01） |
 | LINK-03 | P2-A | 物件資料規格（id、來源、尺寸、錨點、圖層、取得與存檔） | 已實作待驗收 | 同上 | 同上 | `collab-moon.js` 各件註解、`collab-hook-*.js` | 取得方式待決定（D-2、D-3） |
 | LINK-04 | P2-B | 旅行：月亮島、恐龍谷兩個地點的資料、台詞、日記、土產回憶；**船票**（使用者決定） | 已實作待驗收（只有資料） | 2026-11-28 23:45 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab-hook-trip.js`：tier 5 蛋蛋島分類、`TV_GOODS.boat`；粉圓 119 段全部有字；一般出門／出國都抽不到蛋蛋島 | 票價 60（使用者決定）；出門流程要 A 接（H-03） |
-| LINK-05 | P2-B | 小窩 → 蛋蛋島：衣櫃 3 件聯名外觀；解鎖：主題走到第 231 關、特效 4 枚幣、外圈第 235 關過關（使用者同意） | 已實作待驗收（?collab=1） | 2026-11-29 01:45 +08:00 | 蛋蛋島 `claude/collab-b-nest-1128` `155dde1` | `egg_closet_unlock.cjs`；`collab/shots/egg-closet-ring-unlocked.png` | 跟聯名內容一起上線 |
-| LINK-05 | P2-B | 蛋蛋島 → 小窩：**過關送家具**（175 → 恐龍谷展示架、210 → 月亮島夜燈） | 已實作待驗收（兩邊都還沒開放） | 2026-11-28 23:45 +08:00 | 蛋蛋島 `claude/collab-b-nest-1128` `2aa0750`；小窩 `collab/nest/collab-grant.js` | `grant_logic.test.mjs` 11 passed；`egg_nest_gift.cjs`（一般網址沒有、?collab=1 只有 175/210）；`collab/shots/egg-startcard-gift-210.png` | 小窩領取要 A 接（H-04）；家具樣品待審 |
-| LINK-05c | P2-B | 小窩 → 蛋蛋島：第 47 章「薯餅的小窩」231–235（房子、沙發、床、浴缸、娃娃機，舊機關） | 已實作待驗收（?collab=1 預覽） | 2026-11-29 01:20 +08:00 | 蛋蛋島 `claude/collab-b-nest-1128` `4c8ac8d` | `run_tests.py --sim --collab` 五關都達標；`collab/shots/egg-ch47-*.png` | 上線時間待決定（D-10） |
-| LINK-06 | P2-B | 品牌標語：封面「薯於我們的小宇宙。」＋去薯餅小窩、載入「薯於你的小小幸福。」、好友「一起創造薯於我們的回憶。」 | 已實作待驗收（?collab=1 預覽） | 2026-11-29 01:00 +08:00 | 蛋蛋島 `claude/collab-b-nest-1128` `75dbfb9` | `collab/shots/egg-brand-cover.png`；`egg_brand.cjs`（一般網址都看不到） | 小窩那邊的位置是 A 的（H-07，可選） |
+| LINK-05 | P2-B | 小窩 → 蛋蛋島：衣櫃 3 件（主題走到第 231 關、特效 4 枚幣、外圈第 235 關過關） | **已上線** | 2026-11-29 13:40 +08:00 | 蛋蛋島預設分支 `ec724c9` | `egg_closet_unlock.cjs` 一般網址三種存檔都對 | — |
+| LINK-05 | P2-B | 蛋蛋島 → 小窩：**過關送家具**（175 → 恐龍谷展示架、210 → 月亮島夜燈） | 已實作待驗收（蛋蛋島提示留在 ?collab=1，等小窩領取） | 2026-11-28 23:45 +08:00 | 蛋蛋島 `claude/collab-b-nest-1128` `2aa0750`；小窩 `collab/nest/collab-grant.js` | `grant_logic.test.mjs` 11 passed；`egg_nest_gift.cjs`（一般網址沒有、?collab=1 只有 175/210）；`collab/shots/egg-startcard-gift-210.png` | 小窩領取要 A 接（H-04）；家具樣品待審 |
+| LINK-05c | P2-B | 小窩 → 蛋蛋島：第 47 章「薯餅的小窩」231–235 | **已上線**（待使用者實際玩） | 2026-11-29 13:40 +08:00 | 蛋蛋島預設分支 `ec724c9`（v=20261129c） | sim 五關達標；一般網址 235 關、第 231 關開得起來 | — |
+| LINK-06 | P2-B | 品牌標語：封面＋去薯餅小窩、載入、好友排行榜 | **已上線**（蛋蛋島那邊） | 2026-11-29 13:40 +08:00 | 蛋蛋島預設分支 `ec724c9` | `egg_brand.cjs` 一般網址三句都在 | 小窩那邊是 A 的（H-07，可選） |
 | B-FIX-01 | 新增範圍 | 蛋蛋島地圖「月亮」物件畫不出來（宇宙、月亮島兩站） | **已上線**（待使用者在手機上看一眼） | 2026-11-28 23:45 +08:00 | 蛋蛋島預設分支 `9119dd4` + `3c9417d`（v=20261128b） | Pages run #122 success（head_sha 3c9417d）；本機 81 passed、整張地圖 4 個彎月、0 個舊的 | 線上網址這台連不到（*.github.io 被擋），只能用部署紀錄確認 |
 | LINK-02b | P2-A | 第二批恐龍谷四件樣品：展示架、龍龍蛋模型、腳印化石、旅行地點恐龍谷（使用者 2026-11-28 指定） | 已實作待驗收 | 2026-11-28 23:10 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-dino.js`；`collab/shots/nest-living-*.png`、`nest-postcards-dinovalley.png` | 等使用者審；沒有接進小窩（H-01） |
 | B-FONT-01 | 新增範圍 | 蛋蛋島字型缺字（線上「共急窩賺錢」一直用系統字型） | **已上線**（待使用者在手機上看一眼） | 2026-11-29 01:45 +08:00 | 蛋蛋島預設分支 `8238574`（v=20261129a）；聯名分支另有聯名用的字（928 字） | Pages run #123 success；run_tests 81 passed；fontTools 檢查畫面上的字都有 | — |
@@ -310,3 +310,37 @@ Claude A（小窩娃娃機、核心系統）的進度在 A 自己的 `DEVELOPMEN
 4. 快取版本往後加一個字母，字型照聯名分支（已經有新字）。
 5. 快轉推到預設分支，確認 Pages 部署成功；一般網址跑一次 `egg_nest_chapter.cjs`、`egg_closet_unlock.cjs`、`egg_brand.cjs`（這時候不用 ?collab=1 也要看得到）。
 6. 寫進度檔回報，小窩那邊的「去蛋蛋島」入口和標語是 A 的（H-07）。
+
+### 2026-11-29 第 7 次回報（使用者：蛋蛋島這邊現在就一起上）
+
+【薯餅系列｜開發進度回報】
+日期時間／時區：2026-11-29 13:40（+08:00）／05:40 UTC
+專案／分支／版本／commit：
+- 蛋蛋島：預設分支 `8238574 → ec724c9`（v=20261129c，**已部署**，GitHub Pages run #124 success）；聯名分支 = `ec724c9`（同一個）
+- 小窩：`claude/nice-ptolemy-j6ul6h`，本次 commit 見 git log「第 7 次回報」
+目前階段：P2-B
+本次任務 ID：LINK-05（衣櫃 3 件）、LINK-05c（第 47 章）、LINK-06（品牌標語）上線
+階段進度：P2-A 驗收通過 0 / 5；P2-B 驗收通過 0 / 5（3 項已上線，等使用者實際玩過再算驗收）
+已實作待驗收：9 項；已上線：5 項（B-FIX-01、B-FONT-01、LINK-05 衣櫃、LINK-05c、LINK-06）；阻塞：0 項
+
+1. 本次發現的問題與原因：拿掉「聯名準備中」那句之後，字型少了用不到的「聯」，其他畫面上的字都在（927 字）。
+2. 本次實際完成：
+   - 拿掉 `?collab=1`：第 47 章（levels.js、mapart.js、story.js）、衣櫃 3 件（cosmetics.js）、品牌標語和去薯餅小窩的入口（index.html、style.css）。
+   - 「過關送薯餅小窩家具」的提示（第 175、210 關）**還留在 `?collab=1`**：小窩那邊（A）能領取之前不開。
+   - 快取版本 v=20261129c、字型重做、蛋蛋島 REPORT.md 補上聯名上線的說明。
+   - 快轉推到預設分支（沒有強制推送），GitHub Pages 自動部署。
+3. 尚未完成／未確認：
+   - 小窩那邊：過關送家具（H-04）、船票（H-03）、聯名家具和旅行（H-01）、標語和入口（H-07）都是 A 的；接好之後 B 打開蛋蛋島的過關送家具提示。
+   - 這台連不到線上網址，上線後的畫面只用部署紀錄和本機同一份程式確認；請使用者在手機上看一眼。
+4. 測試結果：
+   - 通過：`python tests/run_tests.py` 81 passed。
+   - 通過：`python tests/run_tests.py --sim --only 231,232,233,234,235 --games 400`（不加 --collab）：「每一關都達到平衡目標 ✓（兩組都是）」。
+   - 通過（一般網址，不加 ?collab=1）：`egg_nest_chapter.cjs` 地圖 235 關、第 231 關開得起來；`egg_brand.cjs` 封面、載入、好友三句都在；
+     `egg_closet_unlock.cjs` 新存檔三件鎖著、打到第 235 關主題和外圈解鎖；`egg_nest_gift.cjs` 一般網址沒有過關送家具的提示、?collab=1 只有 175/210 有；全部沒有頁面錯誤。
+   - 未測：真手機、雲端登入的玩家（存檔 unlocked 會變成 231 以上，雲端規則允許到 1000）。
+5. 舊存檔、備份、遷移與回滾狀態：沒有改存檔格式、沒有遷移、沒有動 Firestore 規則。已經過了第 230 關的玩家打開就會看到第 231 關、衣櫃的「薯餅的小窩」主題直接解鎖。
+   回滾：預設分支 revert `ec724c9` 那幾個聯名 commit（或把開關加回去），版本號往後加一個字母；玩家存檔裡多出的星星不會造成錯誤。
+6. 提交／部署：蛋蛋島 **已提交、已部署**（`ec724c9`）；小窩分支已推送，未合併、未部署。
+7. 下一步：等 A 接小窩那邊；B 可以做第三批聯名樣品、或更多蛋蛋島聯名關卡。
+8. 需要我決定的事：無（有問題直接跟我說）。
+進度檔：已更新（本檔）

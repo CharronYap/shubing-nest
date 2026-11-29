@@ -1,5 +1,5 @@
 /* 蛋蛋島第 47 章「薯餅的小窩」預覽測試（Claude B）：蛋蛋島 repo 根目錄開 python3 -m http.server 8766，再 node 這個檔 <輸出資料夾>
-   一般網址：還是 230 關、沒有第 231 關；?collab=1：地圖多一站（231–235）、點第 231 關先跳劇情小卡、再開開始卡。 */
+   2026-11-29 上線後：一般網址和 ?collab=1 都是 235 關、地圖多一站（231–235）、點第 231 關先跳劇情小卡、再開開始卡（上線前一般網址是 230 關）。 */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = path.resolve(process.argv[2] || 'shots'); fs.mkdirSync(OUT, { recursive: true });

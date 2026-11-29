@@ -1,7 +1,7 @@
 /* 蛋蛋島衣櫃小窩聯名 3 件的解鎖測試（Claude B，2026-11-29 使用者同意的解鎖方式）：
    蛋蛋島 repo 根目錄開 python3 -m http.server 8766，再 node 這個檔 <輸出資料夾>
    新存檔：主題「走到第 231 關」、特效「4 枚兌換」、外圈「第 235 關過關」，三件都鎖著；
-   打到第 235 關的存檔：主題、外圈解鎖（可以穿），特效照舊要兌換。一般網址三件都不在衣櫃。 */
+   打到第 235 關的存檔：主題、外圈解鎖（可以穿），特效照舊要兌換。2026-11-29 上線後一般網址也有這三件（上線前沒有）。 */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = path.resolve(process.argv[2] || 'shots'); fs.mkdirSync(OUT, { recursive: true });
