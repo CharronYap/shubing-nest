@@ -29,6 +29,12 @@ function furnSrc(id){
   const ds = typeof FURN_SERIES !== 'undefined' && FURN_SERIES.dollset;
   return ds && ds.ids.includes(id) ? '專屬' : '';
 }
+// 這件家具屬於哪個系列（CL-08 的系列進度用）：雲朵系列在 js/data.js 的 CLOUD_SET，其他在 FURN_SERIES；不屬於系列回 null
+function furnSeries(id){
+  if (typeof CLOUD_SET !== 'undefined' && CLOUD_SET.includes(id)) return {name: '雲朵系列', ids: CLOUD_SET};
+  const s = typeof FURN_SERIES !== 'undefined' && Object.values(FURN_SERIES).find(x => x.ids.includes(id));
+  return s ? {name: s.name, ids: s.ids} : null;
+}
 // 某一級還沒擁有、可以放進扭蛋的家具
 const gradeLeft = g => Object.keys(FURN).filter(id => furnGrade(id) === g && !FURN_OWN[id]);
 

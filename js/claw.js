@@ -452,6 +452,7 @@ function startDrop(){
   const free = !S.day.free;
   // 幣不夠：不只說「明天再來」，列出現在還能賺幣的事（js/earn.js）
   if (!free && S.coins < COST){ if (typeof earnOpen === 'function') earnOpen(true); else toast('幣不夠了，明天再來領'); return; }
+  if (typeof music !== 'undefined' && music.wake) music.wake();   // 手機要在按下去這一下叫醒音效，夾到稀有時才叮得出來（js/music.js）
   if (free){ S.day.free = 1; toast('今天第一次，不用幣'); } else S.coins -= COST;
   S.misses++; renderHud(); save();
   const target = topToyAt(claw.x);
@@ -641,8 +642,14 @@ function showPrize(toy){
   save();
   const pid = gotFurn || (piece && piece.id), src = pid && typeof furnSrc === 'function' ? furnSrc(pid) : '';
   const gradeTag = k => `<p class="pz-gr g-${k}"><span aria-hidden="true">${'★'.repeat(GRADE[k].star)}</span>${GRADE[k].name}${src ? `<span class="pz-src">${src}</span>` : ''}</p>`;
+  // 稀有（CL-08，2026-11-29）：碎片或拼好的那一件，都有光、叮一聲（音樂關掉就不出聲），加一行系列進度、從哪裡拿到和時間（玩家手機的時區）。
+  // 拼好的那一件給兩個選擇：「先收著」（收進收納架）或「馬上去擺」（跟原本的「去擺」一樣）。減少動態效果時光不轉、星星不跳（css）
+  const rare = grade === 'r', ser = rare && pid && typeof furnSeries === 'function' ? furnSeries(pid) : null;
+  const meta = rare ? `<p class="pz-meta">${ser ? `<span>${ser.name} ${ser.ids.filter(i => FURN_OWN[i]).length}/${ser.ids.length}</span>` : ''}<span>娃娃機・${clawWhen(Date.now())}</span></p>` : '';
+  const fx = rare ? `<span class="pz-fx" aria-hidden="true">${'<i></i>'.repeat(6)}</span>` : '';
+  const rareFurn = rare && gotFurn && typeof furnGo === 'function';
   const o = document.createElement('div'); o.className = 'over';
-  o.innerHTML = `<div class="pcard${grade === 'r' ? ' pz-rare' : ''}" role="dialog" aria-label="夾到了"><div class="pic">${pic}</div>
+  o.innerHTML = `<div class="pcard${rare ? ' pz-rare' : ''}" role="dialog" aria-label="夾到了"><div class="pic">${fx}${pic}</div>
     ${bonus ? '<div class="bonus"><span class="cl"></span><span class="sw f-cloud"></span></div>' : ''}
     ${grade ? gradeTag(grade) : ''}
     ${gotFurn && typeof furnGo === 'function' ? `<p class="pz-nm"><b>${furnName(gotFurn)}</b>${furnRoomTag(gotFurn)}</p>` : ''}
@@ -651,14 +658,22 @@ function showPrize(toy){
     ${sub ? `<p class="pz-nm pz-sp"><b>${GRADE[sub.g].name}家具都拿到了，換成 ${sub.n} 枚幣</b></p>` : ''}
     ${got === 'spare' ? `<p class="pz-nm pz-sp"><b>家裡已經有${DOLL_NAME[d]}了，這隻可以送給朋友</b><small>先留著的話，牠會在娃娃機當店員，每天帶回 ${EARN_WORK_PAY} 枚</small></p>` : ''}
     ${got === 'coin' ? `<p class="pz-nm pz-sp"><b>多的${DOLL_NAME[d]}換成 ${SPARE_COIN} 枚幣</b><small>家裡一隻、留著送人的一隻都有了</small></p>` : ''}
-    <div class="pz-row">${got === 'spare' ? '<button class="btn y pz-give">送給朋友</button><button class="btn ok pz-keep">先留著</button>' : `<button class="btn y ok" aria-label="收下">${CKS}</button>`}${gotFurn && typeof furnGo === 'function' ? '<button class="btn pz-go">去擺</button>' : ''}</div></div>`;
+    ${meta}
+    <div class="pz-row">${rareFurn ? '<button class="btn ok pz-keep">先收著</button><button class="btn y pz-go">馬上去擺</button>'
+      : `${got === 'spare' ? '<button class="btn y pz-give">送給朋友</button><button class="btn ok pz-keep">先留著</button>' : `<button class="btn y ok" aria-label="收下">${CKS}</button>`}${gotFurn && typeof furnGo === 'function' ? '<button class="btn pz-go">去擺</button>' : ''}`}</div></div>`;
   screen.appendChild(o);
+  if (rare && typeof music !== 'undefined' && music.chime) music.chime(gotFurn ? 4 : 2);
   const ok = o.querySelector('.ok'); ok.focus({preventScroll:true});
   ok.onclick = () => { o.remove(); refill(); renderTray(); renderSet(); renderMode(); afterPrize(); save(); };
   const go = o.querySelector('.pz-go'); if (go) go.onclick = () => { ok.onclick(); furnGo(gotFurn); };
   const give = o.querySelector('.pz-give'); if (give) give.onclick = () => { ok.onclick(); spareGive(d); };
 }
 
+// 夾到的時間：照玩家手機的時區，例如「11月29日 14:05」（CL-08）
+function clawWhen(ms){
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 // 碎片的圖：家具淡淡的一層，下面一排小點標幾片／要幾片
 function pieceSVG(id, n, need){
   return `<span class="pz-pc"><span class="pz-pcf">${furnSVG(id)}</span><span class="pz-dots" aria-label="${n}/${need} 片">${Array.from({length: need}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`;

@@ -42,5 +42,30 @@ const music = (() => {
     if (document.hidden) waitTouch();
     else a.play().then(() => { started = true; }).catch(waitTouch);   // 被擋就安靜等
   }
-  return { start };
+
+  /* 小音效（CL-08，2026-11-29）：夾到稀有家具時叮一下。跟音樂同一個開關，音樂關掉就沒有聲音。
+     不用音檔，用瀏覽器現場合成。手機要在玩家按下去的那一下先叫醒（wake，按夾的時候呼叫），之後才放得出來；
+     放不出來（瀏覽器不支援、被擋）就安靜跳過，不影響其他東西。 */
+  let ac = null;
+  const wake = () => {
+    if (!on) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+    } catch (e) { ac = null; }
+  };
+  // n 個音往上走（碎片 2 個、拼好 4 個），音量小、半秒內收掉
+  const chime = n => {
+    if (!on || !ac || ac.state !== 'running') return;
+    try {
+      const t0 = ac.currentTime + .02, notes = [1318.5, 1661.2, 1975.5, 2637].slice(0, Math.max(1, Math.min(4, n)));
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), v = ac.createGain(), t = t0 + i * .09;
+        o.type = 'triangle'; o.frequency.value = f;
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.07, t + .015); v.gain.exponentialRampToValueAtTime(.0008, t + .5);
+        o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + .52);
+      });
+    } catch (e) {}
+  };
+  return { start, wake, chime };
 })();
