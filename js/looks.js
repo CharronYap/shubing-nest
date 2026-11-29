@@ -348,7 +348,8 @@ function nestLayer(o, k, c, layer) {
 const OUT_NEST = {
   // 皮蛋：趴著的狗，臉在左半邊、往右下歪，右上是耳朵；只有頭，領子、道具、披風都在後面
   dog: { hat: { x: 0.36, y: 0.22, w: 0.48, r: -5 }, neck: { x: 0.33, y: 0.84, w: 0.42, back: true }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
-         cape: { x: 0.45, y: 0.4, w: 1, h: 0.65 }, apron: 'none' },
+         cape: { x: 0.45, y: 0.4, w: 1, h: 0.65 }, apron: 'none',
+         per: { party: { neck: { x: 0.32, y: 0.87, w: 0.3 } }, pumpkin: { neck: { x: 0.32, y: 0.86, w: 0.32 } } } },   // 領結、南瓜領小小的，放後面會被下巴擋光：戴在下巴前面
   // 彈跳豬：圖只有頭，下面切平；眼睛在 0.4，帽子戴在頭頂圓圓那裡
   moodeng: { hat: { x: 0.51, y: 0.27, w: 0.48 }, neck: { x: 0.5, y: 0.74, w: 0.5, back: true }, prop: { x: 0.5, y: 0.6, w: 1, back: true },
              cape: { x: 0.5, y: 0.5, w: 1, h: 0.45 }, apron: 'none' },
@@ -362,8 +363,9 @@ const OUT_NEST = {
   snoopy: { hat: { x: 0.45, y: 0.13, w: 0.44 }, neck: { x: 0.46, y: 0.76, w: 0.34 }, prop: { x: 0.47, y: 0.7, w: 0.8 },
             cape: { x: 0.46, y: 0.4, w: 0.95, h: 0.6 }, apron: 'none' },
   // 火腿：存錢豬，頭在左下、往左歪，身體橫在右上
-  piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.35, y: 0.82, w: 0.36, back: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
-           cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, apron: 'none' },
+  piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.35, y: 0.83, w: 0.36, back: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
+           cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, apron: 'none',
+           per: { party: { neck: { x: 0.34, y: 0.86, w: 0.3 } }, pumpkin: { neck: { x: 0.34, y: 0.85, w: 0.32 } } } },
 };
 Object.entries(OUT_NEST).forEach(([d, v]) => { OUTFIT_FIT[d] = { nest: v, split: 36, per: {}, skip: [] }; });
 return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, OUTFITS, OUTFIT_FIT, outfitSvg, outfitSkipped };
