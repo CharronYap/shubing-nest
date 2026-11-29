@@ -325,10 +325,27 @@ ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot:
 //   neck  領子、圍巾、領結、國王的毛領、太空面板、廚師圍裙：領口中間放在脖子（沒有脖子的放在下巴下面）
 //   prop  手上的道具（放大鏡、魔杖、調色盤）：x、y 是身體中間，道具在兩旁，w 是兩旁道具大概隔多遠
 //   cape  國王的披風：x、y 是披風上緣中間（肩膀），w 寬、h 長；一定畫在娃娃後面
-// 寫 back: true 的那塊畫在娃娃後面，只露出旁邊、下面那一截（只有頭的娃娃：領子從下巴下面露出來、道具從旁邊探出來）。
-// 寫 'none' 的那塊不畫。apron 沒寫就跟 neck 一樣。per 裡可以對某一套個別改（例如 per.space.hat）。
+// 寫 back: true 的道具畫在娃娃後面，只露出旁邊那一截（從旁邊探出來）。寫 'none' 的那塊不畫。apron 沒寫就跟 neck 一樣。
+// neck 寫 chin: true 的是沒有脖子、只有頭的娃娃：x、y 對在下巴最下面，原本往下垂的水手領、圍巾、太空面板、廚師圍裙不適合，
+// 改穿 NEST_ALT 重畫的短款（一圈貼著下巴、從後面露出來，結打在前面）。alt 列出哪幾套要換成重畫的。per 裡可以對某一套個別改。
 const NEST_REF = { hat: [50, 24, 42], neck: [50, 52, 40], prop: [50, 60, 80], cape: [50, 46, 84, 53] };   // 原圖的對齊點 x、y，寬（披風再加長）
 const NEST_LOW = { sailor: 'neck', snow: 'neck', party: 'neck', pumpkin: 'neck', king: 'neck', space: 'neck', chef: 'apron', detective: 'prop', wizard: 'prop', painter: 'prop' };
+// 重畫的短款：(50, 52) 是下巴最下面的中間。back 是圍在後面的那一圈（娃娃擋住上半，只露出下巴下面），front 是打在前面的結
+const NEST_ALT = {
+  // 水手領：左右攤開的藍色大領子 + 前面紅色領巾結
+  sailor: { back: S('M24 45 Q50 55 76 45 L82 54 Q70 66 50 66 Q30 66 18 54 Z', 'url(#gB)', '#1d3c80') + L('M21.5 53.5 Q32 62.5 50 62.5 Q68 62.5 78.5 53.5', '#fff', 1.4, 0.95),
+            front: S('M48.6 57.5 L45.5 67.5 L49.6 65.8 Z', 'url(#gR)', '#8f1d1d', 1) + S('M51.4 57.5 L54.5 67.5 L50.4 65.8 Z', 'url(#gR)', '#8f1d1d', 1) + C(50, 56.5, 3, 'url(#gR)', '#8f1d1d', 1.2) },
+  // 雪地圍巾：圍一圈，一邊的尾巴垂在前面
+  snow: { back: S('M22 46 Q50 56 78 46 L79 53 Q50 65 21 53 Z', 'url(#gR)', '#8f1d1d') + L('M32 51.5 L32.5 57.5 M43 53.8 L43.3 60.2 M57 53.8 L56.7 60.2 M68 51.5 L67.5 57.5', '#fff', 1.8, 0.85),
+          front: S('M58 55 L64.5 71 L58 73 L53.5 57.5 Z', 'url(#gR)', '#8f1d1d') + L('M55.2 62 L60.6 60.4', '#fff', 1.7, 0.85) + L('M58.5 73 L58.2 75.8 M61.2 72.3 L61.2 75.1 M63.8 71.5 L64.3 74.2', '#8f1d1d', 1.1) },
+  // 太空衣的領圈：白色的圈 + 藍線 + 三顆燈
+  space: { back: S('M20 47 Q50 58 80 47 L82 55 Q50 71 18 55 Z', 'url(#gW)', WS, 1.4) + L('M21 51.5 Q50 64.5 79 51.5', '#5b8ef0', 2.2, 0.85)
+           + C(42, 57.4, 1.7, 'url(#gR)', '#8f1d1d', 0.6) + C(50, 58.6, 1.7, 'url(#gY)', '#9a5200', 0.6) + C(58, 57.4, 1.7, 'url(#gB)', '#1d3c80', 0.6), front: '' },
+  // 廚師領巾：紅底白點，前面打結、兩個角垂下來（沒有身體穿圍裙的都換這個）
+  chef: { back: S('M27 47 Q50 56 73 47 L75 53 Q50 64 25 53 Z', 'url(#gR)', '#8f1d1d') + [[33, 52.5], [41, 55.4], [59, 55.4], [67, 52.5]].map(([x, y]) => C(x, y, 1, '#fff')).join(''),
+          front: S('M48.5 57.5 L40.5 68.5 Q45.5 70 50 65.5 Z', 'url(#gR)', '#8f1d1d', 1.2) + S('M51.5 57.5 L59.5 68.5 Q54.5 70 50 65.5 Z', 'url(#gR)', '#8f1d1d', 1.2)
+           + C(45.3, 64.5, 0.9, '#fff') + C(54.7, 64.5, 0.9, '#fff') + C(50, 57, 3.2, 'url(#gR)', '#8f1d1d', 1.2) },
+};
 function nestTf(v, part) {
   const [rx, ry, rw, rh] = NEST_REF[part], sx = v.w * 80 / rw, sy = v.h && rh ? v.h * 80 / rh : sx;
   return `translate(${r2(80 * v.x + 10)} ${r2(80 * v.y + 10)})${v.r ? ` rotate(${r2(v.r)})` : ''} scale(${r2(sx)} ${r2(sy)}) translate(-${rx} -${ry})`;
@@ -338,34 +355,34 @@ function nestLayer(o, k, c, layer) {
   const put = (v, part, inner) => v && v !== 'none' && inner ? `<g transform="${nestTf(v, part)}">${inner}</g>` : '';
   const clip = '<clipPath id="fu"><rect x="-60" y="-60" width="220" height="96"/></clipPath><clipPath id="fd"><rect x="-60" y="36" width="220" height="124"/></clipPath>';
   const up = o.head || (o.front ? `<g clip-path="url(#fu)">${o.front}</g>` : ''), low = o.body || (o.front ? `<g clip-path="url(#fd)">${o.front}</g>` : '');
-  const t = NEST_LOW[k], lv = !t ? null : t === 'apron' ? (get('apron') !== undefined ? get('apron') : get('neck')) : get(t);
-  const lowAt = lv && lv !== 'none' ? (lv.back ? 'back' : 'front') : '';
-  const lowG = put(lv, t === 'prop' ? 'prop' : 'neck', low);
-  const g = layer === 'back' ? put(o.back ? get('cape') : null, 'cape', o.back) + (lowAt === 'back' ? lowG : '')
-    : layer === 'front' ? put(get('hat'), 'hat', up) + (lowAt === 'front' ? lowG : '') : '';
-  return g ? clip + g : '';
+  const t = NEST_LOW[k], alt = (c.alt || []).includes(k) && NEST_ALT[k];
+  const lv = alt ? get('neck') : !t ? null : t === 'apron' ? (get('apron') !== undefined ? get('apron') : get('neck')) : get(t);
+  if (!lv || lv === 'none') return layer === 'back' ? wrapClip(put(o.back ? get('cape') : null, 'cape', o.back), clip) : layer === 'front' ? wrapClip(put(get('hat'), 'hat', up), clip) : '';
+  // 重畫的短款：圍在後面那一圈，沒有脖子的（chin）畫在娃娃後面，其他的跟結一起畫在前面
+  const lowB = alt ? (lv.chin ? put(lv, 'neck', alt.back) : '') : lv.back ? put(lv, t === 'prop' ? 'prop' : 'neck', low) : '';
+  const lowF = alt ? put(lv, 'neck', (lv.chin ? '' : alt.back) + alt.front) : lv.back ? '' : put(lv, t === 'prop' ? 'prop' : 'neck', low);
+  return layer === 'back' ? wrapClip(put(o.back ? get('cape') : null, 'cape', o.back) + lowB, clip) : layer === 'front' ? wrapClip(put(get('hat'), 'hat', up) + lowF, clip) : '';
 }
+const wrapClip = (g, clip) => g ? clip + g : '';
 const OUT_NEST = {
-  // 皮蛋：趴著的狗，臉在左半邊、往右下歪，右上是耳朵；只有頭，領子、道具、披風都在後面
-  dog: { hat: { x: 0.36, y: 0.22, w: 0.48, r: -5 }, neck: { x: 0.33, y: 0.84, w: 0.42, back: true }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
-         cape: { x: 0.45, y: 0.4, w: 1, h: 0.65 }, apron: 'none',
-         per: { party: { neck: { x: 0.32, y: 0.87, w: 0.3 } }, pumpkin: { neck: { x: 0.32, y: 0.86, w: 0.32 } } } },   // 領結、南瓜領小小的，放後面會被下巴擋光：戴在下巴前面
+  // 皮蛋：趴著的狗，臉在左半邊、往右下歪，右上是耳朵，下巴在左下；只有頭：道具、披風在後面，領子換重畫的短款
+  dog: { hat: { x: 0.36, y: 0.22, w: 0.48, r: -5 }, neck: { x: 0.32, y: 0.88, w: 0.4, chin: true }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
+         cape: { x: 0.45, y: 0.4, w: 1, h: 0.65 }, alt: ['sailor', 'snow', 'space', 'chef'] },
   // 彈跳豬：圖只有頭，下面切平；眼睛在 0.4，帽子戴在頭頂圓圓那裡
-  moodeng: { hat: { x: 0.51, y: 0.27, w: 0.48 }, neck: { x: 0.5, y: 0.74, w: 0.5, back: true }, prop: { x: 0.5, y: 0.6, w: 1, back: true },
-             cape: { x: 0.5, y: 0.5, w: 1, h: 0.45 }, apron: 'none' },
+  moodeng: { hat: { x: 0.51, y: 0.27, w: 0.48 }, neck: { x: 0.5, y: 0.79, w: 0.5, chin: true }, prop: { x: 0.5, y: 0.6, w: 1, back: true },
+             cape: { x: 0.5, y: 0.5, w: 1, h: 0.45 }, alt: ['sailor', 'snow', 'space', 'chef'] },
   // 貓咪老師：頭大、身體在下面，領子對在原本的紅項圈，道具在兩隻手旁邊
   nyanko: { hat: { x: 0.49, y: 0.17, w: 0.38 }, neck: { x: 0.48, y: 0.665, w: 0.36 }, prop: { x: 0.49, y: 0.72, w: 0.62 },
             cape: { x: 0.49, y: 0.6, w: 0.62, h: 0.4 } },
-  // 龍龍：一整顆，臉偏左；領子像圍兜戴在嘴巴下面，道具從旁邊探出來
+  // 龍龍：一整顆，臉偏左；領子像圍兜戴在嘴巴下面，道具從旁邊探出來；沒有身體穿圍裙，廚師換領巾
   dino: { hat: { x: 0.43, y: 0.26, w: 0.43, r: -5 }, neck: { x: 0.4, y: 0.71, w: 0.32 }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
-          cape: { x: 0.47, y: 0.4, w: 0.95, h: 0.6 }, apron: 'none' },
-  // 史努比：大頭趴在手上，帽子戴在兩隻黑耳朵中間
+          cape: { x: 0.47, y: 0.4, w: 0.95, h: 0.6 }, alt: ['chef'] },
+  // 史努比：大頭趴在手上，帽子戴在兩隻黑耳朵中間；廚師換領巾
   snoopy: { hat: { x: 0.45, y: 0.13, w: 0.44 }, neck: { x: 0.46, y: 0.76, w: 0.34 }, prop: { x: 0.47, y: 0.7, w: 0.8 },
-            cape: { x: 0.46, y: 0.4, w: 0.95, h: 0.6 }, apron: 'none' },
-  // 火腿：存錢豬，頭在左下、往左歪，身體橫在右上
-  piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.35, y: 0.83, w: 0.36, back: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
-           cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, apron: 'none',
-           per: { party: { neck: { x: 0.34, y: 0.86, w: 0.3 } }, pumpkin: { neck: { x: 0.34, y: 0.85, w: 0.32 } } } },
+            cape: { x: 0.46, y: 0.4, w: 0.95, h: 0.6 }, alt: ['chef'] },
+  // 火腿：存錢豬，頭在左下、往左歪，身體橫在右上，下巴在鼻子下面
+  piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.34, y: 0.86, w: 0.36, chin: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
+           cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, alt: ['sailor', 'snow', 'space', 'chef'] },
 };
 Object.entries(OUT_NEST).forEach(([d, v]) => { OUTFIT_FIT[d] = { nest: v, split: 36, per: {}, skip: [] }; });
 return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, OUTFITS, OUTFIT_FIT, outfitSvg, outfitSkipped };
