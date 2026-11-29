@@ -292,19 +292,19 @@ function fitBody(body, k, who) {
   if (p.all) return wrap(p.all, 35, body);
   if (!p.head && !p.body) return body;
   const sp = p.split || f.split;
-  // body: 'none'（小窩加的）：身上那一半不畫，只戴帽子（只有頭、沒有身體的娃娃）
   return `<clipPath id="fu"><rect x="-60" y="-60" width="220" height="${sp + 60}"/></clipPath><clipPath id="fd"><rect x="-60" y="${sp}" width="220" height="${160 - sp}"/></clipPath>`
-    + wrap(p.head, 24, `<g clip-path="url(#fu)">${body}</g>`) + (p.body === 'none' ? '' : wrap(p.body, 60, `<g clip-path="url(#fd)">${body}</g>`));
+    + wrap(p.head, 24, `<g clip-path="url(#fu)">${body}</g>`) + wrap(p.body, 60, `<g clip-path="url(#fd)">${body}</g>`);
 }
 // 帽子、衣服分開畫的造型：front 畫兩塊（各自對位），back 照常
 function fitParts(o, k, who) {
   const f = OUTFIT_FIT[who], p = (f && f.per[k]) || {};
-  return wrap(p.head, 24, o.head || '') + (p.body === 'none' ? '' : wrap(p.body, 60, o.body || ''));
+  return wrap(p.head, 24, o.head || '') + wrap(p.body, 60, o.body || '');
 }
 // who：哪一隻（OUTFIT_FIT 有寫的才行，預設 'sloth'）；SVG 各自是一張圖，clipPath 的 id 不會跟別張撞
 function outfitSvg(id, layer, who = 'sloth') {
   const k = outfitKey(id), o = OUTFITS[k];
   if (!o || outfitSkipped(k, who)) return '';
+  if (OUTFIT_FIT[who] && OUTFIT_FIT[who].nest){ const g = nestLayer(o, k, OUTFIT_FIT[who].nest, layer); return g ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112">${GRAD}${o.defs || ''}${g}</svg>` : ''; }   // 小窩加的：其他六隻，見檔案最後
   if (layer === 'front' && (o.head || o.body)) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112">${GRAD}${o.defs || ''}${fitParts(o, k, who)}</svg>`;
   const body = o[layer];
   if (!body) return '';
@@ -318,24 +318,53 @@ TOY_FACE.dino = { x: 0.39, top: 0.08, eyes: 0.6, cheeks: 0.7, w: 0.5 };
 ACCESSORY_TUNING.dino = { scarf: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 } };
 // 彈跳豬：小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
 ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot: 18 };
-// 其他六隻也能穿衣服（2026-11-28，11-29 照每隻的形狀重調）：蛋蛋島只有薯餅、蛋黃哥的對位，這六隻是小窩自己對的。
+// 其他六隻也能穿衣服（2026-11-28 起，11-29 第三次重做）：蛋蛋島只有薯餅、蛋黃哥的對位，這六隻是小窩自己對的。
 // 衣服的 0～100 框直接對到小窩的圖，四邊各多留 20%（js/wardrobe.js 的 OUT_FRAME：圖的 -20%～120%），換算是 圖上的位置 p ↔ 衣服單位 80p + 10。
-// 每隻量的是：帽沿中心放在頭頂哪裡、帽子多寬、跟著頭歪幾度；領口放在脖子哪裡。
-// 只有頭、或身體是橫的（皮蛋、彈跳豬、火腿）只戴帽子：body 寫 'none'，領子、圍裙、披風、手上的道具都不畫。
-// 龍龍、史努比有下巴可以戴領子、拿道具，但沒有可以穿圍裙、披披風的身體：廚師、國王兩套只戴帽子。
-// 太空頭盔是帽子和面板分開畫的，per.space 要另外寫一次。
+// 一套衣服拆成幾塊，各自寫「放在圖上哪裡」（x、y 是圖的比例，w 是多寬，r 轉幾度）：
+//   hat   帽子：帽沿中間放在頭頂。頭頂位置照頭飾的皇冠（ACCESSORY_TUNING，另一邊在對齊台調好的），帽沿一定在眼睛上面
+//   neck  領子、圍巾、領結、國王的毛領、太空面板、廚師圍裙：領口中間放在脖子（沒有脖子的放在下巴下面）
+//   prop  手上的道具（放大鏡、魔杖、調色盤）：x、y 是身體中間，道具在兩旁，w 是兩旁道具大概隔多遠
+//   cape  國王的披風：x、y 是披風上緣中間（肩膀），w 寬、h 長；一定畫在娃娃後面
+// 寫 back: true 的那塊畫在娃娃後面，只露出旁邊、下面那一截（只有頭的娃娃：領子從下巴下面露出來、道具從旁邊探出來）。
+// 寫 'none' 的那塊不畫。apron 沒寫就跟 neck 一樣。per 裡可以對某一套個別改（例如 per.space.hat）。
+const NEST_REF = { hat: [50, 24, 42], neck: [50, 52, 40], prop: [50, 60, 80], cape: [50, 46, 84, 53] };   // 原圖的對齊點 x、y，寬（披風再加長）
+const NEST_LOW = { sailor: 'neck', snow: 'neck', party: 'neck', pumpkin: 'neck', king: 'neck', space: 'neck', chef: 'apron', detective: 'prop', wizard: 'prop', painter: 'prop' };
+function nestTf(v, part) {
+  const [rx, ry, rw, rh] = NEST_REF[part], sx = v.w * 80 / rw, sy = v.h && rh ? v.h * 80 / rh : sx;
+  return `translate(${r2(80 * v.x + 10)} ${r2(80 * v.y + 10)})${v.r ? ` rotate(${r2(v.r)})` : ''} scale(${r2(sx)} ${r2(sy)}) translate(-${rx} -${ry})`;
+}
+function nestLayer(o, k, c, layer) {
+  const pk = (c.per && c.per[k]) || {}, get = n => pk[n] !== undefined ? pk[n] : c[n];
+  const put = (v, part, inner) => v && v !== 'none' && inner ? `<g transform="${nestTf(v, part)}">${inner}</g>` : '';
+  const clip = '<clipPath id="fu"><rect x="-60" y="-60" width="220" height="96"/></clipPath><clipPath id="fd"><rect x="-60" y="36" width="220" height="124"/></clipPath>';
+  const up = o.head || (o.front ? `<g clip-path="url(#fu)">${o.front}</g>` : ''), low = o.body || (o.front ? `<g clip-path="url(#fd)">${o.front}</g>` : '');
+  const t = NEST_LOW[k], lv = !t ? null : t === 'apron' ? (get('apron') !== undefined ? get('apron') : get('neck')) : get(t);
+  const lowAt = lv && lv !== 'none' ? (lv.back ? 'back' : 'front') : '';
+  const lowG = put(lv, t === 'prop' ? 'prop' : 'neck', low);
+  const g = layer === 'back' ? put(o.back ? get('cape') : null, 'cape', o.back) + (lowAt === 'back' ? lowG : '')
+    : layer === 'front' ? put(get('hat'), 'hat', up) + (lowAt === 'front' ? lowG : '') : '';
+  return g ? clip + g : '';
+}
 const OUT_NEST = {
-  dog:     { head: { x: 1.6, y: 10.8, s: 0.8, r: -8 }, body: 'none' },              // 皮蛋：3D 掃描，整張大多是頭，頭頂往右上斜
-  moodeng: { head: { x: 0, y: 18.8, s: 0.72 }, body: 'none' },                      // 彈跳豬：圖只有頭，帽子戴在兩隻耳朵中間
-  nyanko:  { head: { x: 0, y: 3.6, s: 0.51 }, body: { x: 0, y: 6.8, s: 0.6 } },     // 貓咪老師：頭小、身體長，領子對在原本的紅項圈
-  dino:    { head: { x: 4, y: 11.6, s: 0.65, r: 4 }, body: { x: 0, y: 11.6, s: 0.64 }, noBody: ['chef', 'king'] },   // 龍龍：一整顆，領子像圍兜戴在嘴巴下面
-  snoopy:  { head: { x: 0, y: 0.4, s: 0.8 }, body: { x: 4.8, y: 16.4, s: 0.68 }, noBody: ['chef', 'king'] },       // 史努比：大頭往左下看
-  piggy:   { head: { x: -13.6, y: 18.8, s: 0.48, r: -15 }, body: 'none' },          // 火腿：頭在照片左邊，往左歪
+  // 皮蛋：趴著的狗，臉在左半邊、往右下歪，右上是耳朵；只有頭，領子、道具、披風都在後面
+  dog: { hat: { x: 0.36, y: 0.22, w: 0.48, r: -5 }, neck: { x: 0.33, y: 0.84, w: 0.42, back: true }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
+         cape: { x: 0.45, y: 0.4, w: 1, h: 0.65 }, apron: 'none' },
+  // 彈跳豬：圖只有頭，下面切平；眼睛在 0.4，帽子戴在頭頂圓圓那裡
+  moodeng: { hat: { x: 0.51, y: 0.27, w: 0.48 }, neck: { x: 0.5, y: 0.74, w: 0.5, back: true }, prop: { x: 0.5, y: 0.6, w: 1, back: true },
+             cape: { x: 0.5, y: 0.5, w: 1, h: 0.45 }, apron: 'none' },
+  // 貓咪老師：頭大、身體在下面，領子對在原本的紅項圈，道具在兩隻手旁邊
+  nyanko: { hat: { x: 0.49, y: 0.17, w: 0.38 }, neck: { x: 0.48, y: 0.665, w: 0.36 }, prop: { x: 0.49, y: 0.72, w: 0.62 },
+            cape: { x: 0.49, y: 0.6, w: 0.62, h: 0.4 } },
+  // 龍龍：一整顆，臉偏左；領子像圍兜戴在嘴巴下面，道具從旁邊探出來
+  dino: { hat: { x: 0.43, y: 0.26, w: 0.43, r: -5 }, neck: { x: 0.4, y: 0.71, w: 0.32 }, prop: { x: 0.45, y: 0.62, w: 0.95, back: true },
+          cape: { x: 0.47, y: 0.4, w: 0.95, h: 0.6 }, apron: 'none' },
+  // 史努比：大頭趴在手上，帽子戴在兩隻黑耳朵中間
+  snoopy: { hat: { x: 0.45, y: 0.13, w: 0.44 }, neck: { x: 0.46, y: 0.76, w: 0.34 }, prop: { x: 0.47, y: 0.7, w: 0.8 },
+            cape: { x: 0.46, y: 0.4, w: 0.95, h: 0.6 }, apron: 'none' },
+  // 火腿：存錢豬，頭在左下、往左歪，身體橫在右上
+  piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.35, y: 0.82, w: 0.36, back: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
+           cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, apron: 'none' },
 };
-Object.entries(OUT_NEST).forEach(([d, v]) => {
-  const per = { space: { head: v.head, body: v.body } };
-  (v.noBody || []).forEach(k => { per[k] = { head: v.head, body: 'none' }; });
-  OUTFIT_FIT[d] = { split: 36, head: v.head, body: v.body, per, skip: [] };
-});
+Object.entries(OUT_NEST).forEach(([d, v]) => { OUTFIT_FIT[d] = { nest: v, split: 36, per: {}, skip: [] }; });
 return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, OUTFITS, OUTFIT_FIT, outfitSvg, outfitSkipped };
 })();
