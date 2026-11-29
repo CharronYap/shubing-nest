@@ -21,7 +21,8 @@ t('發兩次結果一樣（不重複入帳）', () => {
   assert.deepEqual(S.collabGot, { 'egg-dino-175': 111, 'egg-moon-210': 111 });
   assert.equal(again.length, 0); assert.equal(saves, 1);
 });
-t('表的內容', () => assert.equal(NEST_GIFTS.map(x => `${x.id}:${x.level}:${x.furn}`).join(), 'egg-dino-175:175:egm_dinoshelf,egg-moon-210:210:egm_moonlamp,egg-honey-145:145:egm_hivelamp,egg-bread-190:190:egm_breadoven,egg-library-185:185:egm_readchair'));
+t('表的內容', () => assert.equal(NEST_GIFTS.map(x => `${x.id}:${x.level}:${x.furn}`).join(), 'egg-dino-175:175:egm_dinoshelf,egg-moon-210:210:egm_moonlamp,egg-honey-145:145:egm_hivelamp,egg-bread-190:190:egm_breadoven,egg-library-185:185:egm_readchair,egg-art-195:195:egm_easel'));
+t('195 有星星送畫架', () => assert.equal(pendingGifts({ 195: 1 }, {}, () => true).map(x => x.furn).join(), 'egm_easel'));
 t('185 有星星送閱讀椅', () => assert.equal(pendingGifts({ 185: 3 }, {}, () => true).map(x => x.furn).join(), 'egm_readchair'));
 t('190 有星星送麵包窯', () => assert.equal(pendingGifts({ '190': 1 }, {}, () => true).map(x => x.furn).join(), 'egm_breadoven'));
 t('145 有星星送蜂巢燈', () => assert.equal(pendingGifts({ 145: 2 }, {}, () => true).map(x => x.furn).join(), 'egm_hivelamp'));

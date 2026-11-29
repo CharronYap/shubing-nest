@@ -1,6 +1,6 @@
 /* 小窩真實房間混搭測試（Claude B）：不改小窩任何檔案。
    用 Playwright 攔截 index.html，把 collab-moon / collab-dino / collab-hook-furn 插在 furn4 後面、collab-hook-trip 插在 abroad 後面，
-   再把聯名家具和土產擺進房間（月亮島 → 臥室，恐龍谷 → 客廳，蜂蜜森林 → 浴室，麵包店 → 廚房，圖書館 → 閣樓），舊風格（?look=old）和新風格（紙片）各截一張，
+   再把聯名家具和土產擺進房間（月亮島 → 臥室，恐龍谷 → 客廳，蜂蜜森林 → 浴室，麵包店 → 廚房，圖書館、美術教室 → 閣樓），舊風格（?look=old）和新風格（紙片）各截一張，
    另外把每個旅行地點的三張明信片、護照章、土產畫出來，並檢查粉圓字型有沒有缺字。
    用法：先在 shubing-nest 根目錄跑 python3 -m http.server 8765，再 node collab/tests/nest_room_mix.cjs <輸出資料夾> */
 const { chromium } = require('playwright');
@@ -9,7 +9,7 @@ const BASE = 'http://127.0.0.1:8765/';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'collab', 'shots'));
 fs.mkdirSync(OUT, { recursive: true });
-const BATCH = ['collab-moon', 'collab-dino', 'collab-honey', 'collab-bread', 'collab-library'];
+const BATCH = ['collab-moon', 'collab-dino', 'collab-honey', 'collab-bread', 'collab-library', 'collab-art'];
 // 擺放：[房間, id, x, y]；中秋月亮燈、龍龍的山洞帳篷放旁邊比大小
 const PUT = [['bed', 'egm_moonlamp', 70, 70], ['bed', 'tvs_moonmodel', 52, 66], ['bed', 'tvs_moonbadge', 60, 92], ['bed', 'moonlamp', 90, 70],
   ['living', 'egm_dinoshelf', 30, 70], ['living', 'tvs_dinoeggmodel', 54, 92], ['living', 'tvs_footfossil', 70, 94], ['living', 'cavetent', 84, 74],
@@ -17,7 +17,9 @@ const PUT = [['bed', 'egm_moonlamp', 70, 70], ['bed', 'tvs_moonmodel', 52, 66], 
   // 第四批麵包店擺廚房（沒有廚房就照小窩買鑰匙的做法開一間空的），旁邊放小窩原本的爐台、冰箱比大小
   ['kitchen', 'egm_breadoven', 30, 72], ['kitchen', 'stove', 70, 70], ['kitchen', 'fridge', 90, 64], ['kitchen', 'tvs_breadmagnet', 50, 92], ['kitchen', 'tvs_recipecard', 64, 94],
   // 第五批圖書館擺閣樓（一樣沒有就開一間空的），旁邊放小窩原本的櫃子、史努比的寫字桌比大小
-  ['attic', 'egm_readchair', 30, 76], ['attic', 'shelf', 70, 64], ['attic', 'writedesk', 84, 84], ['attic', 'tvs_bookend', 50, 92], ['attic', 'tvs_libcard', 62, 94]];
+  ['attic', 'egm_readchair', 30, 76], ['attic', 'shelf', 70, 64], ['attic', 'writedesk', 84, 84], ['attic', 'tvs_bookend', 50, 92], ['attic', 'tvs_libcard', 62, 94],
+  // 第六批美術教室也擺閣樓（閣樓空間大），旁邊是小窩原本的相框（掛牆上）
+  ['attic', 'egm_easel', 54, 70], ['attic', 'tvs_crayonbox', 30, 92], ['attic', 'tvs_dollart', 76, 94], ['attic', 'frame', 70, 30]];
 const errors = [];
 async function page(b, q){
   const ctx = await b.newContext({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2 });
@@ -76,7 +78,7 @@ async function goRoomShot(p, room, file){
     await goRoomShot(p, 'attic', `nest-attic-${tag}.png`);
     if (tag === 'paper'){
       // 每個旅行地點：三張明信片（貼娃娃）、護照章、土產和家具
-      for (const [pl, extra] of [['moonisle', ['tvs_moonmodel', 'tvs_moonbadge', 'egm_moonlamp', 'moonlamp']], ['dinovalley', ['tvs_dinoeggmodel', 'tvs_footfossil', 'egm_dinoshelf', 'cavetent']], ['honeywood', ['tvs_honeyjar', 'tvs_honeybox', 'egm_hivelamp', 'planetlamp']], ['bakery', ['tvs_breadmagnet', 'tvs_recipecard', 'egm_breadoven', 'stove']], ['library', ['tvs_bookend', 'tvs_libcard', 'egm_readchair', 'shelf']]]){
+      for (const [pl, extra] of [['moonisle', ['tvs_moonmodel', 'tvs_moonbadge', 'egm_moonlamp', 'moonlamp']], ['dinovalley', ['tvs_dinoeggmodel', 'tvs_footfossil', 'egm_dinoshelf', 'cavetent']], ['honeywood', ['tvs_honeyjar', 'tvs_honeybox', 'egm_hivelamp', 'planetlamp']], ['bakery', ['tvs_breadmagnet', 'tvs_recipecard', 'egm_breadoven', 'stove']], ['library', ['tvs_bookend', 'tvs_libcard', 'egm_readchair', 'shelf']], ['artclass', ['tvs_crayonbox', 'tvs_dollart', 'egm_easel', 'frame']]]){
         await p.setViewportSize({ width: 420, height: 860 });
         await p.evaluate(([pl, extra]) => {
           const old = document.getElementById('cbx'); if (old) old.remove();
@@ -100,7 +102,7 @@ async function goRoomShot(p, room, file){
             ...TV_DUO[pl].flatMap(d => d.slice(2)), ...Object.values(e.diary).flat(), ...Object.values(e.memo).flat()); });
         // 船票、蛋蛋島分類、過關送家具的通知（collab-grant.js 的 giftText）
         if (TV_GOODS.boat) all.push(TV_GOODS.boat.name, TV_GOODS.boat.tip);
-        all.push(TV_TIER_NAME[5], '蛋蛋島的恐龍谷過關了，寄來「恐龍谷展示架」！在家具收納架裡。', '蛋蛋島的月亮島過關了，寄來「月亮島夜燈」！在家具收納架裡。', '蛋蛋島的蜂蜜森林過關了，寄來「蜂巢燈」！在家具收納架裡。', '蛋蛋島的麵包店過關了，寄來「麵包窯」！在家具收納架裡。', '蛋蛋島的圖書館過關了，寄來「閱讀椅」！在家具收納架裡。');
+        all.push(TV_TIER_NAME[5], '蛋蛋島的恐龍谷過關了，寄來「恐龍谷展示架」！在家具收納架裡。', '蛋蛋島的月亮島過關了，寄來「月亮島夜燈」！在家具收納架裡。', '蛋蛋島的蜂蜜森林過關了，寄來「蜂巢燈」！在家具收納架裡。', '蛋蛋島的麵包店過關了，寄來「麵包窯」！在家具收納架裡。', '蛋蛋島的圖書館過關了，寄來「閱讀椅」！在家具收納架裡。', '蛋蛋島的美術教室過關了，寄來「畫架」！在家具收納架裡。');
         const bad = new Set(); all.forEach(s => [...s].forEach(ch => { if (!huninnHas(ch)) bad.add(ch); }));
         return { strings: all.length, missing: [...bad].join('') };
       });
