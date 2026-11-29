@@ -92,7 +92,7 @@ function shopOpen(keep){
       ${none ? '<p class="al-em">今天沒有新東西了。能買的你都有了，明天再來看看。</p>' : ''}
       ${typeof tvShopHTML === 'function' ? tvShopHTML() : ''}
       <div class="er-it sp-sell ${bag ? '' : 'off'}"><span class="ic">${EARN_FLOWER}</span><span class="tx2"><b>收花和果子</b><small>${bag ? `你有 ${e.bag.flower} 朵花、${e.bag.fruit} 顆果子，一個 1 枚` : '花園的花圃每天可以摘花，樹兩天掉一顆果子'}</small></span>${bag ? `<button class="btn y sm" data-sp="sell">換 ${bag} 枚</button>` : ''}</div>
-      <small class="bk-note">每天換一批，不喜歡也可以自己換。娃娃機的扭蛋也夾得到家具。</small></div>`);
+      <small class="bk-note">每天換一批，不喜歡也可以自己換。娃娃機的扭蛋也夾得到家具；稀有家具小店不賣，只能在娃娃機用碎片拼。</small></div>`);
   shopOpen.list = list;
   evOpen = false; alOpen = false;
 }

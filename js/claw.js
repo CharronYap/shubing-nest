@@ -26,6 +26,8 @@ const live = () => toys.filter(t => !t.gone && !t.sink);
 const PILE_SPOTS = [[140,392],[190,396],[240,392],[290,396],[330,390],[165,354],[215,350],[265,356],[310,352],[238,316]];
 
 const CAP_KIND = ['furn', 'wall', 'look', 'wish'];
+// 讀檔時因為片數改少而直接拼好的家具（2026-11-29 特別 2→1、稀有 3→2），initClaw 跳一次通知
+const PC_DONE = [];
 const entryOk = x => !!x && typeof x === 'object' && typeof x.id === 'string' && (x.t === 'cap' ? CAP_KIND.includes(x.k) : DOLLS.includes(x.t));
 function clawData(){
   const E = S.earn = S.earn || {};
@@ -38,7 +40,14 @@ function clawData(){
   c.rp = Number.isInteger(c.rp) && c.rp >= 0 ? c.rp : 0;
   // 碎片：只留還沒拿到、真的要拼的家具；片數 1 到「要幾片 − 1」
   const pc = c.pc && typeof c.pc === 'object' && !Array.isArray(c.pc) ? c.pc : {};
-  for (const id of Object.keys(pc)){ const n = pc[id], need = FURN[id] ? furnNeed(id) : 0; if (!Number.isInteger(n) || n < 1 || n >= need || FURN_OWN[id] || !furnGrade(id)) delete pc[id]; }
+  for (const id of Object.keys(pc)){
+    const n = pc[id], need = FURN[id] ? furnNeed(id) : 0;
+    // 片數改少了，手上的碎片已經夠：直接發那件家具，不當壞資料丟掉（舊的最多 2 片，超過的是壞資料）
+    if (Number.isInteger(n) && need > 0 && n >= need && n < 3 && furnGrade(id) && !FURN_OWN[id]){
+      FURN_OWN[id] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(id); PC_DONE.push(id);
+    }
+    if (!Number.isInteger(n) || n < 1 || n >= need || FURN_OWN[id] || !furnGrade(id)) delete pc[id];
+  }
   c.pc = pc;
   const got = new Set(c.got), seen = new Set();
   for (const k of Object.keys(CLAW_MODE)){
@@ -589,7 +598,7 @@ function oddsOpen(){
     <ul class="cm-odds">${['n', 's', 'r'].map(row).join('')}</ul>
     <p class="cm-note">等級只算開出家具的扭蛋；扭蛋也會開出壁紙、衣服帽子和願望道具。扭蛋放進機台時就決定好了，換一批、切模式都不會變。</p>
     <p class="cm-note">稀有保障：連續開 ${RARE_PITY} 顆不是稀有的家具扭蛋，機台裡又沒有金色扭蛋，下一顆補進來的家具扭蛋就是金色的，還是要夾到才算。${allR ? '稀有家具你都拿到了。' : left ? `現在 ${c.rp}/${RARE_PITY}。` : '現在已經滿了。'}</p>
-    <p class="cm-note">碎片：特別家具 ${GRADE.s.pc} 片、稀有家具 ${GRADE.r.pc} 片拼成一件，普通家具一顆就是一件。拼到一半的會先放進扭蛋，一件拼好再換下一件。稀有家具只能用碎片拼，小店不賣。</p>
+    <p class="cm-note">碎片：${['s', 'r'].filter(k => GRADE[k].pc > 1).map(k => `${GRADE[k].name}家具 ${GRADE[k].pc} 片`).join('、')}拼成一件，${['n', 's'].filter(k => GRADE[k].pc <= 1).map(k => GRADE[k].name).join('、')}家具一顆就是一件。拼到一半的會先放進扭蛋，一件拼好再換下一件。稀有家具只能用碎片拼，小店不賣。</p>
     ${pcList(c)}
     <p class="cm-note">某一級的新家具都拿到了，普通換 ${GRADE.n.sub} 枚、特別換 ${GRADE.s.sub} 枚幣；稀有都拿到了就不再出現金色扭蛋。</p>
     <button class="btn y ok" aria-label="知道了">${CKS}</button></div>`;
@@ -684,6 +693,12 @@ function loadImg(src){ return new Promise(res => { const i = new Image(); i.onlo
 async function initClaw(){
   await Promise.all(DOLLS.map(async t => { imgs[t] = await loadImg(SPR[t]); }));
   pile(); save(); renderHud(); renderCtrl(); renderMode();
+  if (PC_DONE.length){   // 片數改少，舊存檔的碎片已經夠了：告訴玩家拼好了哪幾件
+    toast(`碎片夠了，${PC_DONE.map(furnName).join('、')}拼好了，放進收納架`);
+    if (typeof setCheck === 'function') setCheck();
+    if (typeof renderTray === 'function') renderTray();
+    PC_DONE.length = 0;
+  }
   cvFonts(['出口', ...Object.values(GRADE).map(x => x.name)], 'head');   // 出口牌子、扭蛋上等級的字（js/cvfont.js）；不等它，載好之後下一格就換成源泉圓體
   requestAnimationFrame(step);
 }

@@ -11,8 +11,8 @@ const GRADE_IDS = {
 };
 const GRADE = {
   n: { name: '普通', star: 1, w: 70, sub: 3, pc: 1 },   // sub：這一級新家具都拿完了，扭蛋換成幾枚幣
-  s: { name: '特別', star: 2, w: 25, sub: 5, pc: 2 },   // pc：幾片碎片拼成一件（2026-11-29 使用者決定：特別 2 片、稀有 3 片）
-  r: { name: '稀有', star: 3, w: 5,  sub: 0, pc: 3 },   // 稀有拿完就不再生成稀有扭蛋，不換幣、不把別級升上來
+  s: { name: '特別', star: 2, w: 25, sub: 5, pc: 1 },   // pc：幾片碎片拼成一件。11-29 原本特別 2、稀有 3（全拿約 80 天），
+  r: { name: '稀有', star: 3, w: 5,  sub: 0, pc: 2 },   // 同一天朋友交給 Claude 決定，改成特別 1、稀有 2（全拿約 57 天，tools/claw_sim.cjs）。稀有拿完就不再生成稀有扭蛋
 };
 const GRADE_OF = {};
 Object.entries(GRADE_IDS).forEach(([g, ids]) => ids.forEach(id => { GRADE_OF[id] = g; }));
@@ -38,7 +38,8 @@ function furnSeries(id){
 // 某一級還沒擁有、可以放進扭蛋的家具
 const gradeLeft = g => Object.keys(FURN).filter(id => furnGrade(id) === g && !FURN_OWN[id]);
 
-/* 家具碎片（使用者 2026-11-29 追加，CL-03 延伸）：特別、稀有的家具扭蛋開出來是一片碎片，集滿 GRADE.pc 片才拼成那件家具。
+/* 家具碎片（使用者 2026-11-29 追加，CL-03 延伸）：pc 大於 1 的那一級（現在只有稀有），家具扭蛋開出來是一片碎片，集滿 GRADE.pc 片才拼成那件家具。
+   片數改少時，舊存檔裡已經夠片數的碎片在讀檔時直接拼好（js/claw.js clawData），不會被丟掉。
    存檔：S.earn.claw.pc = { 家具id: 已經有幾片 }，只記還沒拼好的；拼好、或從別的地方拿到那件（例如小店買的特別家具），那一筆就拿掉。
    碎片不能換幣、不能買賣；只會從娃娃機的扭蛋開出來。 */
 const furnNeed = id => (GRADE[furnGrade(id)] || GRADE.n).pc;
