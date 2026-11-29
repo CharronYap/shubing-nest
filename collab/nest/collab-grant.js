@@ -16,6 +16,7 @@
 export const NEST_GIFTS = [
   { id: 'egg-dino-175', level: 175, chapter: '恐龍谷', furn: 'egm_dinoshelf', name: '恐龍谷展示架' },
   { id: 'egg-moon-210', level: 210, chapter: '月亮島', furn: 'egm_moonlamp', name: '月亮島夜燈' },
+  { id: 'egg-honey-145', level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp', name: '蜂巢燈' },   // 第三批（2026-11-29）
 ];
 
 // 純計算（測試用得到）：eggStars = 蛋蛋島存檔的 stars（{關卡 id: 星星}，key 可能是字串）；got = S.collabGot；

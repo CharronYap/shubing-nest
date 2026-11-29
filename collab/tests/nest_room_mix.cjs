@@ -1,6 +1,6 @@
 /* 小窩真實房間混搭測試（Claude B）：不改小窩任何檔案。
    用 Playwright 攔截 index.html，把 collab-moon / collab-dino / collab-hook-furn 插在 furn4 後面、collab-hook-trip 插在 abroad 後面，
-   再把聯名家具和土產擺進房間（月亮島 → 臥室，恐龍谷 → 客廳），舊風格（?look=old）和新風格（紙片）各截一張，
+   再把聯名家具和土產擺進房間（月亮島 → 臥室，恐龍谷 → 客廳，蜂蜜森林 → 浴室），舊風格（?look=old）和新風格（紙片）各截一張，
    另外把每個旅行地點的三張明信片、護照章、土產畫出來，並檢查粉圓字型有沒有缺字。
    用法：先在 shubing-nest 根目錄跑 python3 -m http.server 8765，再 node collab/tests/nest_room_mix.cjs <輸出資料夾> */
 const { chromium } = require('playwright');
@@ -9,10 +9,11 @@ const BASE = 'http://127.0.0.1:8765/';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'collab', 'shots'));
 fs.mkdirSync(OUT, { recursive: true });
-const BATCH = ['collab-moon', 'collab-dino'];
+const BATCH = ['collab-moon', 'collab-dino', 'collab-honey'];
 // 擺放：[房間, id, x, y]；中秋月亮燈、龍龍的山洞帳篷放旁邊比大小
 const PUT = [['bed', 'egm_moonlamp', 70, 70], ['bed', 'tvs_moonmodel', 52, 66], ['bed', 'tvs_moonbadge', 60, 92], ['bed', 'moonlamp', 90, 70],
-  ['living', 'egm_dinoshelf', 30, 70], ['living', 'tvs_dinoeggmodel', 54, 92], ['living', 'tvs_footfossil', 70, 94], ['living', 'cavetent', 84, 74]];
+  ['living', 'egm_dinoshelf', 30, 70], ['living', 'tvs_dinoeggmodel', 54, 92], ['living', 'tvs_footfossil', 70, 94], ['living', 'cavetent', 84, 74],
+  ['bath', 'egm_hivelamp', 20, 74], ['bath', 'tvs_honeyjar', 42, 92], ['bath', 'tvs_honeybox', 86, 92]];
 const errors = [];
 async function page(b, q){
   const ctx = await b.newContext({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2 });
@@ -64,9 +65,10 @@ async function goRoomShot(p, room, file){
     for (const sel of ['#cover button', '.cv-start', '#start']) { const e = await p.$(sel); if (e && await e.isVisible()) { await e.click().catch(() => {}); await p.waitForTimeout(800); } }
     await goRoomShot(p, 'bed', `nest-bedroom-${tag}.png`);
     await goRoomShot(p, 'living', `nest-living-${tag}.png`);
+    await goRoomShot(p, 'bath', `nest-bath-${tag}.png`);
     if (tag === 'paper'){
       // 每個旅行地點：三張明信片（貼娃娃）、護照章、土產和家具
-      for (const [pl, extra] of [['moonisle', ['tvs_moonmodel', 'tvs_moonbadge', 'egm_moonlamp', 'moonlamp']], ['dinovalley', ['tvs_dinoeggmodel', 'tvs_footfossil', 'egm_dinoshelf', 'cavetent']]]){
+      for (const [pl, extra] of [['moonisle', ['tvs_moonmodel', 'tvs_moonbadge', 'egm_moonlamp', 'moonlamp']], ['dinovalley', ['tvs_dinoeggmodel', 'tvs_footfossil', 'egm_dinoshelf', 'cavetent']], ['honeywood', ['tvs_honeyjar', 'tvs_honeybox', 'egm_hivelamp', 'planetlamp']]]){
         await p.setViewportSize({ width: 420, height: 860 });
         await p.evaluate(([pl, extra]) => {
           const old = document.getElementById('cbx'); if (old) old.remove();
@@ -90,7 +92,7 @@ async function goRoomShot(p, room, file){
             ...TV_DUO[pl].flatMap(d => d.slice(2)), ...Object.values(e.diary).flat(), ...Object.values(e.memo).flat()); });
         // 船票、蛋蛋島分類、過關送家具的通知（collab-grant.js 的 giftText）
         if (TV_GOODS.boat) all.push(TV_GOODS.boat.name, TV_GOODS.boat.tip);
-        all.push(TV_TIER_NAME[5], '蛋蛋島的恐龍谷過關了，寄來「恐龍谷展示架」！在家具收納架裡。', '蛋蛋島的月亮島過關了，寄來「月亮島夜燈」！在家具收納架裡。');
+        all.push(TV_TIER_NAME[5], '蛋蛋島的恐龍谷過關了，寄來「恐龍谷展示架」！在家具收納架裡。', '蛋蛋島的月亮島過關了，寄來「月亮島夜燈」！在家具收納架裡。', '蛋蛋島的蜂蜜森林過關了，寄來「蜂巢燈」！在家具收納架裡。');
         const bad = new Set(); all.forEach(s => [...s].forEach(ch => { if (!huninnHas(ch)) bad.add(ch); }));
         return { strings: all.length, missing: [...bad].join('') };
       });
