@@ -13,6 +13,7 @@
 | `nest/collab-bread.js` | 第四批麵包店四件樣品：麵包窯（廚房家具，第 190 關過關送）、麵包磁鐵、麵包店食譜卡（土產）、旅行地點 |
 | `nest/collab-library.js` | 第五批圖書館四件樣品：閱讀椅（可以坐，第 185 關過關送）、書堆書擋、圖書館借書卡（土產）、旅行地點 |
 | `nest/collab-art.js` | 第六批美術教室四件樣品：畫架（第 195 關過關送）、蠟筆盒、娃娃畫作（土產）、旅行地點 |
+| `nest/collab-aqua.js` | 第七批水族館四件樣品：水母燈（第 170 關過關送）、海洋小模型、水族館紀念票（土產）、旅行地點 |
 | `nest/collab-hook-furn.js`、`nest/collab-hook-trip.js` | 接進小窩的寫法（草稿，A 接）；trip 裡有蛋蛋島分類（tier 5）和船票 |
 | `nest/collab-grant.js` | 過關送家具：小窩讀蛋蛋島存檔的星星、發家具（ES module 草稿，A 接） |
 | `egg-island/collab-b-nest.bundle` | 蛋蛋島聯名分支的備份（已推到 BONK520/shubing 的 `claude/collab-b-nest-1128`；月亮修正已另外上線） |

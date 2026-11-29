@@ -36,7 +36,8 @@ Claude A（小窩娃娃機、核心系統）的進度在 A 自己的 `DEVELOPMEN
 | LINK-02c | P2-A | 第三批蜂蜜森林四件樣品：蜂巢燈、蜂蜜罐、蜂蜜森林遊戲盒、旅行地點蜂蜜森林（使用者 2026-11-29 指定） | 名稱已核准；美術待確認 | 2026-11-29 14:00 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-honey.js`；`collab/shots/nest-bath-*.png`、`nest-postcards-honeywood.png` | 等使用者審；沒有接進小窩（H-01） |
 | LINK-02d | P2-A | 第四批麵包店四件樣品：麵包窯、麵包磁鐵、麵包店食譜卡、旅行地點麵包店 | 名稱已核准；美術待確認 | 2026-11-29 14:30 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-bread.js`；`collab/shots/nest-kitchen-*.png`、`nest-postcards-bakery.png` | 等使用者審；沒有接進小窩（H-01） |
 | LINK-02e | P2-A | 第五批圖書館四件樣品：閱讀椅、書堆書擋、圖書館借書卡、旅行地點圖書館 | 名稱已核准；美術待確認 | 2026-11-29 15:00 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-library.js`；`collab/shots/nest-attic-*.png`、`nest-postcards-library.png` | 等使用者審；沒有接進小窩（H-01） |
-| LINK-02f | P2-A | 第六批美術教室四件樣品：畫架、蠟筆盒、娃娃畫作、旅行地點美術教室 | 已實作待驗收 | 2026-11-29 15:30 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-art.js`；`collab/shots/nest-attic-*.png`、`nest-postcards-artclass.png` | 等使用者審；沒有接進小窩（H-01） |
+| LINK-02f | P2-A | 第六批美術教室四件樣品：畫架、蠟筆盒、娃娃畫作、旅行地點美術教室 | 名稱已核准；美術待確認 | 2026-11-29 15:30 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-art.js`；`collab/shots/nest-attic-*.png`、`nest-postcards-artclass.png` | 等使用者審；沒有接進小窩（H-01） |
+| LINK-02g | P2-A | 第七批水族館四件樣品：水母燈、海洋小模型、水族館紀念票、旅行地點水族館 | 已實作待驗收 | 2026-11-29 16:00 +08:00 | 小窩 `claude/nice-ptolemy-j6ul6h` | `collab/nest/collab-aqua.js`；`collab/shots/nest-bath-*.png`、`nest-postcards-aquarium.png` | 等使用者審；沒有接進小窩（H-01） |
 | B-FONT-01 | 新增範圍 | 蛋蛋島字型缺字（線上「共急窩賺錢」一直用系統字型） | **已上線**（待使用者在手機上看一眼） | 2026-11-29 01:45 +08:00 | 蛋蛋島預設分支 `8238574`（v=20261129a）；聯名分支另有聯名用的字（928 字） | Pages run #123 success；run_tests 81 passed；fontTools 檢查畫面上的字都有 | — |
 
 ---
@@ -479,4 +480,36 @@ Claude A（小窩娃娃機、核心系統）的進度在 A 自己的 `DEVELOPMEN
 6. 提交／部署：小窩已提交、已推送，未合併、未部署；蛋蛋島聯名分支已推送，**未部署**。
 7. 下一步：使用者審第六批；12 個候選主題剩水族館、星光車站（要避開小窩的海邊系列、遊樂園系列）。
 8. 需要我決定的事：第六批的名稱（畫架、蠟筆盒、娃娃畫作、明信片三張）要不要改。
+進度檔：已更新（本檔）
+
+### 2026-11-29 第 12 次回報（使用者：第六批名稱不用改，做第七批水族館）
+
+【薯餅系列｜開發進度回報】
+日期時間／時區：2026-11-29 16:00（+08:00）
+專案／分支／版本／commit：
+- 小窩：`claude/nice-ptolemy-j6ul6h`，本次 commit 見 git log「第七批水族館」
+- 蛋蛋島：聯名分支 `claude/collab-b-nest-1128` = `df0b493`（加了第 170 關的過關送家具，沒上線）；預設分支沒動（`ec724c9`，線上）
+目前階段：P2-A（第七批樣品）＋ P2-B（過關送家具多一件）
+本次任務 ID：LINK-02g、LINK-05（過關送 170）
+階段進度：P2-A 驗收通過 0 / 10；P2-B 驗收通過 0 / 5
+已實作待驗收：14 項；已上線：5 項；阻塞：0 項
+
+1. 本次發現的問題與原因：小窩已經有「魚缸」（客廳，魚會游）和海邊系列的「貝殼燈」，所以 PDF 列的「水族箱」不做，家具做「水母燈」；
+   海洋模型做成圓玻璃罩，不像方形魚缸。
+2. 本次實際完成（檔案、修改內容、證據）：
+   - `collab/nest/collab-aqua.js`（新檔，小窩沒有載入）：A 水母燈 `egm_jellylamp`（浴室，會亮，w 15，gift: 1）；B 海洋小模型 `oceanmodel`（蛋蛋島珊瑚、海草、魚的造型）；
+     C 水族館紀念票 `aquaticket`（印蛋蛋島地圖的魚、泡泡、海草）；D 旅行地點「水族館」`aquarium`：明信片 3 張（魚在頭上游／水母慢慢飄／大水箱前面）、
+     八隻每隻 2 句、兩隻一起 6 組、回家日記 16 句、土產回憶 4 句、護照章（魚＋泡泡）；最愛去：薯餅（劇情「有一隻游得比我還慢」）、彈跳豬（河馬愛水）。
+   - 過關送家具：第 34 章王關第 170 關 → 水母燈；小窩 `collab-grant.js` 和蛋蛋島 `NEST_GIFTS` 都加了（node 比對兩邊一樣，共 7 件）。
+   - 測試：`nest_room_mix.cjs` 加第七批（擺進浴室，旁邊是貝殼燈）、`grant_logic.test.mjs` 加 170、`egg_nest_gift.cjs` 加 170。
+   - 交接 H-01、H-02、H-04、H-06、README、盤點文件。
+3. 尚未完成／未確認：第七批待審；七批都還沒接進小窩（A）；蛋蛋島過關送家具的提示照舊在 `?collab=1`。
+4. 測試結果：
+   - 通過：小窩真實房間混搭（新舊風格；七批 21 件聯名都在 FURN、收納架都有；娃娃機和小店的池子裡沒有聯名；七個地點都是 tier 5；粉圓 409 段沒有缺字；沒有頁面錯誤）。
+   - 通過：`grant_logic.test.mjs` 17 passed；蛋蛋島 `run_tests.py` 81 passed；開始卡測試（一般網址都沒有，?collab=1 只有 145、170、175、185、190、195、210）。
+   - 未測：真手機、真的出門和領取（要 A 接）。
+5. 舊存檔、備份、遷移與回滾狀態：沒有變動；蛋蛋島 bundle 備份已更新。
+6. 提交／部署：小窩已提交、已推送，未合併、未部署；蛋蛋島聯名分支已推送，**未部署**。
+7. 下一步：使用者審第七批；12 個候選主題剩星光車站（要避開小窩遊樂園系列的小火車櫃、售票亭）。
+8. 需要我決定的事：第七批的名稱（水母燈、海洋小模型、水族館紀念票、明信片三張）要不要改。
 進度檔：已更新（本檔）
