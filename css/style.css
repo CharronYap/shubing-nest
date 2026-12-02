@@ -1796,3 +1796,10 @@ span.yd-kind{cursor:default}
 @keyframes fmvBulb{0%,100%{opacity:1}50%{opacity:.5}}
 .fmv-off .it .fmv-wheel,.fmv-off .it .fmv-cab,.fmv-off .it .fmv-fire,.fmv-off .it .fmv-flag,.fmv-off .it .fmv-ring,.fmv-off .it .fmv-bulb,.fmv-off .fz1,.fmv-off .fz2,.fmv-off .fzb{animation:none!important}
 @media (prefers-reduced-motion:reduce){.it .fmv-wheel,.it .fmv-cab,.it .fmv-fire,.it .fmv-flag,.it .fmv-ring,.it .fmv-bulb{animation:none!important}}
+/* 花園下雨（js/yard.js 的 ydWet）：整片雨滴，點得穿；晚上淡一點；減少動態效果時停著 */
+.fx.yd-rain{z-index:390;transform:translateX(-50%);pointer-events:none;opacity:.75;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='64'%3E%3Cg stroke='%23eaf4ff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M8 4l-3 10M30 18l-3 10M18 36l-3 10M42 46l-3 10M38 6l-2 7M4 50l-2 7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:48px 64px;animation:ydRain .6s linear infinite}
+.fx.yd-rain.dk{opacity:.45}
+@keyframes ydRain{from{background-position:0 0}to{background-position:-19px 64px}}
+@media (prefers-reduced-motion:reduce){.fx.yd-rain{animation:none}}

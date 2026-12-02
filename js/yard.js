@@ -28,6 +28,10 @@ const YD_TONE = {
   day: {sky: '#a9c8ea', hill: '#3f6f93', hill2: '#6f9fc0', sun: '#ffd36e', cloud: '#ffffff', wood: '#8a5a45', wood2: '#623f30', a1: '#ff8a66', a2: '#3f9aa5', leaf: '#4c9a78', ink: '#23264a', paper: '#fbf6ea', sand: '#e9dccb'},
   night: {sky: '#1f2a4a', hill: '#16324a', hill2: '#24486a', sun: '#ffe9a8', cloud: '#3b4a78', wood: '#8a5a45', wood2: '#623f30', a1: '#ff8a66', a2: '#4fb0b8', leaf: '#4c9a78', ink: '#12152a', paper: '#f7f0df', sand: '#6f6890'},
 };
+/* 花園下雨（2026-12-03 使用者：「花園下雨的時候不會下雨」）：別的房間窗外下雨（js/sky.js 的 skyWeather，照日期算，大家同一天一樣）的那一天，花園也下雨。
+   天空變灰、看不到太陽月亮、雲變深，整片花園有雨滴落下（減少動態效果時雨滴停著不動）；晚上一樣下，雨滴淡一點。
+   來訪照（js/ydpic.js）記客人到的那一天有沒有下雨（r），照片照那時候畫；明信片、合照這類不是花園的，照舊不下雨。 */
+const ydWet = () => VISIT && VISIT.card ? !!(VISIT.yard && VISIT.yard.pic && VISIT.yard.pic.r) : typeof skyWeather === 'function' && skyWeather() === 'rain';
 function ydC(){
   const night = (VISIT && typeof VISIT.night === 'boolean') ? VISIT.night : isNight();
   const c = window.PAPER ? window.PAPER.tone() : Object.assign({}, night ? YD_TONE.night : YD_TONE.day);
@@ -39,6 +43,8 @@ function ydC(){
   c.water = ydMix(c.a2, c.ink, k * .6); c.water2 = ydMix(ydMix(c.a2, c.paper, .45), c.ink, k * .6);
   c.stone = ydMix(ydMix(c.ink, c.paper, .55), c.ink, k * .5);
   c.path = ydMix(c.sand, c.ink, dark ? .1 : 0);
+  c.wet = ydWet();
+  if (c.wet){ const g = ydMix(c.ink, c.paper, .62); c.sky = ydMix(c.sky, g, dark ? .3 : .5); c.cl = ydMix(c.cl, c.ink, dark ? .15 : .28); c.cl2 = ydMix(c.cl, c.sky, .35); }
   return c;
 }
 // 一片色紙：下面先畫一塊往下錯開的影子
@@ -375,8 +381,8 @@ function yardBookOpen(from){
 /* ---------- 畫 ---------- */
 // 天空那一半（100×60，下緣對齊地平線）：天空、太陽月亮、遠山、通往遠方的小路、後面的紙雲
 function ydSkySVG(c){
-  const stars = c.dark ? Array.from({length: 16}, (_, i) => `<circle cx="${(i * 37 + 7) % 100}" cy="${(i * 23 + 5) % 34}" r="${i % 3 ? .35 : .55}" fill="${c.sun}"/>`).join('') : '';
-  const sun = c.dark ? `<circle cx="78" cy="13" r="5" fill="${c.sun}"/><circle cx="75.8" cy="11.8" r="4.3" fill="${c.sky}"/>` : `<circle cx="78" cy="14" r="6" fill="${c.sun}"/>`;
+  const stars = c.dark && !c.wet ? Array.from({length: 16}, (_, i) => `<circle cx="${(i * 37 + 7) % 100}" cy="${(i * 23 + 5) % 34}" r="${i % 3 ? .35 : .55}" fill="${c.sun}"/>`).join('') : '';
+  const sun = c.wet ? `${ydCloud(64, 8, .9, c.cl)}${ydCloud(24, 4, .7, c.cl)}` : c.dark ? `<circle cx="78" cy="13" r="5" fill="${c.sun}"/><circle cx="75.8" cy="11.8" r="4.3" fill="${c.sky}"/>` : `<circle cx="78" cy="14" r="6" fill="${c.sun}"/>`;   // 下雨：沒有太陽月亮，多兩朵雲
   return `<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice"><rect width="100" height="60" fill="${c.sky}"/>${stars}${sun}
     ${ydCloud(8, 18, .8, c.cl)}${ydCloud(46, 10, .6, c.cl)}
     ${ydSh('<path d="M0 46c14-12 26-14 40-4 12-12 30-14 44-2 6-4 12-4 16-2v22H0z"/>', c.hill2, 1)}
@@ -453,6 +459,7 @@ function ydPaint(){
     el.dataset.i = i;
   });
   add('yd-pond', ydPondSVG(c), `left:85%;width:26%;${base(24)}`);
+  if (c.wet) add('yd-rain' + (c.dark ? ' dk' : ''), '', 'left:50%;width:100%;top:0;bottom:0');   // 整片花園下雨，蓋在家具和娃娃上面、晚上的暗色下面，點得穿
   const pl = own ? y.plate : null;
   add('yd-mat', ydMatSVG(c, pl ? pl.k : vp ? vp.k : ''), `left:50%;width:44%;${gb(.25)}`, own ? ydPlateTap : null, pl ? '點心盤（有點心）' : '點心盤');
   if (own && pl && ydNow() >= pl.at) add('yd-guest', YD_GUESTS[pl.g].svg(), `left:44%;width:13%;${gb(.37)}`, ydGuestTap, YD_GUESTS[pl.g].name);

@@ -9,7 +9,7 @@
      所以一定是花園、一定是那一刻，不能拿客廳或自己拍的照片代替。
    - 存在 S.yard.ph（整份存檔跟著帳號上雲端，換裝置、重新登入都在）。最多留 YD_PH_MAX 張，滿了丟最舊的。
      兩台合併：照 id 合在一起（yardMerge）。公開給朋友看的花園（waterPublic）不含照片。
-   - 一張：{id, g 客人, k 點心, at 來, till 走, n 晚上 1, off 人不在 1, tn 樹上幾顆, bed '花.階段,,…'（6 格）, its '一件;一件'}
+   - 一張：{id, g 客人, k 點心, at 來, till 走, n 晚上 1, r 那天下雨 1（之後加的，舊照片沒有）, off 人不在 1, tn 樹上幾顆, bed '花.階段,,…'（6 格）, its '一件;一件'}
      一件 = uid,f 或 d,id,x,y,坐的家具 uid,第幾個位子,衣服,帽子（家具沒有衣服帽子）。用字串存，一張大約幾百個字。
    - 看：花園的本子（yardBookOpen）多一段「小客人來訪照」，點一張重畫、可以存下來。收客人留下的東西時，直接打開最新那張。 */
 const YD_PH_MAX = 80;
@@ -45,6 +45,7 @@ function ydPicMake(p){
   const sn = p.sn || ydPicSnap();
   const e = {id: 'yp' + Math.round(p.at).toString(36) + p.g, g: p.g, k: p.k, at: Math.round(p.at), till: Math.round(p.till), tn: sn.tn, bed: sn.bed, its: sn.its};
   if (ydNightAt(p.at)) e.n = 1;
+  if (typeof skyWeather === 'function'){ const d = new Date(p.at), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (skyWeather(ds) === 'rain') e.r = 1; }   // 那天在下雨
   if (!p.sn || sn.off) e.off = 1;
   const ph = ydPh();
   if (!ph.some(x => x && x.id === e.id)) ph.push(e);
@@ -63,7 +64,7 @@ function ydPicScene(e){
   const look = {}; items.forEach(o => { if (o.kind === 'doll') look[o.id] = o.look; });
   const bed = String(e.bed || '').split(',').slice(0, 6).map(s => { const [k, g] = s.split('.'); return YD_FLOWERS[k] ? {k, g: Math.max(1, Math.min(3, +g || 1))} : null; });
   while (bed.length < 6) bed.push(null);
-  return {rid: 'yard', room: {wall: 'yard', floor: 'yard', items}, look, night: !!e.n, yd: {g: e.g, k: e.k, tn: +e.tn || 0, bed}};
+  return {rid: 'yard', room: {wall: 'yard', floor: 'yard', items}, look, night: !!e.n, yd: {g: e.g, k: e.k, tn: +e.tn || 0, bed, r: !!e.r}};
 }
 // 故事：誰來、吃什麼、那時候花園裡有誰在做什麼
 const YD_PIC_WITH = {
@@ -79,6 +80,7 @@ function ydPicStory(e){
   else if (ds.length > 1) out.push(`${andJoin(ds.slice(0, 4).map(d => DOLL_NAME[d]))}${ds.length > 4 ? '和大家' : ''}都在花園，${YD_PIC_WITH[ds[tvzHashSafe(e.id) % ds.length]] || '一起看著牠吃完。'}`);
   else out.push('那時候花園裡沒有人，牠吃完自己走了。');
   if (String(e.bed || '').split(',').some(s => s.endsWith('.3'))) out.push('花圃的花正開著。');
+  if (e.r) out.push('那天在下雨。');
   if (e.off) out.push('你不在的時候來的。');
   return out.join('');
 }
