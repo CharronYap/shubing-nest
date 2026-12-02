@@ -92,7 +92,7 @@ function elFor(it){
   if(!el){
     el=document.createElement('div');el.className='it';el.dataset.u=it.uid;
     if(it.kind==='doll'){el.classList.add('doll');el.innerHTML=`<span class="body">${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
-    else el.innerHTML=furnSVG(it.id);
+    else el.innerHTML=furnSVG(it.id,VISIT?(it.cv||''):undefined);   // 朋友家照那件存的配色（FUR-04）
     el.addEventListener('pointerdown',e=>{if(VISIT)visitTap(it);else startDrag(e,it.uid);});
     room.appendChild(el);
     if(!quiet){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),500);}

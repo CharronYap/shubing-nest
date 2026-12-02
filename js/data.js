@@ -180,7 +180,8 @@ const FURN = {
 const ROOM_FURN={living:['sofa','tv','table','shelf','plant','clock'],bed:['bed','rug','lamp','eggchair','frame','toybox','closet'],bath:['tub','sink','mat','towel','duck']};
 const WALLS=['stripe','dots','sky','tile','star'], FLOORS=['wood','check','mint','cloud'];
 const CLOUD_SET=['bed','rug','lamp','eggchair','frame'];
-const furnSVG=(id)=>{const f=FURN[id];return `<svg viewBox="0 0 ${f.vb[0]} ${f.vb[1]}" style="overflow:visible">${f.svg()}</svg>`};
+// cv：配色（FUR-04，js/furncolor.js）。沒給就用自己家選的那一種（furnCv）；去朋友家畫朋友的家具時傳那件的 it.cv（沒有就傳 ''）
+const furnSVG=(id,cv)=>{const f=FURN[id];const k=cv!==undefined?cv:(typeof furnCv==='function'?furnCv(id):'');const fn=k&&f.cvs&&f.cvs[k]||f.svg;return `<svg viewBox="0 0 ${f.vb[0]} ${f.vb[1]}" style="overflow:visible">${fn()}</svg>`};
 
 /* 過夜日記（第五版，js/stay.js）：娃娃去朋友家住一晚，回來帶一句。照朋友家實際有的東西挑：
    need 'f:家具' = 朋友家有擺這樣家具，'d:娃娃' = 朋友家有擺這隻娃娃，'' = 都可以。{w} 是朋友的名字。

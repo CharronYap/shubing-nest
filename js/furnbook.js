@@ -44,7 +44,7 @@ function fbInfo(id){
     ${row('來源', src || '一般')}
     ${row('怎麼拿', trayHow('furn', id)[1])}
     ${row(at === null ? '取得' : '拿到', when)}
-    ${s ? row('系列', `${s.name} ${s.ids.filter(x => FURN_OWN[x]).length} / ${s.ids.length}`) : ''}</div></div>`;
+    ${s ? row('系列', `${s.name} ${s.ids.filter(x => FURN_OWN[x]).length} / ${s.ids.length}`) : ''}${typeof furnCvRow === 'function' ? furnCvRow(id) : ''}</div></div>`;
 }
 function furnBookOpen(){
   const all = Object.keys(FURN), own = all.filter(id => FURN_OWN[id]);

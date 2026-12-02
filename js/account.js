@@ -393,6 +393,8 @@ function mergeSave(remote, guest) {
       ml[r] = [...by.values()].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 3).sort((a, b) => (a.t || 0) - (b.t || 0));
     }
   }
+  // FUR-04 配色：帳號裡選過的照帳號，帳號沒選的那件才用這台的
+  if (ga.fcv && typeof ga.fcv === 'object' && !Array.isArray(ga.fcv)) ma.fcv = Object.assign({}, ga.fcv, ma.fcv && typeof ma.fcv === 'object' && !Array.isArray(ma.fcv) ? ma.fcv : {});
   // FUR-01 家具拿到的日期：同一件取比較早的（0 = 這一版以前就有，算最早）
   if (ga.fa && typeof ga.fa === 'object' && !Array.isArray(ga.fa)) {
     const fa = ma.fa && typeof ma.fa === 'object' && !Array.isArray(ma.fa) ? ma.fa : (ma.fa = {});

@@ -552,6 +552,31 @@ if (PAPER_ON) (() => {
     if (PZ.size > 600) PZ.delete(PZ.keys().next().value);
     return out;
   }
+  /* FUR-04 另外的配色（2026-12-03，先試一件：雲朵床）：外框、坐的位置都跟原版一樣，只換床頭、被子、枕頭的顏色。
+     顏色跟著天色稍微混一點色票（mix），晚上不會亮得突兀。哪一種解鎖了、選哪一種在 js/furncolor.js */
+  const CV = {
+    bed: {
+      berry: () => rect(12, 70, 8, 12, 3)(C.wood2) + rect(100, 70, 8, 12, 3)(C.wood2)
+        + L(path('M8 56V32c0-11 9-17 18-14 5-10 19-12 27-5 7-6 20-5 26 2 9-5 23 1 23 15v26z'), mix('#ef6f7e', C.a1, .2), 1)
+        + [[24, 30], [40, 22], [58, 26], [76, 22], [92, 30], [32, 40], [66, 36], [100, 40]].map(([x, y]) => ell(x, y, 1.6, 2.4)(mix('#fff1c9', C.paper, .3))).join('')
+        + L(path('M50 14c3-6 9-7 12-3-4 0-6 2-7 5zM62 11c4-3 9-2 11 2-4-1-7 0-9 2z'), mix('#6fbf73', C.leaf, .3), .5)
+        + L(rect(6, 50, 108, 24, 9), C.wood, 1.2)
+        + L(rect(8, 40, 104, 20, 9), C.paperd, 1.1)
+        + L(rect(13, 34, 30, 15, 7.5), mix('#fff4e6', C.paper, .3), .9)
+        + L(path('M42 38h60a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H50a8 8 0 0 1-8-8z'), mix('#ff9fb2', C.a1, .2), 1.5)
+        + L(rect(46, 38, 62, 8, 4), mix('#ffd0da', C.a1l, .2), .6),
+      star: () => rect(12, 70, 8, 12, 3)(C.wood2) + rect(100, 70, 8, 12, 3)(C.wood2)
+        + L(path('M8 56V32c0-11 9-17 18-14 5-10 19-12 27-5 7-6 20-5 26 2 9-5 23 1 23 15v26z'), mix('#3d4282', C.ink, .15), 1)
+        + star(30, 28, 4.2, 1.8)(C.sun) + star(62, 20, 3.2, 1.4)(C.sun) + star(90, 30, 3.8, 1.6)(C.sun) + circ(46, 34, 1.2)(C.paper) + circ(78, 36, 1.2)(C.paper) + circ(100, 22, 1)(C.paper)
+        + L(rect(6, 50, 108, 24, 9), C.wood, 1.2)
+        + L(rect(8, 40, 104, 20, 9), C.paperd, 1.1)
+        + L(rect(13, 34, 30, 15, 7.5), mix('#ffe7a0', C.sun, .3), .9)
+        + L(path('M42 38h60a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H50a8 8 0 0 1-8-8z'), mix('#5c63b8', C.a2, .15), 1.5)
+        + L(rect(46, 38, 62, 8, 4), mix('#8189d8', C.a2l, .15), .6)
+        + star(60, 52, 2.4, 1)(C.sun) + star(84, 56, 2, .9)(C.sun) + star(100, 50, 1.8, .8)(C.sun),
+    },
+  };
+  Object.keys(CV).forEach(id => { if (FURN[id]) FURN[id].cvs = CV[id]; });
   const PAPER_FURN = Object.keys(PF);      // 手畫的那幾件
   if (typeof FURN !== 'undefined') Object.keys(FURN).forEach(id => {
     if (PF[id]){ FURN[id].svg = PF[id]; return; }
@@ -618,7 +643,7 @@ if (PAPER_ON) (() => {
     }; }
   // 天色換了：家具的顏色是寫在圖裡的，重畫一次（房間裡的和收納架上的）
   function refurnish(){
-    room.querySelectorAll('.it:not(.doll)').forEach(el => { const it = items.find(i => String(i.uid) === el.dataset.u); if (it && FURN[it.id]) el.innerHTML = furnSVG(it.id); });
+    room.querySelectorAll('.it:not(.doll)').forEach(el => { const it = items.find(i => String(i.uid) === el.dataset.u); if (it && FURN[it.id]) el.innerHTML = furnSVG(it.id, VISIT ? (it.cv || '') : undefined); });
     if (typeof renderTray === 'function' && typeof tab !== 'undefined') try { renderTray(); } catch (e) {}
   }
   // 只有「房間那一頁的客廳」才算（花園、娃娃機不算）：合成一個 class，樣式都掛在 .ppon 下面

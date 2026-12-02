@@ -49,6 +49,7 @@ function writeLocal(){S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),J
 function save(){
   if(saveLock)return;
   if(typeof furnAtCheck==='function')furnAtCheck();   // FUR-01：新拿到的家具記下日期（js/furnbook.js）
+  if(typeof furnCvSync==='function')furnCvSync();   // FUR-04：房間裡那一件寫上配色（js/furncolor.js）
   S.t = Date.now();
   clearTimeout(saveT);
   saveT = setTimeout(()=>{writeLocal();if(window.onNestSave)window.onNestSave();},250);

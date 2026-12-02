@@ -1775,3 +1775,10 @@ span.yd-kind{cursor:default}
 .cb-f .tile{position:relative;width:40px;height:40px;padding:2px;cursor:default;overflow:hidden}
 .cb-f .tile>svg{position:absolute;left:8%;top:8%;width:84%;height:84%}
 .cb-f .tile.lock>svg{opacity:.35;filter:grayscale(1)}
+/* FUR-04 配色 */
+.fb-cv{display:flex;gap:8px;align-items:flex-start}
+.fb-cv>b{flex:none;width:3.2em;color:var(--soft)}
+.fb-cv>span{display:flex;flex-wrap:wrap;gap:5px}
+.fb-cv .ng-chip{font-size:12px;padding:4px 10px}
+.fb-cv .ng-chip.off{opacity:.6;display:inline-flex;flex-direction:column;line-height:1.2}
+.fb-cv .ng-chip.off small{font-size:10px;font-weight:600}
