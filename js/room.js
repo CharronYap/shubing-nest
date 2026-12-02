@@ -577,7 +577,10 @@ function paintLight(){
 $('#lsw').addEventListener('click',()=>{if(VISIT)return;cur().light=!lightOn();paintLight();save();});
 // 房間直接鋪滿房間頁的空間；太扁或太長時才留邊
 // 房間的寬高比：最瘦 1:2，最寬可以比正方形再寬一點（1.18:1）。矮的手機上收納架開著時房間會比較扁，讓它扁一點把寬度用滿，不要兩邊留空
-function fitStage(W,H){const ratio=Math.max(.5,Math.min(1.18,W/H));const w=Math.min(W,H*ratio);return [w,w/ratio,ratio];}
+// 房間最寬的寬高比：平常 1.18；橫的畫面（FIX-10，css 的 --room-max）房間維持接近手機的形狀，兩邊放按鈕和收納架。
+// 家具、娃娃存的是房間的百分比位置，這裡只決定房間畫多大，存檔裡的座標不會動
+function roomMax(){const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--room-max'));return v>0?v:1.18;}
+function fitStage(W,H){const ratio=Math.max(.5,Math.min(roomMax(),W/H));const w=Math.min(W,H*ratio);return [w,w/ratio,ratio];}
 function layout(){
   if(window.PIC_LOCK)return;   // 合照重畫（js/pic.js 的 photoScene）時房間固定成 600×800，拍完才放開
   const r=area.getBoundingClientRect();

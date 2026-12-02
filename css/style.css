@@ -1614,3 +1614,63 @@ span.yd-kind{cursor:default}
 .tv-big>.tv-when{text-align:right;margin:4px 2px 0}
 .pc-top .pc-when{font-size:11px}
 .anote .anote-t{display:block;font-size:11px;opacity:.65;margin-top:2px}
+
+/* ===== 直式、橫式版面（FIX-10，2026-12-03 使用者選 A）=====
+   手機直式（480 以下）：滿版，照舊。
+   平板直放、比較寬的直視窗：也滿版，不再是中間一個小手機框。
+   橫的畫面（手機橫放、平板橫放、電腦）：上面一列照舊；左邊一排按鈕（原本浮在房間上的那幾顆）、中間房間、右邊收納架一直開著。
+   房間維持接近手機的形狀（--room-max，js/room.js 的 fitStage），家具、娃娃存的是房間的百分比位置，換版面不會動到存檔。
+   比 560 窄的橫視窗（很少見）照舊是手機框。 */
+@media (orientation:portrait) and (min-width:481px){
+  html,body{height:100%;overflow:hidden}
+  body{padding:0}
+  .phone{max-width:none;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .screen{aspect-ratio:auto;height:100%;border-radius:0;padding-top:var(--sat);padding-bottom:var(--sab)}
+  .sheet{max-width:560px;margin-inline:auto}
+  .tray{max-width:760px;margin-inline:auto}
+  .tray:not(.full){width:calc(100% - 16px)}
+}
+@media (orientation:landscape) and (min-width:560px){
+  :root{--room-max:.78;--rail:68px;--side:clamp(220px,26vw,340px)}
+  html,body{height:100%;overflow:hidden}
+  body{padding:0}
+  .phone{max-width:none;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .screen{aspect-ratio:auto;height:100%;border-radius:0;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:var(--sab)}
+  .top{grid-column:1/-1;grid-row:1}
+  .hudwrap{grid-column:1;grid-row:2;height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .hudwrap::-webkit-scrollbar{display:none}
+  .hud,.pg-claw .hud{position:static;flex-direction:column;align-items:center;padding:6px 0 12px;gap:8px}
+  .hud-row{flex-direction:column;align-items:center;gap:8px}
+  .hud-g{flex-direction:column;border-radius:26px}
+  .hud-r,.hud-m{margin-left:0}
+  .page{grid-column:2;grid-row:2;min-width:0}
+  #roomPage{flex-direction:row;align-items:stretch}
+  #area{flex:1;min-width:0;margin:0 8px 10px}   /* 用 margin 不用 padding：layout() 量的是 area 的外框 */
+  #tray,#vbar{width:var(--side);margin:0 10px 10px 0;flex:none}
+  #tray{display:flex;flex-direction:column}
+  #tray.min .items{display:grid}
+  #tray .items{flex:1;min-height:0;max-height:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tray.full{position:relative;inset:auto;margin:0 10px 10px 0;z-index:30;box-shadow:0 4px 0 #ecdff2}
+  #tray .grip,#traySpace{display:none!important}
+  #tray .tabs{padding-top:10px}
+  .sheet{max-width:560px;margin-inline:auto}
+  .toast{left:calc(50% + var(--rail) / 2)}
+}
+/* 橫放的手機：高度很矮，左邊按鈕縮小一點，放得下就不用捲 */
+@media (orientation:landscape) and (min-width:560px) and (max-height:520px){
+  :root{--rail:56px}
+  .hud,.pg-claw .hud{gap:6px;padding-top:4px}
+  .hud-row{gap:6px}
+  .hud-g{gap:4px}
+  .hud-g .ib,.hud-g .cam,.hud-g .rbtn,.hud-g .ib.sm{width:32px;height:32px}
+  .top{padding-top:6px;padding-bottom:2px}
+}
+/* 手機橫放：娃娃機在左、按鈕和選夾子在右（高度不夠疊上下） */
+@media (orientation:landscape) and (min-width:560px) and (max-height:520px){
+  .cwrap{display:grid;grid-template-columns:auto minmax(0,330px);grid-template-rows:1fr auto auto auto 1fr;column-gap:20px;justify-content:center;align-items:center;padding:4px 12px 10px}
+  #claw{grid-column:1;grid-row:1/-1;width:calc((100cqh - 6px) * 360 / 440);margin:0}
+  .cmode{grid-column:2;grid-row:2;margin:0 0 6px;flex-wrap:wrap}
+  .ctrl{grid-column:2;grid-row:3;margin-top:4px}
+  .optc{grid-column:2;grid-row:4;margin-top:8px}
+}
