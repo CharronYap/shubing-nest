@@ -1803,3 +1803,9 @@ span.yd-kind{cursor:default}
 .fx.yd-rain.dk{opacity:.45}
 @keyframes ydRain{from{background-position:0 0}to{background-position:-19px 64px}}
 @media (prefers-reduced-motion:reduce){.fx.yd-rain{animation:none}}
+/* 相簿：花園小客人來訪照那一顆（js/ydpic.js 的 ydPicTab） */
+.al-ydb{width:100%;display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:6px 12px;border:2px solid #f3e7ef;border-radius:12px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:var(--ink,#4a3a44);cursor:pointer;text-align:left}
+.al-ydb .yd-phg{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center}
+.al-ydb .yd-phg svg{width:100%;height:100%}
+.al-ydb small{margin-left:auto;color:var(--soft);font-weight:700}
+.al-ydb.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}

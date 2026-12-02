@@ -11,7 +11,9 @@
      兩台合併：照 id 合在一起（yardMerge）。公開給朋友看的花園（waterPublic）不含照片。
    - 一張：{id, g 客人, k 點心, at 來, till 走, n 晚上 1, r 那天下雨 1（之後加的，舊照片沒有）, off 人不在 1, tn 樹上幾顆, bed '花.階段,,…'（6 格）, its '一件;一件'}
      一件 = uid,f 或 d,id,x,y,坐的家具 uid,第幾個位子,衣服,帽子（家具沒有衣服帽子）。用字串存，一張大約幾百個字。
-   - 看：花園的本子（yardBookOpen）多一段「小客人來訪照」，點一張重畫、可以存下來。收客人留下的東西時，直接打開最新那張。 */
+   - 看：花園的本子（yardBookOpen）多一段「小客人來訪照」，點一張重畫、可以存下來。收客人留下的東西時，直接打開最新那張。
+   - 相簿（2026-12-03 使用者問「小動物去花園吃點心的照片他會存到哪裡」）：娃娃那一排下面多一顆「花園小客人來訪照」，
+     打開是全部的來訪照，照日期分段、新的在上面，可以只看某一種小客人；點一張打開大張的，可以存成照片（photoPreview）。 */
 const YD_PH_MAX = 80;
 const ydPh = () => { const y = S.yard; if (!Array.isArray(y.ph)) y.ph = []; return y.ph; };
 const ydNightAt = t => { const h = new Date(t).getHours(); return h >= 19 || h < 5; };
@@ -111,6 +113,31 @@ function ydPicSec(){
     `<li><button type="button" data-ydph="${e.id}"><span class="yd-phg">${YD_GUESTS[e.g].svg()}</span><span class="yd-pht"><b>${YD_GUESTS[e.g].name}<small>${whenText(e.at)}</small></b><span>${ydPicStory(e)}</span></span></button></li>`).join('')}</ul>`;
 }
 $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-ydph]'); if (b) ydPicOpen(b.dataset.ydph); });
+// 相簿那一頁（js/album.js 的 albumPage('yd')）
+let ydAlG = '';
+function ydPicTab(on){
+  const n = ydPh().filter(e => e && YD_GUESTS[e.g]).length;
+  return `<button type="button" class="al-ydb ${on ? 'on' : ''}" data-al="yd" aria-pressed="${!!on}"><span class="yd-phg">${YD_GUESTS.butterfly ? YD_GUESTS.butterfly.svg() : ''}</span><span>花園小客人來訪照</span><small>${n} 張</small></button>`;
+}
+function ydPicRow(e){
+  return `<li><button type="button" data-ydph="${e.id}"><span class="yd-phg">${YD_GUESTS[e.g].svg()}</span><span class="yd-pht"><b>${YD_GUESTS[e.g].name}<small>${whenText(e.at)}</small></b><span>${ydPicStory(e)}</span></span></button></li>`;
+}
+function ydPicAlbum(){
+  const all = ydPh().filter(e => e && YD_GUESTS[e.g]);
+  if (!all.length) return '<div class="al-sec">花園小客人來訪照</div><p class="al-em">在花園的點心盤放點心，小客人來吃的時候會自動留一張花園的照片，全部收在這裡。</p>';
+  const gs = [...new Set(all.map(e => e.g))];
+  if (ydAlG && !gs.includes(ydAlG)) ydAlG = '';
+  const ph = all.filter(e => !ydAlG || e.g === ydAlG).slice().sort((a, b) => b.at - a.at);
+  const days = []; ph.forEach(e => { const d = new Date(e.at), k = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; let g = days.find(x => x.k === k); if (!g) days.push(g = {k, t: `${d.getMonth() + 1}月${d.getDate()}日`, L: []}); g.L.push(e); });
+  const chip = (k, t) => `<button type="button" class="ng-chip ${ydAlG === k ? 'on' : ''}" data-ydg="${k}" aria-pressed="${ydAlG === k}">${t}</button>`;
+  return `<p class="bk-note">點一張打開大張的，可以存成照片。照片是小客人來的那一刻花園的樣子，之後換擺設也不會變。</p>
+    ${gs.length > 1 ? `<div class="ng-chips">${chip('', `全部 ${all.length}`)}${gs.map(g => chip(g, `${YD_GUESTS[g].name} ${all.filter(e => e.g === g).length}`)).join('')}</div>` : ''}
+    ${days.map(d => `<div class="al-sec">${d.t}<small>${d.L.length} 張</small></div><ul class="yd-phl">${d.L.map(ydPicRow).join('')}</ul>`).join('')}`;
+}
+$('#sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-ydg]'); if (!b || typeof openAlbum !== 'function') return;
+  ydAlG = b.dataset.ydg; openAlbum('yd');
+});
 // 客人到了要記下那一刻：開著小窩的時候每 20 秒看一次（不在花園也看）；打開小窩時也看一次。走了的也在這裡收（人不在花園也收得到照片）
 function ydPicCheck(){
   if (VISIT || !S.yard || S.yard.v !== 2 || (typeof PIC_LOCK !== 'undefined' && window.PIC_LOCK)) return;
