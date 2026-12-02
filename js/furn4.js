@@ -214,7 +214,7 @@ Object.assign(FURN, {
     <path d="M9 32h46M9 56h46M9 80h46" ${st('#9a6431',3)} fill="none"/>
     ${sdBooks(11, 31, 6, 18)}${sdBooks(14, 55, 5, 19)}${sdBooks(11, 79, 4, 17)}
     <circle cx="47" cy="72" r="6" fill="#8fd3ef" ${st('#4a9fd0',1.400)}/><path d="M42 72h10M47 67c-2 3-2 7 0 10" ${st('#4a9fd0',1)} fill="none"/>`},
-  writedesk:{room:'study',name:'寫作書桌',price:30,vb:[104,72],w:30,svg:()=>`
+  studydesk:{room:'study',name:'寫作書桌',price:30,vb:[104,72],w:30,svg:()=>`
     <path d="M12 38v32M92 38v32" ${st('#9a6431',3.400)} stroke-linecap="round" fill="none"/>
     <rect x="62" y="40" width="28" height="24" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/><path d="M62 52h28" ${st('#9a6431',1.400)}/><circle cx="76" cy="46" r="1.400" fill="#9a6431"/><circle cx="76" cy="58" r="1.400" fill="#9a6431"/>
     <rect x="4" y="32" width="96" height="8" rx="3" fill="#c98f56" ${st('#9a6431',2)}/>
