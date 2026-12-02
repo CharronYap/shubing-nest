@@ -207,7 +207,7 @@ function stayNoteShow(){
     <small class="st-where">之後在上面的「朋友」→「他那邊來的」也看得到。</small></div>`;
   screen.appendChild(ov);
   const next = () => { stNoteT = setTimeout(stayNoteShow, 1500); };
-  ov.querySelector('.ok').onclick = () => { o.r = 1; save(); ov.remove(); next(); };
+  ov.querySelector('.ok').onclick = () => { whenSeen(o); save(); ov.remove(); next(); };
   ov.querySelector('.who-mm').onclick = () => { ov.remove(); if (typeof frLetterOpen === 'function') frLetterOpen(o); next(); };
 }
 // 打開小窩、回到這個分頁時看一次：時間到了就回家；還沒到但朋友已經送牠回家，也回來（一樣有日記）

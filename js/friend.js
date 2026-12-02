@@ -43,7 +43,7 @@ function frLetter(type, d, w){
 }
 function frLetterOpen(o){
   if (!o) return;
-  o.r = 1; save();
+  whenSeen(o); save();
   const x = mailText(o.k);
   openSheet(`<div class="hd"><img class="st-hdimg" src="${SPR[x.d] || SPR.sloth}" alt=""><span>${x.title}</span></div>
     <div class="ml open fr-letter"><div class="ml-bd">${mailBodyHTML(x)}</div></div>
