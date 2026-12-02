@@ -234,7 +234,49 @@ Object.assign(FURN, {
     <rect x="16" y="36" width="44" height="24" rx="8" fill="#ffb898" ${st('#d9673f',2)}/>
     <path d="M38 12v22" ${st('#d9673f',1.400)} opacity=".6"/>`},
 });
+/* ================= FUR-06 咖啡館系列（2026-12-03，6 件＋湊齊送的招牌，放廚房那一格） =================
+   提案在 DEVELOPMENT_PROGRESS_A.mdFUR-06 那一段。價錢照提案；不進扭蛋、不分級；Claude 照下雨天那一批的線條和配色畫。
+   提案原本湊齊送咖啡色磚牆壁紙，壁紙要動 WALLS 和紙雕花紋，先改送一塊「咖啡館招牌」（掛牆）。 */
+const cfCup = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 -5h12v6a6 6 0 0 1-12 0z" fill="#fff" ${st('#9a6431', 1.4 / s)}/><path d="M6 -3a3 3 0 0 1 0 6" fill="none" ${st('#9a6431', 1.4 / s)}/></g>`;
+const cfBeans = (x, y) => [[0, 0], [5, 2], [2, 5], [7, -3]].map(([a, b]) => `<ellipse cx="${x + a}" cy="${y + b}" rx="2.400" ry="1.700" fill="#8a5a3c" ${st('#5c3a26', 1)}/>`).join('');
+Object.assign(FURN, {
+  espresso:{room:'kitchen',name:'咖啡機',price:25,ser:'cafe',vb:[60,66],w:15,svg:()=>`
+    <rect x="8" y="8" width="44" height="54" rx="6" fill="#ff9e7a" ${st('#d9673f',2.200)}/>
+    <rect x="8" y="8" width="44" height="12" rx="6" fill="#ffb898" ${st('#d9673f',2)}/>
+    <rect x="18" y="24" width="24" height="7" rx="2" fill="#3f4a5a" ${st('#23264a',1.400)}/><path d="M26 31v5M34 31v5" ${st('#23264a',2)}/>
+    <rect x="14" y="50" width="32" height="5" rx="2" fill="#cfd6e6" ${st('#9a8f96',1.400)}/>
+    ${cfCup(30, 46, .9)}<circle cx="45" cy="14" r="2.200" fill="#a8e0a0" ${st('#5ea33c',1)}/>`},
+  cafebar:{room:'kitchen',name:'小吧台',price:30,ser:'cafe',vb:[112,70],w:32,svg:()=>`
+    <rect x="8" y="22" width="96" height="46" rx="4" fill="#c98f56" ${st('#9a6431',2.200)}/>
+    <path d="M24 26v38M56 26v38M88 26v38" ${st('#9a6431',1.600)} opacity=".7"/>
+    <rect x="2" y="14" width="108" height="10" rx="4" fill="#fff6ea" ${st('#e0a85a',2)}/>
+    ${cfCup(22, 10, .8)}${cfCup(86, 10, .8)}<rect x="46" y="2" width="20" height="12" rx="3" fill="#ffd66b" ${st('#d99a1c',1.600)}/><path d="M50 2c0-3 12-3 12 0" fill="none" ${st('#d99a1c',1.600)}/>`},
+  menuboard:{room:'kitchen',name:'黑板菜單',price:15,ser:'cafe',vb:[60,70],w:15,wall:1,svg:()=>`
+    <path d="M30 2l-14 12M30 2l14 12" ${st('#9a8f96',1.600)} fill="none"/>
+    <rect x="6" y="12" width="48" height="56" rx="4" fill="#c98f56" ${st('#9a6431',2)}/><rect x="11" y="17" width="38" height="46" rx="2" fill="#3f4a5a"/>
+    ${cfCup(22, 27, .7)}<path d="M30 25h14M30 29h10M15 40h28M15 46h22M15 52h26" ${st('#fff',1.400)} opacity=".85" fill="none"/>
+    <circle cx="44" cy="56" r="2" fill="#ff9cc8"/>`},
+  beansack:{room:'kitchen',name:'咖啡麻袋',price:10,ser:'cafe',vb:[52,52],w:12,svg:()=>`
+    <path d="M8 48c-4-10-2-26 6-34h24c8 8 10 24 6 34z" fill="#e2c9a0" ${st('#a8875a',2)}/>
+    <path d="M14 14c4-4 20-4 24 0" fill="none" ${st('#a8875a',2)}/><path d="M16 30h20M18 36h16" ${st('#a8875a',1.400)} opacity=".6"/>
+    ${cfBeans(20, 10)}${cfBeans(30, 8)}`},
+  coffeetree:{room:'kitchen',name:'咖啡樹盆栽',price:20,ser:'cafe',vb:[52,88],w:13,svg:()=>`
+    <path d="M26 60V22" ${st('#9a6431',2.600)} fill="none"/>
+    <path d="M26 30c-8-2-14-8-14-14 8 0 14 6 14 14zM26 26c8-2 14-8 14-14-8 0-14 6-14 14zM26 44c-9-1-16-6-17-12 9-1 16 4 17 12zM26 40c9-1 16-6 17-12-9-1-16 4-17 12z" fill="#8fd16a" ${st('#5ea33c',1.600)}/>
+    <circle cx="18" cy="34" r="2" fill="#e0609d"/><circle cx="33" cy="22" r="2" fill="#e0609d"/><circle cx="36" cy="38" r="2" fill="#e0609d"/>
+    <path d="M12 60h28l-4 26H16z" fill="#fff6ea" ${st('#e0a85a',2)}/><rect x="10" y="57" width="32" height="6" rx="2.400" fill="#ffd9a0" ${st('#e0a85a',2)}/>`},
+  cafelamp:{room:'kitchen',name:'掛牆吊燈',price:15,ser:'cafe',vb:[40,72],w:10,wall:1,glow:[.5,.8],svg:()=>`
+    <path d="M20 2v38" ${st('#3f4a5a',1.800)} fill="none"/><rect x="15" y="0" width="10" height="4" rx="1.500" fill="#3f4a5a"/>
+    <path d="M6 58c0-12 6-18 14-18s14 6 14 18z" fill="#ffd66b" ${st('#d99a1c',2)}/><ellipse cx="20" cy="59" rx="6" ry="3" fill="#fff3b0"/>`},
+  // ---------- 湊齊咖啡館系列才送 ----------
+  cafesign:{room:'kitchen',name:'咖啡館招牌',gift:1,vb:[96,54],w:24,wall:1,svg:()=>`
+    <path d="M24 2v10M72 2v10" ${st('#9a8f96',1.800)} fill="none"/>
+    <rect x="4" y="10" width="88" height="40" rx="8" fill="#fff6ea" ${st('#9a6431',2.400)}/><rect x="10" y="16" width="76" height="28" rx="5" fill="#c98f56" ${st('#9a6431',1.400)}/>
+    ${cfCup(48, 30, 1.300)}<path d="M44 18c-2 3 2 4 0 7M52 18c-2 3 2 4 0 7" ${st('#fff',1.400)} fill="none"/>
+    ${cfBeans(16, 28)}${cfBeans(72, 28)}`},
+});
 Object.assign(FURN_SERIES, {
+  cafe:{name:'咖啡館系列', ids:['espresso','cafebar','menuboard','beansack','coffeetree','cafelamp'], gift:{kind:'furn', id:'cafesign', name:'咖啡館招牌'}},
   rainday:{name:'下雨天系列', ids:['umbrellalamp','bootstool','raincoatrack','rainbowrug','dropchime','puddlecushion'], gift:{kind:'furn', id:'rainbowbench', name:'彩虹長椅'}},
 });
 Object.keys(FURN).forEach(id => { const f = FURN[id]; if (!f.season){ const l = ROOM_FURN[f.room] = ROOM_FURN[f.room] || []; if (!l.includes(id)) l.push(id); } });
