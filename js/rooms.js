@@ -258,7 +258,7 @@ function mapOpen(){
       <div class="hm-out">${mapCell('yard')}</div>
       ${!VISIT && typeof tvMapNote === 'function' ? tvMapNote() : ''}
       <p class="bk-note">點一間就過去。${VISIT ? '' : '還沒開的房間點一下就能打開。'}</p>
-      ${!VISIT && typeof roamToggleHTML === 'function' ? roamToggleHTML() : ''}</div>`);
+      ${!VISIT && typeof roamToggleHTML === 'function' ? roamToggleHTML() : ''}${!VISIT && typeof fmvToggleHTML === 'function' ? fmvToggleHTML() : ''}</div>`);
   evOpen = false; alOpen = false;
 }
 $('#nav').addEventListener('click', e => {

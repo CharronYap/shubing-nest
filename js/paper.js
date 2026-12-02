@@ -290,8 +290,8 @@ if (PAPER_ON) (() => {
     // 森林露營
     campfire: () => L(rect(8, 40, 44, 7, 3.5, 'rotate(-14 30 43.500)'), C.wood, .9) + circ(51, 38.300, 3.2)(C.wood3)
       + L(rect(8, 40, 44, 7, 3.5, 'rotate(14 30 43.500)'), C.wood3, 1) + circ(9, 38.300, 3.2)(C.wood)
-      + L(path('M30 6c8 9 14 15 14 23a14 14 0 0 1-28 0c0-6 4-9 6-14 3 3 4 5 4 8 3-5 5-10 4-17z'), C.a1, 1)
-      + path('M30 22c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 4-6 7-12z')(C.sun),
+      + '<g class="fmv-fire">' + L(path('M30 6c8 9 14 15 14 23a14 14 0 0 1-28 0c0-6 4-9 6-14 3 3 4 5 4 8 3-5 5-10 4-17z'), C.a1, 1)
+      + path('M30 22c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 4-6 7-12z')(C.sun) + '</g>',
     stump: () => L(path('M6 14v20c0 4 9 6 19 6s19-2 19-6V14z'), C.wood, 1.2)
       + rect(13, 23, 2.6, 9, 1.3)(C.wood2) + rect(33, 26, 2.6, 8, 1.3)(C.wood2)
       + L(ell(25, 14, 19, 8), C.wood3, .7) + ell(25, 14, 11, 4.4)(mix(C.wood3, C.wood, .45)) + ell(25, 14, 6.5, 2.5)(C.wood3) + ell(25, 14, 3, 1.2)(C.wood)
@@ -300,9 +300,9 @@ if (PAPER_ON) (() => {
       + L(path('M48 6L6 66h84z'), mix(C.a1, C.sun, .45), 1.4)
       + path('M48 6L30 66h36z')(C.wood2)
       + path('M48 6L30 66h-9z')(mix(C.a1, C.sun, .7)) + path('M48 6l18 60h9z')(mix(C.a1, C.sun, .7))
-      + rect(47, 0, 2, 8, 1)(C.wood2) + L(path('M49 .500l9 3-9 3z'), C.a1, .4),
+      + rect(47, 0, 2, 8, 1)(C.wood2) + '<g class="fmv-flag">' + L(path('M49 .500l9 3-9 3z'), C.a1, .4) + '</g>',
     lightstring: () => strip('M4 6c30 13 74 13 104 0', C.wood2, 1.4)
-      + [[18, 15, 'sun'], [37, 20, 'a1'], [56, 22, 'a2'], [75, 20, 'leafl'], [94, 15, 'sun']].map(([x, y, k]) => rect(x - 2.5, y - 2, 5, 4, 1)(C.wood2) + L(ell(x, y + 7, 5, 6.5), C[k], .5) + ell(x - 1.4, y + 5, 1.5, 2.2)(mix(C[k], C.paper, .55))).join(''),
+      + [[18, 15, 'sun'], [37, 20, 'a1'], [56, 22, 'a2'], [75, 20, 'leafl'], [94, 15, 'sun']].map(([x, y, k], i) => rect(x - 2.5, y - 2, 5, 4, 1)(C.wood2) + `<g class="fmv-bulb" style="animation-delay:-${(i * .7).toFixed(1)}s">` + L(ell(x, y + 7, 5, 6.5), C[k], .5) + ell(x - 1.4, y + 5, 1.5, 2.2)(mix(C[k], C.paper, .55)) + '</g>').join(''),
     picnicmat: () => { const top = f => 22 + 76 * f, bot = f => 4 + 112 * f, xl = y => 22 - 18 * (y - 4) / 36, xr = y => 98 + 18 * (y - 4) / 36;
       const v = [[.16, .28], [.44, .56], [.72, .84]].map(([f0, f1]) => `M${top(f0)} 4H${top(f1)}L${bot(f1)} 40H${bot(f0)}z`).join('');
       const h = [[11, 17], [25, 32]].map(([y0, y1]) => `M${xl(y0)} ${y0}H${xr(y0)}L${xr(y1)} ${y1}H${xl(y1)}z`).join('');
@@ -346,7 +346,7 @@ if (PAPER_ON) (() => {
     planetlamp: () => L(ell(27, 86, 13, 4), C.rug, .7) + rect(25, 44, 4, 42, 2)(C.paper)
       + L(circ(27, 24, 16), C.sun, 1.3)
       + strip('M13 19c8 3 20 3 28 0M12 28c9 3 21 3 30 0', mix(C.sun, C.wood, .3), 2.2)
-      + `<ellipse cx="27" cy="25" rx="25" ry="6.500" fill="none" stroke="${C.a1}" stroke-width="2.600" transform="rotate(-16 27 25)"/>`,
+      + `<g class="fmv-ring"><ellipse cx="27" cy="25" rx="25" ry="6.500" fill="none" stroke="${C.a1}" stroke-width="2.600" transform="rotate(-16 27 25)"/></g>`,
     moonchair: () => L(ell(34, 67, 20, 4), C.rug, .7)
       + L(path('M44 6C22 8 8 22 8 40s14 26 34 26c8 0 14-2 18-6-14 0-26-8-26-22 0-14 4-24 10-32z'), C.sun, 1.5)
       + L(ell(42, 50, 14, 6), C.paper, .7)

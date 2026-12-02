@@ -29,14 +29,14 @@ Object.assign(FURN, {
     const cab = ['#ff9cc8|#e0609d','#a8e6cf|#5cb592','#ffd66b|#d99a1c','#8fd3ef|#4a9fd0'];
     let cabins = '';
     for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, x = 36 + 26 * Math.cos(a), y = 34 + 26 * Math.sin(a), [c, d] = cab[k % 4].split('|');
-      cabins += `<rect x="${(x - 4.6).toFixed(1)}" y="${(y - 1.4).toFixed(1)}" width="9.2" height="8" rx="3" fill="${c}" ${st(d,1.4)}/>`; }
+      cabins += `<g class="fmv-cab" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"><rect x="${(x - 4.6).toFixed(1)}" y="${(y - 1.4).toFixed(1)}" width="9.2" height="8" rx="3" fill="${c}" ${st(d,1.4)}/></g>`; }   // 小車掛在輪子上，輪子轉的時候反方向轉回來，一直朝下（FUR-02）
     return `
     <ellipse cx="36" cy="90" rx="20" ry="4.500" fill="#ffc2d9" ${st('#e0609d',1.8)}/>
     <path d="M34 34L19 89h6L37 40zM38 34l15 55h-6L35 40z" fill="#fff" ${st('#cfc3ca',1.6)}/>
-    <circle cx="36" cy="34" r="26" fill="none" ${st('#9d8fe0',3)}/>
+    <g class="fmv-wheel"><circle cx="36" cy="34" r="26" fill="none" ${st('#9d8fe0',3)}/>
     <path d="M36 8v52M10 34h52M17.600 15.600l36.800 36.800M54.400 15.600L17.600 52.400" ${st('#cbbfff',1.6)} fill="none"/>
     <circle cx="36" cy="34" r="19" fill="none" ${st('#cbbfff',1.4)}/>
-    ${cabins}
+    ${cabins}</g>
     <circle cx="36" cy="34" r="5.200" fill="#ffd75e" ${st('#d99a00',1.6)}/>`;
   }},
   popcorn:{room:'living',name:'爆米花機',price:25,ser:'park',vb:[62,92],w:18,svg:()=>`

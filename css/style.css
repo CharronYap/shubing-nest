@@ -1782,3 +1782,17 @@ span.yd-kind{cursor:default}
 .fb-cv .ng-chip{font-size:12px;padding:4px 10px}
 .fb-cv .ng-chip.off{opacity:.6;display:inline-flex;flex-direction:column;line-height:1.2}
 .fb-cv .ng-chip.off small{font-size:10px;font-weight:600}
+/* 會動的家具（FUR-02，js/furnmove.js）：只在房間裡動 */
+.it .fmv-wheel{transform-box:view-box;transform-origin:36px 34px;animation:fmvSpin 48s linear infinite}
+.it .fmv-cab{transform-box:view-box;animation:fmvSpin 48s linear infinite reverse}
+.it .fmv-fire{transform-box:fill-box;transform-origin:50% 100%;animation:fmvFire 1.7s ease-in-out infinite}
+.it .fmv-flag{transform-box:fill-box;transform-origin:0 50%;animation:fmvFlag 2.6s ease-in-out infinite}
+.it .fmv-ring{transform-box:fill-box;transform-origin:center;animation:fmvRing 8s ease-in-out infinite}
+.screen.night .it .fmv-bulb,.room.off .it .fmv-bulb{animation:fmvBulb 3s ease-in-out infinite}
+@keyframes fmvSpin{to{transform:rotate(360deg)}}
+@keyframes fmvFire{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.07)}60%{transform:scale(1.04,.95)}}
+@keyframes fmvFlag{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72) skewY(5deg)}}
+@keyframes fmvRing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes fmvBulb{0%,100%{opacity:1}50%{opacity:.5}}
+.fmv-off .it .fmv-wheel,.fmv-off .it .fmv-cab,.fmv-off .it .fmv-fire,.fmv-off .it .fmv-flag,.fmv-off .it .fmv-ring,.fmv-off .it .fmv-bulb,.fmv-off .fz1,.fmv-off .fz2,.fmv-off .fzb{animation:none!important}
+@media (prefers-reduced-motion:reduce){.it .fmv-wheel,.it .fmv-cab,.it .fmv-fire,.it .fmv-flag,.it .fmv-ring,.it .fmv-bulb{animation:none!important}}
