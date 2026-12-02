@@ -273,3 +273,7 @@ SK('n4-raindrop', '數雨滴', ['nyanko', 'dog', 'dino'], {rain: true, night: tr
 /* ---------- 陽台（2026-12-03，js/balcony.js）：薯餅和貓咪老師喜歡待的地方（2 段） ---------- */
 SK('bl-stars', '數星星', ['sloth', 'nyanko'], {room: 'balcony', night: true}, ['s sloth 一顆、兩顆……', 's nyanko 你數到哪了。', 'w', 's sloth 我忘了。重來。', 'a nyanko look', 's nyanko 本大爺來數。一、二……很多。'], '薯餅和貓咪老師在陽台數星星，最後的答案是「很多」。');
 SK('bl-rain', '聽雨', ['nyanko'], {room: 'balcony', rain: true}, ['m nyanko c', 's nyanko 下雨了。本大爺不喜歡淋濕。', 'w', 's nyanko ……不過這個聲音還不錯。', 'a nyanko yawn'], '貓咪老師躲在陽台角落，聽了一下午的雨。');
+
+/* ---------- 書房（2026-12-03，js/study.js）：史努比寫小說的地方（2 段） ---------- */
+SK('sd-novel', '寫小說', ['snoopy'], {room: 'study'}, ['m snoopy c', 's snoopy 今天要寫完第二章。', 'a snoopy look', 's snoopy 先寫一個字。', 'w', 's snoopy ……寫了一個「那」。休息一下。'], '史努比在書房寫小說，今天的進度是一個字。');
+SK('sd-read', '讀給你聽', ['snoopy', 'egg'], {room: 'study'}, ['m snoopy egg', 's snoopy 我來讀我的小說給你聽。', 's egg 好。', 's snoopy 那是一個黑漆漆的晚上……', 'a egg yawn', 's egg ……', 's snoopy 睡著了。這代表寫得很好。'], '史努比讀小說給蛋黃哥聽，蛋黃哥聽到第一句就睡著了。');

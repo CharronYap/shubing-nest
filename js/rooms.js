@@ -5,13 +5,15 @@
    - 新房間跟著存檔和公開房間一起上雲端（規則 2026-11-26 發布）。js/cloud.js 留著保險：被擋時先拿掉這兩間再寫。
    - 去朋友家時只看得到自己也有的房間（朋友有廚房、你沒有，就看不到他的廚房）。 */
 const ROOM_KEY = {kitchen: {name: '廚房', key: '廚房的鑰匙', price: 40, wall: 'tile', floor: 'check'}, attic: {name: '閣樓', key: '閣樓的梯子', price: 40, wall: 'stripe', floor: 'wood'},
-  balcony: {name: '陽台', key: '陽台的鑰匙', price: 40, wall: 'dots', floor: 'wood'}};   // 陽台（2026-12-03，js/balcony.js）
-const ROOM_LABEL = {living: '客廳', bed: '臥室', bath: '浴室', kitchen: '廚房', attic: '閣樓', balcony: '陽台', yard: '咕嚕嚕秘密花園'};
+  balcony: {name: '陽台', key: '陽台的鑰匙', price: 40, wall: 'dots', floor: 'wood'},   // 陽台（2026-12-03，js/balcony.js）
+  study: {name: '書房', key: '書房的鑰匙', price: 40, wall: 'stripe', floor: 'check'}};   // 書房（2026-12-03，js/study.js）
+const ROOM_LABEL = {living: '客廳', bed: '臥室', bath: '浴室', kitchen: '廚房', attic: '閣樓', balcony: '陽台', study: '書房', yard: '咕嚕嚕秘密花園'};
 // 哪幾隻特別喜歡去哪一間：串門子（js/roam2.js 的 rvPickTo）選到這一間的機會多三倍
-const ROOM_FANS = {balcony: ['sloth', 'nyanko']};
+const ROOM_FANS = {balcony: ['sloth', 'nyanko'], study: ['snoopy', 'egg']};
 ICON.kitchen = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.500a4 4 0 0 1 3-6.300 4.500 4.500 0 0 1 8 0 4 4 0 0 1 3 6.300V13H5z"/><rect x="5" y="14.500" width="14" height="6" rx="2"/></svg>';
 ICON.attic = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.500 13L12 4l9.500 9v7a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1z"/><circle cx="12" cy="13.500" r="3.200" fill="#fff"/></svg>';
-ROOM_FURN.kitchen = ROOM_FURN.kitchen || []; ROOM_FURN.attic = ROOM_FURN.attic || []; ROOM_FURN.balcony = ROOM_FURN.balcony || [];
+ROOM_FURN.kitchen = ROOM_FURN.kitchen || []; ROOM_FURN.attic = ROOM_FURN.attic || []; ROOM_FURN.balcony = ROOM_FURN.balcony || []; ROOM_FURN.study = ROOM_FURN.study || [];
+ICON.study = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.500C6 4 9 4 11.200 5.800V20C9 18.400 6 18.400 3 19.600z"/><path d="M21 5.500C18 4 15 4 12.800 5.800V20C15 18.400 18 18.400 21 19.600z"/></svg>';
 ICON.balcony = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="16.500" cy="6.500" r="3.200"/><path d="M2.500 12.500h19v2h-19z"/><path d="M4 14v7M8 14v7M12 14v7M16 14v7M20 14v7" stroke="currentColor" stroke-width="1.800"/><path d="M2.500 20h19v1.800h-19z"/></svg>';
 Object.keys(ROOM_KEY).forEach(r => { if (home[r] && Array.isArray(home[r].items) && !RIDS.includes(r)) RIDS.push(r); });
 
@@ -19,7 +21,9 @@ Object.keys(ROOM_KEY).forEach(r => { if (home[r] && Array.isArray(home[r].items)
 const shopKeys = () => Object.keys(ROOM_KEY).filter(r => !home[r]);
 const shopKeyOwned = r => !!home[r];
 const shopKeyName = r => ROOM_KEY[r].key;
-const shopKeyPic = r => (r === 'balcony'
+const shopKeyPic = r => (r === 'study'
+  ? '<svg viewBox="0 0 60 60"><path d="M8 14c8-4 15-4 21 1v36c-6-5-13-5-21-1z" fill="#8fd3ef" stroke="#4a9fd0" stroke-width="2.400" stroke-linejoin="round"/><path d="M52 14c-8-4-15-4-21 1v36c6-5 13-5 21-1z" fill="#ff9cc8" stroke="#e0609d" stroke-width="2.400" stroke-linejoin="round"/><circle cx="46" cy="46" r="6" fill="#ffd75e" stroke="#d99a00" stroke-width="2.200"/><path d="M46 52v6M46 55h3" stroke="#d99a00" stroke-width="2.200" stroke-linecap="round"/></svg>'
+  : r === 'balcony'
   ? '<svg viewBox="0 0 60 60"><circle cx="40" cy="16" r="8" fill="#ffd75e" stroke="#d99a00" stroke-width="2.400"/><path d="M6 32h48" stroke="#b9773f" stroke-width="5" stroke-linecap="round"/><path d="M12 34v20M24 34v20M36 34v20M48 34v20" stroke="#e2a868" stroke-width="4" stroke-linecap="round"/><path d="M6 54h48" stroke="#b9773f" stroke-width="5" stroke-linecap="round"/></svg>'
   : r === 'kitchen'
   ? '<svg viewBox="0 0 60 60"><circle cx="20" cy="22" r="12" fill="#ffd75e" stroke="#d99a00" stroke-width="2.4"/><circle cx="20" cy="22" r="4.500" fill="#fff8e0" stroke="#d99a00" stroke-width="2"/><path d="M29 30l20 20M41 42l5-5M46 47l4-4" fill="none" stroke="#d99a00" stroke-width="4" stroke-linecap="round"/></svg>'

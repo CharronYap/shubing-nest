@@ -1816,3 +1816,11 @@ span.yd-kind{cursor:default}
 .fx.bl-rail{z-index:3;pointer-events:none}
 .fx.yd-rain.bl-rain{z-index:4}
 .hm-row>:only-child{grid-column:1/-1}
+/* 書房（js/study.js）：牆上的書架、史努比的稿紙（點了看小說），今天多寫一句時右上角一個粉紅點 */
+.fx.st-board{cursor:pointer}
+.st-board .st-new{position:absolute;right:-8%;top:-6%;width:24%;aspect-ratio:1;border-radius:50%;background:#ff6fb0;box-shadow:0 0 0 2px #fff;display:none}
+.st-board .st-new.on{display:block}
+.nv-t{font-weight:700;text-align:center;margin:4px 0 10px}
+.nv-t small{display:block;font-weight:400;opacity:.7;margin-top:2px}
+.nv-l{margin:0 0 8px;padding-left:1.8em;line-height:1.9}
+.nv-l li.new{color:#e0609d}

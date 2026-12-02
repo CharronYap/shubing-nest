@@ -204,6 +204,36 @@ Object.assign(FURN, {
     <path d="M34 29v8M52 29v8M70 29v8M88 29v8" ${st('#fff',2.400)} fill="none"/>
     <path d="M100 20l1.600 3.400 3.600.4-2.700 2.400.8 3.600-3.300-1.900-3.300 1.900.8-3.600-2.700-2.400 3.600-.4z" fill="#ffd66b" ${st('#d99a1c',1.200)}/>`},
 });
+/* ================= 書房的家具（2026-12-03，4 件，跟著書房 js/study.js 一起加） =================
+   史努比在書房寫小說：高書架、寫作書桌（上面一台打字機）、讀書燈（會亮）、讀書椅（可以坐）。配色照下雨天那一批。 */
+const sdBooks = (x, y, n, h) => Array.from({length: n}, (_, i) => { const c = [['#ff9cc8', '#e0609d'], ['#8fd3ef', '#4a9fd0'], ['#ffd66b', '#d99a1c'], ['#a8e0a0', '#5ea33c'], ['#fff6ea', '#e0a85a']][(i * 3 + n) % 5], hh = h - (i * 7 % 3) * 2; return `<rect x="${x + i * 6.400}" y="${y - hh}" width="5.400" height="${hh}" rx="1" fill="${c[0]}" ${st(c[1], 1.3)}/>`; }).join('');
+Object.assign(FURN, {
+  tallshelf:{room:'study',name:'高書架',price:30,vb:[64,104],w:18,svg:()=>`
+    <rect x="4" y="4" width="56" height="98" rx="3" fill="#c98f56" ${st('#9a6431',2.200)}/>
+    <rect x="9" y="9" width="46" height="88" rx="1.600" fill="#8a5a3c"/>
+    <path d="M9 32h46M9 56h46M9 80h46" ${st('#9a6431',3)} fill="none"/>
+    ${sdBooks(11, 31, 6, 18)}${sdBooks(14, 55, 5, 19)}${sdBooks(11, 79, 4, 17)}
+    <circle cx="47" cy="72" r="6" fill="#8fd3ef" ${st('#4a9fd0',1.400)}/><path d="M42 72h10M47 67c-2 3-2 7 0 10" ${st('#4a9fd0',1)} fill="none"/>`},
+  writedesk:{room:'study',name:'寫作書桌',price:30,vb:[104,72],w:30,svg:()=>`
+    <path d="M12 38v32M92 38v32" ${st('#9a6431',3.400)} stroke-linecap="round" fill="none"/>
+    <rect x="62" y="40" width="28" height="24" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/><path d="M62 52h28" ${st('#9a6431',1.400)}/><circle cx="76" cy="46" r="1.400" fill="#9a6431"/><circle cx="76" cy="58" r="1.400" fill="#9a6431"/>
+    <rect x="4" y="32" width="96" height="8" rx="3" fill="#c98f56" ${st('#9a6431',2)}/>
+    <rect x="22" y="18" width="36" height="14" rx="3" fill="#3f4a5a" ${st('#23264a',1.800)}/>
+    <rect x="28" y="4" width="24" height="16" rx="1" fill="#fff" ${st('#cfc3ca',1.400)}/><path d="M32 9h14M32 13h10" ${st('#9a8f96',1.200)} fill="none"/>
+    <path d="M26 24h28M26 28h28" ${st('#cfd6e6',1.800)} stroke-dasharray="2.400 2" fill="none"/>
+    <path d="M80 32l3-10 4 2-4 9" fill="#ffd66b" ${st('#d99a1c',1.400)}/>`},
+  readlamp:{room:'study',name:'讀書燈',price:15,vb:[44,80],w:11,glow:[.5,.22],svg:()=>`
+    <ellipse cx="22" cy="76" rx="12" ry="3.600" fill="#c98f56" ${st('#9a6431',1.800)}/>
+    <path d="M22 74V30" ${st('#9a6431',2.600)} fill="none"/>
+    <path d="M8 30L14 8h16l6 22z" fill="#a8e0a0" ${st('#5ea33c',2)}/><path d="M12 22h20" ${st('#fff',1.600)} opacity=".7"/>
+    <ellipse cx="22" cy="31" rx="7" ry="2" fill="#fff3b0"/>`},
+  readchair:{room:'study',name:'讀書椅',price:25,vb:[76,72],w:22,seats:[[.5,.48]],svg:()=>`
+    <path d="M14 62v8M62 62v8" ${st('#9a6431',3)} stroke-linecap="round" fill="none"/>
+    <rect x="12" y="6" width="52" height="40" rx="14" fill="#ff9e7a" ${st('#d9673f',2.200)}/>
+    <rect x="4" y="28" width="16" height="32" rx="7" fill="#ffb898" ${st('#d9673f',2)}/><rect x="56" y="28" width="16" height="32" rx="7" fill="#ffb898" ${st('#d9673f',2)}/>
+    <rect x="16" y="36" width="44" height="24" rx="8" fill="#ffb898" ${st('#d9673f',2)}/>
+    <path d="M38 12v22" ${st('#d9673f',1.400)} opacity=".6"/>`},
+});
 Object.assign(FURN_SERIES, {
   rainday:{name:'下雨天系列', ids:['umbrellalamp','bootstool','raincoatrack','rainbowrug','dropchime','puddlecushion'], gift:{kind:'furn', id:'rainbowbench', name:'彩虹長椅'}},
 });

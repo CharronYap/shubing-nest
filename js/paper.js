@@ -716,5 +716,5 @@ if (PAPER_ON) (() => {
   });
   document.documentElement.classList.add('look-paper');
   tone();
-  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase};
+  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase, paperize};   // paperize：之後加的房間擺設（js/study.js）也剪成紙
 })();
