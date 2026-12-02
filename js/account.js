@@ -383,6 +383,11 @@ function mergeSave(remote, guest) {
   for (const [id, b] of Object.entries(ga.dreams || {})) ma.dreams[id] = (ma.dreams[id] || 0) | b;
   ma.pals = ma.pals || {};
   for (const [k, n] of Object.entries(ga.pals || {})) ma.pals[k] = Math.max(ma.pals[k] || 0, n || 0);
+  // FUR-01 家具拿到的日期：同一件取比較早的（0 = 這一版以前就有，算最早）
+  if (ga.fa && typeof ga.fa === 'object' && !Array.isArray(ga.fa)) {
+    const fa = ma.fa && typeof ma.fa === 'object' && !Array.isArray(ma.fa) ? ma.fa : (ma.fa = {});
+    for (const [id, t] of Object.entries(ga.fa)) if (Number.isInteger(t) && (!(id in fa) || !Number.isInteger(fa[id]) || t < fa[id])) fa[id] = t;
+  }
   // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
   if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});
   if (Array.isArray(ga.wantOk)) {

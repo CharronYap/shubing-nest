@@ -48,6 +48,7 @@ let saveT, saveLock = false;
 function writeLocal(){S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));}catch(e){}}
 function save(){
   if(saveLock)return;
+  if(typeof furnAtCheck==='function')furnAtCheck();   // FUR-01：新拿到的家具記下日期（js/furnbook.js）
   S.t = Date.now();
   clearTimeout(saveT);
   saveT = setTimeout(()=>{writeLocal();if(window.onNestSave)window.onNestSave();},250);

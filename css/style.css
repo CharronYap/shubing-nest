@@ -1733,3 +1733,20 @@ span.yd-kind{cursor:default}
 .vb-want .vb-wn small{display:block}
 .vb-wok{background:#f6e7a8;border-color:#c9a23e;box-shadow:0 2px 0 #c9a23e}
 .tv-cpn{margin:10px 0 0;font-size:12px}
+/* FUR-01 家具收藏 */
+.fb-all{margin-left:auto;margin-right:48px;font-size:13px;color:var(--soft);font-weight:700}
+.fb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.fb-chips .ng-chip{font-size:12px;padding:5px 10px}
+.fb-t{position:relative;aspect-ratio:1;min-height:0;overflow:hidden}
+.fb-t>svg{position:absolute;left:7%;top:7%;width:86%;height:86%}
+.fb-t.sel{outline:3px solid var(--gold2,#d99a00);outline-offset:1px}
+.fb-t.g-s::after,.fb-t.g-r::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#7fb0e8}
+.fb-t.g-r::after{background:#f0b400}
+.fb-info{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:14px;background:var(--paper,#fffaf0);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.fb-info>.tile{width:84px;height:84px;flex:none}
+.fb-kv{flex:1;min-width:0;display:grid;gap:3px;font-size:13px;line-height:1.45}
+.fb-kv>div{display:flex;gap:8px}
+.fb-kv b{flex:none;width:3.2em;color:var(--soft)}
+.fb-nm{margin:0 0 2px;font-size:16px;font-weight:800}
+.fb-st{font-style:normal;margin-right:4px;color:#7fb0e8}.fb-st.g-r{color:#f0b400}.fb-st.g-n{color:#b9a58f}
+.fb-tip{margin:0}

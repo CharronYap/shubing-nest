@@ -329,7 +329,9 @@ function seriesAll(){
 }
 const seriesHave=s=>s.ids.filter(id=>FURN_OWN[id]).length;
 const seriesTile=id=>FURN_OWN[id]?`<span class="tile">${furnSVG(id)}</span>`:`<span class="tile lock" aria-label="${furnName(id)}，還沒有">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small></span>`;
+// FUR-01（2026-12-03）：改成「家具收藏」那一頁（js/furnbook.js），系列照舊列在裡面
 function seriesOpen(){
+  if(typeof furnBookOpen==='function')return furnBookOpen();
   openSheet(`<div class="hd">${ICON.living}<span>家具系列</span></div>
     <div class="yd-box">${seriesAll().map(s=>{const n=seriesHave(s),done=n===s.ids.length;
       return `<div class="al-sec">${s.name}<small>${n} / ${s.ids.length}${s.gift?(done?`・湊齊了，送過${s.gift}`:`・湊齊送${s.gift}`):''}</small></div><div class="yd-grid">${s.ids.map(seriesTile).join('')}</div>`;}).join('')}

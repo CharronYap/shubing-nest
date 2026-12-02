@@ -1,6 +1,6 @@
 /* 薯餅的小窩：家具等級和來源（CL-03，2026-11-28）
    等級只管扭蛋裡的家具：普通 n、特別 s、稀有 r。扭蛋生成時就固定等級和內容（js/claw.js）。
-   來源是另外一回事：專屬（娃娃的專屬家具，照舊可夾可買，扭蛋裡算特別）、集齊、節日、旅行不進三個等級的池子。
+   來源是另外一回事（FUR-01 的收藏頁 js/furnbook.js 照這個分）：聯名、專屬（娃娃的專屬家具，照舊可夾可買，扭蛋裡算特別）、集齊、節日、旅行不進三個等級的池子。
    新增家具時：要放進扭蛋，就在 GRADE_IDS 裡選一級；沒寫的、可夾的家具一律算普通。 */
 const GRADE_IDS = {
   r: ['bed','cakecab','minitent','boatbed','rocketbed','traincab','raincoatrack'],   // 每個系列一件代表
@@ -23,6 +23,7 @@ const furnGrade = id => furnClawable(id) ? (GRADE_OF[id] || 'n') : null;
 // 來源標籤：'專屬'、'集齊'、'節日'、'旅行'；一般系列和單品回 ''
 function furnSrc(id){
   const f = FURN[id]; if (!f) return '';
+  if (f.collab) return '聯名';   // FUR-01：聯名家具（之後加的，FURN 裡寫 collab: 1）
   if (f.season) return '節日';
   if (/^tvs_/.test(id)) return '旅行';
   if (f.gift) return '集齊';
