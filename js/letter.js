@@ -80,6 +80,7 @@ function letterOrig(uid, at){
 }
 // 舊信的回信時間：信箱那一筆的日期加收到的時間 h；更早的信沒有 h，就算那天的最後一刻
 function letterAtOf(o){
+  const z = whenK(o && o.k); if (z.s) return z.s;   // FIX-03 起信的代號裡有寄出的時間
   const t = o && /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.t || ''); if (!t) return 0;
   const h = /^(\d{1,2}):(\d{2})$/.exec(mailHm(o));
   return new Date(+t[1], t[2] - 1, +t[3], h ? +h[1] : 23, h ? +h[2] : 59, 59, 999).getTime();
@@ -166,7 +167,7 @@ async function letterRefresh(redraw){
       const icon = (re === 'gift' || re === 'trip') && d ? d : 'sloth';
       const ro = re === 're' ? letterOrig(c.from, +c.t || Date.now()) : '';   // 回的那封的字（letterReNote）；id 要留在最後面（letterById）
       const k = `${icon}.re.0#w=${ngName(c.fromName)};u=${c.from};x=${encodeURIComponent(msg)}${re ? ';rt=' + re : ''}${d ? ';rd=' + d : ''}${ro ? ';ro=' + encodeURIComponent(ro) : ''};id=${c.id}`;
-      m.l.unshift({k: mailWithH(k, mailHmOf(c.t || Date.now())), t: ngDay(c.t), r: 0, a: null, g: 0});   // 時間用朋友寄出的那一刻，和日期一樣
+      m.l.unshift({k: whenKSet(mailWithH(k, mailHmOf(c.t || Date.now())), {s: c.t, r: whenNow()}), t: ngDay(c.t), r: 0, a: null, g: 0});   // 時間用朋友寄出的那一刻，和日期一樣；FIX-03：z= 另外記寄出（c.t）和收到（現在）
       memoAdd('letterIn', c.from, sText(c.fromName, 12) || '朋友', {id: 'li' + c.id, c: c.id, in: 1, d, m: msg});
       changed = true;
     }

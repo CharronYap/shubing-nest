@@ -57,7 +57,7 @@ async function stayGo(){
   try {
     await net.stayGo({to: p.uid, doll: d, look: stayLook(lookOf(d)), day: nestDayN(), x: Math.round(22 + Math.random() * 56), y: Math.round(72 + Math.random() * 18), fromName: net.me.name});
     // 寫上去了才把牠從自己的房間拿走，記下原本在哪
-    const o = {d, to: p.uid, w, t: todayStr()};
+    const o = {d, to: p.uid, w, t: todayStr(), at: whenNow()};   // at：出門那一刻（FIX-03，UTC 毫秒）
     const r = RIDS.find(r => home[r].items.some(i => i.kind === 'doll' && i.id === d));
     if (r){
       const it = home[r].items.find(i => i.kind === 'doll' && i.id === d);
@@ -116,7 +116,7 @@ function stayDiary(d, room){
 function stayLetter(d, w, note, room, uid){
   const t = todayStr(), u = typeof uid === 'string' && /^[\w-]{1,64}$/.test(uid) ? ';u=' + uid : '';
   const k = `${d}.trip.${stayDiary(d, room)}#w=${w}${u}${note ? ';x=' + encodeURIComponent(note) : ''}`;
-  const m = mailInit(), o = {k: mailWithH(k, mailHmOf()), t, r: 0, a: null, g: 0};   // 日期是今天，時間也用現在（js/mail.js）
+  const m = mailInit(), o = {k: mailStamp(k), t, r: 0, a: null, g: 0};   // 日期是今天，時間也用現在（js/mail.js；FIX-03 的收到時間）
   m.l.unshift(o);
   if (typeof mailTrim === 'function') mailTrim(m.l);
   const ar = m.arch[d] = m.arch[d] || [];
@@ -138,6 +138,10 @@ async function stayHome(diary){
     stayLetter(o.d, o.w, note, room, o.to);
     const tr = S.album.trips = S.album.trips || {}, l = tr[o.d] = tr[o.d] || [];
     l.push(`${o.t}|${o.w}`); if (l.length > 12) l.splice(0, l.length - 12);
+    // FIX-03：出門、回家的時間另外放 S.album.tripT = {'娃娃|那一筆': [出門, 回家]}（UTC 毫秒），那一筆的字不改；筆被擠掉時一起拿掉
+    const tt = S.album.tripT = S.album.tripT && typeof S.album.tripT === 'object' ? S.album.tripT : {};
+    tt[o.d + '|' + o.t + '|' + o.w] = [whenOk(o.at) ? o.at : 0, whenNow()];
+    Object.keys(tt).forEach(k => { const i = k.indexOf('|'), x = tr[k.slice(0, i)]; if (!Array.isArray(x) || !x.includes(k.slice(i + 1))) delete tt[k]; });
     // 日記在朋友面板（登入了才有），信箱的「朋友家」那一類也有
     const where = net ? '在朋友那裡' : '在信箱';
     setTimeout(() => toast(note ? `${DOLL_NAME[o.d]}從${o.w}家回來了，帶回一張小紙條` : `${DOLL_NAME[o.d]}從${o.w}家回來了，日記${where}`), 800);
@@ -234,7 +238,7 @@ async function stayCheck(){
 function stayRows(d){
   const l = ((S.album.trips || {})[d]) || [], o = stayOut();
   if (!l.length && !(o && o.d === d)) return '';
-  return `<div class="al-sec">去朋友家過夜</div><ul class="al-ln al-st">${o && o.d === d ? `<li>現在在${txSlot(o.w)}家過夜</li>` : ''}${l.slice().reverse().map(x => `<li>${md(x.slice(0, 10))}去${txSlot(x.slice(11))}家過夜</li>`).join('')}</ul>`;
+  return `<div class="al-sec">去朋友家過夜</div><ul class="al-ln al-st">${o && o.d === d ? `<li>現在在${txSlot(o.w)}家過夜<small class="tv-when">出發 ${whenText(o.at, o.t)}</small></li>` : ''}${l.slice().reverse().map(x => { const w = ((S.album.tripT || {})[d + '|' + x]) || []; return `<li>${md(x.slice(0, 10))}去${txSlot(x.slice(11))}家過夜<small class="tv-when">出發 ${whenText(w[0], x.slice(0, 10))}・回家 ${whenText(w[1])}</small></li>`; }).join('')}</ul>`;
 }
 
 /* ---------- 朋友家的娃娃來住（自己是主人） ---------- */

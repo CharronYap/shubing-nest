@@ -399,7 +399,7 @@ function mergeSave(remote, guest) {
       if (!o || typeof o.k !== 'string') return;
       const k = sameKey(o), first = byKey.get(k);
       if (!first) { const c = { ...o }; byKey.set(k, c); merged.push(c); return; }
-      if (o.r) first.r = o.r; if (o.g) first.g = o.g; if (o.f) first.f = o.f;
+      if (o.r) first.r = typeof whenFirst === 'function' ? whenFirst(first.r, o.r) : o.r; if (o.g) first.g = o.g; if (o.f) first.f = o.f;   // 看過：都有時間取比較早的（js/when.js）
     });
     mm.l = merged.sort((a, b) => a.t < b.t ? 1 : -1);
     // 上限各類各算，跟 js/mail.js 用同一套（mailTrim）；單獨載入這個檔測試時抓不到，就先留 200 封
@@ -408,6 +408,9 @@ function mergeSave(remote, guest) {
     mm.att = [mm.att || '', gm.att || ''].sort().pop();
     // 從雲端領走的東西：收到的明信片、領過的編號（明信片、送來的娃娃）。兩邊都留，同一筆只留一份
     const pcs = new Set((mm.pc || []).map(c => c && c.id));
+    // 同一張兩邊都有：看過只要有一邊看過就算，時間取比較早的；收到時間也取比較早的（FIX-03）
+    const gpc = new Map((gm.pc || []).filter(c => c && c.id).map(c => [c.id, c]));
+    (mm.pc || []).forEach(c => { const o = c && gpc.get(c.id); if (!o || typeof whenFirst !== 'function') return; if (o.r) c.r = whenFirst(c.r, o.r); if (o.wr) c.wr = whenFirst(c.wr, o.wr); if (!c.ws && o.ws) c.ws = o.ws; });
     mm.pc = [...(mm.pc || []), ...(gm.pc || []).filter(c => c && !pcs.has(c.id))].sort((a, b) => (a.t < b.t ? 1 : -1));
     // 全部都留（js/keep.js）：有它的時候不在這裡切掉，超過的由它搬到雲端；兩邊記的小清單取聯集
     if (typeof keepLater !== 'function') mm.pc = mm.pc.slice(0, 30);

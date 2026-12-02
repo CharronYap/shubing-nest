@@ -347,16 +347,19 @@ async function photoShoot(opt = {}){
 
 /* 相簿：一起拍了照 */
 // S.album.photos = {娃娃:['日期' 或 '日期|朋友的名字|朋友家的哪一隻']}（一隻留 12 筆）
+// FIX-03：S.album.photoT = {'娃娃|那一筆': 那一筆第一次拍的時間（UTC 毫秒）}。那一筆的字不改（同一天只記一筆靠它比對），時間另外放；筆被擠掉時一起拿掉
 function photoRecord(dolls, guests){
-  const a = S.album, t = todayStr(), gs = guests || [];
+  const a = S.album, t = todayStr(), gs = guests || [], now = whenNow();
   a.photos = a.photos || {};
+  const pt = a.photoT = a.photoT && typeof a.photoT === 'object' ? a.photoT : {};
   dolls.forEach(d => {
     const l = a.photos[d] = a.photos[d] || [];
     // 有朋友家的娃娃一起入鏡：記「和○○家的□□一起拍了照」（同一天同一位只記一次）；沒有就照舊只記日期
     const rows = gs.length ? gs.map(g => `${t}|${g.n}|${g.d}`) : [t];
-    rows.forEach(r => { if (!l.includes(r)){ if (gs.length){ const k = l.indexOf(t); if (k >= 0) l.splice(k, 1); } l.push(r); } });
+    rows.forEach(r => { if (!l.includes(r)){ if (gs.length){ const k = l.indexOf(t); if (k >= 0) l.splice(k, 1); } l.push(r); } if (!pt[d + '|' + r]) pt[d + '|' + r] = now; });
     if (l.length > 12) l.splice(0, l.length - 12);
   });
+  Object.keys(pt).forEach(k => { const i = k.indexOf('|'), l = a.photos[k.slice(0, i)]; if (!Array.isArray(l) || !l.includes(k.slice(i + 1))) delete pt[k]; });
   // 兩個人的紀念冊也記一筆（js/memo.js）
   if (typeof memoAdd === 'function') gs.forEach(g => { if (g.u) memoAdd('photoWith', g.u, g.n, {id: 'pw' + t + g.u + g.d, d: g.d}); });
   save();
@@ -364,7 +367,7 @@ function photoRecord(dolls, guests){
 function photoRows(d){
   const l = ((S.album.photos || {})[d]) || [];
   if (!l.length) return '';
-  return `<div class="al-sec">一起拍的照</div><ul class="al-ln al-ph-ln">${l.slice().reverse().map(t => { const [day, n, gd] = String(t).split('|'), [, m, dd] = day.split('-'); return `<li>${+m}月${+dd}日${n && DOLL_NAME[gd] ? `和${txSlot(n)}家的${DOLL_NAME[gd]}` : ''}一起拍了照</li>`; }).join('')}</ul>`;
+  return `<div class="al-sec">一起拍的照</div><ul class="al-ln al-ph-ln">${l.slice().reverse().map(t => { const [day, n, gd] = String(t).split('|'), at = ((S.album.photoT || {})[d + '|' + t]); return `<li>${whenText(at, day)}　${n && DOLL_NAME[gd] ? `和${txSlot(n)}家的${DOLL_NAME[gd]}` : ''}一起拍了照</li>`; }).join('')}</ul>`;
 }
 
 /* ---------- 按鈕、閃光、預覽 ---------- */

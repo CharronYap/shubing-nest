@@ -455,11 +455,28 @@ function mailCount(e){ const m = mailInit(); e.d.forEach(d => m.n[d] = (m.n[d] |
 const mailHmOf = x => { const d = new Date(x == null ? Date.now() : x); return isNaN(d) ? '' : d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const mailHmOk = s => typeof s === 'string' && /^\d{1,2}:[0-5]\d$/.test(s);
 const MAIL_H_RE = /[#;]h=(\d{1,2}:[0-5]\d)$/;
-const mailBare = k => (typeof k === 'string' ? k.replace(MAIL_H_RE, '') : k);
+const mailBare = k => (typeof k === 'string' ? whenKBare(k) : k);   // 2026-12-03 起也拿掉 z=（js/when.js 的寄出、收到時間）
 const mailWithH = (k, h) => { const b = mailBare(k); return mailHmOk(h) ? b + (b.includes('#') ? ';' : '#') + 'h=' + h : b; };
+// FIX-03：信的代號帶 UTC 時間。r 收到（沒給就是現在）、s 寄出（朋友寄的才有）；h 照舊用收到那一刻手機的時間，給還沒更新的舊版畫
+const mailStamp = (k, r, s) => { r = whenOk(r) ? r : whenNow(); return whenKSet(mailWithH(k, mailHmOf(r)), {s, r}); };
 const mailHm = o => ((o && typeof o.k === 'string' && MAIL_H_RE.exec(o.k)) || [])[1] || '';
 // 「11月27日 20:58」；沒有時間就只有日期
 const mailWhen = (t, h) => md(t) + (mailHmOk(h) ? ' ' + h : '');
+/* FIX-03：一封信的四種時間 {s 寄出, r 收到, v 看過}，給 whenLine 畫。
+   寄出只有朋友寄來的才有（回信 re、送來的娃娃 gift）。
+   舊的信沒有 z=：收到用日期 t＋h；朋友的回信以前的 h 是對方寄出的時間（js/letter.js），所以算寄出，收到不知道。 */
+const MAIL_FROM_PAL = {re: 1, gift: 1};   // 過夜回來的日記（trip）沒有記朋友什麼時候寫的，不畫寄出
+function mailWhenW(o){
+  const z = whenK(o.k), type = (/^[a-z]+\.([a-z]+)\./.exec(o.k || '') || [])[1], old = {t: o.t, h: mailHm(o)}, w = {};
+  if (MAIL_FROM_PAL[type]) w.s = z.s || (!z.r && type === 're' ? old : null);
+  w.r = z.r || (z.s || type !== 're' ? old : null);
+  if (o.r) w.v = whenSeenAt(o.r);
+  return w;
+}
+// 列表那一行的時間：收到的那一刻；舊的照原本的日期＋時間
+const mailWhenOf = o => { const z = whenK(o.k); return z.r ? whenFmt(z.r) : mailWhen(o.t, mailHm(o)); };
+// 打開的信最下面那一行小字
+const mailWhenRow = w => `<p class="ml-when">${whenLine(w, 'srv')}</p>`;
 // 同一天裡排先後用：補成兩位數的小時再比字串，沒有時間的排在有時間的後面
 const mailHmSort = h => (mailHmOk(h) ? h.padStart(5, '0') : '');
 
@@ -474,8 +491,8 @@ function mailPiggyRoom(){
   Object.keys(MAIL_ROOM).forEach(r => (S.home[r] ? S.home[r].items : []).forEach(it => { if (it.kind === 'furn' && MAIL_FURN[it.id]) pool.push(`r=${r};f=${it.id}`); }));
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'r=living;f=sofa';
 }
-// 寄一封娃娃的信（news 也走這裡）。ai：AI 寫好的字（js/mailai.js），沒有就是用範本。hm：收到的時間，沒給就是現在
-function mailAdd(d, type, q, today, ai, hm){
+// 寄一封娃娃的信（news 也走這裡）。ai：AI 寫好的字（js/mailai.js），沒有就是用範本。收到的時間是現在（FIX-03 放進代號的 z=）
+function mailAdd(d, type, q, today, ai){
   const m = mailInit();
   const n = type === 'news' ? 0 : MAIL_TPL[d][type].length;
   // 先挑這隻這種信還沒寫過的版本；都寫過了才重複，而且不跟上一封一樣
@@ -490,7 +507,7 @@ function mailAdd(d, type, q, today, ai, hm){
   if (d === 'piggy' && type !== 'news' && !/(^|;)r=/.test(q || '')) parts.push(mailPiggyRoom());
   if (d === 'snoopy' && type !== 'news') parts.push(`c=${(m.arch.snoopy || []).length + 1}`);
   if (ai && typeof mailAiEnc === 'function') parts.push('ai=' + mailAiEnc(ai));
-  const k0 = `${d}.${type}.${i}${parts.length ? '#' + parts.join(';') : ''}`, k = mailWithH(k0, hm === undefined ? mailHmOf() : hm);
+  const k0 = `${d}.${type}.${i}${parts.length ? '#' + parts.join(';') : ''}`, k = mailStamp(k0);
   let a = null;
   if (type === 'news') a = (MAIL_NEWS.find(x => 'id=' + x.id === q) || {}).a || null;
   if (type !== 'news' && m.att !== today && d !== 'nyanko' && Math.random() < MAIL_ATT_RATE){
@@ -520,7 +537,7 @@ function mailDedupe(m){
     if (!o || typeof o.k !== 'string') return;
     const k = mailSameKey(o), first = seen.get(k);
     if (!first){ seen.set(k, o); keep.push(o); return; }
-    if (o.r) first.r = o.r; if (o.g) first.g = o.g; if (o.f) first.f = o.f; if (!first.a && o.a) first.a = o.a;
+    if (o.r) first.r = whenFirst(first.r, o.r); if (o.g) first.g = o.g; if (o.f) first.f = o.f; if (!first.a && o.a) first.a = o.a;   // 看過：兩封都有時間取比較早的
   });
   const n = (m.l || []).length - keep.length;
   if (n > 0) m.l = keep;
@@ -663,18 +680,19 @@ function mailCard(o, j, open, tag, old){
       : (x.pic || '') + (x.type === 'pc' && x.pic && x.sv && typeof tvSaveBtn === 'function' ? `<div class="tv-caprow">${tvSaveBtn({...x.sv, body: x.body, from, date: /^\d{4}-/.test(o.t || '') ? o.t.slice(0, 4) + '年' + md(o.t) : ''})}${typeof tvSendBtn === 'function' ? tvSendBtn(x.sv) : ''}</div>` : '') + mailBodyHTML(x) + `<p class="ml-sg">${from}</p>`;
     // 旅行的明信片：照片下面、背面的字上面一顆「存成照片」（js/travel.js 的 tvCardShot），右邊一顆「寄一份給朋友」（tvSendBtn）
     // 朋友家的信（送來的娃娃、過夜的日記、朋友寫的信）：下面一顆「回信」（js/letter.js），找不到要寄給誰就不放
+    inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
     if (typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
-    <button class="ml-hd" data-ml${old ? 'x' : ''}="${j}" aria-expanded="${open}"><img src="${SPR[x.d]}" alt=""><span><b>${x.title}</b><small>${tag ? MAIL_CAT_NAME[mailCatOf(o)] + '・' : ''}${from}・${mailWhen(o.t, mailHm(o))}${o.a && !o.g ? '・有附件' : ''}</small>${open ? '' : `<i>${mailSnip(x)}</i>`}</span></button>
+    <button class="ml-hd" data-ml${old ? 'x' : ''}="${j}" aria-expanded="${open}"><img src="${SPR[x.d]}" alt=""><span><b>${x.title}</b><small>${tag ? MAIL_CAT_NAME[mailCatOf(o)] + '・' : ''}${from}・${mailWhenOf(o)}${o.a && !o.g ? '・有附件' : ''}</small>${open ? '' : `<i>${mailSnip(x)}</i>`}</span></button>
     ${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
 }
 let mlOpenIx = -1, mlOpenX = -1, mlOpenPc = '';   // 打開著的是第幾封：主存檔的、舊的那邊的；mlOpenPc：打開著的那張朋友分的旅行明信片（編號）
 // 朋友寄來的明信片（S.mail.pc）在信箱裡的一列：一張一列，點了開那一張（js/card.js 的 cardOpen）
 function mailPcRow(c, i, tag, old){
   if (c.tv) return mailTvRow(c, i, tag, old);
-  return `<div class="ml pc ${c.r ? '' : 'unread'}"><button class="ml-hd" data-mpc${old ? 'x' : ''}="${i}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${tag ? MAIL_CAT_NAME.pc + '・' : ''}${mailWhen(c.t, c.h)}</small><i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i></span></button></div>`;
+  return `<div class="ml pc ${c.r ? '' : 'unread'}"><button class="ml-hd" data-mpc${old ? 'x' : ''}="${i}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${tag ? MAIL_CAT_NAME.pc + '・' : ''}${cardWhenOf(c)}</small><i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i></span></button></div>`;
 }
 /* 朋友分你一份的旅行明信片（2026-11-28 第二批 04a，js/card.js 的 tv）：跟信一樣在信箱裡點開、收起來，不用另開一頁。
    正面照 tv 自己畫（收的人沒有的娃娃也畫）；這台不認得的地方、卡片或娃娃（對方版本比較新）就寫一行要更新遊戲。
@@ -690,17 +708,17 @@ function mailTvRow(c, i, tag, old){
     const cap = ok ? `${who}在${P.name}${did}，${w}分你一份` : '';
     const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`, body: c.msg || '', from: c.w || '朋友', date: /^\d{4}-/.test(c.t || '') ? c.t.slice(0, 4) + '年' + md(c.t) : ''}) : '';
     inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic') + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
-      + `<div class="ml-tx"><p>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</p></div><p class="ml-sg">${w}</p>`;
+      + `<div class="ml-tx"><p>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</p></div><p class="ml-sg">${w}</p>` + (typeof cardWhenW === 'function' ? mailWhenRow(cardWhenW(c)) : '');
     // 回信（js/letter.js）：跟房間明信片同一種「回：你寄的明信片」
     const re = !VISIT && typeof letterOfCard === 'function' && typeof sNet === 'function' && sNet() ? letterOfCard(c) : null;
     if (re && typeof ltKey === 'function') inner += `<div class="lt-row"><button class="btn sm lt-btn" data-ltr="${ltKey(re, () => openMail(true))}">回信</button></div>`;
   }
-  return `<div class="ml pc ${c.r ? '' : 'unread'} ${open ? 'open' : ''}"><button class="ml-hd" data-mpt${old ? 'x' : ''}="${i}" aria-expanded="${open}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${w}分你一張明信片</b><small>${tag ? MAIL_CAT_NAME.pal + '・' : ''}${mailWhen(c.t, c.h)}</small>${open ? '' : `<i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i>`}</span></button>${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
+  return `<div class="ml pc ${c.r ? '' : 'unread'} ${open ? 'open' : ''}"><button class="ml-hd" data-mpt${old ? 'x' : ''}="${i}" aria-expanded="${open}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${w}分你一張明信片</b><small>${tag ? MAIL_CAT_NAME.pal + '・' : ''}${cardWhenOf(c)}</small>${open ? '' : `<i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i>`}</span></button>${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
 }
 // 紀念冊、朋友面板點到一張旅行明信片（js/card.js 的 cardShow 轉過來）：信箱開到「朋友家」，展開那一張
 function mailOpenTv(c, old){
   if (!c || !c.tv) return;
-  if (!old && !c.r){ c.r = 1; save(); mailBadge(); }
+  if (!old && whenSeen(c)){ save(); mailBadge(); }
   mailCat = 'pal'; mlOpenIx = -1; mlOpenX = -1; mlOpenPc = c.id;
   openMail(true);
   const card = $('#sheet .ml.open'); if (card) card.scrollIntoView({block: 'nearest'});
@@ -764,7 +782,7 @@ $('#sheet').addEventListener('click', e => {
   } else if (b.dataset.mpt !== undefined || b.dataset.mptx !== undefined){
     // 旅行明信片：在信箱裡展開、收起來（主存檔的那張打開算看過）
     const c = b.dataset.mpt !== undefined ? mailPcs()[+b.dataset.mpt] : cardOld[+b.dataset.mptx];
-    if (c){ mlOpenPc = mlOpenPc === c.id ? '' : c.id; mlOpenIx = -1; mlOpenX = -1; if (b.dataset.mpt !== undefined && !c.r){ c.r = 1; save(); mailBadge(); } openMail(true); }
+    if (c){ mlOpenPc = mlOpenPc === c.id ? '' : c.id; mlOpenIx = -1; mlOpenX = -1; if (b.dataset.mpt !== undefined && whenSeen(c)){ save(); mailBadge(); } openMail(true); }
     const card = $('#sheet .ml.open'); if (card) card.scrollIntoView({block: 'nearest'});
   } else if (b.dataset.mpcx !== undefined){
     const c = cardOld[+b.dataset.mpcx]; if (c && typeof cardShow === 'function'){ mailCardBack = true; cardShow(c, true); }
@@ -777,7 +795,7 @@ $('#sheet').addEventListener('click', e => {
   } else if (b.dataset.ml !== undefined){
     const j = +b.dataset.ml;
     mlOpenIx = mlOpenIx === j ? -1 : j; mlOpenX = -1; mlOpenPc = '';
-    m.l[j].r = 1; save(); mailBadge(); openMail(true);
+    whenSeen(m.l[j]); save(); mailBadge(); openMail(true);
     const card = $('#sheet .ml.open'); if (card) card.scrollIntoView({block: 'nearest'});
   } else if (b.dataset.flip !== undefined){
     m.l[+b.dataset.flip].f = 1; save(); openMail(true);
@@ -789,7 +807,7 @@ $('#sheet').addEventListener('click', e => {
     const got = mailRowsOf(mailCat).filter(r => !r.old && r.o && r.o.a && !r.o.g).map(r => r.o); got.forEach(mailTake); save(); renderEvBadge();
     toast(`收下 ${got.length} 個附件`); openMail(true);
   } else if (b.dataset.mall === 'read'){
-    mailRowsOf(mailCat).forEach(r => { if (!r.old) (r.o || r.c).r = 1; }); save(); mailBadge(); openMail(true);
+    mailRowsOf(mailCat).forEach(r => { if (!r.old) whenSeen(r.o || r.c); }); save(); mailBadge(); openMail(true);
   } else if (b.dataset.mall === 'tv'){
     tvAlbumOpen();
   }

@@ -19,6 +19,15 @@ const MEMO_ICON = {
   picOut: typeof CAM_ICON !== 'undefined' ? CAM_ICON : STAY_MOON, picIn: typeof CAM_ICON !== 'undefined' ? CAM_ICON : STAY_MOON,   // 去朋友家拍合照（js/pic.js）
 };
 const memoList = () => (S.album.memo = Array.isArray(S.album.memo) ? S.album.memo : []);
+/* FIX-03：紀念冊一筆的時間。ts 是這台裝置記下這一筆的那一刻（UTC 毫秒，一直都有）：
+   自己做的事（寄出、去朋友家…）就是那時候；朋友那邊來的（收到、留言…）是這台收到的時候。
+   t 是那件事的日子。ts 跟 t 是同一天才接幾點幾分；不是同一天（例如隔幾天才打開，收到的是前幾天的訪客簿）就寫「時間不明」，不拿收到的時間來代替 */
+function memoWhen(e){
+  if (!e) return WHEN_UNKNOWN;
+  const d = whenOk(e.ts) ? new Date(e.ts) : null;
+  const same = d && e.t === d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return same ? whenFmt(e.ts) : whenText(0, e.t);
+}
 const memoDate = day => { const d = new Date((day | 0) * 864e5); return isNaN(d) || !(day > 0) ? todayStr() : d.toISOString().slice(0, 10); };
 // 記一筆。k 見 MEMO_ICON；o = {id, d, m, c, day（那件事是哪一天，沒有就是今天）, in}
 function memoAdd(k, uid, name, o){
@@ -90,7 +99,7 @@ function memoOpen(uid){
     const ym = String(e.t || '').slice(0, 7), hd = ym !== mo && /^\d{4}-\d{2}$/.test(ym) ? `<div class="al-sec mm-mo">${+ym.slice(0, 4)} 年 ${+ym.slice(5)} 月</div>` : '';
     mo = ym;
     const tap = card ? `data-mmc="${e.c}" role="button" tabindex="0"` : pic ? `data-mmp="${e.c}" data-mmk="${e.k}" data-mmpu="${e.u}" role="button" tabindex="0"` : '';
-    return hd + `<div class="mm-it ${card || pic ? 'tap' : ''}" ${tap}><small>${md(e.t)}</small><span class="ic">${MEMO_ICON[e.k] || ''}</span><p>${memoText(e)}${card || pic ? '<i>點開看</i>' : ''}</p></div>`;
+    return hd + `<div class="mm-it ${card || pic ? 'tap' : ''}" ${tap}><small>${memoWhen(e)}</small><span class="ic">${MEMO_ICON[e.k] || ''}</span><p>${memoText(e)}${card || pic ? '<i>點開看</i>' : ''}</p></div>`;
   }).join('');
   openSheet(`<div class="hd">${ALB_ICON}<span>${me ? `和${txSlot(me.n)}的紀念冊` : '紀念冊'}</span></div>
     <div class="mm-box">

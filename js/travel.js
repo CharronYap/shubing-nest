@@ -214,7 +214,7 @@ function tvDeliver(o, pc){
 // 往信箱放一封（滿了先收掉最舊的、看過也領過的）。ms：寄到的那一刻，算信上的時間（和 day 同一個時間點）
 function tvMailPut(k, day, ms){
   const m = mailInit();
-  m.l.unshift({k: typeof mailWithH === 'function' && ms ? mailWithH(k, mailHmOf(ms)) : k, t: day, r: 0, a: null, g: 0});
+  m.l.unshift({k: typeof mailStamp === 'function' && ms ? mailStamp(k, ms) : k, t: day, r: 0, a: null, g: 0});   // FIX-03：收到＝寄到那一刻（兩台算出來一樣）
   mailTrim(m.l);   // 上限各類各算（js/mail.js）
 }
 function tvPutBack(d, h){
@@ -266,7 +266,7 @@ function tvReturn(o, late){
   });
   // 紀念合照：背景是那個地方的其中一張（這一趟寄過的優先），進信箱、也收進旅行相簿
   const pc0 = o.pcs.length ? o.pcs[Math.floor(Math.random() * o.pcs.length)].c : Math.floor(Math.random() * 3), who = o.ds.slice(0, 8);
-  t.pics.push({id: o.id, p: o.p, c: pc0, ds: who.join('+'), t: day});   // 全部都留（2026-11-27），不砍
+  t.pics.push({id: o.id, p: o.p, c: pc0, ds: who.join('+'), t: day, at: o.t1});   // 全部都留（2026-11-27），不砍。at：回家那一刻（FIX-03，UTC 毫秒；搬去舊合照時 js/keep.js 不帶，那邊照 t 畫）
   tvMailPut(`${who[0]}.pc.0#p=${o.p};c=${pc0};g=${who.join('-')}`, day, o.t1);
   // 一起去過：每一對交情加一點（全家去的加少一點）；出門前在吵架的，回來就和好了
   for (let x = 0; x < o.ds.length; x++) for (let z = x + 1; z < o.ds.length; z++){
@@ -680,6 +680,8 @@ function nsOpen(){
 }
 const tvWhere = p => (tvAb(p) ? `${TV_PLACES[p].country}看${TV_PLACES[p].name}` : TV_PLACES[p].name);
 const tvOutLine = o => `${tvWho(o)}去${tvWhere(o.p)}了，大概${tvWhen(o.t1)}回來`;
+// 相簿「出門的」那一行多一行出發時間（FIX-03）；出門的紙條還是用上面那一行
+const tvOutLi = o => `<li>${tvOutLine(o)}<small class="tv-when">出發 ${whenText(o.t0)}</small></li>`;
 function tvNoteTap(d){
   const o = tvTrip(d); if (!o) return;
   const P = TV_PLACES[o.p];
@@ -709,7 +711,7 @@ function tvBagOpen(){
   };
   const want = tvWant();
   const wantBox = `<div class="tv-slot"><div class="al-sec">想去的地方<small>選三個，娃娃會比較常去</small></div><div class="ng-chips">${tvWantList().map(x => tvWantChip(x, want.includes(x))).join('')}</div></div>`;
-  const out = t.out.length ? `<div class="al-sec">出門的</div><ul class="al-ln al-st">${t.out.map(o => `<li>${tvOutLine(o)}</li>`).join('')}</ul>` : '';
+  const out = t.out.length ? `<div class="al-sec">出門的</div><ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : '';
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>行李</span></div>
     <div class="tv-box tv-bagbox"><p class="st-hi">${tvToolList(bag.tool).includes('ticket') ? (tvToolList(bag.tool).includes('basket') ? (t.out.length ? '機票和野餐籃都放好了。等出門的回來，下一趟全家一起出國。' : '機票和野餐籃都放好了。下一趟全家一起出國。') : '機票放好了。下一個出門的會搭飛機出國，兩三天才回來。') : tvToolList(bag.tool).includes('basket') ? (t.out.length ? '野餐籃放好了。等出門的回來，下一趟全家一起去。' : '野餐籃放好了。下一趟全家一起去。') : tvPacked() ? '放好了。誰想出門，會自己背走。' : '想放什麼就放，放好就不用管了。誰去、去哪裡，牠們自己決定。'}</p>
       ${TV_SLOTS.map(slot).join('')}${wantBox}${out}
@@ -859,11 +861,11 @@ function tvAlbumOpen(){
   const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
   const pk = x => String(x.ds).split('+');
   let big = '';
-  if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div></div>`; } }
+  if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small></div>`; } }
   else if (tvBig && ((t.cards[tvBig[0]] || 0) & (1 << tvBig[1]))) { const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, tvWhoOf(bp, bc))}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: tvWhoOf(bp, bc), cap})}${tvSendBtn({p: bp, c: bc, ds: tvWhoOf(bp, bc)})}</div></div>`; }
   const picRow = pics.length ? `<div class="al-sec">合照<small>每一趟回家前拍一張</small></div><div class="tv-pics">${pics.slice(0, tvPicN).map(x => `<button class="tv-th" data-tvpic="${x.id}" aria-label="${md(x.t)}在${TV_PLACES[x.p].name}的合照">${tvCardHTML(x.p, x.c, pk(x), true)}<small>${md(x.t)}・${TV_PLACES[x.p].short || TV_PLACES[x.p].name.replace('山上的', '')}</small></button>`).join('')}</div>${pics.length > tvPicN ? `<button class="btn sm tv-more" data-tv="more">再看 ${Math.min(30, pics.length - tvPicN)} 張${pics.length - tvPicN > 30 && !tvOldMore() ? `<small>還有 ${pics.length - tvPicN} 張</small>` : ''}</button>` : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : ''}` : '';
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>旅行</span><small class="pc-left">明信片 ${total} / ${all.length * 3}</small></div>
-    <div class="tv-box tv-album">${t.out.length ? `<ul class="al-ln al-st">${t.out.map(o => `<li>${tvOutLine(o)}</li>`).join('')}</ul>` : ''}${big}${picRow}${pages}${abroad}
+    <div class="tv-box tv-album">${t.out.length ? `<ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : ''}${big}${picRow}${pages}${abroad}
       <p class="bk-note">明信片是牠們路上寄回來的，信箱裡看得到背面寫的話。合照是回家前拍的。土產每一間都能擺。</p></div>
     <div class="ml-ft"><button class="btn" data-tv="bag">看行李</button><button class="btn" data-tv="back">返回</button></div>`);
   evOpen = false; alOpen = false;
@@ -883,10 +885,18 @@ function tvPassOpen(){
     <div class="ml-ft"><button class="btn" data-tv="album">旅行相簿</button><button class="btn" data-tv="bag">看行李</button></div>`);
   evOpen = false; alOpen = false;
 }
+/* FIX-03：旅行紀錄的出發、回家時間。紀錄那一行不加格子（兩台一新一舊各寫一行會變兩筆、土產會多算），從現有的資料拿：
+   出發：這一趟的 id 是 't'＋出發那一刻的秒數（36 進位 6 碼）＋娃娃，2026-11-27 以後的紀錄都有。
+   回家：回家合照 pics[].at（2026-12-03 起）；沒有就只有紀錄上的日期。 */
+const tvIdT0 = id => { const m = /^t([0-9a-z]{6})[a-z]/.exec(typeof id === 'string' ? id : ''), ms = m ? parseInt(m[1], 36) * 1000 : 0; return whenOk(ms) ? ms : 0; };
+function tvLogWhen(day, id){
+  const pic = id ? (tvData().pics || []).find(x => x && x.id === id) : null;
+  return `<small class="tv-when">出發 ${whenText(tvIdT0(id))}・回家 ${whenText(pic && pic.at, day)}</small>`;
+}
 function tvLogLi(d, x){
-  const [day, p, w, di, b, n, sv] = x.split('|'), P = TV_PLACES[p] || TV_PLACES.park, bl = tvBagLine(b, p, n);
+  const [day, p, w, di, b, n, sv, id] = x.split('|'), P = TV_PLACES[p] || TV_PLACES.park, bl = tvBagLine(b, p, n);
   const dl = tvDiaryOf(p, d);
-  return `<li>${md(day)}　${(dl[+di] || dl[0] || '').replace(/\{p\}/g, P.name)}${w === 'fam' ? '（全家一起）' : DOLL_NAME[w] ? `（和${DOLL_NAME[w]}一起）` : ''}${bl ? `<small class="tv-bl">${bl}${tvSouvLine(sv)}</small>` : ''}</li>`;
+  return `<li>${md(day)}　${(dl[+di] || dl[0] || '').replace(/\{p\}/g, P.name)}${w === 'fam' ? '（全家一起）' : DOLL_NAME[w] ? `（和${DOLL_NAME[w]}一起）` : ''}${bl ? `<small class="tv-bl">${bl}${tvSouvLine(sv)}</small>` : ''}${tvLogWhen(day, id)}</li>`;
 }
 /* 搬到雲端的舊旅行紀錄和合照（2026-11-28，js/keep.js：主存檔留每隻娃娃最近 30 筆、合照最近 200 張，更早的照月份放 nestSaves/{uid}/trip）。
    按「看更早的」看到主存檔沒有的那一段，才一個月份一個月份去讀（讀過的 keep.js 留在記憶體）。搬家的時候 keep.js 會叫 tvOldReset 重來 */
@@ -923,7 +933,7 @@ const tvLogMore = (d, n, all) => (all > n || tvOldMore()) ? `<li class="tv-lgm">
 function tvRows(d){
   const l = tvLogAll(d), o = tvTrip(d);
   if (!l.length && !o) return '';
-  return `<div class="al-sec">旅行</div><ul class="al-ln al-st">${o ? `<li>現在去${TV_PLACES[o.p].name}了，大概${tvWhen(o.t1)}回來</li>` : ''}${l.slice().reverse().slice(0, 6).map(x => tvLogLi(d, x)).join('')}${tvLogMore(d, 6, l.length)}</ul>`;
+  return `<div class="al-sec">旅行</div><ul class="al-ln al-st">${o ? `<li>現在去${TV_PLACES[o.p].name}了，大概${tvWhen(o.t1)}回來<small class="tv-when">出發 ${whenText(o.t0)}</small></li>` : ''}${l.slice().reverse().slice(0, 6).map(x => tvLogLi(d, x)).join('')}${tvLogMore(d, 6, l.length)}</ul>`;
 }
 const tvMapNote = () => tvData().out.map(o => `<p class="bk-note tv-mapn">${TV_BAG_ICON}${tvOutLine(o)}。</p>`).join('');
 // 旅行相簿從主畫面相簿旁邊那一疊書（本子，js/hud.js）打開；以前在相簿最上面那一排（2026-11-27 拿掉）

@@ -32,6 +32,14 @@ const CARD_ICON = '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" heigh
 let cardDraft = null, cardBusy = false, cardView = null;
 
 function cardMail(){ const m = mailInit(); m.pc = m.pc || []; m.pcd = m.pcd || []; if (!m.pcn || m.pcn.d !== todayStr()) m.pcn = {d: todayStr(), n: 0}; return m; }
+/* FIX-03：一張明信片的時間 {s 寄出, r 收到, v 看過}。舊的沒有 ws：h 是朋友寄出那一刻（上面），算寄出；收到不知道 */
+function cardWhenW(c){
+  const w = {s: whenOk(c.ws) ? c.ws : {t: c.t, h: c.h}, r: whenOk(c.wr) ? c.wr : null};
+  if (c.r) w.v = whenSeenAt(c.r);
+  return w;
+}
+// 列表那一行：收到的那一刻；舊的照原本的日期＋時間
+const cardWhenOf = c => (whenOk(c.wr) ? whenFmt(c.wr) : mailWhen(c.t, c.h));
 const cardUnread = () => (S.mail && S.mail.pc ? S.mail.pc.filter(c => !c.r).length : 0);
 // 現在這間房間的擺法（按下快門那一刻）
 function cardSnap(){
@@ -127,7 +135,8 @@ async function cardRefresh(redraw){
     if (!c || typeof c.id !== 'string') return;
     if (!m.pcd.includes(c.id) && cardOk(c)){
       // h：收到的時間，用朋友寄出的那一刻（js/mail.js 的 mailWhen 畫成「11月27日 20:58」，2026-11-27 以前的沒有）
-      m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : {snap: c.snap}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
+      // FIX-03（2026-12-03）：ws 寄出、wr 收到，UTC 毫秒（js/when.js）。只放主存檔；搬去舊明信片時 js/keep.js 的 keepCard 不帶（規則的白名單沒有這兩格），那邊照舊用 t、h
+      m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), ...(whenOk(c.t) ? {ws: c.t} : {}), wr: whenNow(), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : {snap: c.snap}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
       m.pcd.push(c.id); if (m.pcd.length > 40) m.pcd.splice(0, m.pcd.length - 40);
       changed = true;
     }
@@ -141,7 +150,7 @@ async function cardRefresh(redraw){
 function cardSection(){
   const pc = (S.mail && S.mail.pc) || [];
   return pc.map((c, i) => `<div class="ml pc ${c.r ? '' : 'unread'}">
-    <div class="ml-hd"><span class="pc-st">${CARD_ICON}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${mailWhen(c.t, c.h)}</small>${c.msg ? `<i>${txSlot(c.msg)}</i>` : ''}</span></div>
+    <div class="ml-hd"><span class="pc-st">${CARD_ICON}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${cardWhenOf(c)}</small>${c.msg ? `<i>${txSlot(c.msg)}</i>` : ''}</span></div>
     <div class="ml-ft"><button class="btn y sm" data-pc="open" data-i="${i}">看明信片</button><button class="btn sm" data-pc="del" data-i="${i}">丟掉</button></div></div>`).join('');
 }
 function cardOpen(i){ cardShow(cardMail().pc[i]); }
@@ -151,7 +160,7 @@ function cardShow(c, old){
   // 旅行明信片：不用擺房間，在信箱裡展開那一張（紀念冊、朋友面板點到的也走這裡）
   if (c.tv){ if (typeof mailOpenTv === 'function') mailOpenTv(c, old); return; }
   if (!c.snap || !c.snap.room){ toast('這張明信片打不開'); return; }   // 壞掉的資料：不要整個卡住
-  if (!c.r && !old){ c.r = 1; save(); mailBadge(); }
+  if (!old && whenSeen(c)){ save(); mailBadge(); }
   const s = c.snap, rid = RIDS.includes(s.rid) ? s.rid : 'living';
   // 借「去朋友家」那一套把房間擺出來：三間都放同一份，只看得到這一間
   const v = visitClean({home: Object.fromEntries(RIDS.map(r => [r, s.room])), look: s.look});
@@ -171,7 +180,7 @@ function cardShow(c, old){
   // 不比名字；舊的明信片沒有記寄的人是誰，判斷不出來就不顯示
   const so = typeof stayOut === 'function' ? stayOut() : null;
   const mine = so && c.u && so.to === c.u && s.room.items.some(i => i && i.kind === 'doll' && i.id === so.d && i.gn !== undefined) ? so.d : '';
-  top.innerHTML = `<b>${txSlot(c.w)}寄來的明信片</b><small>${mailWhen(c.t, c.h)}</small>${mine ? `<small class="pc-mine">你家的${DOLL_NAME[mine]}也在裡面喔</small>` : ''}`;
+  top.innerHTML = `<b>${txSlot(c.w)}寄來的明信片</b><small class="pc-when">${whenLine(cardWhenW(c), 'srv')}</small>${mine ? `<small class="pc-mine">你家的${DOLL_NAME[mine]}也在裡面喔</small>` : ''}`;
   const bar = $('#vbar'), re = typeof letterOfCard === 'function' && sNet() ? letterOfCard(c) : null;
   bar.innerHTML = `${c.msg ? `<div class="pc-back"><p class="pc-msg">${txSlot(c.msg)}</p></div>` : '<p class="pc-none">這張沒有寫字。</p>'}
     <div class="vb-row pc-row${re ? ' pc-4' : ''}"><button class="btn pc-del">丟掉這張</button><button class="btn pc-save">存到手機</button>${re ? '<button class="btn pc-re">回信</button>' : ''}<button class="btn y vb-home">看完了</button></div>`;

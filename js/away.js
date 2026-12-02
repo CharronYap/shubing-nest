@@ -118,7 +118,7 @@ function awayRun(){
     if (still.length) lines.push(pick(AWAY_LINES[pick(still)].still));
   }
   if (!lines.length) return;
-  a.note = lines.slice(0, 2);
+  a.note = lines.slice(0, 2); a.nt = whenNow();   // nt：寫這張便條的時間（FIX-03，UTC 毫秒）
   quiet = true; render(); quiet = false;
   save();
 }
@@ -204,9 +204,9 @@ function showNote(){
   const n = document.createElement('button');
   n.className = 'anote';
   n.setAttribute('aria-label', '你不在的時候，點一下收起來');
-  n.innerHTML = `<b>你不在的時候</b>${a.note.map(l => `<span>${l}</span>`).join('')}`;
+  n.innerHTML = `<b>你不在的時候</b>${a.note.map(l => `<span>${l}</span>`).join('')}<small class="anote-t">${whenText(a.nt)}</small>`;
   n.addEventListener('click', () => {
-    a.note = null; save();
+    a.note = null; delete a.nt; save();
     n.classList.add('out');
     setTimeout(() => n.remove(), REDUCE ? 0 : 260);
   });

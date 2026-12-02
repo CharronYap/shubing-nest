@@ -304,7 +304,7 @@ function ydPlateSet(k){
 // 客人來過、走了：留下的東西放在盤子旁邊
 function ydGuestTick(){
   const y = S.yard, p = y.plate; if (!p || ydNow() < p.till) return false;
-  y.left.push({g: p.g, gift: p.gift}); if (y.left.length > YD_LEFT_MAX) y.left.splice(0, y.left.length - YD_LEFT_MAX);
+  y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西 if (y.left.length > YD_LEFT_MAX) y.left.splice(0, y.left.length - YD_LEFT_MAX);
   y.gs[p.g] = (y.gs[p.g] || 0) + 1;
   y.plate = null;
   return true;
@@ -327,12 +327,12 @@ function ydPlateTap(){
 function ydLeftTake(){
   const y = S.yard, out = [];
   y.left.forEach(l => {
-    const g = YD_GUESTS[l.g] ? YD_GUESTS[l.g].name : '小客人';
+    const g = (YD_GUESTS[l.g] ? YD_GUESTS[l.g].name : '小客人') + `來過（${whenText(l.at)}）`;   // FIX-03：哪時候來的；以前留下的沒記，寫時間不明
     if (l.gift.startsWith('kind-')){
       const k = l.gift.slice(5);
-      if (YD_FLOWERS[k] && !y.kinds.includes(k)){ y.kinds.push(k); out.push(`${g}來過，留了一種新的花：${YD_FLOWERS[k].name}`); }
-      else { S.coins += 2; out.push(`${g}來過，留了 2 枚幣`); }
-    } else { const n = Math.max(1, Math.min(9, +l.gift.slice(5) || 2)); S.coins += n; out.push(`${g}來過，留了 ${n} 枚幣`); }
+      if (YD_FLOWERS[k] && !y.kinds.includes(k)){ y.kinds.push(k); out.push(`${g}，留了一種新的花：${YD_FLOWERS[k].name}`); }
+      else { S.coins += 2; out.push(`${g}，留了 2 枚幣`); }
+    } else { const n = Math.max(1, Math.min(9, +l.gift.slice(5) || 2)); S.coins += n; out.push(`${g}，留了 ${n} 枚幣`); }
   });
   y.left = [];
   if (typeof renderHud === 'function') renderHud();

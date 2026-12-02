@@ -47,7 +47,7 @@ function giftAfter(e){
     text = GIFT_LINE[d](GIFT_THING[k]);
   }
   const list = S.album.gifts[d] = S.album.gifts[d] || [];
-  list.push({t: todayStr(), s: text, k});   // 一筆一個物件，不能用陣列（Firestore 不收陣列包陣列）
+  list.push({t: todayStr(), s: text, k, at: whenNow()});   // at：送的那一刻（FIX-03，UTC 毫秒）   // 一筆一個物件，不能用陣列（Firestore 不收陣列包陣列）
   if (list.length > GIFT_KEEP) list.splice(0, list.length - GIFT_KEEP);
   giftCard(d, k, text);
   return true;
@@ -70,5 +70,5 @@ function giftRows(d){
   const list = S.album.gifts[d] || [];
   if (!list.length) return '';
   return `<div class="al-sec">送你的東西</div>${list.slice().reverse().map(g => Array.isArray(g) ? {t: g[0], s: g[1], k: g[2]} : g).map(g =>
-    `<div class="al-cd al-gf"><span class="fa">${giftIcon(g.k === 'coin' || WISH[g.k] ? g.k : 'snack')}</span><p>${g.s}</p><small>${md(g.t)}</small></div>`).join('')}`;
+    `<div class="al-cd al-gf"><span class="fa">${giftIcon(g.k === 'coin' || WISH[g.k] ? g.k : 'snack')}</span><p>${g.s}</p><small>${whenText(g.at, g.t)}</small></div>`).join('')}`;
 }
