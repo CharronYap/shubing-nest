@@ -1724,3 +1724,12 @@ span.yd-kind{cursor:default}
 .yd-phg{flex:0 0 44px;width:44px}.yd-phg svg{width:100%;height:auto;display:block}
 .yd-pht{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.45}
 .yd-pht b{font-size:14px}.yd-pht b small{margin-left:6px;font-weight:400;color:var(--soft)}
+/* FIX-04 願望的備註、實現了；朋友分的明信片副本 */
+.want-n{display:flex;gap:6px;align-items:center;margin-top:8px}
+.want-n .want-in{flex:1;min-width:0}
+.want-ok{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;color:#8a5a00;line-height:1.5}
+.want-ok svg{width:13px;height:13px;color:#ffb400;flex:none}
+.vb-want .vb-wn{display:block;font-weight:700;font-size:12px;line-height:1.45}
+.vb-want .vb-wn small{display:block}
+.vb-wok{background:#f6e7a8;border-color:#c9a23e;box-shadow:0 2px 0 #c9a23e}
+.tv-cpn{margin:10px 0 0;font-size:12px}

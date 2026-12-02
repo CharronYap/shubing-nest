@@ -40,6 +40,10 @@ rules_version = '2';
 //   寫法跟愛心一樣（好友任一邊加了都算、文件名字是今天加本人）；屋主能讀全部、能刪；拍的人只能讀自己的、不能刪；不能改。其他段落沒有動。
 // 2026-12-03 明信片留言串：nestLetters 多一欄 rc（這封是哪一張明信片底下的回信，放那張的編號；英文字母和數字 1～64 字，可以不填）。
 //   誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寄得出去。其他段落沒有動。
+// 2026-12-03 FIX-04 朋友分明信片的副本：tv 可以多三欄 pz（姿勢的號碼，整數 1～99999）、q（原本的故事，小寫英文字母、數字和 =;.- 共 1～120 字）、
+//   at（原本寄到或拍照的時間，整數毫秒）。三欄都可以不填。
+//   nestRooms 公開資料多 wantN（願望的備註，最多 3 句、每句 20 字以內）、wantOk（最近實現的 3 隻娃娃）兩欄，可以不填。
+//   誰能讀、能寫、能刪都沒有變。
 // 前面 saves、players 兩段是從薯餅蛋蛋島（毛絨消消樂）的規則原樣複製來的；小窩用 players（好友）、nestSaves（存檔）、nestRooms（公開房間和愛心），saves 用不到。
 // 改了規則要再到 Firebase 主控台 → Firestore Database → 規則，整份換掉再按「發布」（見 docs/CLOUD.md）。
 // 下面是蛋蛋島原本的說明：
@@ -182,13 +186,23 @@ service cloud.firestore {
         && h.f is int && h.f >= 0 && h.f <= 100000000
         && h.day is int && h.day >= 0 && h.day <= 100000;
     }
+    // 最多 3 格的文字清單，每一格都要是 n 字以內的字串
+    function okStrList3(l, n) {
+      return l is list && l.size() <= 3
+        && (l.size() < 1 || (l[0] is string && l[0].size() <= n))
+        && (l.size() < 2 || (l[1] is string && l[1].size() <= n))
+        && (l.size() < 3 || (l[2] is string && l[2].size() <= n));
+    }
     function okNestPublic(d) {
-      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'yard', 'hide'])
+      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'wantN', 'wantOk', 'yard', 'hide'])
         // 躲貓貓：hide = 哪一隻娃娃躲在哪一間的哪一件家具後面（可有可無）
         && (!('hide' in d) || okNestHide(d.hide))
         // 第五版：want = 願望清單，最多 3 個娃娃的編號；yard = 小島現在的樣子，只給人看。
         //   小島重做後還是 12 格（這一條不用改）：前 6 格是花圃，後 6 格填空（js/water.js 的 waterPublic）
         && (!('want' in d) || (d.want is list && d.want.size() <= 3))
+        // 2026-12-03 FIX-04：wantN = 每個願望的一句備註（跟 want 同順序，每格 20 字以內，可以是空字串）；wantOk = 最近實現的娃娃編號，最多 3 個
+        && (!('wantN' in d) || okStrList3(d.wantN, 20))
+        && (!('wantOk' in d) || okStrList3(d.wantOk, 12))
         && (!('yard' in d) || (d.yard is map && d.yard.keys().hasOnly(['p']) && d.yard.p is list && d.yard.p.size() == 12))
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
         && okNestHome(d.home)
@@ -409,11 +423,14 @@ service cloud.firestore {
     //   p 地方的鍵（1～20 字）、c 第幾張（0～50 的整數）、ds 娃娃用 + 接起來（1～120 字）、k 'pc' 明信片或 'pic' 回家的紀念合照
     function okTvSnap(s) {
       return s is map
-        && s.keys().hasOnly(['p', 'c', 'ds', 'k']) && s.keys().hasAll(['p', 'c', 'ds', 'k'])
+        && s.keys().hasOnly(['p', 'c', 'ds', 'k', 'pz', 'q', 'at']) && s.keys().hasAll(['p', 'c', 'ds', 'k'])
         && s.p is string && s.p.size() >= 1 && s.p.size() <= 20
         && s.c is int && s.c >= 0 && s.c <= 50
         && s.ds is string && s.ds.size() >= 1 && s.ds.size() <= 120
-        && (s.k == 'pc' || s.k == 'pic');
+        && (s.k == 'pc' || s.k == 'pic')
+        && (!('pz' in s) || (s.pz is int && s.pz >= 1 && s.pz <= 99999))
+        && (!('q' in s) || (s.q is string && s.q.matches('[a-z0-9=;.-]{1,120}')))
+        && (!('at' in s) || (s.at is int && s.at >= 1704067200000 && s.at <= 4102444800000));
     }
     // 一張明信片：房間的 snap 和旅行的 tv 二選一，一定要有一個、不能兩個都有
     function okCardFace(d) {

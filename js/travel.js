@@ -524,12 +524,13 @@ function tvCardHTML(p, c, ds, big, z){
    畫布的保護照拍照那套（js/photo.js）：每一樣圖先試畫，讀不回來就跳過、記在 skipped。字用 js/cvfont.js：背面的話用粉圓，其他用源泉 */
 const tvSaveBtn = o => `<button class="btn sm tv-save" data-tvsave="${encodeURIComponent(JSON.stringify(o))}">存成照片</button>`;
 // 寄一份給朋友（2026-11-28 第二批 04a）：放在「存成照片」右邊。只寄地方、第幾張、誰、是不是合照，朋友那邊自己畫；選朋友、寫字走 js/card.js 的 cardCompose
-const tvSendBtn = o => (o && TV_CARDS[o.p] && TV_CARDS[o.p][o.c] && (o.ds || []).length ? `<button class="btn sm tv-send" data-tvsend="${encodeURIComponent(JSON.stringify({p: o.p, c: o.c, ds: o.ds.join('+'), k: o.big ? 'pic' : 'pc'}))}">寄一份給朋友</button>` : '');
+// FIX-04：副本帶著原本那張的姿勢（z → pz）、故事（q）、時間（at），朋友那邊畫出來跟你這張一樣
+const tvSendBtn = o => (o && TV_CARDS[o.p] && TV_CARDS[o.p][o.c] && (o.ds || []).length ? `<button class="btn sm tv-send" data-tvsend="${encodeURIComponent(JSON.stringify(Object.assign({p: o.p, c: o.c, ds: o.ds.join('+'), k: o.big ? 'pic' : 'pc'}, o.z > 0 ? {pz: o.z | 0} : {}, o.q ? {q: o.q} : {}, o.at > 0 ? {at: Math.round(o.at)} : {})))}">寄一份給朋友</button>` : '');
 function tvSendClick(b){
   if (typeof cardCompose !== 'function') return;
   let t; try { t = JSON.parse(decodeURIComponent(b.dataset.tvsend)); } catch (e) { return; }
   if (!t || !TV_CARDS[t.p] || !TV_CARDS[t.p][t.c]) return;
-  cardCompose(null, {p: t.p, c: +t.c, ds: String(t.ds).slice(0, 120), k: t.k === 'pic' ? 'pic' : 'pc'});
+  cardCompose(null, Object.assign({p: t.p, c: +t.c, ds: String(t.ds).slice(0, 120), k: t.k === 'pic' ? 'pic' : 'pc'}, typeof cardTvOf === 'function' ? cardTvOf({...t, c: +t.c}) : {}));
 }
 const tvPlain = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 // 一行太長就照畫布量出來的寬度斷開；句號、逗號這類不放在下一行開頭，留在上一行尾巴（右邊有留空，凸出一點點沒關係）
@@ -622,20 +623,23 @@ async function tvSaveClick(b){
 function tvMailText(d, q){
   const P = TV_PLACES[q.p], c = +q.c || 0, card = P && TV_CARDS[q.p][c], z = parseInt(q.pz, 10) > 0 ? parseInt(q.pz, 10) : 0;   // z：姿勢（FIX-09）
   if (!P || !card) return {title: '明信片', body: '', from: DOLL_NAME[d] || '', pic: ''};
+  // FIX-04：寄副本時帶過去的「原本的故事」：信的代號裡跟故事有關的那幾格（l 第幾句、w 跟誰、u 兩隻那句、f 全家、g 紀念合照）
+  const sq = ['l', 'w', 'u', 'f', 'g'].filter(k => q[k] !== undefined && /^[a-z0-9.-]{1,80}$/.test(String(q[k]))).map(k => `${k}=${q[k]}`);
+  const story = DOLLS.includes(d) ? [`d=${d}`, ...sq].join(';') : '';
   if (q.g){
     // 回家時的紀念合照
     const gd = String(q.g).split('-').filter(x => DOLLS.includes(x));
-    return {title: `${P.name}的${gd.length > 1 ? '紀念合照' : '紀念照'}`, body: gd.length > 1 ? `回家前拍的。${gd.length > 2 ? '大家' : '兩個'}都有看鏡頭。` : '回家前拍的。有看鏡頭。', from: gd.length > 2 ? '大家' : tvNames(gd), pic: tvCardHTML(q.p, c, gd, true, z) + `<p class="tvpc-cap">${P.name}・${gd.length > 1 ? '合照' : '紀念照'}</p>`, sv: {p: q.p, c, ds: gd, big: true, z, cap: `${P.name}・${gd.length > 1 ? '合照' : '紀念照'}`}};
+    return {title: `${P.name}的${gd.length > 1 ? '紀念合照' : '紀念照'}`, body: gd.length > 1 ? `回家前拍的。${gd.length > 2 ? '大家' : '兩個'}都有看鏡頭。` : '回家前拍的。有看鏡頭。', from: gd.length > 2 ? '大家' : tvNames(gd), pic: tvCardHTML(q.p, c, gd, true, z) + `<p class="tvpc-cap">${P.name}・${gd.length > 1 ? '合照' : '紀念照'}</p>`, sv: {p: q.p, c, ds: gd, big: true, z, q: story, cap: `${P.name}・${gd.length > 1 ? '合照' : '紀念照'}`}};
   }
   if (q.f){
     // 全家福：背面每隻各一句
     const fd = String(q.f).split('-').filter(x => DOLLS.includes(x)), ls = String(q.l || '').split('-');
-    return {title: `${P.name}的全家福`, body: fd.map((x, i) => `${DOLL_NAME[x]}：${tvLinesOf(q.p, x)[+ls[i] || 0] || ''}`).join('\n'), from: '全家', pic: tvCardHTML(q.p, c, fd, false, z) + `<p class="tvpc-cap">${P.name}・${card.name}（全家一起）</p>`, sv: {p: q.p, c, ds: fd, z, cap: `${P.name}・${card.name}（全家一起）`}};
+    return {title: `${P.name}的全家福`, body: fd.map((x, i) => `${DOLL_NAME[x]}：${tvLinesOf(q.p, x)[+ls[i] || 0] || ''}`).join('\n'), from: '全家', pic: tvCardHTML(q.p, c, fd, false, z) + `<p class="tvpc-cap">${P.name}・${card.name}（全家一起）</p>`, sv: {p: q.p, c, ds: fd, z, q: story, cap: `${P.name}・${card.name}（全家一起）`}};
   }
   const duo = q.u !== undefined ? TV_DUO[q.p][+q.u] : null;
   const ds = duo ? [duo[0], duo[1]] : (DOLLS.includes(q.w) ? [d, q.w] : [d]);
   const body = duo ? `${DOLL_NAME[duo[0]]}：${duo[2]}\n${DOLL_NAME[duo[1]]}：${duo[3]}` : tvLinesOf(q.p, d)[+q.l || 0] || '';
-  return {title: `${P.name}的明信片`, body, from: duo ? tvNames(ds) : DOLL_NAME[d], pic: tvCardHTML(q.p, c, ds, false, z) + `<p class="tvpc-cap">${P.name}・${card.name}${ds.length > 1 && !duo ? `（和${DOLL_NAME[q.w]}一起）` : ''}</p>`, sv: {p: q.p, c, ds, z, cap: `${P.name}・${card.name}${ds.length > 1 && !duo ? `（和${DOLL_NAME[q.w]}一起）` : ''}`}};
+  return {title: `${P.name}的明信片`, body, from: duo ? tvNames(ds) : DOLL_NAME[d], pic: tvCardHTML(q.p, c, ds, false, z) + `<p class="tvpc-cap">${P.name}・${card.name}${ds.length > 1 && !duo ? `（和${DOLL_NAME[q.w]}一起）` : ''}</p>`, sv: {p: q.p, c, ds, z, q: story, cap: `${P.name}・${card.name}${ds.length > 1 && !duo ? `（和${DOLL_NAME[q.w]}一起）` : ''}`}};
 }
 
 /* ---------- 背包（掛在客廳門左邊牆上的掛勾，固定在那裡）和原本位置的紙條 ---------- */
@@ -907,7 +911,7 @@ function tvAlbumOpen(){
     const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
     const pk = x => String(x.ds).split('+');
     let big = '';
-    if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true, tvPicZ(x))}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, z: tvPicZ(x), cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small>${typeof thTvHTML === 'function' ? thTvHTML(x.p, x.c, pk(x), true) : ''}</div>`; } }
+    if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true, tvPicZ(x))}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, z: tvPicZ(x), cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true, z: tvPicZ(x), at: x.at})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small>${typeof thTvHTML === 'function' ? thTvHTML(x.p, x.c, pk(x), true) : ''}</div>`; } }
     body = `<div class="al-sec">合照<small>${pics.length ? `每一趟回家前拍一張・${pics.length} 張` : '每一趟回家前拍一張'}</small></div>${big}`
       + (pics.length ? `<div class="tv-pics tv-picgrid">${pics.slice(0, tvPicN).map(x => `<button class="tv-th" data-tvpic="${x.id}" aria-label="${md(x.t)}在${TV_PLACES[x.p].name}的合照">${tvCardHTML(x.p, x.c, pk(x), true, tvPicZ(x))}<small>${md(x.t)}・${TV_PLACES[x.p].short || TV_PLACES[x.p].name.replace('山上的', '')}</small></button>`).join('')}</div>${pics.length > tvPicN ? `<button class="btn sm tv-more" data-tv="more">再看 ${Math.min(30, pics.length - tvPicN)} 張${pics.length - tvPicN > 30 && !tvOldMore() ? `<small>還有 ${pics.length - tvPicN} 張</small>` : ''}</button>` : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : ''}`
         : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : '<p class="al-em">還沒有合照。旅行回家前會拍一張。</p>');

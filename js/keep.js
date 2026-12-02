@@ -188,7 +188,8 @@ async function keepCardSend(net, c){
 }
 // 一張明信片在雲端的樣子（規則只收這幾欄；tv 是旅行明信片，js/card.js，跟 snap 二選一）。收到的時間 h（'20:58'）2026-11-27 21:21 規則發布後才帶；以前收的沒有 h
 // FIX-03：r 看過的時間（整數毫秒，規則只要求整數）照帶；ws、wr 不在規則的白名單，不帶（舊明信片照 t、h 畫）
-const keepCard = c => { const o = {id: c.id, w: String(c.w || '朋友').slice(0, 24), t: /^\d{4}-\d{2}-\d{2}$/.test(c.t) ? c.t : todayStr(), msg: String(c.msg || '').slice(0, 80), ...(c.tv ? {tv: {p: c.tv.p, c: c.tv.c, ds: c.tv.ds, k: c.tv.k}} : {snap: keepClone(c.snap)}), r: whenOk(c.r) ? c.r : c.r ? 1 : 0}; if (typeof c.u === 'string' && c.u) o.u = c.u.slice(0, 64); if (typeof c.h === 'string' && /^\d{1,2}:[0-5]\d$/.test(c.h)) o.h = c.h; return o; };
+// FIX-04：旅行明信片的副本照 cardTvOf 帶 pz、q、at（規則的 okTvSnap 跟收明信片同一套），搬出去之後還是原本的姿勢和故事
+const keepCard = c => { const o = {id: c.id, w: String(c.w || '朋友').slice(0, 24), t: /^\d{4}-\d{2}-\d{2}$/.test(c.t) ? c.t : todayStr(), msg: String(c.msg || '').slice(0, 80), ...(c.tv ? {tv: typeof cardTvOf === 'function' ? cardTvOf(c.tv) : {p: c.tv.p, c: c.tv.c, ds: c.tv.ds, k: c.tv.k}} : {snap: keepClone(c.snap)}), r: whenOk(c.r) ? c.r : c.r ? 1 : 0}; if (typeof c.u === 'string' && c.u) o.u = c.u.slice(0, 64); if (typeof c.h === 'string' && /^\d{1,2}:[0-5]\d$/.test(c.h)) o.h = c.h; return o; };
 async function keepMoveCards(cards, net, u){
   for (const c of cards){
     const key = 'cards:' + c.id;

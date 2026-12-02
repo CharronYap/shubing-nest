@@ -678,7 +678,7 @@ function mailCard(o, j, open, tag, old){
     // 龍龍：先是一片葉子，點一下翻到背面
     inner = x.d === 'dino' && x.type !== 'news' && x.type !== 'pc' && x.type !== 're' && !o.f && !old
       ? `<button class="ml-leaf" data-flip="${j}" aria-label="把葉子翻過來">${MAIL_LEAF}<small>點一下翻過來</small></button>`
-      : (x.pic || '') + (x.type === 'pc' && x.pic && x.sv && typeof tvSaveBtn === 'function' ? `<div class="tv-caprow">${tvSaveBtn({...x.sv, body: x.body, from, date: /^\d{4}-/.test(o.t || '') ? o.t.slice(0, 4) + '年' + md(o.t) : ''})}${typeof tvSendBtn === 'function' ? tvSendBtn(x.sv) : ''}</div>` : '') + mailBodyHTML(x) + `<p class="ml-sg">${from}</p>`;
+      : (x.pic || '') + (x.type === 'pc' && x.pic && x.sv && typeof tvSaveBtn === 'function' ? `<div class="tv-caprow">${tvSaveBtn({...x.sv, body: x.body, from, date: /^\d{4}-/.test(o.t || '') ? o.t.slice(0, 4) + '年' + md(o.t) : ''})}${typeof tvSendBtn === 'function' ? tvSendBtn({...x.sv, at: whenK(o.k).r || 0}) : ''}</div>` : '') + mailBodyHTML(x) + `<p class="ml-sg">${from}</p>`;
     // 旅行的明信片：照片下面、背面的字上面一顆「存成照片」（js/travel.js 的 tvCardShot），右邊一顆「寄一份給朋友」（tvSendBtn）
     // 朋友家的信（送來的娃娃、過夜的日記、朋友寫的信）：下面一顆「回信」（js/letter.js），找不到要寄給誰就不放
     // 朋友的回信在某一張明信片的留言串裡（js/thread.js）：整串照時間列出來、這一封標出來，最下面直接打字回，不另外放「回信」
@@ -702,7 +702,17 @@ function mailPcRow(c, i, tag, old){
 }
 /* 朋友分你一份的旅行明信片（2026-11-28 第二批 04a，js/card.js 的 tv）：跟信一樣在信箱裡點開、收起來，不用另開一頁。
    正面照 tv 自己畫（收的人沒有的娃娃也畫）；這台不認得的地方、卡片或娃娃（對方版本比較新）就寫一行要更新遊戲。
-   背面只有寄的人寫的那句話和署名，娃娃原本寫的話不帶過來 */
+   背面只有寄的人寫的那句話和署名，娃娃原本寫的話不帶過來
+   FIX-04（2026-12-03）：新版寄的副本多帶 pz 姿勢、q 原本的故事、at 原本的時間（js/card.js 的 cardTvOf）。
+   有的話照原本那張畫：同一個姿勢、原本娃娃寫的話和署名、「寄到／拍照」那一刻；朋友寫的那句另外放在下面。舊版寄的（沒有這三格）照舊 */
+function mailTvStory(t){
+  if (!t || typeof t.q !== 'string' || typeof tvMailText !== 'function') return null;
+  const q = {p: t.p, c: +t.c};
+  t.q.split(';').forEach(s => { const m = /^([a-z])=([a-z0-9.-]{1,80})$/.exec(s); if (m && !(m[1] in q)) q[m[1]] = m[2]; });
+  if (!DOLLS.includes(q.d)) return null;
+  let r = null; try { r = tvMailText(q.d, q); } catch (e) {}
+  return r && r.body ? {body: r.body, from: r.from} : null;
+}
 function mailTvRow(c, i, tag, old){
   const t = c.tv, open = mlOpenPc === c.id, w = txSlot(c.w || '朋友');
   const ds = String(t.ds || '').split('+').filter(d => SPR[d] && DOLL_NAME[d]);
@@ -712,8 +722,14 @@ function mailTvRow(c, i, tag, old){
   if (open){
     const who = ds.length > 2 ? '大家' : tvNames(ds), did = t.k === 'pic' ? '拍的' : '寄回來的';
     const cap = ok ? `${who}在${P.name}${did}，${w}分你一份` : '';
-    const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`, body: c.msg || '', from: c.w || '朋友', date: /^\d{4}-/.test(c.t || '') ? c.t.slice(0, 4) + '年' + md(c.t) : ''}) : '';
-    inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic') + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
+    const z = Number.isInteger(t.pz) && t.pz > 0 ? t.pz : 0, st = ok ? mailTvStory(t) : null, at = whenOk(t.at) ? t.at : 0;
+    const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', z, cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`,
+      body: st ? st.body + (c.msg ? `\n${c.w || '朋友'}：${c.msg}` : '') : c.msg || '', from: st ? st.from : c.w || '朋友', date: /^\d{4}-/.test(c.t || '') ? c.t.slice(0, 4) + '年' + md(c.t) : ''}) : '';
+    // 原本那張：娃娃寫的話、署名、那時候（寄到或拍照）
+    const orig = st ? `<div class="ml-tx"><p>${st.body.split('\n').map(s => sEsc(s)).join('<br>')}</p></div><p class="ml-sg">${sEsc(st.from)}</p>` : '';
+    const when0 = at ? `<p class="ml-when">${t.k === 'pic' ? '拍照' : '寄到'} ${whenFmt(at)}</p>` : '';
+    inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic', z) + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
+      + orig + when0 + (st ? `<p class="ml-nt tv-cpn">${w}寫的：</p>` : '')
       + `<div class="ml-tx"><p>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</p></div><p class="ml-sg">${w}</p>` + (typeof cardWhenW === 'function' ? mailWhenRow(cardWhenW(c)) : '');
     // 留言串（js/thread.js）：下面接著列回信、直接打字回。沒有留言串的（舊版、沒登入）照舊一顆「回信」（js/letter.js）
     const th = typeof thHTML === 'function' ? thHTML(c.id, {skipRoot: true}) : '';

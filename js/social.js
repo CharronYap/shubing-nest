@@ -21,6 +21,8 @@ function txFill(root){
 }
 new MutationObserver(() => txFill()).observe(document.documentElement, {childList: true, subtree: true});
 
+// 放進 HTML 屬性或文字前先換掉 & < > 這些符號（自己打的字放進 input 的 value 用；別人的字還是用 txSlot）
+const sEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // 打的字：拿掉換行和控制字元、頭尾空白，切到 n 個字以內
 function sText(s, n){
   const a = Array.from(String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim());

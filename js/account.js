@@ -312,6 +312,10 @@ async function pushRoom() {
   // 第五版：願望清單（最多 3 隻還沒有的娃娃）和花園給朋友看的樣子（每塊地是什麼，不含種子、次數）
   const want = typeof wantList === 'function' ? wantList() : [];
   if (want.length) data.want = want;
+  // FIX-04：願望的備註（跟 want 同順序，沒寫的空字串）、最近實現的 3 隻。都沒有就不放
+  if (want.length && typeof wantNotes === 'function'){ const N = wantNotes(), wn = want.map(d => N[d] || ''); if (wn.some(Boolean)) data.wantN = wn; }
+  const wok = typeof wantOkList === 'function' ? wantOkList().slice(0, 3).map(o => o.d) : [];
+  if (wok.length) data.wantOk = wok;
   // 花園（js/yard.js、js/water.js）：花圃 6 格的樣子（規則要 12 格，後面填空）；花園這間的擺設放 home.yard。
   // home.yard 要等規則發布才收，沒發布時 cloud.saveRoom 會拿掉再寫，其他房間照樣放得上去
   const yp = typeof waterPublic === 'function' ? waterPublic() : null;
@@ -379,6 +383,13 @@ function mergeSave(remote, guest) {
   for (const [id, b] of Object.entries(ga.dreams || {})) ma.dreams[id] = (ma.dreams[id] || 0) | b;
   ma.pals = ma.pals || {};
   for (const [k, n] of Object.entries(ga.pals || {})) ma.pals[k] = Math.max(ma.pals[k] || 0, n || 0);
+  // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
+  if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});
+  if (Array.isArray(ga.wantOk)) {
+    const by = new Map();
+    [...(Array.isArray(ma.wantOk) ? ma.wantOk : []), ...ga.wantOk].forEach(o => { if (o && typeof o.d === 'string' && (!by.has(o.d) || (o.t || 0) < (by.get(o.d).t || 0))) by.set(o.d, o); });
+    ma.wantOk = [...by.values()].sort((x, y) => (x.t || 0) - (y.t || 0)).slice(-20);
+  }
   // 衣櫃：擁有的東西合在一起；穿什麼用帳號裡的，帳號裡沒換過的娃娃才用這台的
   m.closet = [...new Set([...(m.closet || []), ...(guest.closet || [])])];
   m.season = [...new Set([...(m.season || []), ...(guest.season || [])])];

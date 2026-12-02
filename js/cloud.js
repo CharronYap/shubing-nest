@@ -228,6 +228,11 @@ export function createCloud(config, { emulator = false } = {}) {
       if (!user) throw new Error('not signed in');
       try { await F.setDoc(F.doc(db, 'nestRooms', user.uid), data); }
       catch (e) {
+        // FIX-04（2026-12-03）：願望的備註 wantN、實現的 wantOk。規則還沒收這兩欄時先拿掉再寫，其他照樣放得上去
+        if (e && e.code === 'permission-denied' && ('wantN' in data || 'wantOk' in data)) {
+          const d = { ...data }; delete d.wantN; delete d.wantOk;
+          return this.saveRoom(d);
+        }
         // 花園重做（2026-11-27）：花園這間的擺設放 home.yard，規則發布前不收。先只拿掉這一間再寫一次，其他都留著
         if (e && e.code === 'permission-denied' && data.home && data.home.yard) {
           const h = { ...data.home }; delete h.yard;
@@ -235,7 +240,7 @@ export function createCloud(config, { emulator = false } = {}) {
         }
         // 保險（規則已發布，正常不會走到這裡）：第五版的 want（願望清單）、yard（花園給朋友看的樣子）舊版規則不收。還沒發布時先拿掉再寫，房間照樣放得上去
         // 躲貓貓的 hide（規則 2026-11-26 已發布）也一樣留著保險：被擋就先拿掉，房間照樣放得上去
-        const extra = ['want', 'yard', 'hide'].filter(k => k in data);
+        const extra = ['want', 'wantN', 'wantOk', 'yard', 'hide'].filter(k => k in data);
         const rooms = data.home ? ['kitchen', 'attic'].filter(k => k in data.home) : [];
         if (!(e && e.code === 'permission-denied' && (extra.length || rooms.length))) throw e;
         const d = { ...data }; extra.forEach(k => delete d[k]);

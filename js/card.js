@@ -91,7 +91,7 @@ function cardPaint(){
     ${d.friends.some(f => f.hasMe === false) ? '<small class="bk-note">灰色的朋友還沒加你為好友，等他加你之後才能寄給他。</small>' : ''}
     <div class="al-sec">寫一句話</div>
     <input class="tx-in pc-in" type="text" maxlength="${CARD_LEN}" placeholder="想跟朋友說的話" aria-label="明信片上的話，${CARD_LEN} 字以內">
-    <small class="bk-note">${d.tv ? '寄的是這張明信片的正面，背面只有你寫的這句話。只有收到的朋友看得到。' : '明信片上是剛剛拍的這間房間。只有收到的朋友看得到。'}</small>`;
+    <small class="bk-note">${d.tv ? (d.tv.q ? '寄的是這張明信片的副本：照片、原本寫的話和日期都會帶過去，你寫的這句另外寫在下面。' : '寄的是這張明信片的正面，背面只有你寫的這句話。') + '只有收到的朋友看得到。' : '明信片上是剛剛拍的這間房間。只有收到的朋友看得到。'}</small>`;
   const ok = left > 0 && d.friends && d.friends.length;
   openSheet(`<div class="hd">${CARD_ICON}<span>寄明信片</span>${left > 0 ? `<small class="pc-left">今天還能寄 ${left} 張</small>` : ''}</div><div class="pc-box">${body}</div>
     ${ok ? `<div class="ml-ft"><button class="btn y" data-pc="send" ${d.to ? '' : 'disabled'}>寄出</button></div>` : ''}`);
@@ -106,7 +106,15 @@ async function cardSend(){
   const f = (d.friends || []).find(x => x.uid === d.to);
   if (!f || f.hasMe === false){ cardBusy = false; return; }
   try {
-    const cid = await net.cardSend({to: d.to, ...(d.tv ? {tv: d.tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    // FIX-04：副本多帶 pz（姿勢）、q（原本的故事）、at（原本的時間）。規則還沒發布會擋（permission-denied，雲端什麼都沒寫），就拿掉這三格再寄一次，不會變兩張
+    const send = tv => net.cardSend({to: d.to, ...(tv ? {tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    let cid;
+    try { cid = await send(d.tv); }
+    catch (e) {
+      const base = d.tv && cardTvBase(d.tv);
+      if (!(e && e.code === 'permission-denied' && base && Object.keys(base).length < Object.keys(d.tv).length)) throw e;
+      cid = await send(base);
+    }
     // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）；c、tv：這張的編號、分出去的是哪一張旅行明信片，留言串用（js/thread.js）
     if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null});
     cardMail().pcn.n++; save();
@@ -121,7 +129,12 @@ async function cardSend(){
 // 旅行明信片（tv）：長度照規則的 okTvSnap；地方、卡片、娃娃這台認不認得，到畫的時候再看（不認得就寫要更新遊戲）
 const cardTvOk = t => !!(t && typeof t === 'object' && typeof t.p === 'string' && t.p.length >= 1 && t.p.length <= 20 && Number.isInteger(t.c) && t.c >= 0 && t.c <= 50
   && typeof t.ds === 'string' && t.ds.length >= 1 && t.ds.length <= 120 && (t.k === 'pc' || t.k === 'pic'));
-const cardTvOf = t => ({p: t.p, c: t.c, ds: t.ds, k: t.k});
+const cardTvBase = t => ({p: t.p, c: t.c, ds: t.ds, k: t.k});
+/* FIX-04（2026-12-03）副本保留原本那張：pz 姿勢的號碼（js/tvpose.js）、q 原本的故事（信的代號那幾格：d 誰寫的、l 第幾句、w 跟誰、u 兩隻一起那句、f 全家、g 紀念合照）、
+   at 原本寄到／拍照的時間（UTC 毫秒）。三格都可以沒有（舊版寄的、相簿收集那一格）。長度照規則的 okTvSnap */
+const CARD_Q_RE = /^[a-z0-9=;.-]{1,120}$/;
+const cardTvOf = t => Object.assign(cardTvBase(t), Number.isInteger(t.pz) && t.pz >= 1 && t.pz <= 99999 ? {pz: t.pz} : {},
+  typeof t.q === 'string' && CARD_Q_RE.test(t.q) ? {q: t.q} : {}, Number.isInteger(t.at) && t.at > 0 ? {at: t.at} : {});
 function cardOk(c){
   if (c && c.tv) return !c.snap && cardTvOk(c.tv);
   const s = c && c.snap;
