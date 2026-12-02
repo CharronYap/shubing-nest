@@ -897,7 +897,7 @@ function tvAlbumOpen(){
     const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
     const pk = x => String(x.ds).split('+');
     let big = '';
-    if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small></div>`; } }
+    if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small>${typeof thTvHTML === 'function' ? thTvHTML(x.p, x.c, pk(x), true) : ''}</div>`; } }
     body = `<div class="al-sec">合照<small>${pics.length ? `每一趟回家前拍一張・${pics.length} 張` : '每一趟回家前拍一張'}</small></div>${big}`
       + (pics.length ? `<div class="tv-pics tv-picgrid">${pics.slice(0, tvPicN).map(x => `<button class="tv-th" data-tvpic="${x.id}" aria-label="${md(x.t)}在${TV_PLACES[x.p].name}的合照">${tvCardHTML(x.p, x.c, pk(x), true)}<small>${md(x.t)}・${TV_PLACES[x.p].short || TV_PLACES[x.p].name.replace('山上的', '')}</small></button>`).join('')}</div>${pics.length > tvPicN ? `<button class="btn sm tv-more" data-tv="more">再看 ${Math.min(30, pics.length - tvPicN)} 張${pics.length - tvPicN > 30 && !tvOldMore() ? `<small>還有 ${pics.length - tvPicN} 張</small>` : ''}</button>` : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : ''}`
         : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : '<p class="al-em">還沒有合照。旅行回家前會拍一張。</p>');
@@ -913,7 +913,7 @@ function tvAlbumOpen(){
         <div class="tv-cards">${cards}</div><div class="tv-row">${svs}<span class="tv-whos"><small>${cnt[p] ? `${DOLL_NAME[d]}去過 ${cnt[p]} 次` : got ? '' : `${DOLL_NAME[d]}還沒去過`}</small></span></div></div>`;
     };
     let big = '';
-    if (tvBig && tvBig[0] !== 'pic' && (tvDcGot(t, d, tvBig[0]) & (1 << tvBig[1]))){ const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, [d])}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: [d], cap})}${tvSendBtn({p: bp, c: bc, ds: [d]})}</div></div>`; }
+    if (tvBig && tvBig[0] !== 'pic' && (tvDcGot(t, d, tvBig[0]) & (1 << tvBig[1]))){ const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, [d])}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: [d], cap})}${tvSendBtn({p: bp, c: bc, ds: [d]})}</div>${typeof thTvBack === 'function' ? thTvBack(bp, bc, d) : ''}${typeof thTvHTML === 'function' ? thTvHTML(bp, bc, [d], false) : ''}</div>`; }
     const pages = all.filter(p => !tvAb(p)).map(page).join('');
     // 出國的地方另外一段：上面一行說明和護照
     const abL = all.filter(tvAb), stamped = abL.filter(p => t.pp[p]).length;

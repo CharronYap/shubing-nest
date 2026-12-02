@@ -38,6 +38,8 @@ rules_version = '2';
 //   nestSaves/{uid}/cards 跟著收 tv，一樣二選一。新的函式 okTvSnap，okCardSnap 沒有動。
 //   新的子集合 nestRooms/{uid}/pics/{日子_拍的人}：去朋友家拍合照，留一張在朋友那邊（一位朋友一天一張），
 //   寫法跟愛心一樣（好友任一邊加了都算、文件名字是今天加本人）；屋主能讀全部、能刪；拍的人只能讀自己的、不能刪；不能改。其他段落沒有動。
+// 2026-12-03 明信片留言串：nestLetters 多一欄 rc（這封是哪一張明信片底下的回信，放那張的編號；英文字母和數字 1～64 字，可以不填）。
+//   誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寄得出去。其他段落沒有動。
 // 前面 saves、players 兩段是從薯餅蛋蛋島（毛絨消消樂）的規則原樣複製來的；小窩用 players（好友）、nestSaves（存檔）、nestRooms（公開房間和愛心），saves 用不到。
 // 改了規則要再到 Firebase 主控台 → Firestore Database → 規則，整份換掉再按「發布」（見 docs/CLOUD.md）。
 // 下面是蛋蛋島原本的說明：
@@ -475,13 +477,14 @@ service cloud.firestore {
     //   d 回的是哪一隻娃娃的信，12 字以內，可以不填
     //   寄的人必須是本人、不能寄給自己，收的人自己的好友名單裡要有寄的人；寄的人和收的人都讀得到、都能刪；寄出後不能改
     //   一天寄幾封只在遊戲畫面上擋，這裡不檢查
+    //   rc 在哪一串（2026-12-03 加）：這封是哪一張明信片底下的回信，放那張明信片的編號（nestCards 的自動編號），只能是英文字母和數字、64 字以內，可以不填（js/thread.js）
     match /nestLetters/{lid} {
       allow get: if request.auth != null
         && (resource == null || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow list: if request.auth != null
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'msg', 're', 'd', 't'])
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'msg', 're', 'd', 'rc', 't'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'msg', 't'])
         && request.resource.data.from == request.auth.uid
         && okNestName(request.resource.data.fromName)
@@ -491,6 +494,7 @@ service cloud.firestore {
         && request.resource.data.msg.size() >= 1 && request.resource.data.msg.size() <= 100
         && (!('re' in request.resource.data) || request.resource.data.re in ['gift', 'trip', 'pc', 're'])
         && (!('d' in request.resource.data) || (request.resource.data.d is string && request.resource.data.d.size() <= 12))
+        && (!('rc' in request.resource.data) || (request.resource.data.rc is string && request.resource.data.rc.size() >= 1 && request.resource.data.rc.size() <= 64 && request.resource.data.rc.matches('^[A-Za-z0-9]+$')))
         && request.resource.data.t is int
         && nestFriendOf(request.resource.data.to, request.resource.data.from);
       allow delete: if request.auth != null

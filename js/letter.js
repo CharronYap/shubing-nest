@@ -11,6 +11,8 @@ const LT_RE = ['gift', 'trip', 'pc', 're'];
 let ltFriends = null, ltCur = null, ltBusy = false, ltPull = false, ltN = 0;
 const ltMap = new Map();   // 畫面上的回信鈕 → {t: 要寄給誰、回哪一封, back: 看完、寄完回哪裡}
 const ltUid = s => typeof s === 'string' && /^[\w-]{1,64}$/.test(s);
+// 留言串的編號 rc（js/thread.js）：明信片在雲端的編號。只有這種才寄上雲端（firestore.rules 的 nestLetters.rc）；~ 開頭的是這台自己推出來的，不寄
+const ltRcOk = s => typeof s === 'string' && /^[A-Za-z0-9]{1,64}$/.test(s);
 function ltMail(){
   const m = mailInit();
   if (!Array.isArray(m.led)) m.led = [];
@@ -39,13 +41,14 @@ function letterOf(o){
   if (!['gift', 'trip', 're'].includes(x.type)) return null;
   const f = ltWho(x.p.u, x.p.w || ''); if (!f) return null;
   let title = ''; try { title = mailText(o.k).title; } catch (e) {}
-  return {to: f.uid, name: f.name, hasMe: f.hasMe, re: x.type, d: x.type !== 're' && DOLLS.includes(x.d) ? x.d : '', title};
+  const rc = x.type === 're' && typeof thLetterRc === 'function' ? thLetterRc(o) : '';   // 回朋友的信：接在同一串（js/thread.js）
+  return {to: f.uid, name: f.name, hasMe: f.hasMe, re: x.type, d: x.type !== 're' && DOLLS.includes(x.d) ? x.d : '', title, ...(rc ? {rc} : {})};
 }
 // 朋友寄的明信片（S.mail.pc 的一張）
 function letterOfCard(c){
   if (!c || !ltUid(c.u)) return null;
   const f = ltWho(c.u, c.w); if (!f) return null;
-  return {to: f.uid, name: f.name, hasMe: f.hasMe, re: 'pc', d: '', title: `${c.w || f.name}寄來的明信片`};
+  return {to: f.uid, name: f.name, hasMe: f.hasMe, re: 'pc', d: '', title: `${c.w || f.name}寄來的明信片`, ...(ltRcOk(c.id) ? {rc: c.id} : {})};
 }
 function ltKey(t, back){
   const n = ++ltN; ltMap.set(String(n), {t, back});
@@ -67,10 +70,15 @@ function letterBtn(o, back, bare){
    收到回信時找好放進信的代號 ro（之後就不用再找，wr 擠掉了也還在）。 */
 const LT_WR = 120;
 const LT_SKEW = 2 * 60000;   // 兩支手機的時間可能差一點：回信寄出的時間 at 晚於「寄出那一刻 − 2 分鐘」就算
-function letterWrote(k, uid, msg){
+// 留言串（2026-12-03，js/thread.js）：多記 c = 這一封在哪一串（明信片的編號，或這台推出來的 ~ 編號）；寄明信片的那一筆記 c = 這張的雲端編號，
+// 旅行明信片分給朋友的再記 tv = {p, c, ds, k}（相簿裡找得到是哪一張分出去的）。這一版以前記的沒有 c、tv
+function letterWrote(k, uid, msg, x){
   if (!ltUid(uid) || !LT_RE.includes(k)) return;
   const m = mailInit(), l = m.wr = Array.isArray(m.wr) ? m.wr : [];
-  l.push({u: uid, k, ts: Date.now(), m: sText(msg, LT_LEN)});
+  const e = {u: uid, k, ts: Date.now(), m: sText(msg, LT_LEN)};
+  if (x && typeof x.c === 'string' && /^~?[A-Za-z0-9]{1,64}$/.test(x.c)) e.c = x.c;
+  if (x && x.tv && typeof x.tv === 'object') e.tv = {p: String(x.tv.p).slice(0, 20), c: x.tv.c | 0, ds: String(x.tv.ds).slice(0, 120), k: x.tv.k === 'pic' ? 'pic' : 'pc'};
+  l.push(e);
   if (l.length > LT_WR) l.splice(0, l.length - LT_WR);
 }
 // 信最下面那一行小字：回的是哪一封（mail.js 的 mailText 叫）。o 是信箱裡那一筆，沒給就用編號找
@@ -96,12 +104,17 @@ function letterReNote(p, o){
 // 朋友如果回的是更早那封會對錯（要對準得讓回信帶原信的編號，要改 firestore.rules）
 function letterOrig(uid, at, rt){
   rt = rt || 're';
-  if (!uid || !(at > 0)) return '';
+  const best = letterOrigE(uid, at, rt, true);
+  return best ? best.m : '';
+}
+// 同上，回那一筆本身（S.mail.wr 的一筆；memo：沒找到再找紀念冊 letterOut）。js/thread.js 拿它推是哪一串
+function letterOrigE(uid, at, rt, memo){
+  if (!uid || !(at > 0)) return null;
   let best = null;
   const W = (S.mail && Array.isArray(S.mail.wr)) ? S.mail.wr : [];
   W.forEach(e => { if (e && e.k === rt && e.u === uid && typeof e.m === 'string' && e.ts < at + LT_SKEW && (!best || e.ts > best.ts)) best = e; });
-  if (rt === 're' && typeof memoList === 'function') memoList().forEach(e => { if (e && e.k === 'letterOut' && e.u === uid && e.m && e.ts < at + LT_SKEW && (!best || e.ts > best.ts)) best = e; });
-  return best ? best.m : '';
+  if (memo && rt === 're' && typeof memoList === 'function') memoList().forEach(e => { if (e && e.k === 'letterOut' && e.u === uid && e.m && e.ts < at + LT_SKEW && (!best || e.ts > best.ts)) best = e; });
+  return best;
 }
 // 舊信的回信時間：信箱那一筆的日期加收到的時間 h；更早的信沒有 h，就算那天的最後一刻
 function letterAtOf(o){
@@ -136,34 +149,47 @@ function ltCount(){
   if (n) n.textContent = `${ta.value.length}/${LT_LEN}`;
   if (b && !ltBusy) b.disabled = !sText(ta.value, LT_LEN);
 }
-async function letterSend(){
-  if (!ltCur || ltBusy) return;
-  const {t} = ltCur, nm = t.name || '朋友', net = sNet(), ta = $('#ltTx'), b = $('#sheet [data-lt="send"]');
-  if (!net || !net.letterSend){ toast('登入之後才能寄信'); return; }
-  const msg = sText(ta && ta.value, LT_LEN); if (!msg) return;
-  if (t.hasMe === false){ toast(`${nm}還沒加你當朋友，信寄不過去。`); return; }
-  const m = ltMail();
-  if ((m.lsn.u[t.to] | 0) >= LT_DAY){ toast('今天寫好多封了，明天再寄吧。'); return; }
-  ltBusy = true; if (b){ b.disabled = true; b.textContent = '寄送中……'; }
+// 寄一封給 t（寫信那一頁、明信片底下的留言串都走這裡）。寄出去回 true；不行就 toast 說為什麼、回 false（打的字由叫的那邊留著）
+async function letterPost(t, msg){
+  const nm = t.name || '朋友', net = sNet();
+  if (!net || !net.letterSend){ toast('登入之後才能寄信'); return false; }
+  msg = sText(msg, LT_LEN); if (!msg) return false;
+  if (t.hasMe === false){ toast(`${nm}還沒加你當朋友，信寄不過去。`); return false; }
+  if ((ltMail().lsn.u[t.to] | 0) >= LT_DAY){ toast('今天寫好多封了，明天再寄吧。'); return false; }
   try {
     const o = {to: t.to, msg, fromName: net.me.name};
     if (LT_RE.includes(t.re)) o.re = t.re;
     if (t.d) o.d = t.d;
-    const id = await net.letterSend(o);
+    if (ltRcOk(t.rc)) o.rc = t.rc;
+    let id;
+    try { id = await net.letterSend(o); }
+    catch (e) {
+      // 雲端規則還沒加 rc（js/thread.js）：拿掉 rc 再寄一次，信照樣寄得到，只是朋友那邊排不進同一串
+      if (!(o.rc && e && e.code === 'permission-denied')) throw e;
+      delete o.rc; id = await net.letterSend(o);
+    }
     const mm = ltMail(); mm.lsn.u[t.to] = (mm.lsn.u[t.to] | 0) + 1;
     memoAdd('letterOut', t.to, nm, {id: 'lo' + id, d: t.d, m: msg});
-    letterWrote('re', t.to, msg);   // 朋友回這封時找得到全文（紀念冊只留 40 字）
+    letterWrote('re', t.to, msg, t.rc ? {c: t.rc} : null);   // 朋友回這封時找得到全文（紀念冊只留 40 字）；c：在哪一串
     save();
-    ltBusy = false;
-    toast(`寄出去了。${nm}打開小窩就會收到。`);
-    const back = ltCur.back; ltCur = null; back();
+    return true;
   } catch (e) {
     sQuiet('letter', e);
-    ltBusy = false;
-    // 打的字留著，可以再按一次
-    if (b && b.isConnected){ b.textContent = '寄出'; ltCount(); }
     toast(e && e.code === 'permission-denied' && t.hasMe !== true ? `${nm}還沒加你當朋友，信寄不過去。` : sErr(e));
+    return false;
   }
+}
+async function letterSend(){
+  if (!ltCur || ltBusy) return;
+  const {t} = ltCur, nm = t.name || '朋友', ta = $('#ltTx'), b = $('#sheet [data-lt="send"]');
+  if (!sText(ta && ta.value, LT_LEN)) return;
+  ltBusy = true; if (b){ b.disabled = true; b.textContent = '寄送中……'; }
+  const ok = await letterPost(t, ta.value);
+  ltBusy = false;
+  if (ok){
+    toast(`寄出去了。${nm}打開小窩就會收到。`);
+    const back = ltCur.back; ltCur = null; back();
+  } else if (b && b.isConnected){ b.textContent = '寄出'; ltCount(); }   // 打的字留著，可以再按一次
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ltTx') ltCount(); });
 $('#sheet').addEventListener('click', e => {
@@ -192,7 +218,12 @@ async function letterRefresh(redraw){
       const re = LT_RE.includes(c.re) ? c.re : '', d = typeof c.d === 'string' && DOLLS.includes(c.d) ? c.d : '';
       const icon = (re === 'gift' || re === 'trip') && d ? d : 'sloth';
       const ro = re ? letterOrig(c.from, +c.t || Date.now(), re) : '';   // 回的那一封你寫的字（letterReNote）；id 要留在最後面（letterById）
-      const k = `${icon}.re.0#w=${ngName(c.fromName)};u=${c.from};x=${encodeURIComponent(msg)}${re ? ';rt=' + re : ''}${d ? ';rd=' + d : ''}${ro ? ';ro=' + encodeURIComponent(ro) : ''};id=${c.id}`;
+      // 留言串（js/thread.js）：朋友的信帶了 rc 就用；沒帶（他的版本比較舊）照時間對回你寫的那一筆，那一筆有記串就接上。
+      // 回的是你寄的明信片、而那一筆還沒記這張的編號（這一版以前寄的）：補上，你那一筆和這封就在同一串
+      const oe = re === 'pc' || re === 're' ? letterOrigE(c.from, +c.t || Date.now(), re) : null;
+      let rc = ltRcOk(c.rc) ? c.rc : oe && ltRcOk(oe.c) ? oe.c : '';
+      if (rc && oe && re === 'pc' && !oe.c) oe.c = rc;
+      const k = `${icon}.re.0#w=${ngName(c.fromName)};u=${c.from};x=${encodeURIComponent(msg)}${re ? ';rt=' + re : ''}${d ? ';rd=' + d : ''}${ro ? ';ro=' + encodeURIComponent(ro) : ''}${rc ? ';rc=' + rc : ''};id=${c.id}`;
       m.l.unshift({k: whenKSet(mailWithH(k, mailHmOf(c.t || Date.now())), {s: c.t, r: whenNow()}), t: ngDay(c.t), r: 0, a: null, g: 0});   // 時間用朋友寄出的那一刻，和日期一樣；FIX-03：z= 另外記寄出（c.t）和收到（現在）
       memoAdd('letterIn', c.from, sText(c.fromName, 12) || '朋友', {id: 'li' + c.id, c: c.id, in: 1, d, m: msg});
       changed = true;

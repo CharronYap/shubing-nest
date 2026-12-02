@@ -530,7 +530,7 @@ function mailAdd(d, type, q, today, ai){
    2026-11-27 使用者的信箱裡同一封更新信出現兩次：兩台裝置各在不同天寄了同一封，合併時是照「日期＋內容」比，日期不同就都留下來了。
    薯餅的更新信：同一個編號只留一封（不看日期）。其他的信：同一天、同一封才算重複（同一句話隔幾個月再寄一次是正常的）。
    留下來的那一封，「看過」「附件領過」只要有一邊是，就算是：附件不會因為重複多領一次，也不會變回沒領。js/account.js 合併存檔時用同一套（mailSameKey）。 */
-const mailSameKey = o => { const k = mailBare(o.k).replace(/;ro=[^;]*/, ''); return /^[a-z]+\.news\./.test(k) ? k : o.t + '|' + k; };   // 不看收到的時間 h，也不看回信抄下來的原信 ro（兩台各收一次，紀念冊不一樣時 ro 會不同；js/letter.js）
+const mailSameKey = o => { const k = mailBare(o.k).replace(/;ro=[^;]*/, '').replace(/;rc=[^;]*/, ''); return /^[a-z]+\.news\./.test(k) ? k : o.t + '|' + k; };   // 不看收到的時間 h，也不看回信抄下來的原信 ro、在哪一串 rc（兩台各收一次，紀念冊、寫過的字不一樣時 ro、rc 會不同；js/letter.js、js/thread.js）
 function mailDedupe(m){
   const seen = new Map(), keep = [];
   (m.l || []).forEach(o => {
@@ -680,8 +680,13 @@ function mailCard(o, j, open, tag, old){
       : (x.pic || '') + (x.type === 'pc' && x.pic && x.sv && typeof tvSaveBtn === 'function' ? `<div class="tv-caprow">${tvSaveBtn({...x.sv, body: x.body, from, date: /^\d{4}-/.test(o.t || '') ? o.t.slice(0, 4) + '年' + md(o.t) : ''})}${typeof tvSendBtn === 'function' ? tvSendBtn(x.sv) : ''}</div>` : '') + mailBodyHTML(x) + `<p class="ml-sg">${from}</p>`;
     // 旅行的明信片：照片下面、背面的字上面一顆「存成照片」（js/travel.js 的 tvCardShot），右邊一顆「寄一份給朋友」（tvSendBtn）
     // 朋友家的信（送來的娃娃、過夜的日記、朋友寫的信）：下面一顆「回信」（js/letter.js），找不到要寄給誰就不放
+    // 朋友的回信在某一張明信片的留言串裡（js/thread.js）：整串照時間列出來、這一封標出來，最下面直接打字回，不另外放「回信」
+    const th = x.type === 're' && !old && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true}) : '';
+    if (th) inner = th;
+    // 自己的旅行明信片：分給哪些朋友、他們回了什麼
+    if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
-    if (typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
+    if (!th && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
@@ -709,9 +714,11 @@ function mailTvRow(c, i, tag, old){
     const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`, body: c.msg || '', from: c.w || '朋友', date: /^\d{4}-/.test(c.t || '') ? c.t.slice(0, 4) + '年' + md(c.t) : ''}) : '';
     inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic') + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
       + `<div class="ml-tx"><p>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</p></div><p class="ml-sg">${w}</p>` + (typeof cardWhenW === 'function' ? mailWhenRow(cardWhenW(c)) : '');
-    // 回信（js/letter.js）：跟房間明信片同一種「回：你寄的明信片」
-    const re = !VISIT && typeof letterOfCard === 'function' && typeof sNet === 'function' && sNet() ? letterOfCard(c) : null;
-    if (re && typeof ltKey === 'function') inner += `<div class="lt-row"><button class="btn sm lt-btn" data-ltr="${ltKey(re, () => openMail(true))}">回信</button></div>`;
+    // 留言串（js/thread.js）：下面接著列回信、直接打字回。沒有留言串的（舊版、沒登入）照舊一顆「回信」（js/letter.js）
+    const th = typeof thHTML === 'function' ? thHTML(c.id, {skipRoot: true}) : '';
+    const re = !th && !VISIT && typeof letterOfCard === 'function' && typeof sNet === 'function' && sNet() ? letterOfCard(c) : null;
+    if (th) inner += th;
+    else if (re && typeof ltKey === 'function') inner += `<div class="lt-row"><button class="btn sm lt-btn" data-ltr="${ltKey(re, () => openMail(true))}">回信</button></div>`;
   }
   return `<div class="ml pc ${c.r ? '' : 'unread'} ${open ? 'open' : ''}"><button class="ml-hd" data-mpt${old ? 'x' : ''}="${i}" aria-expanded="${open}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${w}分你一張明信片</b><small>${tag ? MAIL_CAT_NAME.pal + '・' : ''}${cardWhenOf(c)}</small>${open ? '' : `<i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i>`}</span></button>${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
 }

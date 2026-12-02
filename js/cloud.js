@@ -28,7 +28,7 @@
 //   cloud.foundAdd(uid, day, {fromName, ok, n}) / cloud.foundMine(uid, day) / cloud.founds() / cloud.foundDel(id)            躲貓貓找的結果（js/hide.js）
 //   cloud.stayGo({to, doll, look, day, x, y, fromName}) / cloud.stayMine() / cloud.stayGuests() / cloud.staySet(uid, patch) / cloud.stayEnd(uid)   過夜
 //   cloud.cardSend({to, snap 或 tv, msg, fromName}) / cloud.cardsTo() / cloud.cardDel(id)                                    明信片（tv：旅行明信片，js/card.js）
-//   cloud.letterSend({to, msg, re, d, fromName}) / cloud.lettersTo() / cloud.letterDel(id)                                    回信（js/letter.js）
+//   cloud.letterSend({to, msg, re, d, rc, fromName}) / cloud.lettersTo() / cloud.letterDel(id)                                    回信（js/letter.js）
 //   cloud.picAdd(uid, day, {fromName, doll, look, x, y, snap}) / cloud.picMine(uid, day) / cloud.pics(since) / cloud.pic(uid, id)   去朋友家拍合照（js/pic.js）
 //     doll 是 'none' 的是沒帶娃娃、拍朋友家現況的照片（2026-11-28 合照改法之後都是這種），look 是 {}，x、y 沒有意義（寫 50、86）
 //   cloud.chatSend(uid, {m, s}) / chatRecent(uid) / chatOlder(uid, cur) / chatSince(uid, ts) / chatMeta(uid) / chatMetas() / chatSeen(uid) / chatDel(uid, id)   朋友聊天（js/chat.js）
@@ -458,12 +458,13 @@ export function createCloud(config, { emulator = false } = {}) {
       await F.deleteDoc(F.doc(db, 'nestCards', id));
     },
     // ---------- 回信（nestLetters/{自動編號}）：只有字，re 是回哪一種信（gift/trip/pc/re），d 是那封信的娃娃 ----------
-    async letterSend({ to, msg, re, d, fromName }) {
+    async letterSend({ to, msg, re, d, rc, fromName }) {
       await ready;
       if (!user) throw new Error('not signed in');
       const o = { from: user.uid, fromName: String(fromName || user.name).slice(0, 24), to, msg: String(msg || '').slice(0, 100), t: Date.now() };
       if (re) o.re = re;
       if (d) o.d = String(d).slice(0, 12);
+      if (rc) o.rc = String(rc).slice(0, 64);   // 在哪一串：明信片的編號（js/thread.js，2026-12-03 規則加的）
       const r = await F.addDoc(F.collection(db, 'nestLetters'), o);
       return r.id;
     },

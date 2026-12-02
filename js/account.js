@@ -415,7 +415,11 @@ function mergeSave(remote, guest) {
     // 全部都留（js/keep.js）：有它的時候不在這裡切掉，超過的由它搬到雲端；兩邊記的小清單取聯集
     if (typeof keepLater !== 'function') mm.pc = mm.pc.slice(0, 30);
     // 自己寫過的字（js/letter.js 的 letterWrote）：兩邊都留，同一筆（同一個人、同一種、同一刻）只留一份，照時間排，最多 120 筆
-    { const seen = new Set(), wr = [...(mm.wr || []), ...(gm.wr || [])].filter(e => e && typeof e.ts === 'number' && !seen.has(e.u + '|' + e.k + '|' + e.ts) && seen.add(e.u + '|' + e.k + '|' + e.ts)).sort((a, b) => a.ts - b.ts); if (wr.length) mm.wr = wr.slice(-120); }
+    // 同一筆兩邊都有：c（在哪一串）、tv（分出去的是哪一張）哪一邊有就留（js/thread.js；收到回信時才補上 c，兩台可能只有一台補了）
+    { const seen = new Map(), wr = [];
+      [...(mm.wr || []), ...(gm.wr || [])].forEach(e => { if (!e || typeof e.ts !== 'number') return; const key = e.u + '|' + e.k + '|' + e.ts, h = seen.get(key);
+        if (!h){ const c = {...e}; seen.set(key, c); wr.push(c); } else { if (!h.c && e.c) h.c = e.c; if (!h.tv && e.tv) h.tv = e.tv; } });
+      wr.sort((a, b) => a.ts - b.ts); if (wr.length) mm.wr = wr.slice(-120); }
     for (const k of ['lm', 'pcx']) { const u = [...new Set([...(mm[k] || []), ...(gm[k] || [])])]; if (u.length) mm[k] = u; }
     if (mm.pcA || gm.pcA) mm.pcA = 1;
     if (mm.pcx) mm.pc = mm.pc.filter(c => !mm.pcx.includes(c.id));   // 另一台丟掉的明信片不要又合併回來

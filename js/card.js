@@ -106,8 +106,9 @@ async function cardSend(){
   const f = (d.friends || []).find(x => x.uid === d.to);
   if (!f || f.hasMe === false){ cardBusy = false; return; }
   try {
-    await net.cardSend({to: d.to, ...(d.tv ? {tv: d.tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
-    if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg);   // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）
+    const cid = await net.cardSend({to: d.to, ...(d.tv ? {tv: d.tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）；c、tv：這張的編號、分出去的是哪一張旅行明信片，留言串用（js/thread.js）
+    if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null});
     cardMail().pcn.n++; save();
     cardDraft = null; $('#sheet').hidden = true;
     toast(d.tv ? '寄出去了' : `明信片寄給${sText(f && f.name, 12) || '朋友'}了`);
@@ -182,9 +183,12 @@ function cardShow(c, old){
   const so = typeof stayOut === 'function' ? stayOut() : null;
   const mine = so && c.u && so.to === c.u && s.room.items.some(i => i && i.kind === 'doll' && i.id === so.d && i.gn !== undefined) ? so.d : '';
   top.innerHTML = `<b>${txSlot(c.w)}寄來的明信片</b><small class="pc-when">${whenLine(cardWhenW(c), 'srv')}</small>${mine ? `<small class="pc-mine">你家的${DOLL_NAME[mine]}也在裡面喔</small>` : ''}`;
-  const bar = $('#vbar'), re = typeof letterOfCard === 'function' && sNet() ? letterOfCard(c) : null;
-  bar.innerHTML = `${c.msg ? `<div class="pc-back"><p class="pc-msg">${txSlot(c.msg)}</p></div>` : '<p class="pc-none">這張沒有寫字。</p>'}
+  // 留言串（js/thread.js）：背面下面接著列回信、直接打字回；有留言串就不用另外那顆「回信」
+  const th = typeof thHTML === 'function' ? thHTML(c.id, {skipRoot: true}) : '';
+  const bar = $('#vbar'), re = !th && typeof letterOfCard === 'function' && sNet() ? letterOfCard(c) : null;
+  bar.innerHTML = `${c.msg ? `<div class="pc-back"><p class="pc-msg">${txSlot(c.msg)}</p></div>` : '<p class="pc-none">這張沒有寫字。</p>'}${th}
     <div class="vb-row pc-row${re ? ' pc-4' : ''}"><button class="btn pc-del">丟掉這張</button><button class="btn pc-save">存到手機</button>${re ? '<button class="btn pc-re">回信</button>' : ''}<button class="btn y vb-home">看完了</button></div>`;
+  bar.classList.toggle('has-th', !!th);
   bar.querySelector('.vb-home').onclick = cardClose;
   // 回信（js/letter.js）：先關掉明信片，寫信那一頁的「返回」、寄完都回原本要回的地方
   if (re) bar.querySelector('.pc-re').onclick = () => cardClose(back => letterOpen(re, back));
@@ -211,6 +215,7 @@ function cardClose(then){
   if (!cardView) return;
   cardView = null;
   screen.classList.remove('incard');
+  $('#vbar').classList.remove('has-th');
   const top = document.getElementById('pcTop'); if (top) top.remove();
   visitClose();
   // 從信箱點開的回信箱（留在原本那一類）；其他的照舊回朋友面板（js/friend.js）

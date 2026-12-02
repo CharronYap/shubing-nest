@@ -386,6 +386,7 @@
 .look-paper .tile .how{background:color-mix(in srgb,var(--p-paper) 90%,transparent);color:var(--p-ink);border-radius:4px}
 /* 明信片那一頁、訪客簿的「丟掉？」 */
 .look-paper .screen.incard{background:color-mix(in srgb,var(--p-ink) 82%,var(--p-wall2))}
+.screen.ppon.incard{background:color-mix(in srgb,var(--p-ink) 82%,var(--p-wall2))!important}   /* 上面 .screen.ppon 的底色有 !important，明信片那一頁本來要暗的被蓋掉，標題白字看不清楚（2026-12-03） */
 .look-paper .incard .stage{box-shadow:0 0 0 12px var(--p-paper),0 6px 0 12px color-mix(in srgb,var(--p-ink) 40%,transparent),0 22px 30px rgba(0,0,0,.45)}
 .look-paper .pc-top{color:var(--p-paper);font-family:var(--p-hand)}
 .look-paper .pc-row .pc-del{background:none;box-shadow:none;color:color-mix(in srgb,var(--p-ink) 55%,var(--p-paper))}
