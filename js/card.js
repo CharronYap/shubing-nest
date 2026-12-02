@@ -99,6 +99,7 @@ async function cardSend(){
   if (!f || f.hasMe === false){ cardBusy = false; return; }
   try {
     await net.cardSend({to: d.to, ...(d.tv ? {tv: d.tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg);   // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）
     cardMail().pcn.n++; save();
     cardDraft = null; $('#sheet').hidden = true;
     toast(d.tv ? '寄出去了' : `明信片寄給${sText(f && f.name, 12) || '朋友'}了`);
