@@ -150,7 +150,8 @@ const rvFree = (r, i) => i.kind === 'doll' && ROAM_P[i.id] && !RV[i.uid] && rvHo
   && !(S.album && S.album.out && S.album.out.d === i.id) && !(S.yard && S.yard.stay && S.yard.stay[i.id]) && !(typeof duoT !== 'undefined' && duoT && (i === duoT.a || i === duoT.b));
 // 去哪一間：照比重抽，客人滿了、已經有同一隻的不去
 function rvPickTo(from, id){
-  const c = rvOpen().filter(r => r !== from && rvGuests(r) < RV_GUEST_MAX && !rvHas(r, id)).map(r => { const n = rvHome(r).length + rvGuests(r); return [r, n === 0 ? 3 : n === 1 ? 2 : 1]; });
+  const fan = r => (typeof ROOM_FANS !== 'undefined' && ROOM_FANS[r] && ROOM_FANS[r].includes(id) ? 3 : 1);   // 特別喜歡這一間（js/rooms.js 的 ROOM_FANS）
+  const c = rvOpen().filter(r => r !== from && rvGuests(r) < RV_GUEST_MAX && !rvHas(r, id)).map(r => { const n = rvHome(r).length + rvGuests(r); return [r, (n === 0 ? 3 : n === 1 ? 2 : 1) * fan(r)]; });
   let w = Math.random() * c.reduce((n, p) => n + p[1], 0);
   for (const [r, n] of c){ w -= n; if (w <= 0) return r; }
   return c.length ? c[c.length - 1][0] : null;

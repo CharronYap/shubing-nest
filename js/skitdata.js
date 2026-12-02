@@ -269,3 +269,7 @@ SK('x4-melon', '頭上長西瓜', ['dino', 'egg'], {furn: 'melon'}, ['m egg melo
 
 /* ---------- 自由：下雨天的晚上（1 段） ---------- */
 SK('n4-raindrop', '數雨滴', ['nyanko', 'dog', 'dino'], {rain: true, night: true}, ['s nyanko 下雨的晚上，最好睡。', 'm dog nyanko', 's dog 我睡不著！雨好吵！', 'm dino c', 's dino 我也是！我們來玩！', 's nyanko 不准玩。數雨滴。', 's dog 一滴！兩滴！三滴！', 's dino 九十九滴！嘿嘿。', 's dog 你跳太多了啦！', 'n 數著數著，有人打呼了。', 's dino 是貓咪老師先睡著的。', 's nyanko ……本大爺在閉眼數。'], '下雨的晚上，貓咪老師叫大家數雨滴，結果自己先睡著了。');
+
+/* ---------- 陽台（2026-12-03，js/balcony.js）：薯餅和貓咪老師喜歡待的地方（2 段） ---------- */
+SK('bl-stars', '數星星', ['sloth', 'nyanko'], {room: 'balcony', night: true}, ['s sloth 一顆、兩顆……', 's nyanko 你數到哪了。', 'w', 's sloth 我忘了。重來。', 'a nyanko look', 's nyanko 本大爺來數。一、二……很多。'], '薯餅和貓咪老師在陽台數星星，最後的答案是「很多」。');
+SK('bl-rain', '聽雨', ['nyanko'], {room: 'balcony', rain: true}, ['m nyanko c', 's nyanko 下雨了。本大爺不喜歡淋濕。', 'w', 's nyanko ……不過這個聲音還不錯。', 'a nyanko yawn'], '貓咪老師躲在陽台角落，聽了一下午的雨。');

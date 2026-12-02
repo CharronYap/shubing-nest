@@ -651,7 +651,7 @@ function goRoom(r){
   const from=goingTo??roomId;if(r===from)return;const d=RIDS.indexOf(r)>RIDS.indexOf(from)?1:-1;goingTo=r;slide(d,()=>{roomId=r;goingTo=null;load();});renderNavTo(r);roomSign(r);}
 function renderNavTo(r){const rn=$('#nav .rnav');document.querySelectorAll('.rnav button').forEach(b=>{const on=b.dataset.r===r;b.classList.toggle('on',on);if(on&&rn&&rn.scrollWidth>rn.clientWidth)rn.scrollLeft=b.offsetLeft-rn.offsetLeft-rn.clientWidth/2+b.offsetWidth/2;});}
 // 切換鈕上寫的短名字，和換房間時上方中間跳出來的小牌子（一秒後淡掉）
-const ROOM_SHORT={living:'客廳',bed:'臥室',bath:'浴室',kitchen:'廚房',attic:'閣樓',yard:'花園'};
+const ROOM_SHORT={living:'客廳',bed:'臥室',bath:'浴室',kitchen:'廚房',attic:'閣樓',balcony:'陽台',study:'書房',yard:'花園'};
 let signT=0;
 function roomSign(r){
   let el=$('#rsign');

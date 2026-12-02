@@ -1809,3 +1809,10 @@ span.yd-kind{cursor:default}
 .al-ydb .yd-phg svg{width:100%;height:100%}
 .al-ydb small{margin-left:auto;color:var(--soft);font-weight:700}
 .al-ydb.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+/* 陽台（js/balcony.js）：牆上面是天空，下面是矮牆和扶手；不畫房間的窗戶 */
+.room[data-rid="balcony"] .win{display:none}
+.fx.bl-view{z-index:2;overflow:hidden;pointer-events:none}
+.fx.bl-view svg,.fx.bl-rail svg{width:100%;height:100%}
+.fx.bl-rail{z-index:3;pointer-events:none}
+.fx.yd-rain.bl-rain{z-index:4}
+.hm-row>:only-child{grid-column:1/-1}

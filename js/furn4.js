@@ -181,6 +181,29 @@ Object.assign(FURN, {
     <path d="M14 53h82" ${st('#fff',1.800)} fill="none" opacity=".7"/>
     ${rdCloud(0, 52, 1)}${rdCloud(92, 52, 1)}`},
 });
+/* ================= 陽台的家具（2026-12-03，3 件，跟著陽台 js/balcony.js 一起加） =================
+   盆栽架、小花盆可以「種」在陽台（家具擺哪一間都可以，只是放在陽台那一格）；看星星躺椅給晚上在陽台看星星的娃娃坐。
+   線條粗細、配色照下雨天那一批。 */
+const blPot = (x, y, c, d, leaf) => `<path d="M${x - 7} ${y - 12}h14l-2.400 12h-9.200z" fill="${c}" ${st(d, 1.6)}/><rect x="${x - 8}" y="${y - 14}" width="16" height="4" rx="1.600" fill="${c}" ${st(d, 1.600)}/>${leaf}`;
+const blLeaf = (x, y) => `<path d="M${x} ${y}c-6-2-9-8-7-13 5 1 7 7 7 13zM${x} ${y}c6-2 9-8 7-13-5 1-7 7-7 13zM${x} ${y}c-1.600-6-.600-12 0-16 1.600 4 2 10 0 16z" fill="#8fd16a" ${st('#5ea33c', 1.4)}/>`;
+const blFlower = (x, y, c) => `<path d="M${x} ${y + 9}v-8" ${st('#5ea33c', 1.6)} fill="none"/><circle cx="${x}" cy="${y}" r="3.600" fill="${c}" ${st('#e0609d', 1.2)}/><circle cx="${x}" cy="${y}" r="1.300" fill="#ffd66b"/>`;
+Object.assign(FURN, {
+  potrack:{room:'balcony',name:'盆栽架',price:20,vb:[70,92],w:19,svg:()=>`
+    <path d="M10 44v44M60 44v44" ${st('#9a6431',3.200)} stroke-linecap="round" fill="none"/>
+    <rect x="5" y="40" width="60" height="5" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/>
+    <rect x="5" y="76" width="60" height="5" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/>
+    ${blPot(19, 40, '#ff9e7a', '#d9673f', blLeaf(19, 26))}${blPot(36, 40, '#8fd3ef', '#4a9fd0', blFlower(32, 16, '#ff9cc8') + blFlower(40, 19, '#fff'))}${blPot(52, 40, '#ffd66b', '#d99a1c', blLeaf(52, 26))}
+    ${blPot(24, 76, '#fff6ea', '#e0a85a', blLeaf(24, 62))}${blPot(46, 76, '#ff9cc8', '#e0609d', blFlower(42, 53, '#ffd66b') + blFlower(50, 55, '#ff9cc8'))}`},
+  flowerpot:{room:'balcony',name:'小花盆',price:10,vb:[40,52],w:10,svg:()=>`
+    ${blFlower(13, 14, '#ff9cc8')}${blFlower(27, 12, '#ffd66b')}${blFlower(20, 8, '#fff')}
+    <path d="M7 30h26l-3.500 20h-19z" fill="#ff9e7a" ${st('#d9673f',2)}/><rect x="5" y="27" width="30" height="6" rx="2.500" fill="#ffb898" ${st('#d9673f',2)}/>`},
+  lounger:{room:'balcony',name:'看星星躺椅',price:25,vb:[112,58],w:34,seats:[[.46,.5]],svg:()=>`
+    <path d="M22 37l-8 19M92 37l8 19M58 37v19" ${st('#9a6431',3.200)} stroke-linecap="round" fill="none"/>
+    <rect x="4" y="4" width="13" height="38" rx="6" transform="rotate(-32 10 23)" fill="#8fd3ef" ${st('#4a9fd0',2)}/>
+    <rect x="16" y="28" width="90" height="10" rx="5" fill="#8fd3ef" ${st('#4a9fd0',2)}/>
+    <path d="M34 29v8M52 29v8M70 29v8M88 29v8" ${st('#fff',2.400)} fill="none"/>
+    <path d="M100 20l1.600 3.400 3.600.4-2.700 2.400.8 3.600-3.300-1.900-3.300 1.900.8-3.600-2.700-2.400 3.600-.4z" fill="#ffd66b" ${st('#d99a1c',1.200)}/>`},
+});
 Object.assign(FURN_SERIES, {
   rainday:{name:'下雨天系列', ids:['umbrellalamp','bootstool','raincoatrack','rainbowrug','dropchime','puddlecushion'], gift:{kind:'furn', id:'rainbowbench', name:'彩虹長椅'}},
 });

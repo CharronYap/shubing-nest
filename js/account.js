@@ -186,7 +186,7 @@ function checkSave(d) {
   if (!d.home || typeof d.home !== 'object') bad.push('少了 home');
   else Object.keys(d.home).forEach(r => {
     const rm = d.home[r];
-    if (!['living', 'bed', 'bath', 'kitchen', 'attic'].includes(r)) { bad.push(`home 多了規則不收的房間「${r}」`); return; }
+    if (!['living', 'bed', 'bath', 'kitchen', 'attic', 'balcony', 'study'].includes(r)) { bad.push(`home 多了規則不收的房間「${r}」`); return; }
     if (!rm || typeof rm !== 'object') { bad.push(`home.${r} 不是物件`); return; }
     Object.keys(rm).forEach(k => { if (!['wall', 'floor', 'items', 'light'].includes(k)) bad.push(`home.${r} 多了規則不收的欄位「${k}」`); });
     if (!Array.isArray(rm.items) || rm.items.length > 300) bad.push(`home.${r}.items 不是清單或超過 300 件`);
@@ -308,7 +308,7 @@ const pubRoom = r => ({ wall: r.wall, floor: r.floor, items: r.items, ...(r.ligh
 async function pushRoom() {
   if (!me) return;
   const data = { name: me.name.slice(0, 24), home: { living: pubRoom(home.living), bed: pubRoom(home.bed), bath: pubRoom(home.bath) }, look: S.look || {} };
-  ['kitchen', 'attic'].forEach(r => { if (home[r] && Array.isArray(home[r].items)) data.home[r] = pubRoom(home[r]); });   // 買了才有的房間（js/rooms.js）
+  ['kitchen', 'attic', 'balcony', 'study'].forEach(r => { if (home[r] && Array.isArray(home[r].items)) data.home[r] = pubRoom(home[r]); });   // 買了才有的房間（js/rooms.js）
   // 第五版：願望清單（最多 3 隻還沒有的娃娃）和花園給朋友看的樣子（每塊地是什麼，不含種子、次數）
   const want = typeof wantList === 'function' ? wantList() : [];
   if (want.length) data.want = want;
@@ -356,7 +356,7 @@ function mergeSave(remote, guest) {
   if (m.home && guest.home) {
     const placed = new Set();
     Object.values(m.home).forEach(r => (r && Array.isArray(r.items) ? r.items : []).forEach(i => { if (i) placed.add(i.kind + ':' + i.id); }));
-    ['kitchen', 'attic'].forEach(r => {
+    ['kitchen', 'attic', 'balcony', 'study'].forEach(r => {
       const g = guest.home[r];
       if (m.home[r] || !g || !Array.isArray(g.items)) return;
       const room = JSON.parse(JSON.stringify(g));
