@@ -366,6 +366,8 @@ function renderTray(){
     const own=ids.filter(id=>FURN_OWN[id]);
     // 系列進度只放一行：還沒湊齊、最接近湊齊的那一個（差最少件的；一樣就取已經有比較多件的）。旁邊一顆「看全部」到系列那一頁
     const near=seriesAll().filter(x=>x.gift&&seriesHave(x)<x.ids.length).sort((a,b)=>(a.ids.length-seriesHave(a))-(b.ids.length-seriesHave(b))||seriesHave(b)-seriesHave(a))[0];
+    // FUR-05：這一間的布置（存起來的擺法，js/layout.js）
+    if(typeof layOpen==='function'&&!VISIT)h+=`<div class="tray-set tray-lay"><b>${(typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[roomId])||''}的布置</b><span>${layOf(roomId).length} 套</span><button class="tray-setall" data-laybtn="1">存、換布置</button></div>`;
     if(near)h+=`<div class="tray-set"><b>${near.name} ${seriesHave(near)}/${near.ids.length}</b><span>湊齊送${near.gift}</span><button class="tray-setall" data-trayset="all">看全部</button></div>`;
     // 每一組的小標題寫幾件，點了收起來或打開（不存檔，重新整理就全部打開）
     [['seat','可以坐的躺的',id=>!!FURN[id].seats],['put','擺著的',id=>!FURN[id].seats&&!FURN[id].wall&&!FURN[id].floor],['flat',roomId==='yard'?'鋪在地上的':'牆上和地上的',id=>!FURN[id].seats&&(FURN[id].wall||FURN[id].floor)]].forEach(([k,name,is])=>{
@@ -440,6 +442,7 @@ function freeSpot(it){
 $('#items').addEventListener('click',e=>{
   if(e.target.closest('[data-traymore]')){trayMore[tab]=!trayMore[tab];renderTray();return;}
   if(e.target.closest('[data-trayset]')){trayKeep=true;try{seriesOpen();}finally{trayKeep=false;}return;}   // 「看全部」不收
+  if(e.target.closest('[data-laybtn]')){layAsk=null;layRes=null;trayKeep=true;try{layOpen();}finally{trayKeep=false;}return;}
   const tg=e.target.closest('[data-traygrp]');if(tg){trayShut[tg.dataset.traygrp]=!trayShut[tg.dataset.traygrp];renderTray();return;}
   const t=e.target.closest('.tile');if(!t)return;
   // 選了東西就收起來（擺進房間、收回、搬過來、換壁紙地板、點外出或旅行中的）；點還沒有的那格只跳提示，不收

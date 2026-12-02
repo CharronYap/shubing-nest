@@ -1750,3 +1750,18 @@ span.yd-kind{cursor:default}
 .fb-nm{margin:0 0 2px;font-size:16px;font-weight:800}
 .fb-st{font-style:normal;margin-right:4px;color:#7fb0e8}.fb-st.g-r{color:#f0b400}.fb-st.g-n{color:#b9a58f}
 .fb-tip{margin:0}
+/* FUR-05 房間布置 */
+.lay-new{display:flex;gap:6px;align-items:center}
+.lay-new .lay-in{flex:1;min-width:0}
+.lay-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lay-r{padding:10px;border-radius:14px;background:var(--paper,#fffaf0);box-shadow:0 2px 0 rgba(0,0,0,.08);display:grid;gap:6px}
+.lay-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lay-h b{font-size:15px}.lay-h small{color:var(--soft);font-size:12px}
+.lay-ic{display:flex;gap:6px}
+.lay-ic .tile{position:relative;width:44px;height:44px;padding:3px;cursor:default;overflow:hidden}
+.lay-ic .tile>svg{position:absolute;left:8%;top:8%;width:84%;height:84%}
+.lay-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lay-q{flex-basis:100%;margin:0;font-size:12px;color:#a04a2a;line-height:1.5}
+.lay-warn{color:#a04a2a}
+.lay-res{padding:10px 12px;border-radius:12px;background:#fff3d6;font-size:13px;line-height:1.5}
+.lay-res ul{margin:4px 0 0;padding-left:1.2em}

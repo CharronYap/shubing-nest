@@ -383,6 +383,16 @@ function mergeSave(remote, guest) {
   for (const [id, b] of Object.entries(ga.dreams || {})) ma.dreams[id] = (ma.dreams[id] || 0) | b;
   ma.pals = ma.pals || {};
   for (const [k, n] of Object.entries(ga.pals || {})) ma.pals[k] = Math.max(ma.pals[k] || 0, n || 0);
+  // FUR-05 房間布置：同一套（同一個 id）留比較晚存的那個，兩邊不同的都留，一間最多 3 套（新的優先）
+  if (ga.lay && typeof ga.lay === 'object' && !Array.isArray(ga.lay)) {
+    const ml = ma.lay && typeof ma.lay === 'object' && !Array.isArray(ma.lay) ? ma.lay : (ma.lay = {});
+    for (const [r, l] of Object.entries(ga.lay)) {
+      if (!Array.isArray(l)) continue;
+      const by = new Map();
+      [...(Array.isArray(ml[r]) ? ml[r] : []), ...l].forEach(L => { if (L && typeof L.id === 'string' && Array.isArray(L.its) && (!by.has(L.id) || (L.t || 0) > (by.get(L.id).t || 0))) by.set(L.id, L); });
+      ml[r] = [...by.values()].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 3).sort((a, b) => (a.t || 0) - (b.t || 0));
+    }
+  }
   // FUR-01 家具拿到的日期：同一件取比較早的（0 = 這一版以前就有，算最早）
   if (ga.fa && typeof ga.fa === 'object' && !Array.isArray(ga.fa)) {
     const fa = ma.fa && typeof ma.fa === 'object' && !Array.isArray(ma.fa) ? ma.fa : (ma.fa = {});
