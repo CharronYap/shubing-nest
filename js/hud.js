@@ -50,6 +50,30 @@ renderNav = function(cur){
     <button class="mc-a" data-r="${next}" aria-label="下一間：${ROOM_LABEL[next]}">›</button></div>`;
 };
 renderNavTo = function(r){ renderNav(r); };
+/* 地圖鈕對準房間的正中間（2026-12-03 使用者：「這個畫面沒置中很難受看了」）
+   上面那一排左邊一顆、右邊三顆，地圖鈕夾在中間，所以本來就偏左一點；橫的畫面（FIX-10）房間又在左邊按鈕和右邊收納架中間，
+   地圖鈕卻是照整個畫面排，看起來跟房間差了一百多 px。這裡量房間（花園的時候量花園）的中心，把地圖鈕往那邊推，
+   最多推到碰到左右的按鈕為止（窄的手機上推不到就停在最近的地方）。只動地圖鈕的 transform，房間、座標都不動 */
+function navCenter(){
+  const nav = $('#nav'), m = nav && nav.querySelector('.mapc'); if (!m) return;
+  // 量 #area 不量 #stage：房間在 #area 裡一定置中，而換房間時 #stage 會滑動（transform），滑到一半量會量錯
+  const box = ['#area', '#yard'].map(s => $(s)).find(e => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0);
+  if (!box || nav.offsetParent === null){ m.style.transform = ''; return; }
+  // 現在推了多少：照算出來的樣式讀（.mapc 有 transition，推到一半時位置還在動）。扣掉它就是沒推時的位置
+  let cur = 0; try { const t = getComputedStyle(m).transform; if (t && t !== 'none') cur = new DOMMatrix(t).m41; } catch (e) {}
+  const s = box.getBoundingClientRect(), n = nav.getBoundingClientRect(), r = m.getBoundingClientRect();
+  const left = r.left - cur, right = r.right - cur;
+  const dx = Math.max(n.left - left, Math.min(n.right - right, (s.left + s.width / 2) - (left + r.width / 2)));
+  m.style.transform = Math.abs(dx) >= 1 ? `translateX(${Math.round(dx)}px)` : '';
+}
+{
+  const prevNav = renderNav;
+  renderNav = function(cur){ prevNav(cur); navCenter(); };
+  let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; navCenter(); }); };
+  if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(later); ['#nav', '#area', '#yard'].forEach(s => { const e = $(s); if (e) ro.observe(e); }); }
+  addEventListener('resize', later);
+  [300, 1200, 2600].forEach(ms => setTimeout(later, ms));
+}
 // 在哪一頁（房間／娃娃機）記在畫面上，css 才知道哪幾顆要藏
 {
   const prev = setPage;
