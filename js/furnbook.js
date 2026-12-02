@@ -61,6 +61,7 @@ function furnBookOpen(){
     <div class="yd-box fb-box">${fbSel ? fbInfo(fbSel) : '<p class="bk-note fb-tip">點一件看等級、來源、怎麼拿和哪一天拿到的。</p>'}
       <div class="ng-chips fb-chips">${chip('', '全部')}${grades}${srcs}</div>
       ${secs || '<p class="al-em">這一類還沒有家具。</p>'}
+      ${!fbFilter && typeof comboSec === 'function' ? comboSec() : ''}
       <p class="bk-note">灰色的是還沒有的，下面的小字是怎麼拿。娃娃機夾得到的，火腿的小店每天也會賣幾樣。</p></div>`);
   evOpen = false; alOpen = false;
   return s;

@@ -1765,3 +1765,13 @@ span.yd-kind{cursor:default}
 .lay-warn{color:#a04a2a}
 .lay-res{padding:10px 12px;border-radius:12px;background:#fff3d6;font-size:13px;line-height:1.5}
 .lay-res ul{margin:4px 0 0;padding-left:1.2em}
+/* FUR-03 家具組合的小故事 */
+.cb-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cb-l li{padding:10px;border-radius:12px;background:rgba(0,0,0,.04);display:grid;gap:4px;font-size:13px;line-height:1.5}
+.cb-l li.on{background:#fff3d6}
+.cb-l li>b{font-size:14px}
+.cb-l li>small{color:var(--soft)}
+.cb-f{display:flex;gap:6px}
+.cb-f .tile{position:relative;width:40px;height:40px;padding:2px;cursor:default;overflow:hidden}
+.cb-f .tile>svg{position:absolute;left:8%;top:8%;width:84%;height:84%}
+.cb-f .tile.lock>svg{opacity:.35;filter:grayscale(1)}
