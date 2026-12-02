@@ -14,7 +14,8 @@
      tv = {bag:{food,charm,tool}, inv:{用品:幾個}, tool:{道具:1}, out:[旅程], back:{娃娃:回來的時間}, cards:{地方:收到哪幾張},
            sv:{土產:拿過幾次}, cnt:{娃娃:{地方:幾次}}, log:{娃娃:['日期|地方|同行|日記第幾句']}, wel:[還沒看的回家通知], free:'沒帶行李出門的那天',
            pp:{出國的地方:'第一次去的那天'}（護照的章）, tk:1（更新信附的那一張機票收過了）,
-           who:{'地方:第幾張':'寄的娃娃，用 + 接'}（相簿裡的明信片照這個把娃娃貼上去）, pics:[{id,p,c,ds:'娃娃用 + 接',t:'日期'}]（每趟回家的紀念合照，全部都留；2026-11-27 以前留 30 張，被砍掉的照回家合照信補回來，補過記 pf:1）}
+           who:{'地方:第幾張':'寄的娃娃，用 + 接'}（2026-12-03 以前相簿照這個貼娃娃；現在只拿來補 dc）,
+           dc:{娃娃:{地方:這一隻收到哪幾張}}（2026-12-03 使用者：「明信片我要全部娃娃都有」。每一隻各收一份；cards 留著給舊版看，等於每一隻合起來）, pics:[{id,p,c,ds:'娃娃用 + 接',t:'日期'}]（每趟回家的紀念合照，全部都留；2026-11-27 以前留 30 張，被砍掉的照回家合照信補回來，補過記 pf:1）}
      旅程 = {id, ds:[娃娃], p, t0, t1, food, charm, tool, hm:{娃娃:{r,x,y}}, pcs:[{c,at,d,l 或 u}], sent, sv:{娃娃:土產}, di:{娃娃:日記第幾句}}
      沒有陣列直接包陣列（Firestore 不收）。
    測試：console 打 tvDebug.skip(小時) 把時間往後撥（只在這次開著的時候有效，不存）、tvDebug.go() 叫牠們現在看要不要出門。 */
@@ -34,7 +35,7 @@ function tvWhen(ms){
 }
 function tvData(){
   const t = S.album.tv = S.album.tv || {};
-  ['bag', 'inv', 'tool', 'back', 'cards', 'sv', 'cnt', 'log', 'who', 'pp'].forEach(k => { if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {}; });
+  ['bag', 'inv', 'tool', 'back', 'cards', 'sv', 'cnt', 'log', 'who', 'pp', 'dc'].forEach(k => { if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {}; });
   if (!Array.isArray(t.out)) t.out = [];
   if (!Array.isArray(t.wel)) t.wel = [];
   if (!Array.isArray(t.pics)) t.pics = [];
@@ -99,6 +100,24 @@ const tvWho = o => (o.fam ? '全家' : tvNames(o.ds));
 const tvAb = p => !!(TV_PLACES[p] && TV_PLACES[p].abroad);
 const tvDest = p => (tvAb(p) ? TV_PLACES[p].country : TV_PLACES[p].name.replace('山上的', ''));
 const tvBits = b => [0, 1, 2].filter(c => (b || 0) & (1 << c)).length;
+// 每一隻自己收到的明信片（dc，2026-12-03）。t 是 S.album.tv 或合併中的那一份（純資料）
+const tvDcGot = (t, d, p) => ((t.dc && t.dc[d] && t.dc[d][p]) | 0);
+// 幾隻一起去：每一隻都還有那一張才算收過（還沒收過的先寄就看這個）
+const tvDcAll = (t, ds, p) => ds.reduce((b, d) => b & tvDcGot(t, d, p), 7);
+// 這一張上面有誰：全家福是全部，兩隻一起去的是兩隻，一隻就是牠。寄到時、從信箱補回時都照這個算給每一隻
+const tvCardDolls = (ds, d, fam) => (fam || ds.length > 1 ? ds.slice(0, 8) : [d]);
+// 記給每一隻（只加不減）。回加了幾格
+function tvDcAdd(t, ds, p, c){
+  const ok = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (!ok(t.dc)) t.dc = {};
+  let n = 0;
+  ds.forEach(d => {
+    if (!DOLL_NAME[d]) return;
+    const m = t.dc[d] = ok(t.dc[d]) ? t.dc[d] : {};
+    if (!((m[p] | 0) & (1 << c))){ m[p] = (m[p] | 0) | (1 << c); n++; }
+  });
+  return n;
+}
 // 家裡一隻娃娃都沒有（全家旅行中）：今天的小事等牠們回來
 const tvNobody = () => tvData().out.length > 0 && tvHomeDolls().length === 0;
 // 收納架、過夜、花園都用 whereDoll 看娃娃在哪：旅行中的回 'trip'
@@ -132,7 +151,7 @@ function tvPlan(now){
   const far = food === 'bento' ? 3 : food === 'sand' ? 2 : 1, night = tools.includes('torch') && (hr >= 15 || hr < 2);
   const base = far === 3 ? 'onsen' : far === 2 ? (night ? 'market' : 'beach') : 'park';
   const near = Object.keys(TV_PLACES).filter(x => !tvAb(x) && TV_PLACES[x].tier <= far && (!TV_PLACES[x].night || night));
-  const p = abroad ? tvPickW(abL, x => (1 + 2 * (3 - tvBits(t.cards[x]))) * wx(x)) : tvPickW(near, x => (x === base ? 4 : 1) * wx(x));
+  const p = abroad ? tvPickW(abL, x => (1 + 2 * (3 - tvBits(tvDcAll(t, homeD, x)))) * wx(x)) : tvPickW(near, x => (x === base ? 4 : 1) * wx(x));
   const P = TV_PLACES[p], tier = abroad ? 4 : P.tier;   // 路上花的時間照抽到的地方算（帶便當去公園就是 2～3 小時）
   const hid = typeof hideGet === 'function' && hideGet() ? hideGet().d : '';
   const can = homeD.filter(d => now - (t.back[d] || 0) >= TV_REST_H * 36e5 && (d !== 'egg' || food === 'bento' || abroad) && d !== hid);   // 蛋黃哥：要有便當才肯走路；搭飛機不用走，牠也去
@@ -151,8 +170,8 @@ function tvPlan(now){
   const [h0, h1] = TV_HOURS[tier], dur = (h0 + Math.random() * (h1 - h0)) * 36e5;
   const o = {id: 't' + Math.round(now / 1000).toString(36) + a, ds, p, t0: Math.round(now), t1: Math.round(now + dur), food, charm, tool, hm: {}, pcs: [], sent: 0, sv: {}, di: {}};
   if (fam) o.fam = 1;
-  // 明信片：有帶點心 2 張、沒帶 1 張，幸運符多 1 張。還沒收過的那幾張先寄
-  const n = abroad ? 3 : Math.min(3, (food ? 2 : 1) + (charm === 'luck' ? 1 : 0)), got = t.cards[p] || 0;
+  // 明信片：有帶點心 2 張、沒帶 1 張，幸運符多 1 張。還沒收過的那幾張先寄：看出門這幾隻自己的（dc），有一隻還沒有就算還沒收過
+  const n = abroad ? 3 : Math.min(3, (food ? 2 : 1) + (charm === 'luck' ? 1 : 0)), got = tvDcAll(t, ds, p);
   const order = [...tvShuffle([0, 1, 2].filter(c => !(got & (1 << c)))), ...tvShuffle([0, 1, 2].filter(c => got & (1 << c)))].slice(0, n);
   const duo = ds.length === 2 ? TV_DUO[p].findIndex(x => (x[0] === ds[0] && x[1] === ds[1]) || (x[0] === ds[1] && x[1] === ds[0])) : -1;
   // 同一趟不寫重複的話：每一隻先寫這個地方的兩句（順序隨機），第三張起改寫哪裡都能用的那兩句
@@ -208,8 +227,10 @@ function tvDeliver(o, pc){
   const k = `${pc.d}.pc.0#p=${o.p};c=${pc.c}` + (pc.fam ? `;f=${o.ds.join('-')};l=${pc.ls}` : (typeof pc.u === 'number' ? `;u=${pc.u}` : `;l=${pc.l | 0}`) + (other ? `;w=${other}` : ''));
   tvMailPut(k, tvDate(pc.at), pc.at);
   t.cards[o.p] = (t.cards[o.p] || 0) | (1 << pc.c);
-  // 相簿裡這一張要貼誰：全家福是全部，兩隻的是兩隻，一隻就是牠
-  t.who[o.p + ':' + pc.c] = (pc.fam || o.ds.length > 1 ? o.ds.slice(0, 8) : [pc.d]).join('+');
+  // 這一張記給上面的每一隻（dc）；who 照舊記，舊版相簿看得到
+  const ds = tvCardDolls(o.ds, pc.d, pc.fam);
+  tvDcAdd(t, ds, o.p, pc.c);
+  t.who[o.p + ':' + pc.c] = ds.join('+');
 }
 // 往信箱放一封（滿了先收掉最舊的、看過也領過的）。ms：寄到的那一刻，算信上的時間（和 day 同一個時間點）
 function tvMailPut(k, day, ms){
@@ -370,6 +391,8 @@ function tvMerge(m, g){
   t.inv = obj(t.inv); Object.entries(obj(gt.inv)).forEach(([k, n]) => { t.inv[k] = Math.max(t.inv[k] || 0, n | 0); });
   t.tool = Object.assign({}, obj(gt.tool), obj(t.tool));
   t.cards = obj(t.cards); Object.entries(obj(gt.cards)).forEach(([k, b]) => { t.cards[k] = (t.cards[k] || 0) | (b | 0); });
+  // 每一隻的明信片：兩邊有一邊收過就算收過
+  t.dc = obj(t.dc); Object.entries(obj(gt.dc)).forEach(([d, c]) => { const md = t.dc[d] = obj(t.dc[d]); Object.entries(obj(c)).forEach(([p, b]) => { md[p] = (md[p] | 0) | (b | 0); }); });
   t.sv = obj(t.sv); Object.entries(obj(gt.sv)).forEach(([k, n]) => { t.sv[k] = Math.max(t.sv[k] || 0, n | 0); });
   t.back = obj(t.back); Object.entries(obj(gt.back)).forEach(([d, x]) => { t.back[d] = Math.max(t.back[d] || 0, +x || 0); });
   t.cnt = obj(t.cnt); Object.entries(obj(gt.cnt)).forEach(([d, c]) => { const mc = t.cnt[d] = obj(t.cnt[d]); Object.entries(obj(c)).forEach(([p, n]) => { mc[p] = Math.max(mc[p] || 0, n | 0); }); });
@@ -427,21 +450,41 @@ function tvMerge(m, g){
    - 土產個數：旅行紀錄 log 每一筆第 7 格是帶回來的土產、第 8 格是那一趟的 id（合併時整行去重，同一趟只算一次）。
      以前兩台合併取比較大的數字，兩台各帶回一片葉子會只剩一片；照紀錄數，比現在多才補。搬到雲端的舊紀錄不在這裡，所以只補不減。
    - 有土產卻沒有那件家具（own 是 furnOwn）的補上。
-   - 明信片：信箱裡寄到過的（娃娃.pc.0#p=地方;c=第幾張，不含回家合照 g=），相簿的 cards 沒記到的補上。 */
+   - 明信片：信箱裡寄到過的（娃娃.pc.0#p=地方;c=第幾張，不含回家合照 g=），相簿的 cards 沒記到的補上。
+   - 每一隻的明信片（dc，2026-12-03）：照下面的順序補，只加不減，跑幾次都一樣。
+     1. 信箱裡的明信片：寄的那一隻；全家福（f=）是 f 裡的全部；兩隻一起（u= 照 TV_DUO、w= 同行的）兩隻都算。
+     2. who 記的（每一張最後一次是誰寄的）。
+     3. cards 有、但哪一隻都沒有的（信已經搬到雲端、who 被蓋掉）：給去過那裡最多次的兩隻（跟以前相簿貼上去的一樣）；
+        沒有人去過的紀錄就給薯餅。這樣以前收到的每一張，相簿裡都還找得到。 */
 function tvRepair(t, ml, own){
   if (!t || typeof t !== 'object') return 0;
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : null);
-  if (!obj(t.sv)) t.sv = {}; if (!obj(t.cards)) t.cards = {};
+  if (!obj(t.sv)) t.sv = {}; if (!obj(t.cards)) t.cards = {}; if (!obj(t.dc)) t.dc = {};
   let n = 0;
   const cnt = {};
   Object.values(obj(t.log) || {}).forEach(l => (Array.isArray(l) ? l : []).forEach(x => { const k = String(x).split('|')[6]; if (k && TV_SOUV[k]) cnt[k] = (cnt[k] || 0) + 1; }));
   Object.entries(cnt).forEach(([k, c]) => { if ((t.sv[k] | 0) < c){ t.sv[k] = c; n++; } });
   if (obj(own)) Object.keys(t.sv).forEach(k => { if (!TV_SOUV[k] || !(t.sv[k] > 0)) return; const fid = tvSouvId(k); if (FURN[fid] && !own[fid]){ own[fid] = 1; n++; } });
   (Array.isArray(ml) ? ml : []).forEach(o => {
-    const m = o && typeof o.k === 'string' && /^[a-z0-9_]+\.pc\.0#(.*)$/i.exec(o.k.split('@')[0]); if (!m) return;
-    const a = {}; m[1].split(';').forEach(kv => { const i = kv.indexOf('='); if (i > 0) a[kv.slice(0, i)] = kv.slice(i + 1); });
+    const m = o && typeof o.k === 'string' && /^([a-z0-9_]+)\.pc\.0#(.*)$/i.exec(o.k.split('@')[0]); if (!m) return;
+    const a = {}; m[2].split(';').forEach(kv => { const i = kv.indexOf('='); if (i > 0) a[kv.slice(0, i)] = kv.slice(i + 1); });
     const c = +a.c; if ('g' in a || !TV_PLACES[a.p] || !(TV_CARDS[a.p] && TV_CARDS[a.p][c])) return;
     if (!((t.cards[a.p] | 0) & (1 << c))){ t.cards[a.p] = (t.cards[a.p] | 0) | (1 << c); n++; }
+    const duo = a.u !== undefined && TV_DUO[a.p] ? TV_DUO[a.p][+a.u] : null;
+    const ds = a.f ? String(a.f).split('-') : duo ? [duo[0], duo[1]] : [m[1], a.w].filter(Boolean);
+    n += tvDcAdd(t, ds, a.p, c);
+  });
+  Object.entries(obj(t.who) || {}).forEach(([k, w]) => {
+    const [p, c] = k.split(':'); if (!TV_PLACES[p] || !(TV_CARDS[p] && TV_CARDS[p][+c])) return;
+    n += tvDcAdd(t, String(w).split('+'), p, +c);
+  });
+  Object.entries(t.cards).forEach(([p, b]) => {
+    if (!TV_PLACES[p]) return;
+    [0, 1, 2].forEach(c => {
+      if (!((b | 0) & (1 << c)) || !TV_CARDS[p][c] || DOLLS.some(d => tvDcGot(t, d, p) & (1 << c))) return;
+      const cnt = obj(t.cnt) || {}, been = DOLLS.filter(d => obj(cnt[d]) && cnt[d][p] > 0).sort((x, y) => cnt[y][p] - cnt[x][p]).slice(0, 2);
+      n += tvDcAdd(t, been.length ? been : ['sloth'], p, c);
+    });
   });
   return n;
 }
@@ -564,12 +607,6 @@ async function tvSaveClick(b){
   if (b.isConnected){ b.disabled = false; b.textContent = '存成照片'; }
   if (!shot || !shot.drew){ toast('沒存成，再試一次'); if (shot) console.info('[tvshot] 什麼都沒畫到', shot.skipped); return; }
   photoPreview(shot);
-}
-// 相簿裡的明信片要貼誰：照寄到時記的（who）；以前收的沒記到，用去過那個地方的娃娃補（最多兩隻）
-function tvWhoOf(p, c){
-  const t = tvData(), w = t.who[p + ':' + c];
-  if (w) return String(w).split('+').filter(d => SPR[d]);
-  return DOLLS.filter(d => t.cnt[d] && t.cnt[d][p]).sort((a, b) => t.cnt[b][p] - t.cnt[a][p]).slice(0, 2);
 }
 // 信箱（js/mail.js 的 mailText）用：標題、背面的話、寄的人、圖
 function tvMailText(d, q){
@@ -841,32 +878,52 @@ function tvWelGo(i){
 
 /* ---------- 相簿：旅行那一本、每一隻那一頁的幾行、小屋地圖下面的一行 ---------- */
 let tvBig = null, tvPicN = 30;   // 合照先畫最新的 30 張，按「再看 30 張」多畫 30 張
+/* 上面一排分頁（2026-12-03 使用者選 A，「再多一個選項是合照的」）：每一隻娃娃一頁，看牠自己在每個地方收到的三張；最後一頁是合照。
+   tvTab：現在看哪一隻（娃娃 id），'pic' 是合照；空的時候打開第一隻有明信片的 */
+let tvTab = '';
+const TV_PIC_TAB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.500" width="18" height="13" rx="3" fill="#ff8a66"/><path d="M8.500 6.500l1.500-2.500h4l1.500 2.500z" fill="#ff8a66"/><circle cx="12" cy="13" r="4" fill="#fbf6ea"/><circle cx="12" cy="13" r="2.200" fill="#3f6f93"/></svg>';
+function tvTabNow(t){
+  if (tvTab === 'pic' || (DOLLS.includes(tvTab) && S.album.met[tvTab])) return tvTab;
+  return DOLLS.find(d => S.album.met[d] && Object.keys(TV_PLACES).some(p => tvDcGot(t, d, p))) || DOLLS.find(d => S.album.met[d]) || DOLLS[0];
+}
 function tvAlbumOpen(){
-  const t = tvData(), all = Object.keys(TV_PLACES);
-  const total = all.reduce((n, p) => n + tvBits(t.cards[p]), 0);
-  const page = p => {
-    const P = TV_PLACES[p], got = t.cards[p] || 0;
-    const cards = [0, 1, 2].map(c => (got & (1 << c)
-      ? `<button class="tv-th" data-tvc="${p}:${c}" aria-label="${P.name}，${TV_CARDS[p][c].name}">${tvCardHTML(p, c, tvWhoOf(p, c))}<small>${TV_CARDS[p][c].name}</small></button>`
-      : '<span class="tv-th no" aria-label="還沒收到"><i></i><small>還沒收到</small></span>')).join('');
-    const svs = P.sv.map(k => (t.sv[k] ? `<span class="tv-sv"><span class="tile">${furnSVG(tvSouvId(k))}</span><small>${TV_SOUV[k].name}</small></span>` : '<span class="tv-sv no"><span class="tile"></span><small>？</small></span>')).join('');
-    const who = DOLLS.filter(d => t.cnt[d] && t.cnt[d][p]).map(d => `<span class="tv-who"><img src="${SPR[d]}" alt="${DOLL_NAME[d]}">${t.cnt[d][p]}</span>`).join('');
-    return `<div class="tv-pl"><div class="al-sec">${P.name}<small>${P.abroad ? `${P.country}・${P.city}` : TV_TIER_NAME[P.tier] + (P.night ? '・晚上才去' : '')}</small></div>
-      <div class="tv-cards">${cards}</div><div class="tv-row">${svs}<span class="tv-whos">${who || '<small>還沒有人去過</small>'}</span></div></div>`;
-  };
-  const pages = all.filter(p => !tvAb(p)).map(page).join('');
-  // 出國的地方另外一段：上面一行說明和護照
-  const abL = all.filter(tvAb), stamped = abL.filter(p => t.pp[p]).length;
-  const abroad = abL.length ? `<div class="tv-abhd"><b>出國</b><span>把機票放進背包，下一趟就搭飛機。兩三天回來。</span><button class="btn sm" data-tv="pass">護照 ${stamped} / ${abL.length}</button></div>${abL.map(page).join('')}` : '';
-  const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
-  const pk = x => String(x.ds).split('+');
-  let big = '';
-  if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small></div>`; } }
-  else if (tvBig && ((t.cards[tvBig[0]] || 0) & (1 << tvBig[1]))) { const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, tvWhoOf(bp, bc))}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: tvWhoOf(bp, bc), cap})}${tvSendBtn({p: bp, c: bc, ds: tvWhoOf(bp, bc)})}</div></div>`; }
-  const picRow = pics.length ? `<div class="al-sec">合照<small>每一趟回家前拍一張</small></div><div class="tv-pics">${pics.slice(0, tvPicN).map(x => `<button class="tv-th" data-tvpic="${x.id}" aria-label="${md(x.t)}在${TV_PLACES[x.p].name}的合照">${tvCardHTML(x.p, x.c, pk(x), true)}<small>${md(x.t)}・${TV_PLACES[x.p].short || TV_PLACES[x.p].name.replace('山上的', '')}</small></button>`).join('')}</div>${pics.length > tvPicN ? `<button class="btn sm tv-more" data-tv="more">再看 ${Math.min(30, pics.length - tvPicN)} 張${pics.length - tvPicN > 30 && !tvOldMore() ? `<small>還有 ${pics.length - tvPicN} 張</small>` : ''}</button>` : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : ''}` : '';
-  openSheet(`<div class="hd">${TV_BAG_ICON}<span>旅行</span><small class="pc-left">明信片 ${total} / ${all.length * 3}</small></div>
-    <div class="tv-box tv-album">${t.out.length ? `<ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : ''}${big}${picRow}${pages}${abroad}
-      <p class="bk-note">明信片是牠們路上寄回來的，信箱裡看得到背面寫的話。合照是回家前拍的。土產每一間都能擺。</p></div>
+  const t = tvData(), all = Object.keys(TV_PLACES), per = all.length * 3, tab = tvTab = tvTabNow(t);
+  const nOf = d => all.reduce((n, p) => n + tvBits(tvDcGot(t, d, p)), 0);
+  const total = DOLLS.reduce((n, d) => n + nOf(d), 0);
+  const tabs = [...DOLLS.map(x => { const m = !!S.album.met[x]; return `<button class="${x === tab ? 'on' : ''} ${m ? '' : 'no'}" data-tvtab="${x}" aria-label="${m ? `${DOLL_NAME[x]}的明信片，${nOf(x)} 張` : '還沒來的娃娃'}" aria-pressed="${x === tab}"${m ? '' : ' disabled'}><img src="${SPR[x]}" alt=""></button>`; }),
+    `<button class="tv-pictab ${tab === 'pic' ? 'on' : ''}" data-tvtab="pic" aria-label="合照" aria-pressed="${tab === 'pic'}">${TV_PIC_TAB}<small>合照</small></button>`].join('');
+  let body = '';
+  if (tab === 'pic'){
+    const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
+    const pk = x => String(x.ds).split('+');
+    let big = '';
+    if (tvBig && tvBig[0] === 'pic'){ const x = pics.find(q => q.id === tvBig[1]); if (x){ const cap = `${md(x.t)}・${pk(x).length > 2 ? '大家' : tvNames(pk(x).filter(d => DOLL_NAME[d]))}在${TV_PLACES[x.p].name}`; big = `<div class="tv-big">${tvCardHTML(x.p, x.c, pk(x), true)}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: x.p, c: x.c, ds: pk(x), big: true, cap})}${tvSendBtn({p: x.p, c: x.c, ds: pk(x), big: true})}</div><small class="tv-when">拍照 ${whenText(x.at, x.t)}</small></div>`; } }
+    body = `<div class="al-sec">合照<small>${pics.length ? `每一趟回家前拍一張・${pics.length} 張` : '每一趟回家前拍一張'}</small></div>${big}`
+      + (pics.length ? `<div class="tv-pics tv-picgrid">${pics.slice(0, tvPicN).map(x => `<button class="tv-th" data-tvpic="${x.id}" aria-label="${md(x.t)}在${TV_PLACES[x.p].name}的合照">${tvCardHTML(x.p, x.c, pk(x), true)}<small>${md(x.t)}・${TV_PLACES[x.p].short || TV_PLACES[x.p].name.replace('山上的', '')}</small></button>`).join('')}</div>${pics.length > tvPicN ? `<button class="btn sm tv-more" data-tv="more">再看 ${Math.min(30, pics.length - tvPicN)} 張${pics.length - tvPicN > 30 && !tvOldMore() ? `<small>還有 ${pics.length - tvPicN} 張</small>` : ''}</button>` : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : ''}`
+        : tvOldMore() ? '<button class="btn sm tv-more" data-tv="older">看更早的</button>' : '<p class="al-em">還沒有合照。旅行回家前會拍一張。</p>');
+  } else {
+    const d = tab, cnt = t.cnt[d] || {};
+    const page = p => {
+      const P = TV_PLACES[p], got = tvDcGot(t, d, p);
+      const cards = [0, 1, 2].map(c => (got & (1 << c)
+        ? `<button class="tv-th" data-tvc="${p}:${c}" aria-label="${P.name}，${TV_CARDS[p][c].name}">${tvCardHTML(p, c, [d])}<small>${TV_CARDS[p][c].name}</small></button>`
+        : '<span class="tv-th no" aria-label="還沒收到"><i></i><small>還沒收到</small></span>')).join('');
+      const svs = P.sv.map(k => (t.sv[k] ? `<span class="tv-sv"><span class="tile">${furnSVG(tvSouvId(k))}</span><small>${TV_SOUV[k].name}</small></span>` : '<span class="tv-sv no"><span class="tile"></span><small>？</small></span>')).join('');
+      return `<div class="tv-pl"><div class="al-sec">${P.name}<small>${P.abroad ? `${P.country}・${P.city}` : TV_TIER_NAME[P.tier] + (P.night ? '・晚上才去' : '')}・${tvBits(got)} / 3</small></div>
+        <div class="tv-cards">${cards}</div><div class="tv-row">${svs}<span class="tv-whos"><small>${cnt[p] ? `${DOLL_NAME[d]}去過 ${cnt[p]} 次` : got ? '' : `${DOLL_NAME[d]}還沒去過`}</small></span></div></div>`;
+    };
+    let big = '';
+    if (tvBig && tvBig[0] !== 'pic' && (tvDcGot(t, d, tvBig[0]) & (1 << tvBig[1]))){ const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, [d])}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: [d], cap})}${tvSendBtn({p: bp, c: bc, ds: [d]})}</div></div>`; }
+    const pages = all.filter(p => !tvAb(p)).map(page).join('');
+    // 出國的地方另外一段：上面一行說明和護照
+    const abL = all.filter(tvAb), stamped = abL.filter(p => t.pp[p]).length;
+    const abroad = abL.length ? `<div class="tv-abhd"><b>出國</b><span>把機票放進背包，下一趟就搭飛機。兩三天回來。</span><button class="btn sm" data-tv="pass">護照 ${stamped} / ${abL.length}</button></div>${abL.map(page).join('')}` : '';
+    body = `<p class="bk-note tv-dn">${DOLL_NAME[d]}的明信片 ${nOf(d)} / ${per}</p>${big}${pages}${abroad}`;
+  }
+  openSheet(`<div class="hd">${TV_BAG_ICON}<span>旅行</span><small class="pc-left">明信片 ${total} / ${per * DOLLS.length}</small></div>
+    <div class="al-tabs tv-tabs">${tabs}</div>
+    <div class="tv-box tv-album">${t.out.length ? `<ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : ''}${body}
+      <p class="bk-note">明信片是牠們路上寄回來的，信箱裡看得到背面寫的話。每一隻各收各的，兩隻一起去的那張兩隻都有。合照是回家前拍的。土產每一間都能擺。</p></div>
     <div class="ml-ft"><button class="btn" data-tv="bag">看行李</button><button class="btn" data-tv="back">返回</button></div>`);
   evOpen = false; alOpen = false;
 }
@@ -965,9 +1022,10 @@ $('#sheet').addEventListener('click', e => {
     return;
   }
   // 歡迎回家卡片上的合照：打開旅行相簿，直接開那一張大圖
-  const wp = e.target.closest('[data-tvwpic]'); if (wp){ tvBig = ['pic', wp.dataset.tvwpic]; tvPicN = 30; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
+  const wp = e.target.closest('[data-tvwpic]'); if (wp){ tvTab = 'pic'; tvBig = ['pic', wp.dataset.tvwpic]; tvPicN = 30; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const wv = e.target.closest('[data-tvw]');
   if (wv){ const n = document.querySelectorAll('#sheet .tv-wc').length; if (wv.dataset.tvw === 'prev') tvWelGo(tvWelI - 1); else if (tvWelI >= n - 1) $('#sheet').hidden = true; else tvWelGo(tvWelI + 1); return; }
+  const tb = e.target.closest('[data-tvtab]'); if (tb){ if (tb.disabled) return; tvTab = tb.dataset.tvtab; tvBig = null; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const pic = e.target.closest('[data-tvpic]'); if (pic){ tvBig = tvBig && tvBig[0] === 'pic' && tvBig[1] === pic.dataset.tvpic ? null : ['pic', pic.dataset.tvpic]; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const c = e.target.closest('[data-tvc]'); if (c){ const [pl, i] = c.dataset.tvc.split(':'); tvBig = tvBig && tvBig[0] === pl && tvBig[1] === +i ? null : [pl, +i]; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const b = e.target.closest('[data-tv]'); if (!b) return;
