@@ -189,7 +189,7 @@ const blLeaf = (x, y) => `<path d="M${x} ${y}c-6-2-9-8-7-13 5 1 7 7 7 13zM${x} $
 const blFlower = (x, y, c) => `<path d="M${x} ${y + 9}v-8" ${st('#5ea33c', 1.6)} fill="none"/><circle cx="${x}" cy="${y}" r="3.600" fill="${c}" ${st('#e0609d', 1.2)}/><circle cx="${x}" cy="${y}" r="1.300" fill="#ffd66b"/>`;
 Object.assign(FURN, {
   potrack:{room:'balcony',name:'盆栽架',price:20,vb:[70,92],w:19,svg:()=>`
-    <path d="M10 44v44M60 44v44" ${st('#9a6431',3.200)} stroke-linecap="round" fill="none"/>
+    <rect x="7.500" y="44" width="5.400" height="46" rx="2.400" fill="#9a6431"/><rect x="57" y="44" width="5.400" height="46" rx="2.400" fill="#9a6431"/>
     <rect x="5" y="40" width="60" height="5" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/>
     <rect x="5" y="76" width="60" height="5" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/>
     ${blPot(19, 40, '#ff9e7a', '#d9673f', blLeaf(19, 26))}${blPot(36, 40, '#8fd3ef', '#4a9fd0', blFlower(32, 16, '#ff9cc8') + blFlower(40, 19, '#fff'))}${blPot(52, 40, '#ffd66b', '#d99a1c', blLeaf(52, 26))}
@@ -198,7 +198,7 @@ Object.assign(FURN, {
     ${blFlower(13, 14, '#ff9cc8')}${blFlower(27, 12, '#ffd66b')}${blFlower(20, 8, '#fff')}
     <path d="M7 30h26l-3.500 20h-19z" fill="#ff9e7a" ${st('#d9673f',2)}/><rect x="5" y="27" width="30" height="6" rx="2.500" fill="#ffb898" ${st('#d9673f',2)}/>`},
   lounger:{room:'balcony',name:'看星星躺椅',price:25,vb:[112,58],w:34,seats:[[.46,.5]],svg:()=>`
-    <path d="M22 37l-8 19M92 37l8 19M58 37v19" ${st('#9a6431',3.200)} stroke-linecap="round" fill="none"/>
+    <path d="M19 36h6l-8 21h-6zM89 36h6l8 21h-6zM55 36h6v21h-6z" fill="#9a6431"/>
     <rect x="4" y="4" width="13" height="38" rx="6" transform="rotate(-32 10 23)" fill="#8fd3ef" ${st('#4a9fd0',2)}/>
     <rect x="16" y="28" width="90" height="10" rx="5" fill="#8fd3ef" ${st('#4a9fd0',2)}/>
     <path d="M34 29v8M52 29v8M70 29v8M88 29v8" ${st('#fff',2.400)} fill="none"/>
@@ -215,7 +215,7 @@ Object.assign(FURN, {
     ${sdBooks(11, 31, 6, 18)}${sdBooks(14, 55, 5, 19)}${sdBooks(11, 79, 4, 17)}
     <circle cx="47" cy="72" r="6" fill="#8fd3ef" ${st('#4a9fd0',1.400)}/><path d="M42 72h10M47 67c-2 3-2 7 0 10" ${st('#4a9fd0',1)} fill="none"/>`},
   studydesk:{room:'study',name:'寫作書桌',price:30,vb:[104,72],w:30,svg:()=>`
-    <path d="M12 38v32M92 38v32" ${st('#9a6431',3.400)} stroke-linecap="round" fill="none"/>
+    <rect x="9" y="38" width="6" height="33" rx="2.400" fill="#9a6431"/><rect x="89" y="38" width="6" height="33" rx="2.400" fill="#9a6431"/>
     <rect x="62" y="40" width="28" height="24" rx="2" fill="#e2b98e" ${st('#9a6431',1.800)}/><path d="M62 52h28" ${st('#9a6431',1.400)}/><circle cx="76" cy="46" r="1.400" fill="#9a6431"/><circle cx="76" cy="58" r="1.400" fill="#9a6431"/>
     <rect x="4" y="32" width="96" height="8" rx="3" fill="#c98f56" ${st('#9a6431',2)}/>
     <rect x="22" y="18" width="36" height="14" rx="3" fill="#3f4a5a" ${st('#23264a',1.800)}/>
@@ -224,11 +224,11 @@ Object.assign(FURN, {
     <path d="M80 32l3-10 4 2-4 9" fill="#ffd66b" ${st('#d99a1c',1.400)}/>`},
   readlamp:{room:'study',name:'讀書燈',price:15,vb:[44,80],w:11,glow:[.5,.22],svg:()=>`
     <ellipse cx="22" cy="76" rx="12" ry="3.600" fill="#c98f56" ${st('#9a6431',1.800)}/>
-    <path d="M22 74V30" ${st('#9a6431',2.600)} fill="none"/>
+    <rect x="19" y="30" width="6" height="45" rx="3" fill="#9a6431"/>
     <path d="M8 30L14 8h16l6 22z" fill="#a8e0a0" ${st('#5ea33c',2)}/><path d="M12 22h20" ${st('#fff',1.600)} opacity=".7"/>
     <ellipse cx="22" cy="31" rx="7" ry="2" fill="#fff3b0"/>`},
   readchair:{room:'study',name:'讀書椅',price:25,vb:[76,72],w:22,seats:[[.5,.48]],svg:()=>`
-    <path d="M14 62v8M62 62v8" ${st('#9a6431',3)} stroke-linecap="round" fill="none"/>
+    <rect x="11.500" y="58" width="5.400" height="13" rx="2.400" fill="#9a6431"/><rect x="59" y="58" width="5.400" height="13" rx="2.400" fill="#9a6431"/>
     <rect x="12" y="6" width="52" height="40" rx="14" fill="#ff9e7a" ${st('#d9673f',2.200)}/>
     <rect x="4" y="28" width="16" height="32" rx="7" fill="#ffb898" ${st('#d9673f',2)}/><rect x="56" y="28" width="16" height="32" rx="7" fill="#ffb898" ${st('#d9673f',2)}/>
     <rect x="16" y="36" width="44" height="24" rx="8" fill="#ffb898" ${st('#d9673f',2)}/>
