@@ -1310,6 +1310,11 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .tvpc-d{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
 .tvpc-d::before{content:"";position:absolute;left:10%;right:10%;bottom:-1%;height:14%;border-radius:50%;background:rgba(27,33,64,.3)}
 .tvpc-d img{position:relative;display:block;width:100%;height:auto}
+/* 姿勢（FIX-09，js/tvpose.js）：側身、背對用旋轉圖蓋在看不見的正面 png 上；跳起來影子小一點、淡一點，躺著的影子長一點 */
+.tvpc-sp{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
+.tvpc-sp>span{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:600% 400%}
+.tvpc-d.pz-up::before{left:22%;right:22%;opacity:.6}
+.tvpc-d.pz-lie::before{left:4%;right:4%}
 .tvpc-cap{margin:6px 2px 2px;font-size:12px;font-weight:800;color:var(--soft);text-align:right}
 .ml-bd .tvpc{margin:2px 0 0}
 /* 明信片「存成照片」「寄一份給朋友」：信箱裡在照片下面靠右；相簿大圖在小字那一行的右邊 */

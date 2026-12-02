@@ -530,13 +530,14 @@ function mailAdd(d, type, q, today, ai){
    2026-11-27 使用者的信箱裡同一封更新信出現兩次：兩台裝置各在不同天寄了同一封，合併時是照「日期＋內容」比，日期不同就都留下來了。
    薯餅的更新信：同一個編號只留一封（不看日期）。其他的信：同一天、同一封才算重複（同一句話隔幾個月再寄一次是正常的）。
    留下來的那一封，「看過」「附件領過」只要有一邊是，就算是：附件不會因為重複多領一次，也不會變回沒領。js/account.js 合併存檔時用同一套（mailSameKey）。 */
-const mailSameKey = o => { const k = mailBare(o.k).replace(/;ro=[^;]*/, '').replace(/;rc=[^;]*/, ''); return /^[a-z]+\.news\./.test(k) ? k : o.t + '|' + k; };   // 不看收到的時間 h，也不看回信抄下來的原信 ro、在哪一串 rc（兩台各收一次，紀念冊、寫過的字不一樣時 ro、rc 會不同；js/letter.js、js/thread.js）
+const mailSameKey = o => { const k = mailBare(o.k).replace(/;ro=[^;]*/, '').replace(/;rc=[^;]*/, '').replace(/;pz=[^;]*/, ''); return /^[a-z]+\.news\./.test(k) ? k : o.t + '|' + k; };   // 不看收到的時間 h，也不看回信抄下來的原信 ro、在哪一串 rc（兩台各收一次，紀念冊、寫過的字不一樣時 ro、rc 會不同；js/letter.js、js/thread.js），也不看明信片的姿勢 pz（FIX-09：舊版寄到的同一張沒有 pz）
 function mailDedupe(m){
   const seen = new Map(), keep = [];
   (m.l || []).forEach(o => {
     if (!o || typeof o.k !== 'string') return;
     const k = mailSameKey(o), first = seen.get(k);
     if (!first){ seen.set(k, o); keep.push(o); return; }
+    if (!/;pz=/.test(first.k) && /;pz=/.test(o.k)) first.k = o.k;   // 同一張明信片：留有姿勢號碼的那個代號（js/tvpose.js）
     if (o.r) first.r = whenFirst(first.r, o.r); if (o.g) first.g = o.g; if (o.f) first.f = o.f; if (!first.a && o.a) first.a = o.a;   // 看過：兩封都有時間取比較早的
   });
   const n = (m.l || []).length - keep.length;

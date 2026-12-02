@@ -399,6 +399,7 @@ function mergeSave(remote, guest) {
       if (!o || typeof o.k !== 'string') return;
       const k = sameKey(o), first = byKey.get(k);
       if (!first) { const c = { ...o }; byKey.set(k, c); merged.push(c); return; }
+      if (!/;pz=/.test(first.k) && /;pz=/.test(o.k)) first.k = o.k;   // 同一張明信片：留有姿勢號碼的那個代號（FIX-09，js/tvpose.js）
       if (o.r) first.r = typeof whenFirst === 'function' ? whenFirst(first.r, o.r) : o.r; if (o.g) first.g = o.g; if (o.f) first.f = o.f;   // 看過：都有時間取比較早的（js/when.js）
     });
     mm.l = merged.sort((a, b) => a.t < b.t ? 1 : -1);
