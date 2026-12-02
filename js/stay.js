@@ -1,7 +1,7 @@
 /* 娃娃去朋友家過夜（第五版）：讓一隻娃娃去朋友家住一晚，隔天帶著日記回來。跟送娃娃是兩件事，牠還是你的。
    出門：去朋友家時按下面的「讓娃娃過夜」，選一隻。一次只能有一隻在外面。
      - 自己的房間裡，牠原本的位置留一張小紙條「去○○家過夜了」；收納架那隻標月亮。點紙條可以提早叫牠回來。
-   朋友那邊：牠出現在客廳，頭上有名牌「○○家的薯餅」，穿著出門時的衣服。主人可以點牠冒愛心、拖到想放的地方、
+   朋友那邊：牠出現在客廳（2026-12-03 起會自己去別的房間、主人也能帶牠去，見下面 stayMove），頭上有名牌「○○家的薯餅」，穿著出門時的衣服。主人可以點牠冒愛心、拖到想放的地方、
      塞一張小紙條讓牠帶回去（自己打字，40 字以內），不想留就「送牠回家」，不用理由。同時最多顯示 3 隻客人。
      牠會跟家裡的娃娃一樣自己到處晃、坐下、晚上找地方睡，也會跟家裡的娃娃講話（2026-11-27，見下面 stayIt）。
    回家：隔天早上 5 點以後打開小窩，牠就回來了，回到原本的位置，帶著：
@@ -257,7 +257,7 @@ async function stayGuestsLoad(){
 /* 客人自己活動、跟家裡的娃娃互動（2026-11-27，使用者說朋友家來的娃娃都不會動、也沒有互動）
    客人不在 items 裡，所以給亂晃那一套（js/roam.js）一隻「假娃娃」：{kind:'doll', id, x, y, uid:'g'+編號, guest:1}。
    x、y 是雲端上的位置，也就是牠的家；晃到哪裡只記在記憶體（RS），不寫雲端。主人拖牠，放下的地方才是新的家，這時才寫一次雲端。
-   只在客廳。名牌在同一個元素裡，會跟著走。打過招呼沒有只記在這台裝置（localStorage），不進存檔也不進雲端。 */
+   在牠現在那一間（stayRoomOf）。名牌在同一個元素裡，會跟著走。打過招呼沒有只記在這台裝置（localStorage），不進存檔也不進雲端。 */
 const stIts = {};
 const stClampX = v => Math.max(8, Math.min(92, +v || 50)), stClampY = v => Math.max(56, Math.min(98, +v || 85));
 const ST_HI_KEY = 'shubingNest.gHi';
@@ -265,7 +265,7 @@ function stayHiGet(){ try { const o = JSON.parse(localStorage.getItem(ST_HI_KEY)
 /* 客人坐家具（2026-11-27）：雲端不加欄位（nestStays 主人只能改 note、x、y），坐下時 x、y 直接寫座位的位置（room.js 的 seatPos）。
    畫的時候反過來找：x、y 跟這間某個家具的座位差不到 1，就當成坐在那裡；對不上（家具被搬走、被別隻坐了）就站著，y 夾回地板 */
 function staySeatAt(x, y, me){
-  if (roomId !== 'living' || typeof seatPos !== 'function') return null;
+  if (typeof seatPos !== 'function') return null;   // 牠現在在哪一間就看那一間的家具（2026-12-03 起不只客廳）
   for (const f of items){
     if (f.kind !== 'furn' || !FURN[f.id] || !FURN[f.id].seats) continue;
     for (let k = 0; k < FURN[f.id].seats.length; k++){
@@ -296,10 +296,51 @@ function stayIt(g){
 }
 // 現在在這一間、會自己活動的客人（js/roam.js 的 roamGuests 來問）。去朋友家時：自己在他家過夜的那一隻
 function stayRoamList(){
-  if (roomId !== 'living') return [];
-  if (VISIT) return VISIT.stIt && !VISIT.card ? [VISIT.stIt] : [];
-  return stGuests.map(g => stIts[g.id]).filter(Boolean);
+  if (VISIT) return VISIT.stIt && !VISIT.card && roomId === stayVisitRoom(VISIT.stDoc) ? [VISIT.stIt] : [];
+  return stGuests.filter(g => stayRoomOf(g) === roomId).map(g => stIts[g.id]).filter(Boolean);
 }
+/* 客人可以去別的房間（2026-12-03 使用者：「朋友家過來過夜的娃娃我沒辦法讓他去其他空間，而且他通常也只會待在客廳。我想要他可以自由活動，我也可以移動他去其他空間玩」）
+   - 雲端那一筆多一格 r = 現在在哪一間（主人寫，規則只多收這一格、只能是房間的名字）。沒有 r 或那一間還沒開，就在客廳。
+     規則還沒發布時寫 r 會被擋：退回只寫 x、y，r 只記在這台的記憶體裡（重新整理就回客廳），不會出錯。
+   - 自己走：跟家裡的娃娃一樣，在看的那一間偶爾自己走到門口去別間；沒在看的時候偶爾自己換一間（可能就換來你在看的這一間）。
+     關掉「讓娃娃自己玩」、睡著、正在拖、被帶過去的 10 分鐘內都不自己走。
+   - 主人帶牠去：點牠打開小視窗，「帶牠去」那一行選一間，畫面跟著切過去。也可以照舊拖到想放的地方。
+   - 牠還是朋友的娃娃：不進 items、不進存檔、不進收納架、不能送人；回家時間、過夜日記照舊（日記本來就看整個家的家具和娃娃）。
+   - 主人去朋友家看自己那一隻時，照 r 畫在那一間；那一間自己家沒有開（去朋友家只看得到兩邊都有的房間）就畫在客廳。 */
+const ST_STAY_MS = 10 * 60000;
+const stayRooms = () => RIDS.filter(r => home[r] && Array.isArray(home[r].items));
+const stayRoomOf = g => (g && RIDS.includes(g.r) && home[g.r] && Array.isArray(home[g.r].items) ? g.r : 'living');
+const stayVisitRoom = g => (g && RIDS.includes(g.r) && home[g.r] && Array.isArray(home[g.r].items) && (typeof roomList !== 'function' || roomList().includes(g.r)) ? g.r : 'living');
+// 換到 r 這一間，站在 x、y（沒給就在中間附近）。寫雲端：r、x、y；規則還沒收 r 就只寫 x、y
+function stayMove(g, r, x, y){
+  if (!g || !RIDS.includes(r)) return;
+  g.r = r; g.x = Math.round(x === undefined ? 35 + Math.random() * 30 : x); g.y = Math.round(y === undefined ? 78 + Math.random() * 10 : y);
+  const it = stIts[g.id]; if (it){ it.sit = null; it.seat = 0; it.x = g.x; it.y = g.y; if (typeof RS !== 'undefined' && RS[it.uid]){ const st = RS[it.uid]; clearTimeout(st.timer); st.busy = false; st.x = null; st.y = null; st.sit = null; st.trips = 0; } }
+  const net = sNet(); if (!net) return;
+  net.staySet(g.id, {r, x: g.x, y: g.y}).catch(e => {
+    if (e && e.code === 'permission-denied') net.staySet(g.id, {x: g.x, y: g.y}).catch(err => sQuiet('stay', err));
+    else sQuiet('stay', e);
+  });
+}
+// 自己走去別間：每 20 秒看一次
+function stayWander(){
+  if (VISIT || document.hidden || typeof page !== 'undefined' && page !== 'room' || typeof roamOn !== 'undefined' && !roamOn || !stGuests.length) return;
+  const open = stayRooms(); if (open.length < 2) return;
+  const now = Date.now();
+  stGuests.forEach(g => {
+    const it = stIts[g.id]; if (!it || it.drag || now < (it.stayT || 0) || typeof asleep === 'function' && asleep(g.doll)) return;
+    const from = stayRoomOf(g), here = from === roomId;
+    if (Math.random() >= (here ? .05 : .1)) return;
+    const to = open.filter(r => r !== from)[Math.floor(Math.random() * (open.length - 1))]; if (!to) return;
+    const goIn = () => { stayMove(g, to); it.stayT = Date.now() + 3 * 60000; stayPaint(); if (typeof roamPaint === 'function') roamPaint(); };
+    if (!here || REDUCE || typeof roamHopTo !== 'function' || typeof rvDoor !== 'function' || typeof rvSides !== 'function'){ goIn(); return; }
+    // 在看的這一間：走到門口再出去
+    const st = typeof RS !== 'undefined' ? RS[it.uid] : null; if (st && st.busy) return;
+    const [dx, dy] = rvDoor(rvSides(from, to)[0]);
+    roamHopTo(it, dx, dy, () => { if (!stGuests.includes(g) || it.drag || stayRoomOf(g) !== from) return; goIn(); });
+  });
+}
+setInterval(stayWander, 20000);
 // 畫一隻客人。drag：可以拖（自己家的客人）；不能拖的（去朋友家看到自己的那一隻）點了只冒愛心、說一句
 function stayGuestEl(it, tag, look, g){
   const el = document.createElement('div');
@@ -356,6 +397,7 @@ function stayGuestEl(it, tag, look, g){
         const st = roamSt(it); st.rest = Date.now() + 60000; st.trips = 0;   // 放到新的地方：那裡是新的家，先待一分鐘
         if (f){ st.x = null; st.y = null; st.sit = f.uid; st.seat = k; if (typeof roamApply === 'function') roamApply(it, el); }
       }
+      it.stayT = Date.now() + ST_STAY_MS;   // 主人放的地方：10 分鐘內不自己去別間
       const net = sNet(); if (net) net.staySet(g.id, {x: g.x, y: g.y}).catch(e => sQuiet('stay', e));
     } else if (g){ stayHeart(it, el); stayGuestOpen(g); }
     else { stayHeart(it, el); const L = typeof ROAM_LINES !== 'undefined' && ROAM_LINES[it.id]; if (L && typeof roamSay === 'function') roamSay(it, L[Math.floor(Math.random() * L.length)]); }
@@ -376,7 +418,7 @@ function stayMinePaint(){
     net.stayMine().then(doc => { if (VISIT !== v) return; v.stDoc = doc && doc.to === o.to && doc.doll === o.d && !stayBye(doc) ? doc : null; if (v.stDoc) stayPaint(); }).catch(e => sQuiet('stay', e));
     return;
   }
-  const g = v.stDoc; if (!g || roomId !== 'living') return;
+  const g = v.stDoc; if (!g || roomId !== stayVisitRoom(g)) return;
   const it = v.stIt = v.stIt || {kind: 'doll', uid: 'gmine', guest: 1, mine: 1, id: g.doll, hi: () => !v.stHi, hiDone: () => { v.stHi = 1; }};
   if (it.x === undefined) stayGuestPlace(it, +g.x, +g.y);   // 主人讓牠坐在家具上的話，在他家看到的也是坐著
   stayGuestEl(it, `你家的${DOLL_NAME[g.doll]}`, stayLook(g.look), null);
@@ -386,8 +428,7 @@ function stayPaint(){
   if (typeof nsPaint === 'function') nsPaint();   // 過夜的紙條收在右下角那一疊（js/travel.js 的 nsPaint；去朋友家時拿掉）
   if (VISIT){ try { stayMinePaint(); } catch (e) { sQuiet('stay', e); } return; }
   Object.keys(stIts).forEach(k => { if (!stGuests.some(g => g.id === k)) delete stIts[k]; });
-  if (roomId !== 'living') return;
-  stGuests.forEach(g => stayGuestEl(stayIt(g), `${txSlot(sText(g.fromName, 12) || '朋友')}家的${DOLL_NAME[g.doll]}`, stayLook(g.look), g));
+  stGuests.filter(g => stayRoomOf(g) === roomId).forEach(g => stayGuestEl(stayIt(g), `${txSlot(sText(g.fromName, 12) || '朋友')}家的${DOLL_NAME[g.doll]}`, stayLook(g.look), g));
 }
 function stayHeart(it, el){
   const b = el.querySelector('.body');
@@ -401,7 +442,8 @@ function stayHeart(it, el){
 function stayGuestOpen(g){
   stSheet = g;
   openSheet(`<div class="hd"><img class="st-hdimg" src="${SPR[g.doll]}" alt=""><span>${txSlot(sText(g.fromName, 12) || '朋友')}家的${DOLL_NAME[g.doll]}</span></div>
-    <div class="st-box"><p class="st-hi">牠來住一晚，明天早上會自己回家。可以拖牠到想放的地方。</p>
+    <div class="st-box"><p class="st-hi">牠來住一晚，明天早上會自己回家。可以拖牠到想放的地方，也會自己去別的房間玩。</p>
+      ${stayRooms().length > 1 ? `<div class="al-sec">帶牠去</div><div class="ng-chips st-rm">${stayRooms().map(r => `<button type="button" class="ng-chip ${stayRoomOf(g) === r ? 'on' : ''}" data-st="mv" data-r="${r}" aria-pressed="${stayRoomOf(g) === r}">${ROOM_SHORT[r] || ROOM_LABEL[r] || r}</button>`).join('')}</div>` : ''}
       <div class="al-sec">塞一張小紙條讓牠帶回去</div>
       <input class="tx-in st-in" type="text" maxlength="${STAY_LEN}" placeholder="寫一句話（可以不寫）" aria-label="小紙條，${STAY_LEN} 字以內">
       <div class="bk-go"><small>只有牠的主人看得到。牠回家時會交給主人，直接按「送牠回家」也會帶著。</small><button class="btn y sm" data-st="note">塞給牠</button></div></div>
@@ -414,6 +456,13 @@ $('#sheet').addEventListener('click', async e => {
   if (b.dataset.std && stPick){ stPick.d = b.dataset.std; stayPickPaint(); return; }
   const a = b.dataset.st; if (!a) return;
   const net = sNet();
+  if (a === 'mv' && stSheet && RIDS.includes(b.dataset.r)){
+    const g = stSheet, r = b.dataset.r, it = stIts[g.id];
+    $('#sheet').hidden = true;
+    if (stayRoomOf(g) !== r){ stayMove(g, r); if (it) it.stayT = Date.now() + ST_STAY_MS; toast(`帶${DOLL_NAME[g.doll]}去${ROOM_SHORT[r] || ROOM_LABEL[r]}玩了`); }
+    if (roomId !== r) goRoom(r); else stayPaint();
+    return;
+  }
   if (a === 'go') stayGo();
   else if (a === 'call'){ $('#sheet').hidden = true; if (!stChecking){ stChecking = true; try { await stayHome(false); } finally { stChecking = false; } } }
   else if ((a === 'note' || a === 'bye') && stSheet && stSheet.id && net && !stBusy){

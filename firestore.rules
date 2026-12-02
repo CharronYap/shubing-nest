@@ -120,15 +120,18 @@ service cloud.firestore {
         && (!('light' in r) || r.light is bool);
     }
     // 整個家：客廳、臥室、浴室一定有；廚房、閣樓（買了才有）可有可無
+    // 2026-12-03 多兩間（跟廚房、閣樓一樣用鑰匙開，可有可無，檢查跟其他房間一樣）：balcony 陽台、study 書房
     // 2026-11-27 小島重做（當天 02:02 已發布）：多收 yard。小島變成可以擺娃娃和家具的戶外房間，公開給朋友看的那份（nestRooms）會帶 home.yard。
     //   自己的存檔（nests）不靠這一條：小島的擺設存在 yard 欄位裡（yard.rm）。
     //   公開房間被擋時會先拿掉 home.yard 再寫（js/cloud.js 的 saveRoom，留著當保險）。
     function okNestHome(h) {
-      return h is map && h.keys().hasOnly(['living', 'bed', 'bath', 'kitchen', 'attic', 'yard'])
+      return h is map && h.keys().hasOnly(['living', 'bed', 'bath', 'kitchen', 'attic', 'yard', 'balcony', 'study'])
         && okNestRoom(h.living) && okNestRoom(h.bed) && okNestRoom(h.bath)
         && (!('kitchen' in h) || okNestRoom(h.kitchen))
         && (!('attic' in h) || okNestRoom(h.attic))
-        && (!('yard' in h) || okNestRoom(h.yard));
+        && (!('yard' in h) || okNestRoom(h.yard))
+        && (!('balcony' in h) || okNestRoom(h.balcony))
+        && (!('study' in h) || okNestRoom(h.study));
     }
     function okNestCount(m) {
       return m is map && m.size() <= 200;
@@ -370,7 +373,8 @@ service cloud.firestore {
     // 娃娃去朋友家過夜：nestStays/{出門的人的 uid}，一人一筆，所以一次只能有一隻在外面
     //   from 出門的人（一定是本人）、to 主人（要是朋友、不能是自己）、doll 哪一隻、look 穿什麼、day 出門那天（要是今天）
     //   note 主人塞的小紙條：出門時一定是空的，只有主人能寫，40 字以內；x、y 在主人客廳的位置（0～100）
-    //   出門的人能建立、能刪（回家）；主人只能改 note、x、y，也能刪（送牠回家）；兩邊都讀得到
+    //   出門的人能建立、能刪（回家）；主人只能改 note、x、y、r，也能刪（送牠回家）；兩邊都讀得到
+    //   2026-12-03 多收 r：牠現在在主人家的哪一間（只能是房間的名字，陽台 balcony、書房 study 先列進去）。建立時不能帶，只有主人改
     //   讀一筆不存在的（已經回家）要能讀到「不存在」，所以 resource == null 放行
     function okStayPos(d) {
       return (d.x is int || d.x is float) && d.x >= 0 && d.x <= 100
@@ -398,9 +402,10 @@ service cloud.firestore {
         && nestFriends(request.auth.uid, request.resource.data.to);
       allow update: if request.auth != null
         && resource.data.to == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'x', 'y'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'x', 'y', 'r'])
         && request.resource.data.note is string && request.resource.data.note.size() <= 40
-        && okStayPos(request.resource.data);
+        && okStayPos(request.resource.data)
+        && (!('r' in request.resource.data) || request.resource.data.r in ['living', 'bed', 'bath', 'kitchen', 'attic', 'yard', 'balcony', 'study']);
       allow delete: if request.auth != null
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }

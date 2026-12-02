@@ -433,7 +433,7 @@ export function createCloud(config, { emulator = false } = {}) {
       const r = await F.getDocs(F.query(F.collection(db, 'nestStays'), F.where('to', '==', user.uid), F.limit(10)));
       return r.docs.map(d => ({ ...d.data(), id: d.id }));
     },
-    // 主人只能改小紙條和位置（規則擋）
+    // 主人只能改小紙條、位置和在哪一間 r（規則擋；r 是 2026-12-03 加的）
     async staySet(uid, patch) {
       await ready;
       await F.updateDoc(F.doc(db, 'nestStays', uid), patch);

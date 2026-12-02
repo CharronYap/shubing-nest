@@ -17,7 +17,7 @@
    - 小屋地圖最下面有開關「讓娃娃自己玩」，預設開，只記在這台裝置。
    去朋友家時朋友的娃娃也會動，只是畫面效果，不寫任何資料。
    來過夜的客人（2026-11-27）：不在 items 裡，js/stay.js 另外畫。用一隻「假娃娃」{kind:'doll', id, x, y, uid:'g…', guest:1} 進這一套，
-   x、y 是雲端上的位置（牠的家）。只在客廳、不去坐別隻的專屬家具、不去躲、不串門子；其他跟家裡的娃娃一樣。 */
+   x、y 是雲端上的位置（牠的家）。在牠現在那一間（js/stay.js 的 stayRoomOf，換房間在 stay.js 做）、不去坐別隻的專屬家具、不去躲、不串門子；其他跟家裡的娃娃一樣。 */
 const ROAM_KEY = 'shubingNest.roam';
 let roamOn = true;
 try { roamOn = localStorage.getItem(ROAM_KEY) !== '0'; } catch (e) {}
