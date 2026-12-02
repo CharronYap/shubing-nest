@@ -67,7 +67,9 @@ async function picImgs(){
    畫面先蓋一層白，房間暫時換成 snap，拍完全部換回去 */
 async function photoScene(sc){
   const sn = sc.snap || {};
-  const rid = ROOM_NAME[sn.rid] && sn.rid !== 'yard' ? sn.rid : 'living';
+  // 花園小客人的來訪照（FIX-06，js/ydpic.js）：sn.yd 是那時候的花圃、樹、客人、點心。朋友家的合照不拍花園，照舊
+  const yd = sn.rid === 'yard' && sn.yd && typeof ydPaint === 'function' ? sn.yd : null;
+  const rid = yd ? 'yard' : ROOM_NAME[sn.rid] && sn.rid !== 'yard' ? sn.rid : 'living';
   const one = visitClean({home: {living: sn.room || {}}, look: sn.look}), clean = one.home.living;
   const g = sc.guest || {}, its = clean.items;
   const gu = Math.max(0, ...its.map(i => +i.uid || 0)) + 1000;   // 帶去的那隻：跟房間裡的東西不撞號
@@ -80,6 +82,7 @@ async function photoScene(sc){
   window.PIC_LOCK = true;
   try {
     VISIT = {name: owner, uid: '', home: homeS, look: one.look, card: true, night: !!sn.night};
+    if (yd) VISIT.yard = {bed: yd.bed, done: null, pic: yd};
     roomId = rid; roamHold = Date.now() + 3600e3;
     stage.style.width = '600px'; stage.style.height = '800px'; room.style.setProperty('--wh', '52%'); RATIO = .75; WALL = .52;
     room.classList.add('ph-still');
@@ -87,7 +90,7 @@ async function photoScene(sc){
     await picImgs();
     // 睡著的照按快門那一刻；帶去的那隻醒著
     room.querySelectorAll('.it.doll').forEach(el => { const it = items.find(i => String(i.uid) === el.dataset.u); if (it) el.classList.toggle('sleep', !!it.zz && it.uid !== gu); });
-    return await photoShoot({place: `${owner}的小窩・${ROOM_NAME[rid]}`, sub: SPR[g.doll] ? `${from}家的${DOLL_NAME[g.doll]}來玩` : `${from}來玩`, quip: picQuip(sc.pid), notMe: gu});
+    return await photoShoot({place: sc.place || `${owner}的小窩・${ROOM_NAME[rid]}`, sub: sc.sub || (SPR[g.doll] ? `${from}家的${DOLL_NAME[g.doll]}來玩` : `${from}來玩`), quip: picQuip(sc.pid), notMe: gu});
   } finally {
     room.classList.remove('ph-still');
     VISIT = keep.VISIT; roomId = keep.roomId; roamHold = keep.roamHold; RATIO = keep.RATIO; WALL = keep.WALL;

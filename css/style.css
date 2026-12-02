@@ -1718,3 +1718,9 @@ span.yd-kind{cursor:default}
   .pc-row{gap:6px}
   .pc-row .btn{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:13px}
 }
+/* 花園小客人的來訪照（FIX-06，js/ydpic.js）：花園本子裡的清單，左邊客人的小圖，右邊名字、時間、故事 */
+.yd-phl{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:6px}
+.yd-phl button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.6);color:inherit;font:inherit;cursor:pointer}
+.yd-phg{flex:0 0 44px;width:44px}.yd-phg svg{width:100%;height:auto;display:block}
+.yd-pht{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.45}
+.yd-pht b{font-size:14px}.yd-pht b small{margin-left:6px;font-weight:400;color:var(--soft)}

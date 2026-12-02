@@ -187,6 +187,9 @@ function yardMerge(m, g){
   const mb = arr(m.bed), gb = arr(g.bed); m.bed = [0, 1, 2, 3, 4, 5].map(i => { const a = mb[i] || null, b = gb[i] || null; return a && b ? (b.t > a.t ? b : a) : a || b; });
   ['tree', 'drop', 'plate', 'left', 'dig', 'ws'].forEach(k => { if (k in g) m[k] = g[k]; });
   m.wd = [...new Set([...arr(m.wd), ...arr(g.wd)])].slice(-30);
+  // 小客人來訪照（FIX-06，js/ydpic.js）：兩邊都留，同一張（id）只留一份，照來的時間排
+  { const seen = new Set(), ph = [...arr(m.ph), ...arr(g.ph)].filter(e => e && typeof e.id === 'string' && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => a.at - b.at);
+    if (ph.length) m.ph = ph.slice(-(typeof YD_PH_MAX === 'number' ? YD_PH_MAX : 80)); }
   m.rec = obj(m.rec); Object.entries(obj(g.rec)).forEach(([d, l]) => { m.rec[d] = [...new Set([...arr(m.rec[d]), ...arr(l)])].sort().slice(-12); });
   return m;
 }
@@ -306,6 +309,7 @@ function ydGuestTick(){
   const y = S.yard, p = y.plate; if (!p || ydNow() < p.till) return false;
   y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西 if (y.left.length > YD_LEFT_MAX) y.left.splice(0, y.left.length - YD_LEFT_MAX);
   y.gs[p.g] = (y.gs[p.g] || 0) + 1;
+  if (typeof ydPicMake === 'function') try { ydPicMake(p); } catch (e) { console.info('[ydpic] 沒收成照片', e); }   // FIX-06：來訪照（js/ydpic.js）
   y.plate = null;
   return true;
 }
@@ -334,10 +338,13 @@ function ydLeftTake(){
       else { S.coins += 2; out.push(`${g}，留了 2 枚幣`); }
     } else { const n = Math.max(1, Math.min(9, +l.gift.slice(5) || 2)); S.coins += n; out.push(`${g}，留了 ${n} 枚幣`); }
   });
+  // FIX-06：客人留下的照片（js/ydpic.js）。收東西的時候直接打開最新那張；全部都在花園的本子裡
+  const ph = typeof ydPh === 'function' ? ydPh() : [], pid = y.left.map(l => 'yp' + Math.round(l.at || 0).toString(36) + l.g).reverse().find(id => ph.some(e => e && e.id === id));
   y.left = [];
   if (typeof renderHud === 'function') renderHud();
   save(); ydPaint();
-  toast(out.length > 1 ? `${out[0]}。還有 ${out.length - 1} 樣也收下了` : out[0] || '收下了');
+  toast((out.length > 1 ? `${out[0]}。還有 ${out.length - 1} 樣也收下了` : out[0] || '收下了') + (pid ? '。還留了一張照片' : ''));
+  if (pid) setTimeout(() => ydPicOpen(pid), 700);
 }
 function ydGuestTap(){
   const p = S.yard.plate; if (!p) return;
@@ -360,7 +367,7 @@ function yardBookOpen(from){
   openSheet(`<div class="hd">${YARD_ICON}<span>花園</span></div>
     <div class="yd-box yd-book"><div class="al-sec">花<small>${y.kinds.length} / 12 種</small></div><div class="yd-grid">${fl}</div>
       <div class="al-sec">小客人<small>${Object.keys(y.gs).filter(g => YD_GUESTS[g]).length} / 12 種</small></div><div class="yd-grid">${gs}</div>
-      <p class="bk-note">新的花是小客人帶來的。點心盤放不一樣的點心，來的客人也不一樣；有幾種只在晚上來。</p></div>
+      <p class="bk-note">新的花是小客人帶來的。點心盤放不一樣的點心，來的客人也不一樣；有幾種只在晚上來。</p>${typeof ydPicSec === 'function' ? ydPicSec() : ''}</div>
     <div class="ml-ft"><button class="btn" data-yd="go">去花園</button><button class="btn" data-yd="album">返回</button></div>`);
   evOpen = false; alOpen = false;
 }
@@ -422,7 +429,8 @@ function ydPaint(){
   room.querySelectorAll('.ydx').forEach(e => e.remove());
   if (roomId !== 'yard') return;
   const own = !VISIT, y = own ? S.yard : null, vy = VISIT ? VISIT.yard : null, c = ydC();
-  if (own){ ydTreeDay(); if (ydGuestTick()) save(); }
+  if (own){ ydTreeDay(); const a = typeof ydPicArrive === 'function' && ydPicArrive(); if (ydGuestTick() || a) save(); }
+  const vp = VISIT && VISIT.yard && VISIT.yard.pic;   // 畫來訪照（js/ydpic.js 經過 js/pic.js 的 photoScene）：那時候的樹、點心、客人
   const add = (cls, html, style, fn, label) => {
     const el = document.createElement(fn ? 'button' : 'div');
     el.className = 'fx ydx ' + cls; el.innerHTML = html; el.setAttribute('style', style);
@@ -434,7 +442,7 @@ function ydPaint(){
   add('yd-bg yd-ground', ydGroundSVG(c), 'left:50%;width:100%;top:var(--wh,52%);bottom:0');
   add('yd-bg yd-front', ydFrontSVG(c), 'left:50%;width:100%;bottom:0');
   const gb = n => `bottom:calc((100% - var(--wh,52%)) * ${n})`;   // 從下面算起、照地面的高度（野餐墊要留在草地上）
-  add('yd-tree', ydTreeSVG(c, own ? y.tree.n : 0, c.dark), `left:21%;width:30%;${base(8)}`, own ? ydTreeTap : null, own && y.tree.n ? '搖一搖樹' : '樹');
+  add('yd-tree', ydTreeSVG(c, own ? y.tree.n : vp ? vp.tn : 0, c.dark), `left:21%;width:30%;${base(8)}`, own ? ydTreeTap : null, own && y.tree.n ? '搖一搖樹' : '樹');
   add('yd-bedbg', ydBedSVG(c), `left:53.5%;width:47%;height:3.2%;${base(10.5)}`);
   const bed = own ? y.bed.map(b => (b ? {k: b.k, g: ydStage(b)} : null)) : (vy ? vy.bed : [null, null, null, null, null, null]);
   bed.forEach((b, i) => {
@@ -446,8 +454,9 @@ function ydPaint(){
   });
   add('yd-pond', ydPondSVG(c), `left:85%;width:26%;${base(24)}`);
   const pl = own ? y.plate : null;
-  add('yd-mat', ydMatSVG(c, pl ? pl.k : ''), `left:50%;width:44%;${gb(.25)}`, own ? ydPlateTap : null, pl ? '點心盤（有點心）' : '點心盤');
+  add('yd-mat', ydMatSVG(c, pl ? pl.k : vp ? vp.k : ''), `left:50%;width:44%;${gb(.25)}`, own ? ydPlateTap : null, pl ? '點心盤（有點心）' : '點心盤');
   if (own && pl && ydNow() >= pl.at) add('yd-guest', YD_GUESTS[pl.g].svg(), `left:44%;width:13%;${gb(.37)}`, ydGuestTap, YD_GUESTS[pl.g].name);
+  if (vp && YD_GUESTS[vp.g]) add('yd-guest', YD_GUESTS[vp.g].svg(), `left:44%;width:13%;${gb(.37)}`);
   if (own && y.left.length) add('yd-left', YD_ICON_DROP.gift(c) + (y.left.length > 1 ? `<b>${y.left.length}</b>` : ''), `left:71%;width:8%;${gb(.36)}`, ydLeftTake, '小客人留下的東西');
   if (own) y.drop.forEach((d, j) => {
     const el = add('yd-drop', (YD_ICON_DROP[d.k] || YD_ICON_DROP.fruit)(c), `left:${d.x}%;width:6.5%;top:${roomY(d.y)}%`, () => ydDropTap(j), d.k === 'fruit' ? '果子' : '掉在地上的東西');
