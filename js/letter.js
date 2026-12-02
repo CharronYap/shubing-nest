@@ -59,23 +59,48 @@ function letterBtn(o, back, bare){
   const b = `<button class="btn sm lt-btn" data-ltr="${ltKey(t, back)}">回信</button>`;
   return bare ? b : `<div class="lt-row">${b}</div>`;
 }
+/* 自己寫過的字（2026-12-03 使用者：「回信的那個還是看不到我之前到底寫給他了什麼」）
+   查到的原因：朋友回的如果是明信片、送去的娃娃、過夜時塞的紙條，你當初寫的那句話寄出去就沒有留在自己這邊
+   （紀念冊的 cardOut、giftOut 只記「寄了」，紙條連紀錄都沒有），所以回信下面只能寫「回：你寄的明信片」。只有回「信」的才從紀念冊 letterOut 找得到（切到 40 字）。
+   從這一版起，寫了就記一筆：S.mail.wr = [{u: 寄給誰, k: 're' 信 | 'pc' 明信片 | 'gift' 送娃娃 | 'trip' 過夜紙條, ts: 寄出那一刻（毫秒）, m: 寫的字（沒寫是空的）}]，
+   最舊的在前面，最多 LT_WR 筆。只放主存檔（mail 底下，雲端規則不用改），兩台合併取聯集（js/account.js）。
+   收到回信時找好放進信的代號 ro（之後就不用再找，wr 擠掉了也還在）。 */
+const LT_WR = 120;
+const LT_SKEW = 2 * 60000;   // 兩支手機的時間可能差一點：回信寄出的時間 at 晚於「寄出那一刻 − 2 分鐘」就算
+function letterWrote(k, uid, msg){
+  if (!ltUid(uid) || !LT_RE.includes(k)) return;
+  const m = mailInit(), l = m.wr = Array.isArray(m.wr) ? m.wr : [];
+  l.push({u: uid, k, ts: Date.now(), m: sText(msg, LT_LEN)});
+  if (l.length > LT_WR) l.splice(0, l.length - LT_WR);
+}
 // 信最下面那一行小字：回的是哪一封（mail.js 的 mailText 叫）。o 是信箱裡那一筆，沒給就用編號找
-// 回的是信（rt=re）：寫出自己寄給他的那封的前 40 字（2026-11-28）。新收到的在抄進信箱時就找好，放在 k 的 ro；
-// 舊信沒有 ro，打開時才從紀念冊找，不寫回去（k 一改，兩台裝置合併時要多認一次）。找不到照舊寫「你寫的信」
+// 原文：新收到的在抄進信箱時就找好，放在 k 的 ro；舊的沒有 ro，打開時找一次，找到就寫回那一封（mailSameKey 不看 ro，合併不會變兩封）
 function letterReNote(p, o){
   const d = DOLLS.includes(p.rd) ? DOLL_NAME[p.rd] : '娃娃';
-  if (p.rt === 're'){
-    let m = p.ro ? sText(mailDec(p.ro), 40) : '';
-    if (!m) m = letterOrig(p.u, letterAtOf(o || letterById(p.id)));
-    return m ? `回：你寫的「${txSlot(m)}」` : '回：你寫的信';
+  if (!LT_RE.includes(p.rt)) return '';
+  let m = p.ro ? sText(mailDec(p.ro), LT_LEN) : '';
+  if (!m){
+    const row = o || letterById(p.id);
+    m = letterOrig(p.u, letterAtOf(row), p.rt);
+    if (m && row && S.mail && Array.isArray(S.mail.l) && S.mail.l.includes(row) && !/;ro=/.test(row.k) && row.k.includes(';id=')){
+      row.k = row.k.replace(';id=', ';ro=' + encodeURIComponent(m) + ';id='); save();
+    }
   }
-  return p.rt === 'gift' ? `回：從你家去的${d}` : p.rt === 'trip' ? `回：來你家過夜的${d}` : p.rt === 'pc' ? '回：你寄的明信片' : '';
+  const q = m ? `「${txSlot(m)}」` : '';
+  return p.rt === 're' ? (m ? `回：你寫的${q}` : '回：你寫的信')
+    : p.rt === 'pc' ? `回：你寄的明信片${q}`
+    : p.rt === 'gift' ? `回：從你家去的${d}${m ? '・你寫的' + q : ''}`
+    : `回：來你家過夜的${d}${m ? '・你塞的紙條' + q : ''}`;
 }
-// 紀念冊裡寄給 uid 的信（letterOut），在 at 之前最後寄的那一封的字；朋友如果回的是更早那封會對錯
-function letterOrig(uid, at){
-  if (!uid || !(at > 0) || typeof memoList !== 'function') return '';
+// 回信寄出（at）之前，最後寫給 uid、同一種（rt）的那一筆的字。先找 S.mail.wr，回「信」的再找紀念冊 letterOut（這一版以前寄的）
+// 朋友如果回的是更早那封會對錯（要對準得讓回信帶原信的編號，要改 firestore.rules）
+function letterOrig(uid, at, rt){
+  rt = rt || 're';
+  if (!uid || !(at > 0)) return '';
   let best = null;
-  memoList().forEach(e => { if (e && e.k === 'letterOut' && e.u === uid && e.m && e.ts < at && (!best || e.ts > best.ts)) best = e; });
+  const W = (S.mail && Array.isArray(S.mail.wr)) ? S.mail.wr : [];
+  W.forEach(e => { if (e && e.k === rt && e.u === uid && typeof e.m === 'string' && e.ts < at + LT_SKEW && (!best || e.ts > best.ts)) best = e; });
+  if (rt === 're' && typeof memoList === 'function') memoList().forEach(e => { if (e && e.k === 'letterOut' && e.u === uid && e.m && e.ts < at + LT_SKEW && (!best || e.ts > best.ts)) best = e; });
   return best ? best.m : '';
 }
 // 舊信的回信時間：信箱那一筆的日期加收到的時間 h；更早的信沒有 h，就算那天的最後一刻
@@ -127,6 +152,7 @@ async function letterSend(){
     const id = await net.letterSend(o);
     const mm = ltMail(); mm.lsn.u[t.to] = (mm.lsn.u[t.to] | 0) + 1;
     memoAdd('letterOut', t.to, nm, {id: 'lo' + id, d: t.d, m: msg});
+    letterWrote('re', t.to, msg);   // 朋友回這封時找得到全文（紀念冊只留 40 字）
     save();
     ltBusy = false;
     toast(`寄出去了。${nm}打開小窩就會收到。`);
@@ -165,7 +191,7 @@ async function letterRefresh(redraw){
     if (!have && ok){
       const re = LT_RE.includes(c.re) ? c.re : '', d = typeof c.d === 'string' && DOLLS.includes(c.d) ? c.d : '';
       const icon = (re === 'gift' || re === 'trip') && d ? d : 'sloth';
-      const ro = re === 're' ? letterOrig(c.from, +c.t || Date.now()) : '';   // 回的那封的字（letterReNote）；id 要留在最後面（letterById）
+      const ro = re ? letterOrig(c.from, +c.t || Date.now(), re) : '';   // 回的那一封你寫的字（letterReNote）；id 要留在最後面（letterById）
       const k = `${icon}.re.0#w=${ngName(c.fromName)};u=${c.from};x=${encodeURIComponent(msg)}${re ? ';rt=' + re : ''}${d ? ';rd=' + d : ''}${ro ? ';ro=' + encodeURIComponent(ro) : ''};id=${c.id}`;
       m.l.unshift({k: whenKSet(mailWithH(k, mailHmOf(c.t || Date.now())), {s: c.t, r: whenNow()}), t: ngDay(c.t), r: 0, a: null, g: 0});   // 時間用朋友寄出的那一刻，和日期一樣；FIX-03：z= 另外記寄出（c.t）和收到（現在）
       memoAdd('letterIn', c.from, sText(c.fromName, 12) || '朋友', {id: 'li' + c.id, c: c.id, in: 1, d, m: msg});

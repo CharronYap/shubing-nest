@@ -424,10 +424,12 @@ $('#sheet').addEventListener('click', async e => {
       const inp = $('#sheet .st-in'), note = inp ? sText(inp.value, STAY_LEN) : sText(g.note, STAY_LEN);
       if (a === 'note'){
         await net.staySet(g.id, {note}); g.note = note;
+        if (note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note); save(); }   // 朋友回過夜日記時寫得出你塞的紙條（js/letter.js）
         toast(note ? `塞給牠了，牠回家時會交給${sText(g.fromName, 12) || '主人'}` : '紙條拿掉了');
       } else {
         // 有紙條：不刪，標成送回家了（stayBye），紙條留著讓對方帶回去；沒紙條照舊直接刪
         if (note) await net.staySet(g.id, {note, x: 0, y: 0}); else await net.stayEnd(g.id);
+        if (note && note !== g.note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note); save(); }
         stGuests = stGuests.filter(x => x !== g); stayPaint();
         toast(note ? `${DOLL_NAME[g.doll]}帶著小紙條回家了` : `${DOLL_NAME[g.doll]}回家了`);
       }

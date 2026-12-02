@@ -164,6 +164,7 @@ async function ngSend(){
   const to = ngFriends.find(f => f.uid === p.to), w = ngName(to && to.name);
   try {
     const id = await net.sendGift({to: p.to, toName: w, doll: p.doll, line, fromName: ngName(net.me.name), msg});
+    if (typeof letterWrote === 'function') letterWrote('gift', p.to, msg || (typeof MAIL_GIFT_LINES !== 'undefined' && MAIL_GIFT_LINES[line]) || '');   // 朋友回信時寫得出你寫的那句（沒自己寫就是選的那一句；js/letter.js）
     // 寫進 nestGifts 成功了才減
     DOLL_N[p.doll]--; ngMail().gout.n++; if (typeof earnClerks === 'function') earnClerks();
     ngOut.unshift({id, from: net.me.uid, to: p.to, toName: w, doll: p.doll, line, t: Date.now(), ...(msg ? {msg} : {})});
