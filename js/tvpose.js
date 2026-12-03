@@ -25,6 +25,9 @@ const TVZ_SCENE = {
   onsen: ['l2 b2 f2', 'b2 s2 t2 f1', 'l3 f2 g1'],
   paris: ['l2 f2 t2'], pisa: [null, 's3 f1'], istanbul: [null, 'f2 t2 g2'], fuji: ['b3 f1 t1'],
   reykjavik: [null, null, 'b3 s1', 'f3 t2 g1'], taipei: ['b2 g2 f1'], kl: [null, null, 'b2 g2 f1'],
+  // 蛋蛋島第二批（js/eggtrip2.js）：看傳送門、背對看燈塔、低頭舔糖霜；跳上甜甜圈、低頭挑巧克力；躺在雲上、看氣球飛走；低頭聞花、躺在彩虹旁邊
+  egmbeach: ['d2 s2 b1 f1', 'b3 l2 f1', 'd3 j1 f1'], egmsweet: ['j2 d2 f1', 'd3 s1 f1', 's2 j2 f1'],
+  egmsky: ['l2 j2 f1', 'b2 j2 f1', 'b3 f1 t1'], egmgarden: ['d2 s2 f2', 'l3 b1 f1', 'j2 s2 f1'],
 };
 const TVZ_ABROAD = 'f3 t2 b2 s1 j1';
 // 個性：乘在權重上
