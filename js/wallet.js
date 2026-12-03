@@ -88,6 +88,15 @@ export function createWallet(config) {
       const s = await F.getDoc(ref());
       return normWallet(s.exists() ? s.data() : null);
     },
+    // 蛋蛋島過關送小窩家具（2026-12-03，P2，B 的交接 H-04）：讀蛋蛋島存檔 saves/{蛋蛋島 uid} 的 stars（{關卡: 星星}）。
+    // 只有本人讀得到，現有規則就允許，不用改規則。讀不到就丟錯，呼叫的地方跳過、下次再試
+    async eggStars() {
+      await ready;
+      if (!user) throw new Error('not linked');
+      const s = await F.getDoc(F.doc(db, 'saves', user.uid));
+      const st = s.exists() ? s.data().stars : null;
+      return st && typeof st === 'object' && !Array.isArray(st) ? st : {};
+    },
     // 對一次帳，回傳 {coins, delta, looks}：錢包現在有多少、這次小窩放進去（負的 = 拿出來）多少、兩邊合起來擁有的帽子和衣服
     async syncNest(nestUid, coinsNow, base, eggUid, looks) {
       await ready;

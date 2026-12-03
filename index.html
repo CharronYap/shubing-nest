@@ -27,8 +27,8 @@ r.classList.add('look-paper');var h=new Date().getHours();if(h>=19||h<5)r.classL
      小窩指南最下面會顯示這個字；開著的頁面回到前景時會抓一次 index.html 比對，不一樣就問要不要換上（js/version.js）。
      NEST_JS 是載入順序，不能亂動：traveldata、abroad（裡面有土產的家具定義）一定要在 main 前面，main 一開始就會畫房間。 -->
 <script>
-var NEST_V = '1203-21';
-var NEST_JS=['huninn-cmap','lxgw-cmap','fontfix','data','cvfont','social','furn2','furn3','furn4','sky','looks','save','when','season','wardrobe','room','rooms','paper','yard','balcony','study','traveldata','abroad','rarity','claw','main','album','gift','away','pals','visit','photo','trip','mailai','mail','earn','games','shop','furnbook','furncolor','furnmove','layout','combo','furnfx','nestgift','stickers','book','want','water','stay','card','roamdata','roam','roam2','skitdata','skit','kitchen','spin','memo','pic','ydpic','hide','seen','duo','friend','letter','thread','chat','keep','tvpose','travel','hud','guide','music','cover','version'];
+var NEST_V = '1203-22';
+var NEST_JS=['huninn-cmap','lxgw-cmap','fontfix','data','cvfont','social','furn2','furn3','furn4','eggdata','sky','looks','save','when','season','wardrobe','room','rooms','paper','yard','balcony','study','traveldata','abroad','eggtrip','rarity','claw','main','album','gift','away','pals','visit','photo','trip','mailai','mail','earn','games','shop','furnbook','furncolor','furnmove','layout','combo','furnfx','nestgift','stickers','book','want','water','stay','card','roamdata','roam','roam2','skitdata','skit','kitchen','spin','memo','pic','ydpic','hide','seen','duo','friend','letter','thread','chat','keep','tvpose','travel','hud','guide','music','cover','version'];
 (function(){var v='?v='+NEST_V,h='';
 ['css/style.css','css/cover.css','css/gensen.css','css/huninn.css','css/lxgw.css','css/paper.css','css/account.css'].forEach(function(f){h+='<link rel="stylesheet" href="'+f+v+'">'});
 NEST_JS.forEach(function(n){h+='<link rel="preload" as="script" href="js/'+n+'.js'+v+'">'});   // 先一起抓，照順序跑（下面是一個接一個寫出來的，沒有這一行會變成一個抓完才抓下一個）
@@ -101,6 +101,9 @@ document.write(h)})();
             <img class="cv-sw" src="img/dog.png" alt="" style="width:100px;left:calc(50% + 52px);bottom:62px;--d:-2.8s">
           </div>
           <button class="cv-go" id="coverGo" aria-label="開始"><span><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.8-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span></button>
+          <!-- 品牌標語和去蛋蛋島的入口（2026-12-03，PDF LINK-06；蛋蛋島封面已經有「去薯餅的小窩」） -->
+          <p class="cv-slg">薯於你的小日子。</p>
+          <a class="cv-egg" href="https://bonk520.github.io/shubing/" target="_blank" rel="noopener">去薯餅蛋蛋島</a>
         </div>
         <button class="cv-cb cv-mu mbtn" id="coverMusic" aria-label="關掉音樂" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 17.5V6.5l10-2.3v11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.9" fill="currentColor"/><circle cx="16.6" cy="15.4" r="2.9" fill="currentColor"/><path class="mx" d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
         <!-- 封面不放娃娃機的鈕了（2026-11-27 使用者說不需要）：娃娃機從房間第二排左邊那顆進去。元素留著是因為 js/cover.js 還會找它 -->

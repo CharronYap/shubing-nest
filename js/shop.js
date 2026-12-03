@@ -27,7 +27,7 @@ const shopRare = id => typeof furnGrade === 'function' && furnGrade(id) === 'r';
 // 還沒有、小店可以賣的全部（'f:sofa'、'w:star'、'l:wood' 這種寫法）
 function shopPool(){
   return [
-    ...Object.keys(FURN).filter(id => !FURN_OWN[id] && !FURN[id].season && !FURN[id].gift && !SHOP_NO.furn.includes(id) && !shopRare(id)).map(id => 'f:' + id),
+    ...Object.keys(FURN).filter(id => !FURN_OWN[id] && !FURN[id].season && !FURN[id].gift && !FURN[id].collab && !SHOP_NO.furn.includes(id) && !shopRare(id)).map(id => 'f:' + id),
     ...WALLS.filter(id => !WALL_OWN[id] && !SHOP_NO.wall.includes(id) && !(typeof GIFT_WALL !== 'undefined' && GIFT_WALL[id])).map(id => 'w:' + id),
     ...FLOORS.filter(id => !FLOOR_OWN[id] && !SHOP_NO.floor.includes(id) && !(typeof GIFT_FLOOR !== 'undefined' && GIFT_FLOOR[id])).map(id => 'l:' + id),
   ];

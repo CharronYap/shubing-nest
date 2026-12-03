@@ -63,6 +63,7 @@ async function walletSync() {
       got.forEach(k => S.closet.push(k));
       wState = 'ok';
       save();
+      eggGiftCheck();
       try { renderHud(); } catch (e) {}
       if (got.length && !document.querySelector('#sheet').hidden && document.querySelector('#sheet .wd-pg') && typeof openWardrobe === 'function') openWardrobe();
       if (first) say(`跟蛋蛋島連上了，兩邊的幣合在一起，現在有 ${S.coins} 枚${got.length ? `，衣櫃多了 ${got.length} 件` : ''}`);
@@ -79,6 +80,22 @@ async function walletSync() {
   if (walletOn && S.earn && (S.coins !== S.earn.wb || (wLooks && looksDirty()))) walletSoon();
 }
 function walletSoon() { clearTimeout(wT); wT = setTimeout(walletSync, 2000); }
+/* 蛋蛋島過關送家具（2026-12-03，P2，B 的交接 H-04；表和送法在 js/eggdata.js）：錢包對上之後看一次蛋蛋島存檔的星星。
+   - 只信伺服器上的蛋蛋島存檔，不看小窩自己的數字。家具只有有／沒有，重試、兩台同時領都不會多一件。
+   - 讀不到（離線、被擋）就跳過，十分鐘後錢包對帳時再試，不讓錢包對帳失敗。全部領完就不再讀。 */
+let eggGiftAt = 0;
+async function eggGiftCheck() {
+  if (!wallet || !me || !eggLinked() || typeof egmGiftPending !== 'function' || !egmGiftLeft()) return;
+  if (Date.now() - eggGiftAt < 600000) return;
+  eggGiftAt = Date.now();
+  const who = me.uid;
+  try {
+    const stars = await wallet.eggStars();
+    if (!me || me.uid !== who || saveLock) return;
+    const got = egmGiftGrant(egmGiftPending(stars));
+    got.forEach((x, i) => setTimeout(() => say(egmGiftText(x)), i * 3200));
+  } catch (e) { console.info('[egg-gift] 蛋蛋島的星星這次讀不到，下次再試', e && (e.code || e.message)); }
+}
 // 存檔寫好時（save.js 的 onNestSave）：幣有變就排一次對帳
 function onSaved() { schedulePush(); if (walletOn && !wBusy && S.earn && (S.coins !== S.earn.wb || looksDirty())) walletSoon(); }
 async function walletStart() {
@@ -399,6 +416,11 @@ function mergeSave(remote, guest) {
   if (ga.fa && typeof ga.fa === 'object' && !Array.isArray(ga.fa)) {
     const fa = ma.fa && typeof ma.fa === 'object' && !Array.isArray(ma.fa) ? ma.fa : (ma.fa = {});
     for (const [id, t] of Object.entries(ga.fa)) if (Number.isInteger(t) && (!(id in fa) || !Number.isInteger(fa[id]) || t < fa[id])) fa[id] = t;
+  }
+  // 蛋蛋島過關送的家具領過哪幾件（js/eggdata.js 的 S.album.cg）：取聯集，同一件留比較早的時間
+  if (ga.cg && typeof ga.cg === 'object' && !Array.isArray(ga.cg)) {
+    const cg = ma.cg && typeof ma.cg === 'object' && !Array.isArray(ma.cg) ? ma.cg : (ma.cg = {});
+    for (const [id, t] of Object.entries(ga.cg)) if (Number.isInteger(t) && t > 0 && (!Number.isInteger(cg[id]) || t < cg[id])) cg[id] = t;
   }
   // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
   if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});

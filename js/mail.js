@@ -428,6 +428,8 @@ const MAIL_NEWS = [
   // 2026-11-27 三本本子合成一顆放主畫面（js/hud.js），朋友搬到原本音樂的位置
   {id:'bk1', t:'2026-11-27', b:'我跟你說喔……三本本子我拿出來放了。\n相簿旁邊多了一顆，畫著一疊書。\n點它，裡面有紀念冊、旅行，還有花園的花和小客人。\n以前要先打開相簿才找得到。現在不用了。\n朋友那一顆，搬到原本音樂的位置。音樂要回封面才開關得到喔。\n我的那一本……我放在枕頭下面。'},
   {id:'gd1', t:'2026-11-28', b:'我跟你說喔……門外面的小島，有名字了。\n叫「咕嚕嚕秘密花園」。\n上面的房間鈕，寫著「花園」的那一顆，就是它。\n花、樹，還有來玩的小客人，都在原本的地方。其他都一樣喔。\n咕嚕嚕……咕嚕嚕……我念了好幾次。念起來好好聽。'},
+  // 2026-12-03 P2 蛋蛋島聯名（js/eggdata.js、js/eggtrip.js）：附一張船票（附件 'boat'，每個人一張，收下時記在 album.tv.bk）
+  {id:'egg1', t:'2026-12-03', a:'boat', b:'我跟你說喔……大家可以坐船去蛋蛋島了。\n蛋蛋島有碼頭、毛毛村、果樹林，還有我的城堡。\n信裡面有一張船票，送你的。之後火腿的小店也有賣。\n把船票放進門旁邊的背包。下一個出門的，就會坐船過去，一兩天才回來。\n去過的地方，護照會多一個章。回來還會帶小東西喔。\n如果你也在玩蛋蛋島，在小窩連上同一個帳號。過了那幾章，蛋蛋島會寄家具過來。\n我的城堡……門在哪裡，我又忘了。你去的時候幫我看一下。'},
   // 歡迎信：不在下面的迴圈裡寄，mailCheck 最後才寄，這樣會排在信箱最上面
   {id:'hi', hi:1, title:'歡迎來小窩', a:'coin-30', b:'你……好。我是薯餅。\n這裡是小窩喔。我跟大家一起住在這裡。\n我講話很慢，走路也很慢。你慢慢聽就好。\n信裡面有 30 枚幣，送你的。\n娃娃機夾一次要 2 枚。每天第一次……不用錢喔。\n幣不夠的話，點上面那個幣。它會跟你說可以做什麼。\n下面還有好幾封信，在講小窩有什麼好玩的。不用急，慢慢看。\n我想跟你揮手。等我一下喔……手快舉起來了。'},
 ];
@@ -688,7 +690,7 @@ function mailCard(o, j, open, tag, old){
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
     if (!th && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
-    if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
+    if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
     <button class="ml-hd" data-ml${old ? 'x' : ''}="${j}" aria-expanded="${open}"><img src="${SPR[x.d]}" alt=""><span><b>${x.title}</b><small>${tag ? MAIL_CAT_NAME[mailCatOf(o)] + '・' : ''}${from}・${mailWhenOf(o)}${o.a && !o.g ? '・有附件' : ''}</small>${open ? '' : `<i>${mailSnip(x)}</i>`}</span></button>
@@ -786,11 +788,12 @@ function openMail(keep){
   const cur = $('#sheet .ml-cats .on'); if (cur && cur.scrollIntoView) try { cur.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (e) {}
 }
 // 附件的圖和名字：點心盒、泡泡球、幣（coin-幾枚）、機票（ticket），或花園的種子（seed-種類）
-const mailAtt = a => (a.startsWith('coin-') ? {name: `${+a.slice(5) || 0} 枚幣`, svg: COIN} : a === 'ticket' ? {name: '機票', svg: (typeof TV_GOODS !== 'undefined' && TV_GOODS.ticket ? TV_GOODS.ticket.ic : COIN)} : (typeof yardAtt === 'function' && yardAtt(a)) || WISH[a]);
+const mailAtt = a => (a.startsWith('coin-') ? {name: `${+a.slice(5) || 0} 枚幣`, svg: COIN} : a === 'ticket' ? {name: '機票', svg: (typeof TV_GOODS !== 'undefined' && TV_GOODS.ticket ? TV_GOODS.ticket.ic : COIN)} : a === 'boat' ? {name: '船票', svg: (typeof TV_GOODS !== 'undefined' && TV_GOODS.boat ? TV_GOODS.boat.ic : COIN)} : (typeof yardAtt === 'function' && yardAtt(a)) || WISH[a]);
 function mailTake(o){
   if (!o.a || o.g) return; o.g = 1;
   if (o.a.startsWith('coin-')){ S.coins += +o.a.slice(5) || 0; renderHud(); return; }
   if (o.a === 'ticket'){ if (typeof tvTicketTake === 'function') tvTicketTake(); return; }   // 機票放進行李的用品裡（js/travel.js）；另一台收過了就不再多一張
+  if (o.a === 'boat'){ if (typeof tvBoatTake === 'function') tvBoatTake(); return; }   // 船票（js/travel.js），一樣只算一張
   if (o.a.startsWith('seed-')){ S.coins += 1; return; }   // 花園重做後沒有種子了，舊信裡的種子換成 1 枚幣
   S.wish[o.a] = (S.wish[o.a] || 0) + 1;
 }

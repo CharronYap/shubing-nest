@@ -1824,3 +1824,7 @@ span.yd-kind{cursor:default}
 .nv-t small{display:block;font-weight:400;opacity:.7;margin-top:2px}
 .nv-l{margin:0 0 8px;padding-left:1.8em;line-height:1.9}
 .nv-l li.new{color:#e0609d}
+
+/* 旅行相簿蛋蛋島那一段的標語和入口（2026-12-03，P2 聯名，PDF LINK-06「一起創造薯於我們的回憶。」） */
+.tv-slg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-2px 2px 10px;font-size:13px;color:#7a4a5e}
+.tv-slg a{color:inherit;text-decoration:underline;text-underline-offset:3px}

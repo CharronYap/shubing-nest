@@ -17,13 +17,14 @@ const GRADE = {
 const GRADE_OF = {};
 Object.entries(GRADE_IDS).forEach(([g, ids]) => ids.forEach(id => { GRADE_OF[id] = g; }));
 // 夾得到的家具：不是季節的、不是湊齊才送或旅行帶回來的（gift）
-const furnClawable = id => !!FURN[id] && !FURN[id].season && !FURN[id].gift;
+// 聯名（collab，js/eggdata.js）本來就有 gift，再多擋一次（B 的交接 H-02：聯名不進三個等級的池子）
+const furnClawable = id => !!FURN[id] && !FURN[id].season && !FURN[id].gift && !FURN[id].collab;
 // 這件家具的等級；不在扭蛋池裡的回 null
 const furnGrade = id => furnClawable(id) ? (GRADE_OF[id] || 'n') : null;
 // 來源標籤：'專屬'、'集齊'、'節日'、'旅行'；一般系列和單品回 ''
 function furnSrc(id){
   const f = FURN[id]; if (!f) return '';
-  if (f.collab) return '聯名';   // FUR-01：聯名家具（之後加的，FURN 裡寫 collab: 1）
+  if (f.collab) return f.collab === 'egg' ? '蛋蛋島聯名' : '聯名';   // 蛋蛋島過關送的（js/eggdata.js，collab: 'egg'）
   if (f.season) return '節日';
   if (/^tvs_/.test(id)) return '旅行';
   if (f.gift) return '集齊';

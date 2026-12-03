@@ -57,7 +57,7 @@ const TV_WANT_MAX = 3;
 const TV_STAR = '<svg class="tv-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800l2.700 5.700 6.200.800-4.600 4.300 1.200 6.200L12 16.800l-5.500 3 1.200-6.200-4.600-4.300 6.200-.800z" fill="currentColor"/></svg>';
 const tvWant = () => tvData().want || [];
 // 國內的先列，出國的照 abroad.js 的順序接在後面
-const tvWantList = () => Object.keys(TV_PLACES).sort((a, b) => (tvAb(a) ? 1 : 0) - (tvAb(b) ? 1 : 0));
+const tvWantList = () => Object.keys(TV_PLACES).sort((a, b) => (tvAb(a) ? 1 : tvEgg(a) ? 2 : 0) - (tvAb(b) ? 1 : tvEgg(b) ? 2 : 0));
 const tvWantChip = (x, on) => `<button class="ng-chip tv-chip tv-want ${on ? 'on' : ''}" data-tvwant="${x}" aria-pressed="${on}">${on ? TV_STAR : ''}<span>${TV_PLACES[x].name}</span></button>`;
 function tvWantTap(b){
   const x = b.dataset.tvwant, t = tvData(); if (!TV_PLACES[x]) return;
@@ -98,6 +98,8 @@ const tvToolFree = id => tvOnce(id) || (!!tvData().tool[id] && !tvData().out.som
 const tvWho = o => (o.fam ? '全家' : tvNames(o.ds));
 // 出國（js/abroad.js，tier 4）：紙條和通知上寫國家
 const tvAb = p => !!(TV_PLACES[p] && TV_PLACES[p].abroad);
+// 坐船去蛋蛋島（js/eggtrip.js，tier 5）：紙條上寫「蛋蛋島的毛毛村」，護照另一段
+const tvEgg = p => !!(TV_PLACES[p] && TV_PLACES[p].egg);
 const tvDest = p => (tvAb(p) ? TV_PLACES[p].country : TV_PLACES[p].name.replace('山上的', ''));
 const tvBits = b => [0, 1, 2].filter(c => (b || 0) & (1 << c)).length;
 // 每一隻自己收到的明信片（dc，2026-12-03）。t 是 S.album.tv 或合併中的那一份（純資料）
@@ -142,6 +144,8 @@ function tvPlan(now){
   const wantFam = tools.includes('basket');
   // 出國：背包裡有機票（js/abroad.js）。去哪一國牠們自己決定，還沒收齊明信片的地方比較常去；一趟兩到三天、寄三張明信片、一定帶土產回來
   const abL = Object.keys(TV_PLACES).filter(tvAb), abroad = tools.includes('ticket') && abL.length > 0;
+  // 蛋蛋島：背包裡有船票（js/eggtrip.js）。跟出國一樣：去哪裡牠們自己決定、一趟一兩天、寄三張明信片、一定帶土產回來。船票和機票不會同時在背包（tvPack）
+  const egL = Object.keys(TV_PLACES).filter(tvEgg), boat = !abroad && tools.includes('boat') && egL.length > 0, ride = abroad || boat;
   if (wantFam ? outN > 0 : outN >= TV_MAX_OUT) return null;   // 下雨天沒有傘，大家都不想出門
   const food = TV_GOODS[bag.food] ? bag.food : '', charm = TV_GOODS[bag.charm] ? bag.charm : '';
   // 想去的地方（2026-11-28，04b）：勾了的權重 3 倍，照樣是抽的。勾了但這一趟去不了的，不在候選裡，自然跳過
@@ -150,11 +154,11 @@ function tvPlan(now){
   // 以前點心直接對到的那個地方權重 4，比較近的各 1；夜市要手電筒、15 點以後到 2 點前
   const far = food === 'bento' ? 3 : food === 'sand' ? 2 : 1, night = tools.includes('torch') && (hr >= 15 || hr < 2);
   const base = far === 3 ? 'onsen' : far === 2 ? (night ? 'market' : 'beach') : 'park';
-  const near = Object.keys(TV_PLACES).filter(x => !tvAb(x) && TV_PLACES[x].tier <= far && (!TV_PLACES[x].night || night));
-  const p = abroad ? tvPickW(abL, x => (1 + 2 * (3 - tvBits(tvDcAll(t, homeD, x)))) * wx(x)) : tvPickW(near, x => (x === base ? 4 : 1) * wx(x));
-  const P = TV_PLACES[p], tier = abroad ? 4 : P.tier;   // 路上花的時間照抽到的地方算（帶便當去公園就是 2～3 小時）
+  const near = Object.keys(TV_PLACES).filter(x => !tvAb(x) && !tvEgg(x) && TV_PLACES[x].tier <= far && (!TV_PLACES[x].night || night));
+  const p = ride ? tvPickW(abroad ? abL : egL, x => (1 + 2 * (3 - tvBits(tvDcAll(t, homeD, x)))) * wx(x)) : tvPickW(near, x => (x === base ? 4 : 1) * wx(x));
+  const P = TV_PLACES[p], tier = abroad ? 4 : boat ? 5 : P.tier;   // 路上花的時間照抽到的地方算（帶便當去公園就是 2～3 小時）
   const hid = typeof hideGet === 'function' && hideGet() ? hideGet().d : '';
-  const can = homeD.filter(d => now - (t.back[d] || 0) >= TV_REST_H * 36e5 && (d !== 'egg' || food === 'bento' || abroad) && d !== hid);   // 蛋黃哥：要有便當才肯走路；搭飛機不用走，牠也去
+  const can = homeD.filter(d => now - (t.back[d] || 0) >= TV_REST_H * 36e5 && (d !== 'egg' || food === 'bento' || ride) && d !== hid);   // 蛋黃哥：要有便當才肯走路；搭飛機、坐船不用走，牠也去
   const famD = homeD.filter(d => d !== hid);
   // 全家：在家的全部一起去（不看誰剛回來、蛋黃哥也去）。沒放野餐籃也有很小的機會自己發生
   const fam = famD.length >= 2 && (wantFam || (outN === 0 && famD.length >= 3 && Math.random() < TV_FAM));
@@ -171,7 +175,7 @@ function tvPlan(now){
   const o = {id: 't' + Math.round(now / 1000).toString(36) + a, ds, p, t0: Math.round(now), t1: Math.round(now + dur), food, charm, tool, hm: {}, pcs: [], sent: 0, sv: {}, di: {}};
   if (fam) o.fam = 1;
   // 明信片：有帶點心 2 張、沒帶 1 張，幸運符多 1 張。還沒收過的那幾張先寄：看出門這幾隻自己的（dc），有一隻還沒有就算還沒收過
-  const n = abroad ? 3 : Math.min(3, (food ? 2 : 1) + (charm === 'luck' ? 1 : 0)), got = tvDcAll(t, ds, p);
+  const n = ride ? 3 : Math.min(3, (food ? 2 : 1) + (charm === 'luck' ? 1 : 0)), got = tvDcAll(t, ds, p);
   const order = [...tvShuffle([0, 1, 2].filter(c => !(got & (1 << c)))), ...tvShuffle([0, 1, 2].filter(c => got & (1 << c)))].slice(0, n);
   const duo = ds.length === 2 ? TV_DUO[p].findIndex(x => (x[0] === ds[0] && x[1] === ds[1]) || (x[0] === ds[1] && x[1] === ds[0])) : -1;
   // 同一趟不寫重複的話：每一隻先寫這個地方的兩句（順序隨機），第三張起改寫哪裡都能用的那兩句
@@ -199,7 +203,7 @@ function tvPlan(now){
     let di = Math.floor(Math.random() * (skip ? dl - 1 : dl));
     if (skip && di >= avoid) di++;
     o.di[d] = di;
-    if (!abroad && !food && Math.random() >= .4) return;
+    if (!ride && !food && Math.random() >= .4) return;
     const fresh = P.sv.filter(k => !t.sv[k] && !taken.includes(k)), left = P.sv.filter(k => !taken.includes(k)), pool = fresh.length ? fresh : left.length ? left : P.sv;   // 全家去的時候人比土產多，會重複（重複的回家換成幣）
     const k = pool[Math.floor(Math.random() * pool.length)]; if (k){ o.sv[d] = k; taken.push(k); }
   });
@@ -267,7 +271,7 @@ function tvReturn(o, late){
   const t = tvData(), day = tvDate(o.t1), L = late ? (t.late || []) : t.out;
   if (L.includes(o)) L.splice(L.indexOf(o), 1);
   if (late && t.late && !t.late.length) delete t.late;
-  if (tvAb(o.p) && !t.pp[o.p]) t.pp[o.p] = day;   // 護照：第一次去的那一天蓋一個章
+  if ((tvAb(o.p) || tvEgg(o.p)) && !t.pp[o.p]) t.pp[o.p] = day;   // 護照：第一次去的那一天蓋一個章（出國和蛋蛋島）
   o.ds.forEach(d => {
     const other = o.fam ? 'fam' : o.ds.find(x => x !== d) || '';
     if (!late){ tvPutBack(d, o.hm[d]); t.back[d] = o.t1; }
@@ -303,6 +307,13 @@ function tvReturn(o, late){
 function tvTicketTake(){
   const t = tvData(); if (t.tk) return false;
   t.tk = 1; t.inv.ticket = (t.inv.ticket || 0) + 1;
+  return true;
+}
+/* 船票（js/eggtrip.js）：跟機票一樣，小店一開始就賣，第一張是薯餅的更新信附送的（js/mail.js 的 egg1，附件 'boat'）。
+   bk：更新信那一張收過了（兩台各收一次也只算一張） */
+function tvBoatTake(){
+  const t = tvData(); if (t.bk) return false;
+  t.bk = 1; t.inv.boat = (t.inv.boat || 0) + 1;
   return true;
 }
 // 回 {pc: 這次寄到幾張, back: 這次回來的娃娃}
@@ -409,6 +420,7 @@ function tvMerge(m, g){
   // 護照的章：留比較早的那一天；更新信附的那張機票：有一邊收過就算收過（機票的張數在上面 inv 取多的）
   t.pp = obj(t.pp); Object.entries(obj(gt.pp)).forEach(([p, d]) => { if (typeof d === 'string' && (!t.pp[p] || d < t.pp[p])) t.pp[p] = d; });
   if (gt.tk) t.tk = 1;
+  if (gt.bk) t.bk = 1;
   if (gt.pf) t.pf = 1;
   { const u = [...new Set([...arr(t.tm), ...arr(gt.tm)])].filter(x => typeof x === 'string'); if (u.length) t.tm = u; }   // 搬到雲端的舊紀錄、合照在哪幾個月份（js/keep.js）
   const pid = new Set(arr(t.pics).map(x => x && x.id));
@@ -729,7 +741,7 @@ function nsOpen(){
   afterRoomRender = function(){ if (prev) prev(); tvRoomPaint(); };
   if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){ fp.apply(this, arguments); tvRoomPaint(); }; }
 }
-const tvWhere = p => (tvAb(p) ? `${TV_PLACES[p].country}看${TV_PLACES[p].name}` : TV_PLACES[p].name);
+const tvWhere = p => (tvAb(p) ? `${TV_PLACES[p].country}看${TV_PLACES[p].name}` : tvEgg(p) ? `${TV_PLACES[p].country}的${TV_PLACES[p].name}` : TV_PLACES[p].name);
 const tvOutLine = o => `${tvWho(o)}去${tvWhere(o.p)}了，大概${tvWhen(o.t1)}回來`;
 // 相簿「出門的」那一行多一行出發時間（FIX-03）；出門的紙條還是用上面那一行
 const tvOutLi = o => `<li>${tvOutLine(o)}<small class="tv-when">出發 ${whenText(o.t0)}</small></li>`;
@@ -737,7 +749,7 @@ function tvNoteTap(d){
   const o = tvTrip(d); if (!o) return;
   const P = TV_PLACES[o.p];
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>${tvWho(o)}去旅行了</span></div>
-    <div class="st-box"><p class="st-hi">${P.abroad ? `${P.dir}了，要去看${P.name}。大概${tvWhen(o.t1)}回來。` : `${P.dir}走了，大概${tvWhen(o.t1)}回來。`}</p>
+    <div class="st-box"><p class="st-hi">${P.abroad ? `${P.dir}了，要去看${P.name}。大概${tvWhen(o.t1)}回來。` : P.egg ? `${P.dir}了，要去${P.name}。大概${tvWhen(o.t1)}回來。` : `${P.dir}走了，大概${tvWhen(o.t1)}回來。`}</p>
       <p class="bk-note">路上會寄明信片到信箱${o.sent ? `，已經寄了 ${o.sent} 張` : ''}。不用等牠，時間到了牠自己會回家。</p></div>
     <div class="ml-ft"><button class="btn" data-tv="bag">看行李</button><button class="btn" data-tv="album">旅行相簿</button></div>`);
   evOpen = false; alOpen = false;
@@ -764,7 +776,7 @@ function tvBagOpen(){
   const wantBox = `<div class="tv-slot"><div class="al-sec">想去的地方<small>選三個，娃娃會比較常去</small></div><div class="ng-chips">${tvWantList().map(x => tvWantChip(x, want.includes(x))).join('')}</div></div>`;
   const out = t.out.length ? `<div class="al-sec">出門的</div><ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : '';
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>行李</span></div>
-    <div class="tv-box tv-bagbox"><p class="st-hi">${tvToolList(bag.tool).includes('ticket') ? (tvToolList(bag.tool).includes('basket') ? (t.out.length ? '機票和野餐籃都放好了。等出門的回來，下一趟全家一起出國。' : '機票和野餐籃都放好了。下一趟全家一起出國。') : '機票放好了。下一個出門的會搭飛機出國，兩三天才回來。') : tvToolList(bag.tool).includes('basket') ? (t.out.length ? '野餐籃放好了。等出門的回來，下一趟全家一起去。' : '野餐籃放好了。下一趟全家一起去。') : tvPacked() ? '放好了。誰想出門，會自己背走。' : '想放什麼就放，放好就不用管了。誰去、去哪裡，牠們自己決定。'}</p>
+    <div class="tv-box tv-bagbox"><p class="st-hi">${tvToolList(bag.tool).includes('boat') ? (tvToolList(bag.tool).includes('basket') ? (t.out.length ? '船票和野餐籃都放好了。等出門的回來，下一趟全家一起坐船去蛋蛋島。' : '船票和野餐籃都放好了。下一趟全家一起坐船去蛋蛋島。') : '船票放好了。下一個出門的會坐船去蛋蛋島，一兩天才回來。') : tvToolList(bag.tool).includes('ticket') ? (tvToolList(bag.tool).includes('basket') ? (t.out.length ? '機票和野餐籃都放好了。等出門的回來，下一趟全家一起出國。' : '機票和野餐籃都放好了。下一趟全家一起出國。') : '機票放好了。下一個出門的會搭飛機出國，兩三天才回來。') : tvToolList(bag.tool).includes('basket') ? (t.out.length ? '野餐籃放好了。等出門的回來，下一趟全家一起去。' : '野餐籃放好了。下一趟全家一起去。') : tvPacked() ? '放好了。誰想出門，會自己背走。' : '想放什麼就放，放好就不用管了。誰去、去哪裡，牠們自己決定。'}</p>
       ${TV_SLOTS.map(slot).join('')}${wantBox}${out}
       <p class="bk-note">沒放東西牠們也會出門，只是走不遠。點一下放進去，再點一下拿出來。</p></div>
     <div class="ml-ft"><button class="btn" data-tv="shop">去小店</button><button class="btn" data-tv="album">旅行相簿</button></div>`);
@@ -778,7 +790,10 @@ function tvPack(id){
     if (!tvToolFree(id)) return;
     const l = tvToolList(bag.tool), on = l.includes(id);
     if (tvOnce(id)){ if (on) t.inv[id] = (t.inv[id] || 0) + 1; else { if (!(t.inv[id] > 0)) return; t.inv[id]--; } }
-    bag[k] = (on ? l.filter(x => x !== id) : [...l, id]).join(',');
+    // 一趟只用一張票：放船票就把機票拿回來，放機票就把船票拿回來
+    const other = !on && ({boat: 'ticket', ticket: 'boat'})[id], ol = other && l.includes(other) ? l.filter(x => x !== other) : l;
+    if (ol !== l){ t.inv[other] = (t.inv[other] || 0) + 1; toast(`一趟只用一張票，${TV_GOODS[other].name}先拿出來了`); }
+    bag[k] = (on ? ol.filter(x => x !== id) : [...ol, id]).join(',');
   } else if (bag[k] === id){ t.inv[id] = (t.inv[id] || 0) + 1; bag[k] = ''; }
   else {
     if (!(t.inv[id] > 0)) return;
@@ -923,16 +938,19 @@ function tvAlbumOpen(){
         ? `<button class="tv-th" data-tvc="${p}:${c}" aria-label="${P.name}，${TV_CARDS[p][c].name}">${tvCardHTML(p, c, [d])}<small>${TV_CARDS[p][c].name}</small></button>`
         : '<span class="tv-th no" aria-label="還沒收到"><i></i><small>還沒收到</small></span>')).join('');
       const svs = P.sv.map(k => (t.sv[k] ? `<span class="tv-sv"><span class="tile">${furnSVG(tvSouvId(k))}</span><small>${TV_SOUV[k].name}</small></span>` : '<span class="tv-sv no"><span class="tile"></span><small>？</small></span>')).join('');
-      return `<div class="tv-pl"><div class="al-sec">${P.name}<small>${P.abroad ? `${P.country}・${P.city}` : TV_TIER_NAME[P.tier] + (P.night ? '・晚上才去' : '')}・${tvBits(got)} / 3</small></div>
+      return `<div class="tv-pl"><div class="al-sec">${P.name}<small>${P.abroad || P.egg ? `${P.country}・${P.city}` : TV_TIER_NAME[P.tier] + (P.night ? '・晚上才去' : '')}・${tvBits(got)} / 3</small></div>
         <div class="tv-cards">${cards}</div><div class="tv-row">${svs}<span class="tv-whos"><small>${cnt[p] ? `${DOLL_NAME[d]}去過 ${cnt[p]} 次` : got ? '' : `${DOLL_NAME[d]}還沒去過`}</small></span></div></div>`;
     };
     let big = '';
     if (tvBig && tvBig[0] !== 'pic' && (tvDcGot(t, d, tvBig[0]) & (1 << tvBig[1]))){ const [bp, bc] = tvBig, cap = `${TV_PLACES[bp].name}・${TV_CARDS[bp][bc].name}`; big = `<div class="tv-big">${tvCardHTML(bp, bc, [d])}<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${tvSaveBtn({p: bp, c: bc, ds: [d], cap})}${tvSendBtn({p: bp, c: bc, ds: [d]})}</div>${typeof thTvBack === 'function' ? thTvBack(bp, bc, d) : ''}${typeof thTvHTML === 'function' ? thTvHTML(bp, bc, [d], false) : ''}</div>`; }
-    const pages = all.filter(p => !tvAb(p)).map(page).join('');
+    const pages = all.filter(p => !tvAb(p) && !tvEgg(p)).map(page).join('');
     // 出國的地方另外一段：上面一行說明和護照
     const abL = all.filter(tvAb), stamped = abL.filter(p => t.pp[p]).length;
     const abroad = abL.length ? `<div class="tv-abhd"><b>出國</b><span>把機票放進背包，下一趟就搭飛機。兩三天回來。</span><button class="btn sm" data-tv="pass">護照 ${stamped} / ${abL.length}</button></div>${abL.map(page).join('')}` : '';
-    body = `<p class="bk-note tv-dn">${DOLL_NAME[d]}的明信片 ${nOf(d)} / ${per}</p>${big}${pages}${abroad}`;
+    // 蛋蛋島的地方（js/eggtrip.js）：出國下面再一段
+    const egL = all.filter(tvEgg), eggN = egL.filter(p => t.pp[p]).length;
+    const eggSec = egL.length ? `<div class="tv-abhd"><b>蛋蛋島</b><span>把船票放進背包，下一趟就坐船去。一兩天回來。</span><button class="btn sm" data-tv="pass">護照 ${eggN} / ${egL.length}</button></div><p class="tv-slg">一起創造薯於我們的回憶。<a href="https://bonk520.github.io/shubing/" target="_blank" rel="noopener">去薯餅蛋蛋島</a></p>${egL.map(page).join('')}` : '';
+    body = `<p class="bk-note tv-dn">${DOLL_NAME[d]}的明信片 ${nOf(d)} / ${per}</p>${big}${pages}${abroad}${eggSec}`;
   }
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>旅行</span><small class="pc-left">明信片 ${total} / ${per * DOLLS.length}</small></div>
     <div class="al-tabs tv-tabs">${tabs}</div>
@@ -944,15 +962,17 @@ function tvAlbumOpen(){
 /* 護照：出國的地方一國一頁。第一次有娃娃從那裡回來，蓋一個章（章上是那個地標的小圖、國家、那一天）；還沒去過的是一個虛線的圈 */
 const TV_PP_COL = ['#d96f50', '#3f9aa5', '#d9779a', '#8a5f45', '#6f9fc0', '#4c9a78'];
 function tvPassOpen(){
-  const t = tvData(), abL = Object.keys(TV_PLACES).filter(tvAb);
-  const pages = abL.map((p, i) => {
+  const t = tvData(), abL = Object.keys(TV_PLACES).filter(tvAb), egL = Object.keys(TV_PLACES).filter(tvEgg);
+  const page = (p, i) => {
     const P = TV_PLACES[p], day = t.pp[p];
     const who = DOLLS.filter(d => t.cnt[d] && t.cnt[d][p]).map(d => `<span class="tv-who"><img src="${SPR[d]}" alt="${DOLL_NAME[d]}">${t.cnt[d][p]}</span>`).join('');
-    const st = day ? `<span class="pp-st on" style="color:${TV_PP_COL[i % TV_PP_COL.length]};transform:rotate(${[-9, 6, -4, 8][i % 4]}deg)"><svg viewBox="0 0 24 24" aria-hidden="true">${P.stamp || ''}</svg><b>${P.country}</b><small>${md(day)}</small></span>` : '<span class="pp-st" aria-hidden="true"><small>還沒蓋章</small></span>';
-    return `<div class="pp-pg ${day ? 'on' : ''}">${st}<div class="pp-tx"><b>${P.country}</b><small>${P.city}・${P.name}</small>${day ? `<span class="tv-whos">${who}</span>` : '<small class="pp-no">還沒有人去過</small>'}</div></div>`;
-  }).join('');
+    const st = day ? `<span class="pp-st on" style="color:${TV_PP_COL[i % TV_PP_COL.length]};transform:rotate(${[-9, 6, -4, 8][i % 4]}deg)"><svg viewBox="0 0 24 24" aria-hidden="true">${P.stamp || ''}</svg><b>${P.egg ? P.name : P.country}</b><small>${md(day)}</small></span>` : '<span class="pp-st" aria-hidden="true"><small>還沒蓋章</small></span>';
+    return `<div class="pp-pg ${day ? 'on' : ''}">${st}<div class="pp-tx"><b>${P.egg ? P.name : P.country}</b><small>${P.egg ? `${P.country}・${P.city}` : `${P.city}・${P.name}`}</small>${day ? `<span class="tv-whos">${who}</span>` : '<small class="pp-no">還沒有人去過</small>'}</div></div>`;
+  };
+  // 蛋蛋島一段（js/eggtrip.js）：坐船去的四個地方，一個地方一頁
+  const pages = abL.map(page).join('') + (egL.length ? `<div class="al-sec pp-egg">蛋蛋島<small>坐船去的・${egL.filter(p => t.pp[p]).length} / ${egL.length}</small></div>` + egL.map((p, i) => page(p, i + 2)).join('') : '');
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>護照</span><small class="pc-left">${abL.filter(p => t.pp[p]).length} / ${abL.length} 國</small></div>
-    <div class="tv-box pp-box">${pages}<p class="bk-note">有娃娃從那一國回來，就蓋一個章。章上的日期是第一次去的那一天。</p></div>
+    <div class="tv-box pp-box">${pages}<p class="bk-note">有娃娃從那裡回來，就蓋一個章。章上的日期是第一次去的那一天。</p></div>
     <div class="ml-ft"><button class="btn" data-tv="album">旅行相簿</button><button class="btn" data-tv="bag">看行李</button></div>`);
   evOpen = false; alOpen = false;
 }
@@ -1095,4 +1115,5 @@ window.tvDebug = {
   go(){ const o = tvLive('force'); return o ? `${tvWho(o)} → ${TV_PLACES[o.p].name}` : '現在沒有人出門'; },
   state(){ return JSON.parse(JSON.stringify(tvData())); },
   ticket(n){ const t = tvData(); t.inv.ticket = (t.inv.ticket || 0) + (+n || 1); save(); return `機票 ${t.inv.ticket} 張`; },   // 測試：直接拿機票
+  boat(n){ const t = tvData(); t.inv.boat = (t.inv.boat || 0) + (+n || 1); save(); return `船票 ${t.inv.boat} 張`; },   // 測試：直接拿船票
 };

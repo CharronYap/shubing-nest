@@ -17,7 +17,7 @@ function furnAtCheck(){
 }
 // 這件哪一天拿到：還沒有 null；以前就有的 0；其他是毫秒
 const furnAtOf = id => { if (!FURN_OWN[id]) return null; const fa = furnAts(); return fa && Number.isInteger(fa[id]) ? fa[id] : 0; };
-const FB_SRC = ['專屬', '聯名', '集齊', '節日', '旅行'];
+const FB_SRC = ['專屬', '蛋蛋島聯名', '聯名', '集齊', '節日', '旅行'];
 let fbSel = '', fbFilter = '';
 const fbStars = g => (GRADE[g] ? '★'.repeat(GRADE[g].star) : '');
 // 沒有系列的分組
@@ -25,7 +25,7 @@ function fbGroups(){
   const inS = new Set(seriesAll().flatMap(s => s.ids));
   const rest = Object.keys(FURN).filter(id => !inS.has(id));
   const L = seriesAll().map(s => ({name: s.name, ids: s.ids, gift: s.gift, ser: true}));
-  [['單品', id => !furnSrc(id)], ['聯名', id => furnSrc(id) === '聯名'], ['湊齊系列送的', id => furnSrc(id) === '集齊'], ['節日的', id => furnSrc(id) === '節日'], ['旅行帶回來的', id => furnSrc(id) === '旅行']]
+  [['單品', id => !furnSrc(id)], ['蛋蛋島聯名', id => furnSrc(id) === '蛋蛋島聯名'], ['聯名', id => furnSrc(id) === '聯名'], ['湊齊系列送的', id => furnSrc(id) === '集齊'], ['節日的', id => furnSrc(id) === '節日'], ['旅行帶回來的', id => furnSrc(id) === '旅行']]
     .forEach(([name, is]) => { const ids = rest.filter(is); if (ids.length) L.push({name, ids}); });
   return L;
 }

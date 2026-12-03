@@ -71,3 +71,8 @@
 /* 小窩指南的問號：娃娃機鈕的左邊 */
 /* 2026-11-27 封面不放娃娃機的鈕了，問號靠到最右邊（原本 right:74px，讓位給娃娃機那顆） */
 .cover .cv-cb.cv-gd{right:14px;--c1:#ffe9a8;--c2:#f5b93a;--c3:#c98a12}
+
+/* 品牌標語「薯於你的小日子。」和「去薯餅蛋蛋島」（2026-12-03，P2 聯名，PDF LINK-06）：標題下面一行字，開始鈕下面一顆小鈕 */
+.cover .cv-slg{position:absolute;left:0;right:0;top:190px;z-index:6;margin:0;text-align:center;font-size:17px;letter-spacing:.08em;color:#7a4a5e;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.cover .cv-egg{position:absolute;left:50%;bottom:10px;z-index:8;transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:#fff6e4;color:#7a4a5e;font-size:14px;line-height:1.3;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #e0c49a,0 5px 10px rgba(80,30,60,.15);-webkit-tap-highlight-color:transparent}
+.cover .cv-egg:active{translate:0 2px;box-shadow:0 1px 0 #e0c49a}
