@@ -122,8 +122,14 @@ function tvPoses(p, c, L, big, z){
   return L.map(o => tvzLook(o.d, tvzPick(r, tvzMoods(p, c, o.d, 'ftgj').map(([k, w]) => [k, k === 'f' ? w * 3 : w])), 0, r));
 }
 // 畫面上：一隻娃娃裡面的圖（外框 .tvpc-d 一樣是腳底中間定位）
-function tvzImg(d, ps){
+// look：這一隻那一趟穿什麼（2026-12-04，js/tvlook.js）。有穿的話整隻連衣服一起轉，姿勢先經過 tvzDress（只用正面的圖）
+function tvzImg(d, ps, look){
   const alt = DOLL_NAME[d] || '';
+  const dz = look && typeof dollPic === 'function' ? dollPic(d, look) : '';
+  if (/^<span class="dz">/.test(dz)){
+    const tf = ps ? ` style="transform-origin:${ps.org[0]}% ${ps.org[1]}%;transform:translate(${ps.ox}%,${ps.oy}%) rotate(${ps.rot}deg)${ps.mir ? ' scaleX(-1)' : ''}"` : '';
+    return dz.replace('<span class="dz">', `<span class="dz"${tf}>`).replace('<img src="' + SPR[d] + '" alt="">', `<img src="${SPR[d]}" alt="${alt}">`);
+  }
   if (!ps) return `<img src="${SPR[d]}" alt="${alt}">`;
   const tf = `transform-origin:${ps.org[0]}% ${ps.org[1]}%;transform:translate(${ps.ox}%,${ps.oy}%) rotate(${ps.rot}deg)${ps.mir ? ' scaleX(-1)' : ''}`;
   if (ps.fr === null || !tv3D(d)) return `<img src="${SPR[d]}" alt="${alt}" style="${tf}">`;
@@ -133,8 +139,18 @@ function tvzImg(d, ps){
 }
 const tvzCls = ps => (ps ? ` pz-${ps.k}${ps.jump ? ' pz-up' : ''}${ps.lie ? ' pz-lie' : ''}` : '');
 // 存成照片（tvCardShot）用：在 canvas 上照同一份姿勢畫一隻。x、y、w、h 是正面 png 在照片上的框
-function tvzDraw(ctx, d, ps, im, x, y, w, h){
-  if (!ps){ ctx.drawImage(im, x, y, w, h); return; }
+// lay：帽子、衣服（tvLkLayers 的，每一層的 img 已經載好放在 .im）。穿衣服的一定是正面的圖（tvzDress）
+function tvzDrawFlat(ctx, im, w, h, lay){
+  const L = (lay || []).filter(l => l.im && l.im.naturalWidth), one = l => {
+    ctx.save(); ctx.translate(w * (l.x + l.w / 2), h * (l.y + l.h / 2)); if (l.rot) ctx.rotate(l.rot * Math.PI / 180);
+    ctx.drawImage(l.im, -w * l.w / 2, -h * l.h / 2, w * l.w, h * l.h); ctx.restore();
+  };
+  L.filter(l => l.z < 0).forEach(one);
+  ctx.drawImage(im, 0, 0, w, h);
+  L.filter(l => l.z > 0).forEach(one);
+}
+function tvzDraw(ctx, d, ps, im, x, y, w, h, lay){
+  if (!ps){ ctx.save(); ctx.translate(x, y); tvzDrawFlat(ctx, im, w, h, lay); ctx.restore(); return; }
   ctx.save();
   ctx.translate(x + w * (ps.ox + ps.org[0]) / 100, y + h * (ps.oy + ps.org[1]) / 100);
   if (ps.rot) ctx.rotate(ps.rot * Math.PI / 180);
@@ -146,6 +162,6 @@ function tvzDraw(ctx, d, ps, im, x, y, w, h){
     const m = /translate\((-?[\d.]+)%,\s*(-?[\d.]+)%\)\s*scale\(([\d.]+)\)/.exec(SPIN[d].fit || '');
     const sc = m ? +m[3] : 1, tx = m ? +m[1] / 100 * w : 0, ty = m ? +m[2] / 100 * w : 0, s = w * sc;
     ctx.drawImage(sp, (f % 6) * cw, Math.floor(f / 6) * ch, cw, ch, w / 2 - s / 2 + tx, w / 2 - s / 2 + ty, s, s);
-  } else ctx.drawImage(im, 0, 0, w, h);
+  } else tvzDrawFlat(ctx, im, w, h, lay);
   ctx.restore();
 }

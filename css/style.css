@@ -1372,6 +1372,10 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .tv-who{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:900;color:var(--soft)}
 .tv-who img{width:26px;height:26px;object-fit:contain}
 .tv-big{margin-bottom:4px}
+.tv-bv+.tv-bv{margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(90,92,120,.25)}
+/* 明信片上穿著衣服的娃娃（2026-12-04）：裡面一層一層疊（.dz），撐住大小的是娃娃那張圖 */
+.tvpc-d>.dz{overflow:visible}
+.tvpc-d>.dz>img{position:absolute}
 .tv-mapn{display:flex;align-items:center;gap:6px}
 .tv-mapn svg{width:16px;height:16px;flex:none;color:var(--pink)}
 /* 過夜帶回來的小紙條（js/stay.js stayNoteShow） */
