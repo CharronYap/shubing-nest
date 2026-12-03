@@ -17,6 +17,7 @@ const claw = { x:58, y:HOME, open:1, state:'idle', hold:null, dir:0, t:0, plan:n
 //   pc 是拼到一半的家具碎片（js/rarity.js 的 furnPick）
 //   m 裡每一格：{ id, t:'cap'|娃娃, k:'furn'|'wall'|'look'|'wish', g:'n'|'s'|'r', it:東西的 id, x, y }
 //   id 是穩定的編號，領過的記在 got（留最後 GOT_KEEP 個），同一顆不會領兩次；rp 是連續幾顆家具扭蛋開出來不是稀有（稀有保障）
+//   day：機台上一次換新是哪一天（手機當地的 todayStr）。2026-12-04 使用者決定「改成每天換」（下面的 clawDaily）
 const TOY_N = 10, GOT_KEEP = 60, RARE_PITY = 9;
 const CLAW_MODE = { doll:{cap:5, name:'娃娃'}, furn:{cap:8, name:'家具扭蛋'} };
 const pickDoll = () => DOLLS[Math.floor(Math.random()*DOLLS.length)];
@@ -92,6 +93,39 @@ function furnCap(c, fr){
   return {k:'furn', g, it:furnPick(g, fr)};   // it 是空的：這一級拿完了，開出來換幣
 }
 const newDoll = c => ({id:cid(c), t:pickDoll()});
+/* ---------- 每天換一次（2026-12-04 使用者：娃娃機的內容一直沒換，決定「改成每天換」） ----------
+   以前照 CL-04 只有夾走的那一格補新的，一直夾不到就永遠是同一批。現在每天第一次（開遊戲、進娃娃機那一頁、換一批、切模式時看到跨日）
+   兩種模式沒被夾走的都重新抽，照 newCap、newDoll 生成，兩台機台一起換，同一件不會同時在兩顆扭蛋（taken 兩邊都算）。
+   - 金色扭蛋（稀有家具）留著不換：換掉的話稀有保障等於被吃掉。
+   - rp（連續幾顆不是稀有）不動：rp 只算開過的扭蛋，換掉的沒開過，不算進去，保障不會倒退也不會因為換新變快。
+     rp 滿了而機台裡沒有金色時，newCap 本來就會補一顆金色，換新時照樣補。
+   - 一天最多換一次，而且日期只往前走：手機時間調回去不會再換一次（不能靠一直換新多拿稀有）。
+   - 碎片 pc、領過的 got、seq 都不動。換一批照舊免費、只換位置。
+   - 兩台合併：day 取比較新的那一個（js/account.js 的 mergeSave），同一天不會換兩次 */
+let clawFresh = false;   // 換新了、還沒在畫面上演（進娃娃機那一頁時新的掉下來、跳一句提示）
+const clawKeep = e => e.t === 'cap' && e.k === 'furn' && e.g === 'r';
+function clawDaily(c){
+  const t = todayStr();
+  if (typeof c.day === 'string' && c.day >= t) return false;
+  const had = Object.values(c.m).some(a => Array.isArray(a) && a.length);
+  c.day = t;
+  if (!had) return false;   // 第一次玩：機台本來就是新的
+  for (const k of Object.keys(CLAW_MODE)) c.m[k] = (Array.isArray(c.m[k]) ? c.m[k] : []).filter(clawKeep);
+  for (const k of Object.keys(CLAW_MODE)) fillMachine(c, k);
+  clawFresh = true;
+  return true;
+}
+// 在娃娃機那一頁上：跨日了就換，新的掉下來、跳提示。回傳有沒有換
+function clawFreshShow(){
+  const c = clawData(); clawDaily(c);
+  if (!clawFresh || (typeof page !== 'undefined' && page !== 'claw') || clawBusy()) return false;
+  clawFresh = false;
+  dropIn(clawLayout(c.m[c.mode]));
+  save();
+  const gold = Object.values(c.m).some(a => a.some(clawKeep));
+  setTimeout(() => toast(`今天的娃娃機換新了${gold ? '，金色扭蛋還留著' : ''}`), S.day && !S.day.free ? 2600 : 300);
+  return true;
+}
 function fillMachine(c, mode){
   const a = c.m[mode] = c.m[mode] || [], cap = CLAW_MODE[mode].cap;
   while (a.length < TOY_N) a.push(a.filter(e => e.t === 'cap').length < cap ? newCap(c) : newDoll(c));
@@ -147,7 +181,8 @@ function clawLayout(list){
 // 有存位置就照存的擺；舊存檔、或剛補進來還沒落地就離開的，整台重新排（只換位置，內容不變）
 const spotsFor = list => list.length && list.every(posOk) ? list.map(e => ({e, x:e.x, y:e.y})) : clawLayout(list);
 function pile(){
-  const c = clawData(), spots = spotsFor(fillMachine(c, c.mode));
+  const c = clawData(); clawDaily(c);
+  const spots = spotsFor(fillMachine(c, c.mode));
   spots.forEach(p => setPos(p.e, p.x, p.y));
   toys = spots.map(p => toyNew(p.e, p.x, p.y));
 }
@@ -175,6 +210,7 @@ function dropIn(spots){
 const clawBusy = () => claw.state !== 'idle' || toys.some(t => t.held || (t.toChute && !t.gone)) || !!document.querySelector('.over');
 function clawReroll(){
   if (clawBusy()) return;
+  if (clawFreshShow()) return;   // 剛好跨日：這一下就是換新（新的已經掉下來了）
   const c = clawData();
   dropIn(clawLayout(fillMachine(c, c.mode)));
   save();
@@ -184,7 +220,7 @@ function clawSwitch(m){
   const c = clawData();
   if (m === c.mode || !CLAW_MODE[m] || clawBusy()) return;
   c.mode = m;
-  dropIn(spotsFor(fillMachine(c, m)));
+  if (!clawFreshShow()) dropIn(spotsFor(fillMachine(c, m)));
   save(); renderMode();
 }
 function restY(x){ // 簡單的堆疊高度
@@ -596,7 +632,7 @@ function oddsOpen(){
   const o = document.createElement('div'); o.className = 'over';
   o.innerHTML = `<div class="pcard cm-card" role="dialog" aria-label="家具扭蛋的機率"><p class="pz-nm"><b>家具扭蛋的等級</b></p>
     <ul class="cm-odds">${['n', 's', 'r'].map(row).join('')}</ul>
-    <p class="cm-note">等級只算開出家具的扭蛋；扭蛋也會開出壁紙、衣服帽子和願望道具。扭蛋放進機台時就決定好了，換一批、切模式都不會變。</p>
+    <p class="cm-note">等級只算開出家具的扭蛋；扭蛋也會開出壁紙、衣服帽子和願望道具。扭蛋放進機台時就決定好了，換一批、切模式都不會變。每天會換一次新的，金色扭蛋會留著。</p>
     <p class="cm-note">稀有保障：連續開 ${RARE_PITY} 顆不是稀有的家具扭蛋，機台裡又沒有金色扭蛋，下一顆補進來的家具扭蛋就是金色的，還是要夾到才算。${allR ? '稀有家具你都拿到了。' : left ? `現在 ${c.rp}/${RARE_PITY}。` : '現在已經滿了。'}</p>
     <p class="cm-note">碎片：${['s', 'r'].filter(k => GRADE[k].pc > 1).map(k => `${GRADE[k].name}家具 ${GRADE[k].pc} 片`).join('、')}拼成一件，${['n', 's'].filter(k => GRADE[k].pc <= 1).map(k => GRADE[k].name).join('、')}家具一顆就是一件。拼到一半的會先放進扭蛋，一件拼好再換下一件。稀有家具只能用碎片拼，小店不賣。</p>
     ${pcList(c)}
@@ -693,6 +729,9 @@ function loadImg(src){ return new Promise(res => { const i = new Image(); i.onlo
 async function initClaw(){
   await Promise.all(DOLLS.map(async t => { imgs[t] = await loadImg(SPR[t]); }));
   pile(); save(); renderHud(); renderCtrl(); renderMode();
+  // 每天換新：開遊戲時已經在 pile 換好了，進娃娃機那一頁才演（新的掉下來、跳提示）；遊戲一直開著過了午夜，進那一頁時再看一次
+  { const prev = setPage; setPage = function(p){ prev(p); if (p === 'claw') clawFreshShow(); }; }
+  if (typeof page !== 'undefined' && page === 'claw') clawFreshShow();
   if (PC_DONE.length){   // 片數改少，舊存檔的碎片已經夠了：告訴玩家拼好了哪幾件
     toast(`碎片夠了，${PC_DONE.map(furnName).join('、')}拼好了，放進收納架`);
     if (typeof setCheck === 'function') setCheck();
