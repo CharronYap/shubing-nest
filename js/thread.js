@@ -138,7 +138,13 @@ function thTvHTML(p, c, ds, big){
   }).join('')}</div>`;
 }
 // 旅行相簿大圖：背面娃娃寫的字（信箱裡那一封明信片的；找不到就不畫）
-function thTvBack(p, c, d){
+// ds：那一張上面是誰（2026-12-04，相簿的每一份各找各的那一封；z 是姿勢，有的話找同一封）。沒給就照以前找這一隻寄的
+function thTvBack(p, c, d, ds, z){
+  if (Array.isArray(ds) && typeof tvLetterFind === 'function'){
+    const f = tvLetterFind(p, c, ds, z | 0), r = f && f.r;
+    if (!r || !r.body) return '';
+    return `<div class="th-back"><small>背面・${r.from}寫的</small>${r.body.split('\n').map(l => `<p>${l}</p>`).join('')}</div>`;
+  }
   const o = ((S.mail && S.mail.l) || []).find(o => { try { const x = mailParse(o.k); return x.type === 'pc' && x.p.p === p && (+x.p.c || 0) === c && !x.p.g && (x.d === d || x.p.w === d); } catch (e) { return false; } });
   if (!o || typeof tvMailText !== 'function') return '';
   const x = mailParse(o.k), r = tvMailText(x.d, x.p);
@@ -212,7 +218,7 @@ function thTv(t){
   const P = typeof TV_PLACES !== 'undefined' ? TV_PLACES[t.p] : null, card = TV_CARDS[t.p] && TV_CARDS[t.p][+t.c];
   if (!P || !card || !ds.length || ds.length !== all.length) return null;
   const z = Number.isInteger(t.pz) && t.pz > 0 ? t.pz : 0, big = t.k === 'pic';
-  const img = tvCardHTML(t.p, +t.c, ds, big, z);
+  const img = tvCardHTML(t.p, +t.c, ds, big, z, typeof tvLkOfQ === 'function' ? tvLkOfQ(t.q) : '');   // 穿什麼（2026-12-04）在故事 q 的 o= 裡
   return img ? {img, big: img, place: P.name} : null;
 }
 // 主存檔裡沒有、可能搬到舊的那邊的朋友明信片：去讀一次，讀到了把畫面上這一串重畫

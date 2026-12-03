@@ -727,12 +727,13 @@ function mailTvRow(c, i, tag, old){
     const who = ds.length > 2 ? '大家' : tvNames(ds), did = t.k === 'pic' ? '拍的' : '寄回來的';
     const cap = ok ? `${who}在${P.name}${did}，${w}分你一份` : '';
     const z = Number.isInteger(t.pz) && t.pz > 0 ? t.pz : 0, st = ok ? mailTvStory(t) : null, at = whenOk(t.at) ? t.at : 0;
-    const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', z, cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`,
+    const lk = typeof tvLkOfQ === 'function' ? tvLkOfQ(t.q) : '';   // 穿什麼（2026-12-04）：故事 q 的 o=
+    const sv = ok && typeof tvSaveBtn === 'function' ? tvSaveBtn({p: t.p, c: +t.c, ds, big: t.k === 'pic', z, lk, cap: `${who}在${P.name}${did}，${c.w || '朋友'}分你一份`,
       body: st ? st.body + (c.msg ? `\n${c.w || '朋友'}：${c.msg}` : '') : c.msg || '', from: st ? st.from : c.w || '朋友', date: /^\d{4}-/.test(c.t || '') ? c.t.slice(0, 4) + '年' + md(c.t) : ''}) : '';
     // 原本那張：娃娃寫的話、署名、那時候（寄到或拍照）
     const orig = st ? `<div class="ml-tx"><p>${st.body.split('\n').map(s => sEsc(s)).join('<br>')}</p></div><p class="ml-sg">${sEsc(st.from)}</p>` : '';
     const when0 = at ? `<p class="ml-when">${t.k === 'pic' ? '拍照' : '寄到'} ${whenFmt(at)}</p>` : '';
-    inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic', z) + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
+    inner = (ok ? tvCardHTML(t.p, +t.c, ds, t.k === 'pic', z, lk) + `<div class="tv-caprow"><p class="tvpc-cap">${cap}</p>${sv}</div>` : '<div class="ml-tx"><p class="ml-nt">這張明信片要更新遊戲才看得到</p></div>')
       + orig + when0 + (st ? `<p class="ml-nt tv-cpn">${w}寫的：</p>` : '')
       + `<div class="ml-tx"><p>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</p></div><p class="ml-sg">${w}</p>` + (typeof cardWhenW === 'function' ? mailWhenRow(cardWhenW(c)) : '');
     // 留言串（js/thread.js）：下面接著列回信、直接打字回。沒有留言串的（舊版、沒登入）照舊一顆「回信」（js/letter.js）
