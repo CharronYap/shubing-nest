@@ -15,7 +15,9 @@ const ICON = {
 ICON.yard='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 11.5L12 7l9.5 4.5L12 16z"/><path d="M2.5 11.5V13l9.5 4.5 9.5-4.5v-1.5L12 16z" opacity=".55"/><path d="M12 7V3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3.4c1.6-.8 3.3-.4 4.4.6-1.5.8-3.1.7-4.4-.6z"/><path d="M5 19.4c1-1 2.6-1 3.4 0 .8-.8 2.2-.7 2.8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const RIDS=['living','bed','bath'];
 // 上面的房間鈕、通往隔壁的門口用這個：去朋友家時，對方還沒有新的花園就不列花園（js/yard.js 會把 yard 加進 RIDS）
-const roomList=()=>RIDS.filter(r=>r!=='yard'||!VISIT||!!VISIT.yard);
+// 去朋友家時，自己的娃娃在一間你自己還沒開的房間過夜，那一間也列進來（VISIT.extra，js/stay.js 的 stayVisitOpen），排在花園前面
+const roomList=()=>{const L=RIDS.filter(r=>r!=='yard'||!VISIT||!!VISIT.yard);if(!VISIT||!VISIT.extra||!VISIT.extra.length)return L;
+  const ex=VISIT.extra.filter(r=>!L.includes(r)&&VISIT.home[r]),i=L.indexOf('yard');if(i>=0)L.splice(i,0,...ex);else L.push(...ex);return L;};
 let roomId='living', items=[];
 // 去朋友家的時候（visit.js）：VISIT = {name, home, look}，房間畫朋友的，不能拖、不存檔
 let VISIT=null;
@@ -649,7 +651,7 @@ function load(){
 // goingTo：正在切過去、還沒換好的房間。連點時用它判斷，不然點回原房間會被略過
 let goingTo=null;
 function goRoom(r){
-  const from=goingTo??roomId;if(r===from)return;const d=RIDS.indexOf(r)>RIDS.indexOf(from)?1:-1;goingTo=r;slide(d,()=>{roomId=r;goingTo=null;load();});renderNavTo(r);roomSign(r);}
+  const from=goingTo??roomId;if(r===from)return;const L=roomList(),d=L.indexOf(r)>L.indexOf(from)?1:-1;goingTo=r;slide(d,()=>{roomId=r;goingTo=null;load();});renderNavTo(r);roomSign(r);}
 function renderNavTo(r){const rn=$('#nav .rnav');document.querySelectorAll('.rnav button').forEach(b=>{const on=b.dataset.r===r;b.classList.toggle('on',on);if(on&&rn&&rn.scrollWidth>rn.clientWidth)rn.scrollLeft=b.offsetLeft-rn.offsetLeft-rn.clientWidth/2+b.offsetWidth/2;});}
 // 切換鈕上寫的短名字，和換房間時上方中間跳出來的小牌子（一秒後淡掉）
 const ROOM_SHORT={living:'客廳',bed:'臥室',bath:'浴室',kitchen:'廚房',attic:'閣樓',balcony:'陽台',study:'書房',yard:'花園'};

@@ -9,9 +9,8 @@ let visitBack = 'living';
 
 // 朋友那份資料可能是比較新的版本：這台不認得的娃娃、家具先不畫，免得整個房間畫不出來
 function visitClean(data){
-  const home = {};
-  RIDS.forEach(r => {
-    const src = (data.home || {})[r] || {};
+  const home = {}, more = {};
+  const one = src => {
     const its = (Array.isArray(src.items) ? src.items : [])
       .filter(i => i && (i.kind === 'doll' ? SPR[i.id] : i.kind === 'furn' && FURN[i.id]))
       .map(i => ({...i}));
@@ -21,9 +20,12 @@ function visitClean(data){
       const f = its.find(o => o.uid === i.sit && o.kind === 'furn');
       if (!f || !(FURN[f.id].seats || [])[i.seat]) i.sit = null;
     });
-    home[r] = {wall: WALLS.includes(src.wall) ? src.wall : WALLS[0], floor: FLOORS.includes(src.floor) ? src.floor : FLOORS[0], items: its, light: src.light !== false};
-  });
-  return {home, look: data.look && typeof data.look === 'object' ? data.look : {}};
+    return {wall: WALLS.includes(src.wall) ? src.wall : WALLS[0], floor: FLOORS.includes(src.floor) ? src.floor : FLOORS[0], items: its, light: src.light !== false};
+  };
+  RIDS.forEach(r => { home[r] = one((data.home || {})[r] || {}); });
+  // 朋友有、自己還沒開的房間（2026-12-04）：先收在 more，平常一樣看不到；自己的娃娃在那一間過夜時才放進 home 讓你進去看（js/stay.js 的 stayVisitOpen）
+  if (typeof ROOM_KEY !== 'undefined') Object.keys(ROOM_KEY).forEach(r => { const src = (data.home || {})[r]; if (!home[r] && src && Array.isArray(src.items)) more[r] = one(src); });
+  return {home, more, look: data.look && typeof data.look === 'object' ? data.look : {}};
 }
 
 function visitTap(it){
@@ -41,7 +43,7 @@ function visitTap(it){
 function visitOpen(f){
   const v = visitClean(f.data);
   if (!VISIT) visitBack = roomId;
-  VISIT = {name: f.name, uid: f.uid || '', hasMe: f.hasMe !== false, home: v.home, look: v.look, want: f.data.want, yard: typeof waterClean === 'function' ? waterClean(f.data.yard) : null};
+  VISIT = {name: f.name, uid: f.uid || '', hasMe: f.hasMe !== false, home: v.home, more: v.more, extra: [], look: v.look, want: f.data.want, yard: typeof waterClean === 'function' ? waterClean(f.data.yard) : null};
   screen.classList.add('visiting');
   setPage('room');
   roomId = 'living';

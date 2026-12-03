@@ -306,11 +306,30 @@ function stayRoamList(){
      關掉「讓娃娃自己玩」、睡著、正在拖、被帶過去的 10 分鐘內都不自己走。
    - 主人帶牠去：點牠打開小視窗，「帶牠去」那一行選一間，畫面跟著切過去。也可以照舊拖到想放的地方。
    - 牠還是朋友的娃娃：不進 items、不進存檔、不進收納架、不能送人；回家時間、過夜日記照舊（日記本來就看整個家的家具和娃娃）。
-   - 主人去朋友家看自己那一隻時，照 r 畫在那一間；那一間自己家沒有開（去朋友家只看得到兩邊都有的房間）就畫在客廳。 */
+   - 主人去朋友家看自己那一隻時，照 r 畫在那一間。
+     2026-12-04 使用者：「我把朋友家的薯餅放在陽台，但朋友來我家看到的薯餅是在客廳。」原因：去朋友家只載入自己也有開的房間，那一間自己沒開就退回客廳。
+     改成：那一間自己沒開也打開讓你看（只開這一間，其他沒開的房間照舊看不到），上面的房間鈕多一顆，下面那一排多一顆「去陽台看牠」。 */
 const ST_STAY_MS = 10 * 60000;
 const stayRooms = () => RIDS.filter(r => home[r] && Array.isArray(home[r].items));
 const stayRoomOf = g => (g && RIDS.includes(g.r) && home[g.r] && Array.isArray(home[g.r].items) ? g.r : 'living');
-const stayVisitRoom = g => (g && RIDS.includes(g.r) && home[g.r] && Array.isArray(home[g.r].items) && (typeof roomList !== 'function' || roomList().includes(g.r)) ? g.r : 'living');
+// 去朋友家：照朋友家的房間判斷（不是自己家的）
+const stayVisitRoom = g => { const H = VISIT && VISIT.home ? VISIT.home : home; return g && H && typeof g.r === 'string' && H[g.r] && Array.isArray(H[g.r].items) && (typeof roomList !== 'function' || roomList().includes(g.r)) ? g.r : 'living'; };
+// 自己的娃娃在朋友家一間你還沒開的房間：只把那一間打開給你看
+function stayVisitOpen(v, g){
+  const r = g && g.r; if (!v || typeof r !== 'string' || v.home[r] || !v.more || !v.more[r]) return false;
+  v.home[r] = v.more[r]; v.extra = (v.extra || []).filter(x => x !== r).concat(r);
+  if (typeof renderNav === 'function') renderNav();
+  return true;
+}
+// 下面那一排：牠不在你正在看的這一間，就多一顆「去○○看牠」
+function stayWhere(v){
+  const more = $('#vbar .vb-more'); if (!more) return;
+  let b = more.querySelector('.vb-where'); const g = v && v.stDoc, r = g ? stayVisitRoom(g) : null;
+  if (!g || !r || r === roomId || v.card){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement('button'); b.className = 'btn vb-where'; more.prepend(b); }
+  b.dataset.r = r; b.innerHTML = `${ICON[r] || ''}<span>去${ROOM_SHORT[r] || ROOM_LABEL[r]}看${DOLL_NAME[g.doll]}</span>`;
+  b.onclick = () => { if (VISIT === v && b.dataset.r) goRoom(b.dataset.r); };
+}
 // 換到 r 這一間，站在 x、y（沒給就在中間附近）。寫雲端：r、x、y；規則還沒收 r 就只寫 x、y
 function stayMove(g, r, x, y){
   if (!g || !RIDS.includes(r)) return;
@@ -415,9 +434,15 @@ function stayMinePaint(){
   if (!o || !net || !v || v.card || !v.uid || v.uid !== o.to) return;
   if (v.stDoc === undefined){
     v.stDoc = null;
-    net.stayMine().then(doc => { if (VISIT !== v) return; v.stDoc = doc && doc.to === o.to && doc.doll === o.d && !stayBye(doc) ? doc : null; if (v.stDoc) stayPaint(); }).catch(e => sQuiet('stay', e));
+    net.stayMine().then(doc => {
+      if (VISIT !== v) return; v.stDoc = doc && doc.to === o.to && doc.doll === o.d && !stayBye(doc) ? doc : null; if (!v.stDoc) return;
+      stayVisitOpen(v, v.stDoc);
+      const r = stayVisitRoom(v.stDoc); if (r !== roomId) toast(`你家的${DOLL_NAME[v.stDoc.doll]}在${ROOM_SHORT[r] || ROOM_LABEL[r]}玩`);
+      stayPaint();
+    }).catch(e => sQuiet('stay', e));
     return;
   }
+  stayWhere(v);
   const g = v.stDoc; if (!g || roomId !== stayVisitRoom(g)) return;
   const it = v.stIt = v.stIt || {kind: 'doll', uid: 'gmine', guest: 1, mine: 1, id: g.doll, hi: () => !v.stHi, hiDone: () => { v.stHi = 1; }};
   if (it.x === undefined) stayGuestPlace(it, +g.x, +g.y);   // 主人讓牠坐在家具上的話，在他家看到的也是坐著
