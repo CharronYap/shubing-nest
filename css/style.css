@@ -1225,6 +1225,11 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .screen:not(.visiting) #bookBtn{display:none!important}
 .visiting #palBtn,.pg-claw #palBtn{display:none!important}
 .fr-box{display:grid;gap:9px}
+/* 愛心的總數和每天的紀錄（js/friend.js 的 frHeartsOpen） */
+.fr-htot{margin:2px 2px 0;font-size:15px;font-weight:800;color:var(--ink)}
+.fr-htot b{font-size:24px;color:var(--pink2);margin:0 2px}
+.fr-hd{padding:6px 11px}
+.fr-hd small{min-width:4.6em}
 .fr-top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#fff6fa}
 .fr-top b{flex:1;min-width:0;font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fr-top .btn{flex:none;display:flex;align-items:center;gap:5px}

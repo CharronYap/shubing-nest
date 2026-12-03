@@ -848,6 +848,7 @@ window.nestNet = {
   check: () => { packSave(); return { bad: (packSave.bad || []).slice(), state, failN, failWhy, unsaved: S.t > (S.base || 0), waiting: afterSaved.length, wallet: { linked: eggLinked(), on: walletOn, state: wState, base: S.earn && S.earn.wb } }; },
   room: uid => cloud.room(uid),
   heartsToday: () => cloud.heartsToday(nestDay()),   // 愛心換幣（js/earn.js）
+  heartsSince: d => cloud.heartsSince(d), heartDay: () => nestDay(),   // 愛心的總數和每天的紀錄（js/friend.js）
   idToken: () => cloud.idToken(),   // AI 寫信（js/mailai.js）
 };
 // 第五版的雲端動作，原樣轉給 cloud.js

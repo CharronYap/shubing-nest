@@ -13,6 +13,45 @@ const FR_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.600"
 const FR_IN = ['cardIn', 'giftIn', 'bookIn', 'guest', 'stayBack', 'waterIn', 'hideFound', 'hideMiss', 'letterIn'];
 const FR_OUT = ['cardOut', 'giftOut', 'bookOut', 'stayOut', 'waterOut', 'seekFound', 'letterOut'];
 let frTab = 'in', frWho = null, frList = null, frNewSince = 0, frHearts = 0, frBusy = false;
+/* ---------- 愛心的總數和每天的紀錄（2026-12-03 使用者：「要，加上總數和每天的紀錄」） ----------
+   雲端一顆一筆（nestRooms/{我}/hearts/{日子_送的人}），日子是台灣時間的第幾天，只能在那一天送（firestore.rules）。
+   所以過完的日子數字不會再變：記在 S.album.hc = {f: 這一天以前的都數過了, n: {日子: 幾顆}}，每次打開只讀 f 以後的。
+   兩台各自有一份也沒關係：數字都是從雲端數出來的，合併時整份留一邊（js/account.js 的相簿只合併指定的幾項）。
+   手機的時間可能不準，「過完」多留一天：比今天早兩天以上的才記。不顯示是誰送的 */
+let frHeartN = null;   // {日子: 幾顆}，讀完才有
+async function frHeartsLoad(){
+  const net = sNet(); if (!net || !net.heartsSince || !net.heartDay) return null;
+  const a = S.album || (S.album = {}), h = a.hc;
+  const c = h && typeof h === 'object' && Number.isInteger(h.f) && h.f >= 0 && h.n && typeof h.n === 'object' && !Array.isArray(h.n) ? h : {f: 0, n: {}};
+  const live = await net.heartsSince(c.f); if (!live) return null;
+  const n = {};
+  Object.entries(c.n).forEach(([d, k]) => { if (/^\d{1,6}$/.test(d) && +d < c.f && Number.isInteger(k) && k > 0) n[d] = k; });
+  Object.entries(live).forEach(([d, k]) => { if (+d >= c.f) n[d] = k; });
+  const f = Math.max(c.f, net.heartDay() - 2), keep = {};
+  Object.entries(n).forEach(([d, k]) => { if (+d < f) keep[d] = k; });
+  if (f !== c.f || JSON.stringify(keep) !== JSON.stringify(c.n)){ a.hc = {f, n: keep}; save(); }
+  frHeartN = n;
+  return n;
+}
+const frHeartSum = n => Object.values(n || {}).reduce((s, k) => s + k, 0);
+// 第幾天（台灣時間）→ 那一天的年、月、日（第 d 天的 0 點 UTC 正好是台灣那一天早上 8 點）
+const frHeartDate = d => { const t = new Date(d * 864e5); return {y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate()}; };
+function frHeartsOpen(){
+  const n = frHeartN || {}, days = Object.keys(n).map(Number).filter(d => n[d] > 0).sort((a, b) => b - a);
+  const y0 = new Date(Date.now() + 288e5).getUTCFullYear();
+  let yr = null;
+  const list = days.map(d => {
+    const t = frHeartDate(d), hd = t.y !== y0 && t.y !== yr ? `<div class="al-sec">${t.y} 年</div>` : '';
+    if (t.y !== y0) yr = t.y;
+    return hd + `<div class="fr-it fr-hd"><small>${t.m}月${t.d}日</small><span class="ic">${HEART()}</span><p>收到 ${n[d]} 顆</p></div>`;
+  }).join('');
+  openSheet(`<div class="hd">${HEART()}<span>收到的愛心</span></div>
+    <div class="fr-box"><p class="fr-htot">一共收到 <b>${frHeartSum(n)}</b> 顆愛心</p>
+    <div class="fr-list">${list || '<p class="al-em">還沒有收到愛心。朋友來你家可以留一顆，一天一顆。</p>'}</div>
+    <small class="bk-note">日期照台灣時間算。朋友來你家留的，一個朋友一天最多一顆。</small></div>
+    <div class="ml-ft"><button class="btn" data-fr="back">返回</button></div>`);
+  evOpen = false; alOpen = false;
+}
 const frMemo = () => (typeof memoList === 'function' ? memoList() : []);
 const frSeenAt = () => (S.album && S.album.frSeen) || 0;
 // 還沒看過的：上次打開之後才來的，加上還在門口等的娃娃
@@ -72,6 +111,7 @@ async function frOpen(tab){
   if (typeof letterRefresh === 'function') jobs.push(letterRefresh(false));
   if (net.book) jobs.push(net.book(net.me.uid).catch(e => sQuiet('fr', e)));
   if (net.heartsToday) jobs.push(net.heartsToday().then(n => { frHearts = n | 0; }).catch(e => sQuiet('fr', e)));
+  jobs.push(frHeartsLoad().catch(e => sQuiet('fr', e)));
   await Promise.all(jobs.map(j => Promise.resolve(j).catch(() => {})));
   if ($('#sheet .fr-box')){ frPaint(); S.album.frSeen = Date.now(); save(); frBadge(); }
 }
@@ -99,6 +139,8 @@ function frPaint(){
     rows += (typeof ngIn !== 'undefined' ? ngIn : []).filter(g => g.from === f.uid).map(g =>
       `<div class="fr-it wait"><span class="ic"><img src="${SPR[g.doll]}" alt=""></span><p>${txSlot(nm)}送來的${DOLL_NAME[g.doll]}在門口等<i class="fr-new"></i></p><button class="btn y sm" data-frclaim="${g.id}">讓牠進來</button></div>`).join('');
     if (frHearts) rows += `<div class="fr-it"><small>今天</small><span class="ic">${HEART()}</span><p>收到 ${frHearts} 顆愛心</p></div>`;
+    // 一共收到幾顆：點了看每天的（frHeartsOpen）。讀完才畫，數字不會先少後多
+    if (frHeartN && frHeartSum(frHeartN)) rows += `<div class="fr-it tap" data-fr="hearts" role="button" tabindex="0"><small>全部</small><span class="ic">${HEART()}</span><p>一共收到 ${frHeartSum(frHeartN)} 顆愛心<u>看每天的</u></p></div>`;
     rows += memo.filter(e => FR_IN.includes(e.k)).map(e => {
       const card = e.k === 'cardIn' && e.c && ((S.mail.pc || []).some(c => c.id === e.c) || (typeof keepCardMaybe === 'function' && keepCardMaybe(e.c)));
       const letter = (e.k === 'stayBack' && frLetter('trip', e.d, e.n)) || (e.k === 'giftIn' && frLetter('gift', e.d, e.n)) || (e.k === 'letterIn' && typeof letterById === 'function' && letterById(e.c));
@@ -161,6 +203,7 @@ $('#sheet').addEventListener('click', async e => {
   const a = b.dataset.fr, net = sNet(), f = (frList || []).find(p => p.uid === frWho);
   if (a === 'acct'){ $('#sheet').hidden = true; const cb = $('#coverAcct'); if (cb) cb.click(); return; }
   if (a === 'book'){ if (typeof bookOpen === 'function') bookOpen(); return; }
+  if (a === 'hearts'){ frHeartsOpen(); return; }
   if (!net || !f) return;
   if (a === 'visit'){ $('#sheet').hidden = true; if (net.visit) net.visit(f.uid); else { const cb = $('#coverAcct'); if (cb) cb.click(); } }
   else if (a === 'card'){
