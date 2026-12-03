@@ -28,6 +28,10 @@ const TVZ_SCENE = {
   // 蛋蛋島第二批（js/eggtrip2.js）：看傳送門、背對看燈塔、低頭舔糖霜；跳上甜甜圈、低頭挑巧克力；躺在雲上、看氣球飛走；低頭聞花、躺在彩虹旁邊
   egmbeach: ['d2 s2 b1 f1', 'b3 l2 f1', 'd3 j1 f1'], egmsweet: ['j2 d2 f1', 'd3 s1 f1', 's2 j2 f1'],
   egmsky: ['l2 j2 f1', 'b2 j2 f1', 'b3 f1 t1'], egmgarden: ['d2 s2 f2', 'l3 b1 f1', 'j2 s2 f1'],
+  // 蛋蛋島第三批（js/eggtrip3.js）：背對看玩具屋、歪頭看玩具、看門外的山路；側身走山路、背對看梯子、躺在帳篷旁；跳在彩旗下、坐旋轉木馬、背對看摩天輪；
+  // 背對看大樹、低頭看香菇、在燈泡下跳
+  egmtoy: ['b2 s2 f1', 'g2 d2 f2', 'b3 s1 f1'], egmquest: ['s2 j1 b2 f1', 'b2 j2 f1', 'b3 l1 f1'],
+  egmpark: ['f2 j2 g1', 'g2 s2 f1', 'b2 j2 f1'], egmwood: ['b2 s2 f1', 's2 d2 f1', 'j2 l1 f2 g1'],
 };
 const TVZ_ABROAD = 'f3 t2 b2 s1 j1';
 // 個性：乘在權重上
