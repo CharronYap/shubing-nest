@@ -39,6 +39,10 @@ const TVZ_SCENE = {
   // 背對看礦坑洞口、坐礦車跳、低頭看寶石洞裡的巧克力
   egmsummit: ['s2 b2 j1 f1', 'g2 f2 j1', 'b3 j2 f1'], egmfactory: ['b2 s2 f1', 'd2 g2 f1', 'j3 g1 f1'],
   egmclock: ['b2 g2 f1', 'g2 j1 f2', 'b2 s2 f1'], egmmine: ['b2 s2 f1', 'f2 j2 g1', 'b2 d2 l1 f1'],
+  // 第六批（2026-12-04）：側身沿著巧克力河走、跳著躲巧克力壺、背對看城堡；歪頭看禮物、跟著拉炮跳、躺在禮物山上；背對看工廠、在輸送帶上跳、低頭看檢查站；
+  // 看票閘跳過去、背對看號誌燈、背對看星光列車；抬頭看熱氣球、追風箏跳、躺在吊籃旁邊
+  egmchocolab: ['s2 b2 f1', 'j2 g2 f1', 'b2 g1 f2'], egmgiftroom: ['g2 d2 f1', 'j2 f2 g1', 'l1 j2 f2'], egmdream: ['b2 g2 f1', 'j2 s2 f1', 'd2 g2 f1'],
+  egmstation: ['f2 g2 j1', 'b2 s2 f1', 'b2 g2 f1'], egmmeadow: ['g2 b2 f1', 'j2 f2 s1', 'f2 l1 g2'],
 };
 const TVZ_ABROAD = 'f3 t2 b2 s1 j1';
 // 個性：乘在權重上
