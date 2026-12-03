@@ -286,6 +286,63 @@ Object.keys(EGM_EARLY_TRIP).forEach(p => {
     FURN[tvSouvId(k)] = {room: 'tv', name: s.name, gift: 1, souv: 1, vb: s.vb, w: s.w, svg: s.svg};
   });
 });
+/* Claude B 的七批（js/eggfar.js，第 27～40 站）：一樣放進來，照蛋蛋島地圖的站排在第一批後面（行李的「想去的地方」、旅行相簿、護照都照這個順序）。
+   土產照第一批，不寫 collab（沒玩蛋蛋島也拿得到）。 */
+window.TV_EGG = window.TV_EGG || {};
+if (typeof EGM_TRIP !== 'undefined') Object.keys(EGM_TRIP).sort((a, b) => parseInt(EGM_TRIP[a].city.replace(/\D/g, ''), 10) - parseInt(EGM_TRIP[b].city.replace(/\D/g, ''), 10)).forEach(p => {
+  if (TV_PLACES[p]) { console.warn('[eggtrip] 旅行地點已經有了，跳過', p); return; }
+  const a = EGM_TRIP[p];
+  TV_PLACES[p] = {name: a.name, short: a.short, country: a.country, city: a.city, stamp: a.stamp, tier: 5, egg: 1, fav: a.fav, sv: Object.keys(a.sv), dir: `坐船去${a.country}`};
+  TV_CARDS[p] = a.cards; TV_LINES[p] = a.lines; TV_DUO[p] = a.duo;
+  window.TV_EGG[p] = {diary: a.diary, memo: a.memo};
+  Object.keys(a.sv).forEach(k => {
+    if (TV_SOUV[k]) { console.warn('[eggtrip] 土產 id 已經有了，跳過', k); return; }
+    const s = a.sv[k];
+    TV_SOUV[k] = {name: s.name, unit: s.unit || '一個', from: p, vb: s.vb, w: s.w, svg: s.svg};
+    FURN[tvSouvId(k)] = {room: 'tv', name: s.name, gift: 1, souv: 1, vb: s.vb, w: s.w, svg: s.svg};
+  });
+});
+/* 土產回憶（B 的交接 H-03、PDF LINK-04「娃娃對展示物的回憶對話」，2026-12-03 接上）：
+   房間裡擺著蛋蛋島帶回來的土產，點一下，同一間醒著的娃娃說一句那趟的回憶（先挑去過那裡的）。土產照樣晃一下。
+   B 的七批每件兩句（js/eggfar.js 的 memo）；第一批四個地方的八件補寫在這裡。回家日記（diary）在 js/traveldata.js 的 tvDiaryOf 讀。 */
+const EGM_EARLY_MEMO = {
+  egmboat: ['蛋蛋碼頭的小帆船。那天的海風好像還在。', '我們坐的那艘船，比這艘大一點點。'],
+  egmbottle: ['瓶子裡的信還沒打開。我們說好要一起看。', '這封信是從海上漂來的，跟龍龍的蛋一樣。'],
+  egmpaw: ['毛毛村的腳印餅乾。捨不得吃，所以一直放著。', '餅乾上的腳印跟皮蛋的一樣大。'],
+  egmhouse: ['屋頂是糖霜做的。不可以偷舔喔。', '毛毛村的房子都長這樣，白白的、甜甜的。'],
+  egmchoco: ['這是果樹林樹上長的巧克力。真的是長出來的。', '那天大家都吃太多了，所以留一顆就好。'],
+  egmbasket: ['果樹林的小水果籃。裡面的果子都是我們自己摘的。', '看到這個籃子，就想到那片樹林好香。'],
+  egmflag: ['薯餅城堡的小旗子。插在這裡，這裡也像城堡了。', '城堡的門找了好久才找到。旗子倒是一下就看到。'],
+  egmswirl: ['城堡門口的漩渦糖。看久了會有點暈。', '這顆糖卡過城堡的門。現在乖乖待在這裡。'],
+};
+Object.keys(EGM_EARLY_SV).forEach(p => { window.TV_EGG[p] = window.TV_EGG[p] || {}; window.TV_EGG[p].memo = Object.assign({}, window.TV_EGG[p].memo, ...Object.keys(EGM_EARLY_SV[p]).filter(k => EGM_EARLY_MEMO[k]).map(k => ({[k]: EGM_EARLY_MEMO[k]}))); });
+// 這件土產（k，不含 tvs_）的回憶句；沒有回 null
+function egmMemoOf(k){
+  const s = TV_SOUV[k], e = s && window.TV_EGG[s.from];
+  return e && e.memo && Array.isArray(e.memo[k]) && e.memo[k].length ? e.memo[k] : null;
+}
+const egmMemoLast = {};
+function egmMemoTap(it){
+  if (VISIT || !it || it.kind !== 'furn' || !/^tvs_/.test(it.id)) return;
+  const k = it.id.replace(/^tvs_/, ''), L = egmMemoOf(k); if (!L) return;
+  const awake = items.filter(i => i.kind === 'doll' && DOLL_NAME[i.id] && !(typeof asleep === 'function' && asleep(i.id)));
+  if (!awake.length) return;
+  const t = typeof tvData === 'function' ? tvData() : null, from = TV_SOUV[k].from;
+  const been = awake.filter(i => t && t.cnt && t.cnt[i.id] && t.cnt[i.id][from]);
+  const pool = been.length ? been : awake, d = pool[Math.floor(Math.random() * pool.length)];
+  const i = L.length > 1 && egmMemoLast[k] !== undefined ? (egmMemoLast[k] + 1) % L.length : Math.floor(Math.random() * L.length);
+  egmMemoLast[k] = i;
+  say(d, L[i]);
+}
+// 接在原本的 onFurnTap 後面（js/wardrobe.js 的衣櫃；之後 js/games.js、js/kitchen.js 再接）。回 false：土產照樣晃一下
+{
+  const prev = typeof onFurnTap === 'function' ? onFurnTap : null;
+  onFurnTap = function(it){
+    if (prev && prev(it)) return true;
+    try { egmMemoTap(it); } catch (e) { console.info('[eggtrip] 土產回憶', e); }
+    return false;
+  };
+}
 TV_HOURS[5] = [24, 48];   // 坐船上島，一兩天回來
 TV_TIER_NAME[5] = '蛋蛋島';
 // 船票：用一次（跟機票一樣算個數）。火腿的小店一開始就賣；第一張是薯餅的更新信附送的（js/mail.js 的 egg1，領的時候在 js/travel.js 的 tvBoatTake）

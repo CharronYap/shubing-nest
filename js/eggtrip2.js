@@ -8,6 +8,9 @@
      天空站：卡在雲上的蛋（故事）、氣球和小鳥、彩虹從雲上落到花圃（往下一站）。
      花園站：鬱金香、蝴蝶、掉進花圃的彩虹（故事）、積木排成的矮牆（往下一站的玩具屋）。
    - 地點和土產的 id 用 egm 開頭、不用底線（明信片副本規則的 q 只收小寫英文、數字和 =;.-）。
+   - 土產回憶（B 的七批接上的 PDF LINK-04，js/eggtrip.js 的 egmMemoOf）：房間裡點這一批的土產，醒著的娃娃說一句那趟的回憶，每件兩句，寫在 EGM_MID_MEMO。
+   - 順序：B 的七批（js/eggfar.js，第 27～40 站）在 js/eggtrip.js 先放進 TV_PLACES。這一批是第 5～8 站，放完以後把蛋蛋島的地方照站重排，
+     行李的「想去的地方」、旅行相簿、護照才會是第 1～8 站、再接第 27 站。
    - 畫法照第一批：色紙剪的色塊、沒有描邊、下面墊一塊往下錯開的影子（tvSh）。用到 js/eggtrip.js 的 egmC、egmEggP、egmWaves、egmFlowerP、egmBushP，
      所以這個檔排在 'eggtrip' 後面、'main' 前面。 */
 
@@ -272,3 +275,22 @@ Object.keys(EGM_MID_TRIP).forEach(p => {
     FURN[tvSouvId(k)] = {room: 'tv', name: s.name, gift: 1, souv: 1, vb: s.vb, w: s.w, svg: s.svg};
   });
 });
+// 土產回憶：每件兩句，同一間醒著的娃娃說（先挑去過那裡的），所以不寫成某一隻的口氣
+const EGM_MID_MEMO = {
+  egmportal: ['海邊站沙灘上那扇會發光的門，縮小變成鑰匙圈了。', '拿著它走來走去，好像隨時會從別的地方掉出來。'],
+  egmball: ['在燈塔下面玩的沙灘球。上面還有一點點沙。', '那天球被海浪帶走，後來又自己漂回來了。'],
+  egmsprinkle: ['甜點站的地上鋪滿這種糖粒。我們只裝了一罐回來。', '搖一搖，裡面的顏色就換一個位置。'],
+  egmcookie: ['甜點站的路是用餅乾排的。這一包是挑最圓的。', '說好留到特別的日子再吃。'],
+  egmstar: ['天空站的星星糖。那天我們走在雲上，一路吃一路往上走。', '一顆一顆數，數到一半就忘記數到哪裡了。'],
+  egmrocket: ['在天空站摺的紙火箭。射出去，它真的飛很遠。', '那天的風很大，紙火箭差一點飛到雲上面。'],
+  egmbulb: ['花園站的鬱金香球根。種下去，明年春天會開花。', '彩虹掉下來的那片花圃，就是長這種花。'],
+  egmkite: ['花園站的蝴蝶風箏。那天真的蝴蝶一直跟著它飛。', '風箏的線收起來了，可是那天的風好像還在。'],
+};
+window.TV_EGG = window.TV_EGG || {};
+Object.keys(EGM_MID_SV).forEach(p => { window.TV_EGG[p] = window.TV_EGG[p] || {}; window.TV_EGG[p].memo = Object.assign({}, window.TV_EGG[p].memo, ...Object.keys(EGM_MID_SV[p]).filter(k => EGM_MID_MEMO[k]).map(k => ({[k]: EGM_MID_MEMO[k]}))); });
+// 蛋蛋島的地方照站重排（第 1～8 站、再接 B 的第 27～40 站）：拿出來照站的號碼放回去，其他地方的順序不動
+{
+  const no = x => parseInt(String(TV_PLACES[x].city).replace(/\D/g, ''), 10) || 0;
+  const eg = Object.keys(TV_PLACES).filter(x => TV_PLACES[x].egg).sort((a, b) => no(a) - no(b));
+  eg.forEach(x => { const v = TV_PLACES[x]; delete TV_PLACES[x]; TV_PLACES[x] = v; });
+}
