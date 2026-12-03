@@ -95,7 +95,7 @@ function bksShut(){
 function bksOpen(){
   const b = $('#booksBtn'); if (!b) return;
   let p = $('#booksPop');
-  // 小卡放在整個畫面（#screen）上，不放在按鈕那一組裡：橫的畫面左邊那一欄（css 的 .hudwrap）會捲、超出的會被裁掉，
+  // 小卡放在整個畫面（#screen）上，不放在按鈕那一組裡：橫的畫面左邊那一欄（css 的 .hudwrap）會捲、超出的會被切掉，
   // 下一組的「朋友」也會蓋在上面（2026-12-03 使用者：「這個畫面被切掉了」）。位置照按鈕現在在哪裡算（bksPlace）
   if (!p){ p = document.createElement('div'); p.id = 'booksPop'; p.className = 'bks-pop'; p.setAttribute('role', 'menu'); (document.getElementById('screen') || document.body).appendChild(p); }
   const lock = !sNet() && !(typeof memoList === 'function' && memoList().length);
