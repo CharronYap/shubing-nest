@@ -35,6 +35,10 @@ const TVZ_SCENE = {
   // 第四批（2026-12-04）：音樂會站跳舞、海底站在水裡飄、宇宙站飄起來、城市站看高塔
   egmmusic: ['f2 j2 g1', 'j2 s2 f1', 'g2 b2 f1'], egmsea: ['j2 f2 g1', 's2 b2 f1', 'd2 f2 g1'],
   egmspace: ['b2 j2 f1', 'f2 j2 s1', 'b3 g1 f1'], egmcity: ['b2 f2 g1', 's2 f2 g1', 'b3 s1 f1'],
+  // 第五批（2026-12-04）：側身走山路、歪頭看王冠、背對看煙火；背對看工廠、低頭看輸送帶、跟發條兔一起跳；背對看一整面牆的鐘、歪頭看布穀鳥、背對看時光機；
+  // 背對看礦坑洞口、坐礦車跳、低頭看寶石洞裡的巧克力
+  egmsummit: ['s2 b2 j1 f1', 'g2 f2 j1', 'b3 j2 f1'], egmfactory: ['b2 s2 f1', 'd2 g2 f1', 'j3 g1 f1'],
+  egmclock: ['b2 g2 f1', 'g2 j1 f2', 'b2 s2 f1'], egmmine: ['b2 s2 f1', 'f2 j2 g1', 'b2 d2 l1 f1'],
 };
 const TVZ_ABROAD = 'f3 t2 b2 s1 j1';
 // 個性：乘在權重上

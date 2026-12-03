@@ -341,14 +341,109 @@ Object.keys(EGM_B4_FURN).forEach(id => {
   if (!l.includes(id)) l.push(id);
 });
 
+/* 第五批（js/eggtrip5.js 那四站，第 96～115 關，2026-12-04）：每一章最後一關送一件。做法跟第四批一樣。
+   對照蛋蛋島（js/mapart.js 第 161～164 行、js/levels.js 第 96～115 關的盤面、js/story.js 第 96、101、106、111 關，只讀）：
+     終極冒險 96～100 關  最後一座山、煙火、石頭；盤面是寶石、王冠、城堡、獎牌，最後一關第 100 關是煙火；彩色紙片飄到工廠
+     玩具工廠 101～105 關 煙囪、紙箱、齒輪、輸送帶；盤面是機器人、齒輪、玩具車、玩具兵，最後一關第 105 關是發條兔；齒輪接到鐘錶店
+     鐘錶店 106～110 關   鐘、落地鐘、齒輪、木頭地板；盤面是鬧鐘、懷錶、布穀鐘、鐘樓，最後一關第 110 關是時光機；地下室通往礦坑
+     糖果礦坑 111～115 關 水晶、礦車、提燈、閃光；盤面是礦車、寶石、礦坑洞口、十字鎬，最後一關第 115 關是寶石洞；深處流出巧克力
+   要避開的：第三批大冒險站的獎盃架、玩具屋站的娃娃屋櫃和發條小熊；小窩自己的時鐘（客廳牆上那一個）。所以挑：
+     終極冒險：煙火燈（第 100 關），燈座是一座有雪的小山，燈桿上插著山頂的旗子。放陽台：晚上在陽台看煙火。
+     玩具工廠：發條兔（第 105 關）站在一小段輸送帶上，背後插著發條。放閣樓：跟其他玩具放在一起。
+     鐘錶店：時光機座鐘（第 110 關的盤面：上面一條橫條有兩個圓窗，中間是鐘面），下面小窗裡放一顆龍龍蛋，晚上鐘面會亮。放書房。
+     糖果礦坑：寶石礦車（第 111 關），裝滿糖果水晶，旁邊柱子掛一盞提燈，晚上提燈會亮。放廚房：糖果放廚房。
+   房間：放之前各間的聯名家具是客廳 5、臥室 4、陽台 3、書房 3、廚房 3、浴室 3、閣樓 2，照「小窩最新更新」的意思平均分，
+   先補最少的閣樓，再放陽台、書房、廚房；浴室上一批才放了麥克風燈，這次不放。 */
+const EGM_B5_FURN = {
+  // 第 18 站 終極冒險（第 100 關）：煙火燈。燈座是一座有雪的小山，燈桿中間插著山頂的旗子，最上面一朵煙火，晚上會亮；山腳一顆龍龍蛋
+  egm_fireworklamp: {room: 'balcony', name: '終極冒險站煙火燈', gift: 1, collab: 'egg', egL: 100, egCh: '終極冒險', vb: [60, 112], w: 14, glow: [.5, .2], svg: () => `
+    <path d="M6 110L30 76L54 110z" fill="#c9b6a3" ${st('#8a7a68', 2)}/>
+    <path d="M23 86L30 76L37 86L33.500 84L30 88L26.500 84z" fill="#fff" ${st('#c8d6e4', 1.200)}/>
+    <path d="M12 104l6-6 4 4" ${st('#a8967e', 1.400)} fill="none"/>
+    <rect x="28.500" y="30" width="3" height="48" rx="1.500" fill="#c8d6e4" ${st('#8a9ab4', 1.200)}/>
+    <path d="M31.500 50h13l-4 4.500 4 4.500h-13z" fill="#ff6b8a" ${st('#c94a6a', 1.400)}/>
+    ${Array.from({length: 12}, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
+      return `<path d="M${(30 + c * 8).toFixed(2)} ${(22 + s * 8).toFixed(2)}L${(30 + c * 17).toFixed(2)} ${(22 + s * 17).toFixed(2)}" fill="none" stroke="${i % 2 ? '#ffd45c' : '#ff8fb8'}" stroke-width="3" stroke-linecap="round"/>`
+        + `<circle cx="${(30 + c * 20.500).toFixed(2)}" cy="${(22 + s * 20.500).toFixed(2)}" r="1.800" fill="${i % 2 ? '#ff8fb8' : '#8fe0ff'}" ${st('#fff', .8)}/>`; }).join('')}
+    <circle cx="30" cy="22" r="6" fill="#fff3b0" ${st('#e0b84a', 1.400)}/>
+    ${egmEarlyEgg(46, 103, .55)}`},
+  // 第 19 站 玩具工廠（第 105 關）：發條兔（第 105 關的盤面），站在一小段輸送帶上，右邊插著發條；輸送帶左邊一顆龍龍蛋
+  egm_windupbunny: {room: 'attic', name: '玩具工廠站發條兔', gift: 1, collab: 'egg', egL: 105, egCh: '玩具工廠', vb: [70, 96], w: 17, svg: () => `
+    <rect x="10" y="88" width="5" height="7" rx="1.500" fill="#5a4a6e"/><rect x="55" y="88" width="5" height="7" rx="1.500" fill="#5a4a6e"/>
+    <rect x="3" y="79" width="64" height="11" rx="5.500" fill="#6a6a8a" ${st('#4a4a6a', 1.800)}/>
+    ${[9, 21, 33, 45, 57].map(x => `<circle cx="${x + 2}" cy="84.500" r="3" fill="#c8d6e4"/>`).join('')}
+    <rect x="50" y="52" width="9" height="4" rx="1.500" fill="#c8b06a" ${st('#9a8a4a', 1.200)}/>
+    <ellipse cx="62" cy="46" rx="4.400" ry="6.500" fill="#ffd45c" ${st('#d99a1c', 1.400)}/><ellipse cx="62" cy="62" rx="4.400" ry="6.500" fill="#ffd45c" ${st('#d99a1c', 1.400)}/>
+    <circle cx="60" cy="54" r="2.600" fill="#f6bd4f" ${st('#d99a1c', 1.200)}/>
+    <ellipse cx="24" cy="17" rx="6" ry="15" fill="#fff4e6" ${st('#c9a98a', 1.800)}/><ellipse cx="24" cy="18" rx="2.800" ry="10" fill="#ffc6d8"/>
+    <ellipse cx="40" cy="17" rx="6" ry="15" fill="#fff4e6" ${st('#c9a98a', 1.800)} transform="rotate(10 40 30)"/><ellipse cx="40" cy="18" rx="2.800" ry="10" fill="#ffc6d8" transform="rotate(10 40 30)"/>
+    <ellipse cx="22" cy="76" rx="10" ry="5" fill="#fff4e6" ${st('#c9a98a', 1.600)}/><ellipse cx="42" cy="76" rx="10" ry="5" fill="#fff4e6" ${st('#c9a98a', 1.600)}/>
+    <ellipse cx="32" cy="60" rx="21" ry="18" fill="#fff4e6" ${st('#c9a98a', 2)}/>
+    <ellipse cx="32" cy="63" rx="11" ry="10" fill="#ffe9f1"/>
+    <circle cx="32" cy="36" r="15" fill="#fff4e6" ${st('#c9a98a', 2)}/>
+    <circle cx="26" cy="35" r="2.400" fill="#3a2a20"/><circle cx="38" cy="35" r="2.400" fill="#3a2a20"/><circle cx="26.800" cy="34.200" r=".8" fill="#fff"/><circle cx="38.800" cy="34.200" r=".8" fill="#fff"/>
+    <ellipse cx="32" cy="40" rx="2.400" ry="1.700" fill="#ff8fb8"/><circle cx="21" cy="41" r="2.800" fill="#ffc6d8"/><circle cx="43" cy="41" r="2.800" fill="#ffc6d8"/>
+    <path d="M25 49l7 3l7-3v6l-7-3l-7 3z" fill="#ff8fb8" ${st('#e0609d', 1.200)}/>
+    ${egmEarlyEgg(9, 72, .55)}`},
+  // 第 20 站 鐘錶店（第 110 關）：時光機座鐘。上面一條橫條有兩個圓窗和兩根天線（盤面最上面兩排），中間是鐘面（晚上會亮），
+  // 下面的小窗裡放一顆龍龍蛋，右邊一根拉桿，底座是紫色的
+  egm_timeclock: {room: 'study', name: '鐘錶店站時光機座鐘', gift: 1, collab: 'egg', egL: 110, egCh: '鐘錶店', vb: [64, 112], w: 15, glow: [.5, .46], svg: () => `
+    <path d="M22 12V6M42 12V6" ${st('#8a7aa0', 2)} fill="none"/>
+    <circle cx="22" cy="4.500" r="3" fill="#ffe27a" ${st('#e0b84a', 1.200)}/><circle cx="42" cy="4.500" r="3" fill="#ffe27a" ${st('#e0b84a', 1.200)}/>
+    <path d="M10 28L16 94H48L54 28z" fill="#d8b45a" ${st('#a8862a', 2)}/>
+    <rect x="4" y="12" width="56" height="16" rx="5" fill="#a8693c" ${st('#7a4a32', 2)}/>
+    <circle cx="14" cy="20" r="4" fill="#8fe0ff" ${st('#4a90d0', 1.400)}/><circle cx="50" cy="20" r="4" fill="#8fe0ff" ${st('#4a90d0', 1.400)}/>
+    <rect x="24" y="18" width="16" height="4" rx="2" fill="#ffd45c"/>
+    <circle cx="32" cy="51" r="15" fill="#b99bff" ${st('#7a5ad0', 1.800)}/><circle cx="32" cy="51" r="11.500" fill="#fffaf2"/>
+    ${Array.from({length: 12}, (_, i) => `<circle cx="${(32 + Math.cos(i * Math.PI / 6) * 9).toFixed(2)}" cy="${(51 + Math.sin(i * Math.PI / 6) * 9).toFixed(2)}" r="${i % 3 ? .6 : 1}" fill="#8a7aa0"/>`).join('')}
+    <path d="M32 51L36.500 53.600M32 51V44" ${st('#5a4a6e', 1.600)} fill="none"/><circle cx="32" cy="51" r="1.300" fill="#ff6b8a"/>
+    <circle cx="32" cy="80" r="7.500" fill="#e2f6ff" ${st('#8a9ab4', 1.400)}/>
+    ${egmEarlyEgg(32, 80.500, .52)}
+    <circle cx="21" cy="72" r="2.200" fill="#7fd6a6" ${st('#3f9a6a', 1)}/><circle cx="43" cy="72" r="2.200" fill="#ff8fb8" ${st('#e0609d', 1)}/>
+    <path d="M47 80l8-13" ${st('#5a4a6e', 3)} fill="none"/><circle cx="55" cy="66" r="3.600" fill="#ff6b8a" ${st('#c94a6a', 1.200)}/>
+    <rect x="2" y="93" width="60" height="13" rx="4" fill="#8a6aa6" ${st('#5e4a86', 2)}/>
+    ${[12, 24, 40, 52].map(x => `<circle cx="${x}" cy="99.500" r="1.400" fill="#ffd45c"/>`).join('')}
+    <rect x="7" y="105" width="8" height="6" rx="2" fill="#5e4a86"/><rect x="49" y="105" width="8" height="6" rx="2" fill="#5e4a86"/>`},
+  // 第 21 站 糖果礦坑（第 115 關）：礦車（第 111 關的盤面）裝滿糖果水晶，龍龍蛋夾在水晶中間，車邊滴著巧克力（往下一章）；
+  // 右邊一根木柱掛一盞提燈（地圖 lantern），晚上提燈會亮；下面一小段鐵軌
+  egm_gemcart: {room: 'kitchen', name: '糖果礦坑站寶石礦車', gift: 1, collab: 'egg', egL: 115, egCh: '糖果礦坑', vb: [84, 96], w: 20, glow: [.76, .4], svg: () => `
+    ${[2, 16, 30, 44, 58].map(x => `<rect x="${x}" y="89" width="8" height="5" rx="1" fill="#8a5a34"/>`).join('')}
+    <rect x="1" y="87" width="70" height="3" rx="1" fill="#c8d6e4" ${st('#8a9ab4', 1)}/>
+    <rect x="73" y="16" width="5" height="78" rx="1.500" fill="#a8693c" ${st('#7a4a32', 1.600)}/>
+    <rect x="60" y="16" width="18" height="4" rx="1.500" fill="#a8693c" ${st('#7a4a32', 1.400)}/>
+    <path d="M64 20v6" ${st('#5a4a6e', 1.400)} fill="none"/>
+    <path d="M59 31a5 6 0 0 1 10 0" ${st('#5a4a6e', 1.400)} fill="none"/>
+    <rect x="57" y="30" width="14" height="4" rx="1.500" fill="#5a4a6e"/>
+    <rect x="58" y="34" width="12" height="15" rx="2" fill="#ffe28a" ${st('#d9a83a', 1.400)}/><rect x="62" y="38" width="4" height="7" rx="2" fill="#ff9e5a"/>
+    <rect x="57" y="49" width="14" height="4" rx="1.500" fill="#5a4a6e"/>
+    <path d="M14 46V30L19 22L24 30V46z" fill="#ff8fb8" ${st('#e0609d', 1.600)}/><path d="M17.500 42V30L19 26" ${st('#fff', 1.200)} fill="none" opacity=".7"/>
+    <path d="M44 46V22L50 12L56 22V46z" fill="#b99bff" ${st('#7a5ad0', 1.600)}/><path d="M48 42V24L50 18" ${st('#fff', 1.200)} fill="none" opacity=".7"/>
+    <path d="M25 46V34L29 28L33 34V46z" fill="#7fd6a6" ${st('#3f9a6a', 1.400)}/>
+    ${egmEarlyEgg(38.500, 40, .62)}
+    <path d="M6 44H66L60 76H12z" fill="#8a8aa8" ${st('#5a5a7a', 2.200)}/>
+    <rect x="4" y="42" width="64" height="6" rx="2" fill="#6a6a8a" ${st('#4a4a6a', 1.600)}/>
+    <path d="M14 48h12v4c0 3-2 5-3 5s-2-2-2-4c0 3-1 7-3 7s-2-4-2-7c0 2-1 3-2 3z" fill="#8a5a3c" ${st('#6a3f28', 1.200)}/>
+    ${[[24, 60], [36, 62], [48, 60], [30, 70], [42, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.400" fill="#c8d6e4"/>`).join('')}
+    <circle cx="22" cy="79" r="8" fill="#3a2f4a" ${st('#2a2030', 1.600)}/><circle cx="22" cy="79" r="3" fill="#c8d6e4"/>
+    <circle cx="50" cy="79" r="8" fill="#3a2f4a" ${st('#2a2030', 1.600)}/><circle cx="50" cy="79" r="3" fill="#c8d6e4"/>`},
+};
+Object.keys(EGM_B5_FURN).forEach(id => {
+  if (FURN[id]) { console.warn('[eggdata] 家具 id 已經有了，跳過', id); return; }
+  FURN[id] = EGM_B5_FURN[id];
+  const l = ROOM_FURN[FURN[id].room] = ROOM_FURN[FURN[id].room] || [];
+  if (!l.includes(id)) l.push(id);
+});
+
 /* 過關送（H-04）：蛋蛋島那一章的最後一關有星星就送。id 要跟蛋蛋島那邊的 NEST_GIFTS（BONK520/shubing js/cosmetics.js）一樣，
    蛋蛋島才能在那幾關的開始卡寫「過關送薯餅小窩「…」」。B 那七批（145～210 關）沒有接，表裡也不放。
    2026-12-04 加第二批四筆：egg-lighthouse-35、egg-chocobox-40、egg-birdhouse-45、egg-tuliplamp-50。
    2026-12-04 再加第三批四筆：egg-dollhouse-55、egg-trophy-60、egg-coaster-70、egg-owllamp-75（雪地 61～65 不送）。
    2026-12-04 再加第四批四筆：egg-miclamp-80、egg-treasure-85、egg-ufolamp-90、egg-towerrack-95。
+   2026-12-04 再加第五批四筆：egg-fireworklamp-100、egg-windupbunny-105、egg-timeclock-110、egg-gemcart-115。
    領過的記在 S.album.cg = {獎勵 id: 領到的那一刻}（規則不收新的最上層欄位，所以不照草稿放 S.collabGot）。兩台合併取聯集、留比較早的時間。 */
-// 第一批四筆（第 15、20、25、30 關）＋第二批四筆（第 35、40、45、50 關）＋第三批四筆（第 55、60、70、75 關）＋第四批四筆（第 80、85、90、95 關），照關卡排
-const EGM_GIFT_FURN = Object.assign({}, EGM_EARLY_FURN, EGM_MID_FURN, EGM_B3_FURN, EGM_B4_FURN);
+// 第一批四筆（第 15、20、25、30 關）＋第二批四筆（第 35、40、45、50 關）＋第三批四筆（第 55、60、70、75 關）＋第四批四筆（第 80、85、90、95 關）
+// ＋第五批四筆（第 100、105、110、115 關），照關卡排
+const EGM_GIFT_FURN = Object.assign({}, EGM_EARLY_FURN, EGM_MID_FURN, EGM_B3_FURN, EGM_B4_FURN, EGM_B5_FURN);
 const EGM_GIFTS = Object.keys(EGM_GIFT_FURN).map(id => ({id: 'egg-' + id.replace(/^egm_/, '') + '-' + EGM_GIFT_FURN[id].egL, level: EGM_GIFT_FURN[id].egL, chapter: EGM_GIFT_FURN[id].egCh, furn: id, name: EGM_GIFT_FURN[id].name}));
 const egmGot = () => { const a = S.album || (S.album = {}); if (!a.cg || typeof a.cg !== 'object' || Array.isArray(a.cg)) a.cg = {}; return a.cg; };
 // stars：蛋蛋島存檔的 stars（{關卡: 星星}，key 可能是字串）。回這次要送的（還沒領、那一關有星星、小窩認得這件家具）
