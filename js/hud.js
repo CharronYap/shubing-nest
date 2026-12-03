@@ -95,14 +95,32 @@ function bksShut(){
 function bksOpen(){
   const b = $('#booksBtn'); if (!b) return;
   let p = $('#booksPop');
-  if (!p){ p = document.createElement('div'); p.id = 'booksPop'; p.className = 'bks-pop'; p.setAttribute('role', 'menu'); b.parentNode.appendChild(p); }
+  // 小卡放在整個畫面（#screen）上，不放在按鈕那一組裡：橫的畫面左邊那一欄（css 的 .hudwrap）會捲、超出的會被裁掉，
+  // 下一組的「朋友」也會蓋在上面（2026-12-03 使用者：「這個畫面被切掉了」）。位置照按鈕現在在哪裡算（bksPlace）
+  if (!p){ p = document.createElement('div'); p.id = 'booksPop'; p.className = 'bks-pop'; p.setAttribute('role', 'menu'); (document.getElementById('screen') || document.body).appendChild(p); }
   const lock = !sNet() && !(typeof memoList === 'function' && memoList().length);
   const row = (k, ic, t, s, off) => `<button class="bks-it${off ? ' off' : ''}" data-bks="${k}" role="menuitem"><span class="bks-ic">${ic}</span><span class="bks-tx"><b>${t}</b><small>${s}</small></span></button>`;
   p.innerHTML = row('memo', HEART(), '紀念冊', lock ? '登入以後才有' : '跟朋友一起做過的事', lock)
     + row('tv', typeof TV_BAG_ICON !== 'undefined' ? TV_BAG_ICON : CARD_ICON, '旅行', '明信片、合照、護照')
     + row('yd', typeof YARD_ICON !== 'undefined' ? YARD_ICON : ICON.yard, '花園', '花和小客人');
   p.hidden = false; b.setAttribute('aria-expanded', 'true');
+  bksPlace();
 }
+/* 小卡的位置：按鈕排成一橫排時（直的手機、平板）在按鈕下面、左邊對齊；排成左邊一欄時（橫的畫面、電腦）在按鈕右邊、上緣對齊。
+   都不超出畫面：左右、上下各留 8px，放不下就往回推（太矮的畫面就從最上面開始，裡面可以捲） */
+function bksPlace(){
+  const p = $('#booksPop'), b = $('#booksBtn'); if (!p || p.hidden || !b) return;
+  const box = p.offsetParent || document.body, o = box.getBoundingClientRect(), r = b.getBoundingClientRect();
+  const W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight, M = 8;
+  const row = b.parentNode && getComputedStyle(b.parentNode).flexDirection === 'row';
+  p.style.maxHeight = (H - M * 2) + 'px';
+  const pw = p.offsetWidth, ph = p.offsetHeight;
+  let x = row ? r.left - o.left : r.right - o.left + 10, y = row ? r.bottom - o.top + 8 : r.top - o.top;
+  x = Math.max(M, Math.min(W - pw - M, x)); y = Math.max(M, Math.min(H - ph - M, y));
+  p.style.left = Math.round(x) + 'px'; p.style.top = Math.round(y) + 'px';
+}
+addEventListener('resize', bksShut);
+{ const w = $('.hudwrap'); if (w) w.addEventListener('scroll', bksShut, {passive: true}); }
 $('#booksBtn').addEventListener('click', () => { const p = $('#booksPop'); if (p && !p.hidden) bksShut(); else bksOpen(); });
 document.addEventListener('click', e => {
   const it = e.target.closest && e.target.closest('[data-bks]');

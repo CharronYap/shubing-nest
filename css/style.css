@@ -1013,8 +1013,8 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .incard .hudwrap,.incard #homeBtn{display:none!important}
 /* 本子：相簿旁邊那一顆點了，從按鈕下面彈出的小卡（js/hud.js bksOpen）。紙感的樣子在 css/paper.css */
 .hud-a{position:relative}
-.bks-pop{position:absolute;left:0;top:calc(100% + 8px);width:224px;display:grid;gap:2px;padding:6px;border-radius:16px;background:#fff;
-  box-shadow:0 3px 0 #ead9e2,0 10px 22px rgba(150,96,128,.22);pointer-events:auto;z-index:3;animation:bksIn .16s ease-out}
+.bks-pop{position:absolute;left:0;top:0;width:224px;max-width:calc(100% - 16px);box-sizing:border-box;overflow-y:auto;display:grid;align-content:start;gap:2px;padding:6px;border-radius:16px;background:#fff;
+  box-shadow:0 3px 0 #ead9e2,0 10px 22px rgba(150,96,128,.22);pointer-events:auto;z-index:45;animation:bksIn .16s ease-out}   /* 放在 #screen 上（js/hud.js 的 bksPlace 算位置），比按鈕那一層（.hudwrap 40）高、比面板（.sheet 620）低 */
 .bks-pop[hidden]{display:none}
 @keyframes bksIn{from{opacity:0;transform:translateY(-5px)}}
 .bks-it{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:7px 8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
