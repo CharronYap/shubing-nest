@@ -686,7 +686,7 @@ function mailCard(o, j, open, tag, old){
     // 旅行的明信片：照片下面、背面的字上面一顆「存成照片」（js/travel.js 的 tvCardShot），右邊一顆「寄一份給朋友」（tvSendBtn）
     // 朋友家的信（送來的娃娃、過夜的日記、朋友寫的信）：下面一顆「回信」（js/letter.js），找不到要寄給誰就不放
     // 朋友的回信在某一張明信片的留言串裡（js/thread.js）：整串照時間列出來、這一封標出來，最下面直接打字回，不另外放「回信」
-    const th = x.type === 're' && !old && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true}) : '';
+    const th = x.type === 're' && !old && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true, face: true}) : '';   // face：最上面放回的是哪一張明信片（1203-25）
     if (th) inner = th;
     // 自己的旅行明信片：分給哪些朋友、他們回了什麼
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);

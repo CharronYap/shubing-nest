@@ -469,8 +469,8 @@ function mergeSave(remote, guest) {
     // 同一筆兩邊都有：c（在哪一串）、tv（分出去的是哪一張）哪一邊有就留（js/thread.js；收到回信時才補上 c，兩台可能只有一台補了）
     { const seen = new Map(), wr = [];
       [...(mm.wr || []), ...(gm.wr || [])].forEach(e => { if (!e || typeof e.ts !== 'number') return; const key = e.u + '|' + e.k + '|' + e.ts, h = seen.get(key);
-        if (!h){ const c = {...e}; seen.set(key, c); wr.push(c); } else { if (!h.c && e.c) h.c = e.c; if (!h.tv && e.tv) h.tv = e.tv; } });
-      wr.sort((a, b) => a.ts - b.ts); if (wr.length) mm.wr = wr.slice(-120); }
+        if (!h){ const c = {...e}; seen.set(key, c); wr.push(c); } else { if (!h.c && e.c) h.c = e.c; if (!h.tv && e.tv) h.tv = e.tv; if (!h.s && e.s) h.s = e.s; } });
+      wr.sort((a, b) => a.ts - b.ts); if (wr.length){ mm.wr = wr.slice(-120); if (typeof letterSnapTrim === 'function') letterSnapTrim(mm.wr); } }
     for (const k of ['lm', 'pcx']) { const u = [...new Set([...(mm[k] || []), ...(gm[k] || [])])]; if (u.length) mm[k] = u; }
     if (mm.pcA || gm.pcA) mm.pcA = 1;
     if (mm.pcx) mm.pc = mm.pc.filter(c => !mm.pcx.includes(c.id));   // 另一台丟掉的明信片不要又合併回來
@@ -848,6 +848,7 @@ window.nestNet = {
   check: () => { packSave(); return { bad: (packSave.bad || []).slice(), state, failN, failWhy, unsaved: S.t > (S.base || 0), waiting: afterSaved.length, wallet: { linked: eggLinked(), on: walletOn, state: wState, base: S.earn && S.earn.wb } }; },
   room: uid => cloud.room(uid),
   heartsToday: () => cloud.heartsToday(nestDay()),   // 愛心換幣（js/earn.js）
+  heartsSince: d => cloud.heartsSince(d), heartDay: () => nestDay(),   // 愛心的總數和每天的紀錄（js/friend.js）
   idToken: () => cloud.idToken(),   // AI 寫信（js/mailai.js）
 };
 // 第五版的雲端動作，原樣轉給 cloud.js

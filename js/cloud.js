@@ -17,6 +17,7 @@
 //   cloud.sendHeart(uid, day)  在朋友家留一顆愛心（一人一天一顆，規則擋）
 //   cloud.sentHeart(uid, day)  今天在這個朋友家留過了沒
 //   cloud.heartsToday(day)   自己家今天收到幾顆
+//   cloud.heartsSince(day)   自己家第 day 天（台灣時間）以後每天收到幾顆 {day: n}，分頁全部讀完（js/friend.js 的愛心紀錄）
 //   送娃娃（nestGifts/{id}，第四版；規則發布前一樣會被擋）：
 //   cloud.sendGift({to, toName, doll, line, fromName})  寄一隻娃娃 → 新文件的 id
 //   cloud.giftsTo() / cloud.giftsFrom()  寄給自己的、自己寄出去還沒被領的 → [{id, from, fromName, to, toName, doll, line, t}]
@@ -269,6 +270,22 @@ export function createCloud(config, { emulator = false } = {}) {
       if (!user) return 0;
       const r = await F.getDocs(F.query(F.collection(db, 'nestRooms', user.uid, 'hearts'), F.where('day', '==', day), F.limit(60)));
       return r.size;
+    },
+    // 愛心的總數和每天的紀錄（2026-12-03）：一頁 300 筆照日子排，讀到不滿一頁為止，不會被 limit 截掉。
+    // 規則本來就讓本人 list 自己的 hearts，不用改。一筆一顆（同一個人同一天只有一筆，編號是 日子_送的人），只數不看是誰送的
+    async heartsSince(day) {
+      await ready;
+      if (!user) return null;
+      const col = F.collection(db, 'nestRooms', user.uid, 'hearts'), out = {};
+      let last = null;
+      for (let page = 0; page < 200; page++){
+        const q = [F.where('day', '>=', day | 0), F.orderBy('day'), ...(last ? [F.startAfter(last)] : []), F.limit(300)];
+        const r = await F.getDocs(F.query(col, ...q));
+        r.docs.forEach(s => { const d = s.data().day; if (Number.isInteger(d)) out[d] = (out[d] || 0) + 1; });
+        if (r.size < 300) return out;
+        last = r.docs[r.docs.length - 1];
+      }
+      throw new Error('hearts: too many pages');
     },
     // ---------- 送娃娃（nestGifts） ----------
     // 不用 transaction：寄的時候先寫這份，成功了呼叫的地方才把自己的數量減一；領的時候先加進自己的存檔，再刪這份
