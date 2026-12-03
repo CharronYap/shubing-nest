@@ -317,4 +317,6 @@ const TV_DIARY_AT = {
   },
 };
 // 這隻在這個地方抽得到的日記句：舊的兩句＋這個地方的（出國的地方都用 abroad 那幾句）
-const tvDiaryOf = (p, d) => [...(TV_DIARY[d] || []), ...((TV_DIARY_AT[d] || {})[TV_PLACES[p] && TV_PLACES[p].abroad ? 'abroad' : p] || [])];
+// 蛋蛋島的地方有自己寫的就用那兩句（js/eggtrip.js 的 TV_EGG，Claude B 那七批，2026-12-03）
+const tvDiaryEgg = (p, d) => { const e = window.TV_EGG && window.TV_EGG[p]; return e && e.diary && Array.isArray(e.diary[d]) ? e.diary[d] : null; };
+const tvDiaryOf = (p, d) => [...(TV_DIARY[d] || []), ...(tvDiaryEgg(p, d) || (TV_DIARY_AT[d] || {})[TV_PLACES[p] && TV_PLACES[p].abroad ? 'abroad' : p] || [])];
