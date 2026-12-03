@@ -116,7 +116,7 @@ async function cardSend(){
       cid = await send(base);
     }
     // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）；c、tv：這張的編號、分出去的是哪一張旅行明信片，留言串用（js/thread.js）
-    if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null});
+    if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null, s: !d.tv && d.snap && typeof thPack === 'function' ? thPack(d.snap) : ''});   // s：房間縮圖（1203-25）
     cardMail().pcn.n++; save();
     cardDraft = null; $('#sheet').hidden = true;
     toast(d.tv ? '寄出去了' : `明信片寄給${sText(f && f.name, 12) || '朋友'}了`);

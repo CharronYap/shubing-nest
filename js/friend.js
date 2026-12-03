@@ -46,7 +46,7 @@ function frLetterOpen(o){
   whenSeen(o); save();
   const x = mailText(o.k);
   // 在某一張明信片的留言串裡（js/thread.js）：整串列出來、這一封標出來，下面直接打字回
-  const th = x.type === 're' && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true}) : '';
+  const th = x.type === 're' && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true, face: true}) : '';
   openSheet(`<div class="hd"><img class="st-hdimg" src="${SPR[x.d] || SPR.sloth}" alt=""><span>${x.title}</span></div>
     <div class="ml open fr-letter"><div class="ml-bd">${th || mailBodyHTML(x)}</div></div>
     <div class="ml-ft"><button class="btn" data-fr="back">返回</button>${!th && typeof letterBtn === 'function' ? letterBtn(o, () => frLetterOpen(o), true) : ''}</div>`);
@@ -118,7 +118,9 @@ function frPaint(){
   } else {
     rows += (typeof ngOut !== 'undefined' ? ngOut : []).filter(g => g.to === f.uid).map(g =>
       `<div class="fr-it wait"><span class="ic"><img src="${SPR[g.doll]}" alt=""></span><p>${DOLL_NAME[g.doll]}在${txSlot(nm)}門口等，他還沒開門</p><button class="btn sm" data-frback="${g.id}">收回</button></div>`).join('');
-    rows += memo.filter(e => FR_OUT.includes(e.k)).map(e => `<div class="fr-it"><small>${memoWhen(e)}</small><span class="ic">${MEMO_ICON[e.k] || ''}</span><p>${memoText(e)}</p></div>`).join('');
+    // 寄出去的明信片（1203-25）：點了看那一張和整串回信（js/thread.js 的 thOutOpen）
+    rows += memo.filter(e => FR_OUT.includes(e.k)).map(e => { const pc = e.k === 'cardOut' && typeof thOutOpen === 'function';
+      return `<div class="fr-it ${pc ? 'tap' : ''}" ${pc ? `data-frout="${sEsc(e.id)}" role="button" tabindex="0"` : ''}><small>${memoWhen(e)}</small><span class="ic">${MEMO_ICON[e.k] || ''}</span><p>${memoText(e)}${pc ? '<u>看這張</u>' : ''}</p></div>`; }).join('');
     if (!rows) rows = `<p class="al-em">還沒有寄東西給${txSlot(nm)}。</p>`;
   }
   const chN = uid => (typeof chatUnreadOf === 'function' ? chatUnreadOf(uid) : 0), chatN = chN(f.uid);
@@ -149,6 +151,8 @@ $('#sheet').addEventListener('click', async e => {
   if (bk && !frBusy){ frBusy = true; try { await ngBack(bk.dataset.frback); } finally { frBusy = false; } frPaint(); return; }
   const c = e.target.closest('[data-frcard]');
   if (c){ const i = (S.mail.pc || []).findIndex(x => x.id === c.dataset.frcard); if (i >= 0) cardOpen(i); else if (typeof keepCardOpen === 'function') keepCardOpen(c.dataset.frcard); return; }
+  const fo = e.target.closest('[data-frout]');
+  if (fo){ thOutOpen(frMemo().find(x => x.id === fo.dataset.frout)); return; }
   const lr = e.target.closest('[data-frlt]');
   if (lr){ frLetterOpen(typeof letterById === 'function' ? letterById(lr.dataset.frlt) : null); return; }
   const lt = e.target.closest('[data-frletter]');

@@ -77,9 +77,17 @@ function letterWrote(k, uid, msg, x){
   const m = mailInit(), l = m.wr = Array.isArray(m.wr) ? m.wr : [];
   const e = {u: uid, k, ts: Date.now(), m: sText(msg, LT_LEN)};
   if (x && typeof x.c === 'string' && /^~?[A-Za-z0-9]{1,64}$/.test(x.c)) e.c = x.c;
-  if (x && x.tv && typeof x.tv === 'object') e.tv = {p: String(x.tv.p).slice(0, 20), c: x.tv.c | 0, ds: String(x.tv.ds).slice(0, 120), k: x.tv.k === 'pic' ? 'pic' : 'pc'};
+  if (x && x.tv && typeof x.tv === 'object') e.tv = {p: String(x.tv.p).slice(0, 20), c: x.tv.c | 0, ds: String(x.tv.ds).slice(0, 120), k: x.tv.k === 'pic' ? 'pic' : 'pc', ...(Number.isInteger(x.tv.pz) && x.tv.pz > 0 && x.tv.pz <= 99999 ? {pz: x.tv.pz} : {})};
+  // s：寄出的房間明信片縮小的擺法（js/thread.js 的 thPack，一串字），留言串最上面畫那一張。只留最近 LT_SN 張、合起來 LT_SB 字以內，舊的拿掉 s
+  if (x && typeof x.s === 'string' && x.s && x.s.length <= LT_S1) e.s = x.s;
   l.push(e);
   if (l.length > LT_WR) l.splice(0, l.length - LT_WR);
+  letterSnapTrim(l);
+}
+const LT_SN = 8, LT_SB = 40000, LT_S1 = 6000;
+function letterSnapTrim(l){
+  let n = 0, b = 0;
+  for (let i = l.length - 1; i >= 0; i--){ const e = l[i]; if (!e || typeof e.s !== 'string') continue; n++; b += e.s.length; if (n > LT_SN || b > LT_SB) delete e.s; }
 }
 // 信最下面那一行小字：回的是哪一封（mail.js 的 mailText 叫）。o 是信箱裡那一筆，沒給就用編號找
 // 原文：新收到的在抄進信箱時就找好，放在 k 的 ro；舊的沒有 ro，打開時找一次，找到就寫回那一封（mailSameKey 不看 ro，合併不會變兩封）
@@ -218,11 +226,9 @@ async function letterRefresh(redraw){
       const re = LT_RE.includes(c.re) ? c.re : '', d = typeof c.d === 'string' && DOLLS.includes(c.d) ? c.d : '';
       const icon = (re === 'gift' || re === 'trip') && d ? d : 'sloth';
       const ro = re ? letterOrig(c.from, +c.t || Date.now(), re) : '';   // 回的那一封你寫的字（letterReNote）；id 要留在最後面（letterById）
-      // 留言串（js/thread.js）：朋友的信帶了 rc 就用；沒帶（他的版本比較舊）照時間對回你寫的那一筆，那一筆有記串就接上。
-      // 回的是你寄的明信片、而那一筆還沒記這張的編號（這一版以前寄的）：補上，你那一筆和這封就在同一串
-      const oe = re === 'pc' || re === 're' ? letterOrigE(c.from, +c.t || Date.now(), re) : null;
-      let rc = ltRcOk(c.rc) ? c.rc : oe && ltRcOk(oe.c) ? oe.c : '';
-      if (rc && oe && re === 'pc' && !oe.c) oe.c = rc;
+      // 留言串（js/thread.js）：朋友的信帶了 rc（那張明信片的雲端編號）才記。1203-25 起不再照時間猜：
+      // 以前沒帶 rc 的照時間對到你最後寫給他的那一筆、還把編號補進那一筆，朋友回的是更早那張就會對錯（使用者：「看不到寄出的明信片是哪張」）
+      const rc = ltRcOk(c.rc) ? c.rc : '';
       const k = `${icon}.re.0#w=${ngName(c.fromName)};u=${c.from};x=${encodeURIComponent(msg)}${re ? ';rt=' + re : ''}${d ? ';rd=' + d : ''}${ro ? ';ro=' + encodeURIComponent(ro) : ''}${rc ? ';rc=' + rc : ''};id=${c.id}`;
       m.l.unshift({k: whenKSet(mailWithH(k, mailHmOf(c.t || Date.now())), {s: c.t, r: whenNow()}), t: ngDay(c.t), r: 0, a: null, g: 0});   // 時間用朋友寄出的那一刻，和日期一樣；FIX-03：z= 另外記寄出（c.t）和收到（現在）
       memoAdd('letterIn', c.from, sText(c.fromName, 12) || '朋友', {id: 'li' + c.id, c: c.id, in: 1, d, m: msg});

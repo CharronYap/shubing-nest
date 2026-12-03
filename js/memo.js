@@ -133,7 +133,7 @@ function memoWrap(){
   const me = () => (net.me ? net.me.uid : '');
   // 我做的
   after('sendGift', (id, o) => memoAdd('giftOut', o.to, o.toName, {id: 'go' + id, d: o.doll}));
-  after('cardSend', async (r, o) => memoAdd('cardOut', o.to, await friendName(o.to), {id: 'co' + o.to + Date.now()}));
+  after('cardSend', async (r, o) => memoAdd('cardOut', o.to, await friendName(o.to), {id: 'co' + o.to + Date.now(), c: typeof r === 'string' ? r : ''}));   // c：這張的雲端編號（1203-25，朋友面板「寄出去的」點開那一串）
   after('bookAdd', (r, uid, day) => memoAdd('bookOut', uid, VISIT && VISIT.uid === uid ? VISIT.name : '', {id: 'bo' + day + uid, day}));
   after('waterAdd', (r, uid, day) => memoAdd('waterOut', uid, VISIT && VISIT.uid === uid ? VISIT.name : '', {id: 'wo' + day + uid, day}));
   after('stayGo', async (r, o) => memoAdd('stayOut', o.to, await friendName(o.to), {id: 'so' + o.day + o.doll, d: o.doll, day: o.day}));

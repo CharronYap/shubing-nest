@@ -1705,6 +1705,40 @@ span.yd-kind{cursor:default}
 .th-back p{margin:2px 0;font-size:13.5px;line-height:1.55;color:var(--ink)}
 .th-tv{margin-top:12px;text-align:left}
 .th-tv .th{padding-top:8px;border-top:1px dashed #eadde4}
+/* 每一串最上面那張明信片（1203-25，js/thread.js 的 thFace）：左邊縮圖、右邊誰寄給誰和地方、日期；點縮圖放大（.th-zoom） */
+.th-pc{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px;border-radius:14px;background:#fff;border:2px solid #f3e7ef}
+.th-pcimg{flex:none;width:108px;padding:0;border:0;background:none;cursor:zoom-in;display:block}
+.th-pcimg.tv{width:132px}
+.th-pcimg.none{cursor:default;display:flex;align-items:center;justify-content:center;width:84px;aspect-ratio:.8;padding:6px;border-radius:8px;background:#f8f1f5;border:2px dashed #eadde4;font-size:11px;line-height:1.4;color:var(--soft);text-align:center}
+.th-pcin{min-width:0;display:flex;flex-direction:column;gap:3px}
+.th-pcin b{font-size:14px;font-weight:900;color:var(--ink)}
+.th-pcin small{font-size:12px;color:var(--soft)}
+.th-pcin .th-pctap{font-size:11px;color:var(--pink2);font-weight:800}
+.th-pc.no{gap:8px;background:#f8f1f5;border-style:dashed}
+.th-pc.no p{margin:0;font-size:13px;font-weight:800;color:var(--soft)}
+.th-pc.no p small{display:block;margin-top:2px;font-weight:600}
+.th-pcq{flex:none;width:26px;height:26px;color:#d9c3cf}
+.th-pcq svg{width:100%;height:100%;display:block}
+.th-pcimg .tvpc{border-width:3px}
+.thm{position:relative;width:100%;aspect-ratio:.8;overflow:hidden;border:4px solid #fff;border-radius:8px;background:#fff2f7;box-shadow:0 2px 0 rgba(80,40,70,.12),0 4px 10px rgba(80,40,70,.14)}
+.thm.big{border-width:7px;border-radius:10px}
+.thm-w{position:absolute;left:0;right:0;top:0;height:52%;background-color:#fff2f7}
+.thm-f{position:absolute;left:0;right:0;top:52%;bottom:0;background-color:#f3cb9a}
+.thm-f::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(90,50,80,.13),rgba(90,50,80,0) 40%)}
+.thm.yd .thm-w{background:linear-gradient(#bfe8ff,#eaf8ff)}
+.thm.yd .thm-f{background:linear-gradient(#a9dd8c,#8fcf74)}
+.thm-it{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.thm-it>svg{display:block;width:100%;height:auto}
+.thm-d>img{display:block;width:100%;height:auto}
+.thm.n::after,.thm.o::after{content:"";position:absolute;inset:0;z-index:999;pointer-events:none;background:rgba(40,42,96,.3)}
+.thm.o::after{background:rgba(24,22,44,.45)}
+.th-zoom{position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,24,40,.55)}
+.th-zb{width:min(100%,340px);max-height:100%;overflow:auto;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(80,40,70,.3);text-align:center}
+.th-zi{margin:0 auto;max-width:300px}
+.th-zc{margin:10px 0 0;display:flex;flex-direction:column;gap:2px}
+.th-zc b{font-size:15px;font-weight:900;color:var(--ink)}
+.th-zc small{font-size:12.5px;color:var(--soft)}
+.th-zr{display:flex;justify-content:center;gap:8px;margin-top:12px}
 /* 房間明信片：右邊（橫）或下面（直）那一條放得下留言串。直的時候清單限高、自己捲 */
 .vbar.has-th .th{margin-top:2px}
 .vbar.has-th .th-l{max-height:min(30vh,240px);overflow-y:auto;padding-bottom:2px}

@@ -8,8 +8,12 @@
      寄的人那邊：寄出時把編號記在 S.mail.wr 那一筆的 c（js/card.js、js/letter.js 的 letterWrote）；自己回的信也記 c。
      收到的信：信箱代號多一個 rc=（js/letter.js 的 letterRefresh）。
    - 這一版以前的（找得回多少，寫在 DEVELOPMENT_PROGRESS_A.md「明信片留言串」）：
-     朋友回你寄的明信片（rt=pc）：照時間對到你最後寄給他的那張（S.mail.wr，1203-2 起才有），推一個 ~ 開頭的串，只在這台用，不寄上雲端。
-     你回朋友明信片的信、之後來回的信：當初沒記是回哪一張，排不進來；最下面一行小字說明，可以去朋友面板看全部。 */
+     朋友回你寄的明信片（rt=pc）、信沒帶 rc：照時間對到你最後寄給他的那張（S.mail.wr），推一個 ~ 開頭的串，只在這台用，不寄上雲端。
+     這是猜的，所以 ~ 的串最上面不放明信片，寫「找不到是哪一張明信片」（1203-25 起，下面的 thFace）。
+     你回朋友明信片的信、之後來回的信：當初沒記是回哪一張，排不進來；最下面一行小字說明，可以去朋友面板看全部。
+   - 1203-25 每一串最上面放那張明信片本身（使用者：「現在對話沒問題但是看不到寄出的明信片是哪張」）：
+     圖、地方或房間、日期、誰寄給誰，點了放大（thZoom）。朋友寄的照那張的 snap／tv 畫；自己寄的房間明信片照寄出時記的縮圖 s（js/letter.js 的 letterWrote），
+     旅行明信片照 tv 畫。對不到是哪一張的不猜，寫「找不到是哪一張明信片」。 */
 const TH_FROM = Date.UTC(2026, 11, 2, 19);   // 這一版做好的時候（台灣 12 月 3 日清晨）：比這早收到的明信片，回信可能沒排進來
 let thN = 0;
 const thMap = new Map();   // 畫面上的一串 → {rc, o: 怎麼畫的}（寄出後原地重畫）
@@ -33,11 +37,11 @@ function thLetterRc(o){
   let x; try { x = mailParse(o.k); } catch (e) { return ''; }
   if (x.type !== 're') return '';
   if (ltRcOk(x.p.rc)) return x.p.rc;
-  if (x.p.rt !== 'pc' && x.p.rt !== 're') return '';
-  const e = letterOrigE(x.p.u, thAt(o), x.p.rt);
-  if (!e) return '';
-  if (typeof e.c === 'string' && e.c) return e.c;
-  return x.p.rt === 'pc' ? '~' + e.ts : '';   // 你寄的明信片（這一版以前的，沒記編號）：用你寄出的那一刻當這一串
+  // 沒帶 rc（朋友的版本比較舊、或這一版以前的信）：回你明信片的照時間推一個 ~ 的串（猜的，最上面寫找不到是哪一張）；
+  // 回「信」的不排（1203-25 以前會拿你那一筆的 c，那也是照時間猜的）
+  if (x.p.rt !== 'pc') return '';
+  const e = letterOrigE(x.p.u, thAt(o), 'pc');
+  return e ? '~' + e.ts : '';
 }
 // 朋友寄給你的明信片（主存檔的、舊的那邊讀回來的）
 function thCard(rc){
@@ -59,9 +63,10 @@ function thItems(rc){
   if (card){
     uid = card.u || ''; name = card.w || '';
     root = {me: false, name: card.w || '朋友', at: whenOk(card.ws) ? card.ws : thOldAt(card.t, card.h), when: whenText(card.ws, card.t, card.h), m: card.msg || '', root: true, card};
-  } else {
-    const e = thW().find(e => e && e.k === 'pc' && (rc[0] === '~' ? '~' + e.ts === rc : e.c === rc));
-    if (e){ uid = e.u; root = {me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || '', root: true, tv: e.tv || null, c: e.c || ''}; }
+  } else if (rc[0] !== '~'){
+    // 你寄的：寄出時記了這張的雲端編號（c）。~ 的串是猜的，不拿那一筆當明信片
+    const e = thW().find(e => e && e.k === 'pc' && e.c === rc);
+    if (e){ uid = e.u; root = {me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || '', root: true, tv: e.tv || null, s: typeof e.s === 'string' ? e.s : '', c: e.c || ''}; }
   }
   thLetters().forEach(o => {
     if (thLetterRc(o) !== rc) return;
@@ -72,12 +77,6 @@ function thItems(rc){
     items.push({me: false, name: p.w || '朋友', at, when: whenText(whenK(o.k).s, o.t, mailHm(o)), m: mailDec(p.x), o});
   });
   thW().forEach(e => { if (e && e.k === 're' && e.c === rc) items.push({me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || ''}); });
-  // 你寄出的明信片、這一版以前沒記編號：從朋友回的那一封往回找
-  if (!root){
-    const first = items.find(i => !i.me && i.o && /;rt=pc/.test(i.o.k));
-    const e = first && letterOrigE(uid, first.at, 'pc');
-    if (e) root = {me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || '', root: true, tv: e.tv || null, c: e.c || ''};
-  }
   items.sort((a, b) => a.at - b.at);
   if (!root && !items.length) return null;
   const f = uid && typeof ltWho === 'function' ? ltWho(uid, name) : null;
@@ -103,7 +102,8 @@ function thTarget(x){
    skipRoot：明信片那一則不畫（明信片本身已經畫在上面，背面的字也在）
    cur：信箱那一封（打開的是哪一封，標出來）
    head：最上面一行「在聊：…」
-   empty：一則回信都沒有時寫的字（不給就寫「還沒有回信」） */
+   empty：一則回信都沒有時寫的字（不給就寫「還沒有回信」）
+   face：最上面放那張明信片本身（縮圖、地方、日期、誰寄給誰，點了放大）。明信片已經畫在上面的（skipRoot 那幾個）不用 */
 function thHTML(rc, o){
   o = o || {};
   const x = thItems(rc); if (!x) return '';
@@ -117,10 +117,11 @@ function thHTML(rc, o){
   else if (t) w = `<div class="th-w"><textarea class="tx-in th-ta" rows="2" maxlength="${LT_LEN}" data-thk="${key}" aria-label="回信給${sText(nm, 12)}，${LT_LEN} 字以內" placeholder="回信給${sText(nm, 12)}……"></textarea><button class="btn y sm" data-thsend="${key}" disabled>寄出</button></div>`;
   thMap.get(key).t = t;
   const cnt = x.items.length;
-  // 以前的回信可能沒排進來：你寄的那張沒記編號（這一版以前寄的）；朋友寄的那張在這一版以前收到
-  const old = !!x.root && (x.root.me ? !ltRcOk(x.root.c) : !(x.root.card && whenOk(x.root.card.wr) && x.root.card.wr >= TH_FROM));
+  // 以前的回信可能沒排進來：你寄的那張沒記編號（這一版以前寄的）；朋友寄的那張在這一版以前收到；~ 的串（猜的）
+  const old = rc[0] === '~' || (!!x.root && (x.root.me ? !ltRcOk(x.root.c) : !(x.root.card && whenOk(x.root.card.wr) && x.root.card.wr >= TH_FROM)));
   return `<div class="th" data-th="${key}">
     <div class="th-hd">${o.head ? `<span>在聊：${about}</span>` : '<span>往來</span>'}<small>${cnt ? `${cnt} 封回信` : ''}</small></div>
+    ${o.face ? thFace(x, key) : ''}
     ${list.length ? `<ol class="th-l">${list.map(i => thLi(i, nm, o.cur && i.o === o.cur)).join('')}</ol>` : `<p class="th-em">${o.empty || '還沒有回信。'}</p>`}
     ${old ? `<p class="th-old">12月3日以前寫的回信沒有記是回哪一張，可能沒排進來。${x.uid ? `<button class="th-fr" data-thfr="${x.uid}">看和${txSlot(nm)}的全部往來</button>` : ''}</p>` : ''}
     ${w}</div>`;
@@ -133,7 +134,7 @@ function thTvHTML(p, c, ds, big){
   if (!sent.length) return '';
   return `<div class="th-tv"><div class="al-sec">分給朋友<small>${sent.length} 次</small></div>${sent.map(e => {
     const f = typeof ltWho === 'function' ? ltWho(e.u, '') : null;
-    return thHTML(e.c, {empty: `${txSlot((f && f.name) || '朋友')}還沒有回信。`});
+    return thHTML(e.c, {face: true, empty: `${txSlot((f && f.name) || '朋友')}還沒有回信。`});
   }).join('')}</div>`;
 }
 // 旅行相簿大圖：背面娃娃寫的字（信箱裡那一封明信片的；找不到就不畫）
@@ -145,6 +146,165 @@ function thTvBack(p, c, d){
   return `<div class="th-back"><small>背面・${r.from}寫的</small>${r.body.split('\n').map(l => `<p>${l}</p>`).join('')}</div>`;
 }
 
+/* ---------- 每一串最上面那張明信片（1203-25） ---------- */
+// 房間明信片縮成一串字（自己寄的存在 S.mail.wr 那一筆的 s；朋友寄的拿 snap 現算）。只放畫縮圖用得到的：
+// 1|房間|牆|地板|n 晚上 o 關燈|家具 f:id:x:y:配色，娃娃 d:id:x:y:坐在第幾樣:第幾個位子:帽子:衣服（用逗號接）。整串是字，存檔裡不會有陣列包陣列
+const TH_RATIO = .8;   // 縮圖的寬:高
+function thPack(snap){
+  const R = snap && snap.room; if (!R || typeof R !== 'object' || !Array.isArray(R.items)) return '';
+  const ok = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
+  const n = v => { v = +v; return Number.isFinite(v) ? Math.round(Math.max(-50, Math.min(150, v)) * 10) / 10 : 50; };
+  const its = R.items.filter(i => i && typeof i === 'object' && (i.kind === 'furn' || i.kind === 'doll') && ok(i.id)).slice(0, 150);
+  const fi = new Map(); its.forEach((i, k) => { if (i.kind === 'furn' && i.uid != null && !fi.has(i.uid)) fi.set(i.uid, k); });
+  const L = snap.look && typeof snap.look === 'object' ? snap.look : {};
+  const out = its.map(i => {
+    if (i.kind === 'furn') return ['f', i.id, n(i.x), n(i.y), ok(i.cv)].join(':');
+    const on = i.sit != null && fi.has(i.sit) ? fi.get(i.sit) : '';
+    const l = (i.look && typeof i.look === 'object' ? i.look : L[i.id]) || {};
+    return ['d', i.id, n(i.x), n(i.y), on, on === '' ? 0 : (i.seat | 0), ok(l.hat), ok(l.outfit)].join(':');
+  });
+  const head = ['1', ok(snap.rid), ok(R.wall), ok(R.floor), (snap.night ? 'n' : '') + (R.light === false ? 'o' : '')].join('|');
+  while (out.length && head.length + out.join(',').length > LT_S1 - 2) out.pop();
+  return head + '|' + out.join(',');
+}
+function thUnpack(s){
+  if (typeof s !== 'string') return null;
+  const a = s.split('|'); if (a[0] !== '1' || a.length !== 6) return null;
+  // 這台不認得的家具、娃娃（對方版本比較新）留一個空位，坐在第幾樣才不會對錯
+  const all = (a[5] ? a[5].split(',') : []).map(t => {
+    const q = t.split(':'), x = +q[2], y = +q[3];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    if (q[0] === 'f' && FURN[q[1]]) return {k: 'f', id: q[1], x, y, cv: q[4] || ''};
+    if (q[0] === 'd' && SPR[q[1]]) return {k: 'd', id: q[1], x, y, on: q[4] === '' || q[4] === undefined ? -1 : +q[4], seat: +q[5] || 0, hat: q[6] || '', outfit: q[7] || ''};
+    return null;
+  });
+  return {rid: a[1], wall: a[2], floor: a[3], night: a[4].includes('n'), off: a[4].includes('o'), all};
+}
+const thRoomName = rid => (rid === 'yard' ? '花園' : typeof ROOM_NAME !== 'undefined' && ROOM_NAME[rid]) || '房間';
+// 畫縮圖：跟房間同一套算法（js/room.js 的 depth、sizeOf、seatPos、zOf），牆固定佔上面 52%
+function thMini(s, big){
+  const p = thUnpack(s); if (!p) return '';
+  const dep = y => .8 + .2 * Math.max(0, Math.min(1, (y - 52) / 42));
+  const fw = i => FURN[i.id].w * (FURN[i.id].wall ? 1 : dep(i.y));
+  const fz = i => { const f = FURN[i.id]; return f.floor ? 6 : f.wall ? 8 : 20 + Math.round(i.y * 3); };
+  let h = '';
+  p.all.forEach(i => {
+    if (!i) return;
+    try {
+      if (i.k === 'f'){ h += `<div class="thm-it" style="left:${i.x}%;top:${i.y}%;width:${fw(i).toFixed(2)}%;z-index:${fz(i)}">${furnSVG(i.id, i.cv)}</div>`; return; }
+      let x = i.x, y = i.y, z = 21 + Math.round(y * 3), sit = false;
+      const f = i.on >= 0 ? p.all[i.on] : null, sv = f && f.k === 'f' && FURN[f.id].seats;
+      if (sv && Array.isArray(sv[i.seat])){
+        const w = fw(f), hh = w * (FURN[f.id].vb[1] / FURN[f.id].vb[0]) * TH_RATIO, [sx, sy] = sv[i.seat];
+        x = Math.max(7, Math.min(93, f.x + (sx - .5) * w)); y = f.y - (1 - sy) * hh + .5; z = fz(f) + 1 + i.seat; sit = true;
+      }
+      const look = {}; if (i.hat) look.hat = i.hat; if (i.outfit) look.outfit = i.outfit;
+      h += `<div class="thm-it thm-d" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${(22 * dep(y) * (sit ? .92 : 1)).toFixed(2)}%;z-index:${z}">${dollPic(i.id, look)}</div>`;
+    } catch (e) { console.info('[thread] 縮圖這一樣畫不出來，跳過', i, e); }
+  });
+  const yd = p.rid === 'yard' || p.wall === 'yard';
+  return `<div class="thm${big ? ' big' : ''}${p.night ? ' n' : ''}${p.off ? ' o' : ''}${yd ? ' yd' : ''}" aria-hidden="true"><div class="thm-w${yd ? '' : ' w-' + p.wall}"></div><div class="thm-f${yd ? '' : ' f-' + p.floor}"></div>${h}</div>`;
+}
+// 旅行明信片（朋友寄的 c.tv、自己分出去的 e.tv）：{img 小的, big 大的, place 地方}；這台不認得就回 null
+function thTv(t){
+  if (!t || typeof tvCardHTML !== 'function' || typeof TV_CARDS === 'undefined') return null;
+  const all = String(t.ds || '').split('+'), ds = all.filter(d => SPR[d] && DOLL_NAME[d]);
+  const P = typeof TV_PLACES !== 'undefined' ? TV_PLACES[t.p] : null, card = TV_CARDS[t.p] && TV_CARDS[t.p][+t.c];
+  if (!P || !card || !ds.length || ds.length !== all.length) return null;
+  const z = Number.isInteger(t.pz) && t.pz > 0 ? t.pz : 0, big = t.k === 'pic';
+  const img = tvCardHTML(t.p, +t.c, ds, big, z);
+  return img ? {img, big: img, place: P.name} : null;
+}
+// 主存檔裡沒有、可能搬到舊的那邊的朋友明信片：去讀一次，讀到了把畫面上這一串重畫
+const thFind = new Map();   // rc → 'wait' | 'done'
+function thWait(rc){
+  if (!ltRcOk(rc) || typeof keepCardMaybe !== 'function' || typeof keepCardFind !== 'function') return false;
+  const st = thFind.get(rc); if (st === 'done') return false; if (st === 'wait') return true;
+  if (!keepCardMaybe(rc)) return false;
+  thFind.set(rc, 'wait');
+  keepCardFind(rc).catch(e => { sQuiet('thread', e); return null; }).then(() => { thFind.set(rc, 'done'); thRedraw(rc); });
+  return true;
+}
+function thRedraw(rc){
+  document.querySelectorAll('[data-th]').forEach(box => {
+    const m = thMap.get(box.dataset.th); if (!m || m.rc !== rc) return;
+    const ta = box.querySelector('.th-ta'), v = ta ? ta.value : '';
+    const h = thHTML(rc, m.o), nk = (/data-th="(th\d+)"/.exec(h) || [])[1];
+    box.outerHTML = h;
+    const nt = nk && document.querySelector(`[data-th="${nk}"] .th-ta`);
+    if (nt && v){ nt.value = v; nt.dispatchEvent(new Event('input', {bubbles: true})); }
+  });
+}
+// 最上面那一塊。x 是 thItems 的結果，key 是這一串（放大時用）
+function thFace(x, key){
+  const r = x.root, nm = txSlot(x.name), m = thMap.get(key);
+  const no = t => `<div class="th-pc no"><span class="th-pcq" aria-hidden="true">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><p>${t}</p></div>`;
+  if (!r){
+    if (x.rc[0] !== '~' && S.mail && (S.mail.pcx || []).includes(x.rc)) return no('這張明信片已經丟掉了');
+    if (x.rc[0] !== '~' && thWait(x.rc)) return no('找明信片中……');
+    return no('找不到是哪一張明信片');
+  }
+  let pic = null, place = '', who, open = null;
+  if (r.card){
+    const c = r.card;
+    who = `${txSlot(c.w || x.name)}寄給你`;
+    if (c.tv){ pic = thTv(c.tv); place = pic ? pic.place : ''; }
+    else if (c.snap && c.snap.room){ const s = thPack(c.snap); if (s) pic = {img: thMini(s), big: thMini(s, true)}; place = thRoomName(c.snap.rid); }
+    open = {c, old: !((S.mail && S.mail.pc) || []).includes(c)};
+  } else {
+    who = `你寄給${nm}`;
+    if (r.tv){ pic = thTv(r.tv); place = pic ? pic.place : ''; }
+    else if (r.s){ const u = thUnpack(r.s); pic = u ? {img: thMini(r.s), big: thMini(r.s, true)} : null; place = u ? thRoomName(u.rid) : ''; }
+  }
+  const when = r.when || WHEN_UNKNOWN;
+  const cap = `<b>${who}</b><small>${place ? place + '・' : ''}${when}</small>`;
+  if (m) m.z = pic ? {big: pic.big, cap, open} : null;
+  // 自己寄的房間明信片、1203-25 以前寄的：那時候沒有留房間的樣子
+  const img = pic ? `<button class="th-pcimg${r.tv || (r.card && r.card.tv) ? ' tv' : ''}" data-thz="${key}" aria-label="放大看這張明信片">${pic.img}</button>`
+    : `<span class="th-pcimg none">${r.tv || (r.card && r.card.tv) ? '這張這台看不到，要更新遊戲' : '寄出時沒有留下房間的樣子'}</span>`;
+  return `<div class="th-pc">${img}<div class="th-pcin">${cap}${pic ? '<small class="th-pctap">點圖片放大</small>' : ''}</div></div>`;
+}
+// 放大：蓋在整個畫面上，點旁邊或「關掉」收起來；朋友寄的多一顆「打開這張明信片」（跟信箱、紀念冊點開的同一頁）
+function thZoom(key){
+  const m = thMap.get(key); if (!m || !m.z) return;
+  thZoomClose();
+  const ov = document.createElement('div'); ov.id = 'thZoom'; ov.className = 'th-zoom';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '明信片放大');
+  ov.innerHTML = `<div class="th-zb"><div class="th-zi">${m.z.big}</div><p class="th-zc">${m.z.cap}</p><div class="th-zr">${m.z.open ? '<button class="btn sm" data-thzo>打開這張明信片</button>' : ''}<button class="btn y sm" data-thzx>關掉</button></div></div>`;
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('[data-thzx]')){ thZoomClose(); return; }
+    if (e.target.closest('[data-thzo]') && m.z.open){
+      const {c, old} = m.z.open; thZoomClose();
+      if (c.tv){ if (typeof mailOpenTv === 'function') mailOpenTv(c, old); }
+      else if (typeof cardShow === 'function'){ if ($('#sheet .ml-box') && typeof mailCardBack !== 'undefined') mailCardBack = true; cardShow(c, old); }
+    }
+  });
+  (document.getElementById('screen') || document.body).appendChild(ov);
+  const x = ov.querySelector('[data-thzx]'); if (x) x.focus();
+}
+function thZoomClose(){ const ov = document.getElementById('thZoom'); if (ov) ov.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('thZoom')){ e.stopPropagation(); thZoomClose(); } }, true);
+// 朋友面板「寄出去的」那一行明信片（紀念冊的 cardOut）點開：那一張和整串回信。
+// 1203-25 起紀念冊那一筆記了這張的雲端編號 c；以前的找同一個朋友、同一刻（10 秒內）寄出的那一筆 S.mail.wr
+function thOutOpen(me){
+  if (!me) return;
+  let rc = ltRcOk(me.c) ? me.c : '';
+  let e = rc ? thW().find(w => w && w.k === 'pc' && w.c === rc) : null;
+  if (!e){ const L = thW().filter(w => w && w.k === 'pc' && w.u === me.u && Math.abs(w.ts - (me.ts || 0)) < 10000); if (L.length === 1){ e = L[0]; if (!rc && ltRcOk(e.c)) rc = e.c; } }
+  let body = rc ? thHTML(rc, {head: true, face: true, empty: `${txSlot(sText(me.n, 12) || '朋友')}還沒有回信。`}) : '';
+  if (!body){
+    // 對不到雲端編號（12月3日以前寄的）：寫得出是哪一天寄給誰，但不知道是哪一張、回信也接不上
+    const nm = txSlot(sText(me.n, 12) || '朋友');
+    body = `<div class="th"><div class="th-pc no"><span class="th-pcq" aria-hidden="true">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><p>找不到是哪一張明信片<small>你寄給${nm}・${memoWhen(me)}</small></p></div>
+      ${e && e.m ? `<ol class="th-l"><li class="th-it me"><div class="th-b"><p>${txSlot(e.m)}</p></div><small><b>你</b><i>明信片</i>・${whenFmt(e.ts)}</small></li></ol>` : ''}
+      <p class="th-old">12月3日以前寄的明信片沒有記是哪一張，回信接不上來。<button class="th-fr" data-thfr="${me.u}">看和${nm}的全部往來</button></p></div>`;
+  }
+  openSheet(`<div class="hd">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}<span>寄出去的明信片</span></div>
+    <div class="ml open fr-letter"><div class="ml-bd">${body}</div></div>
+    <div class="ml-ft"><button class="btn" data-fr="back">返回</button></div>`);
+  evOpen = false; alOpen = false;
+}
+
 /* ---------- 打字、寄出 ---------- */
 document.addEventListener('input', e => {
   const ta = e.target; if (!ta || !ta.dataset || !ta.dataset.thk) return;
@@ -154,6 +314,7 @@ document.addEventListener('input', e => {
 // 打字時不要讓房間的快捷鍵、拖曳接走
 document.addEventListener('keydown', e => { if (e.target && e.target.classList && e.target.classList.contains('th-ta')) e.stopPropagation(); }, true);
 document.addEventListener('click', async e => {
+  const z = e.target.closest('[data-thz]'); if (z){ thZoom(z.dataset.thz); return; }
   const fr = e.target.closest('[data-thfr]');
   if (fr){
     const uid = fr.dataset.thfr;
