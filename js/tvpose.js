@@ -32,6 +32,9 @@ const TVZ_SCENE = {
   // 背對看大樹、低頭看香菇、在燈泡下跳
   egmtoy: ['b2 s2 f1', 'g2 d2 f2', 'b3 s1 f1'], egmquest: ['s2 j1 b2 f1', 'b2 j2 f1', 'b3 l1 f1'],
   egmpark: ['f2 j2 g1', 'g2 s2 f1', 'b2 j2 f1'], egmwood: ['b2 s2 f1', 's2 d2 f1', 'j2 l1 f2 g1'],
+  // 第四批（2026-12-04）：音樂會站跳舞、海底站在水裡飄、宇宙站飄起來、城市站看高塔
+  egmmusic: ['f2 j2 g1', 'j2 s2 f1', 'g2 b2 f1'], egmsea: ['j2 f2 g1', 's2 b2 f1', 'd2 f2 g1'],
+  egmspace: ['b2 j2 f1', 'f2 j2 s1', 'b3 g1 f1'], egmcity: ['b2 f2 g1', 's2 f2 g1', 'b3 s1 f1'],
 };
 const TVZ_ABROAD = 'f3 t2 b2 s1 j1';
 // 個性：乘在權重上

@@ -261,13 +261,94 @@ Object.keys(EGM_B3_FURN).forEach(id => {
   if (!l.includes(id)) l.push(id);
 });
 
+/* ---------- 第四批（2026-12-04）：音樂會、海底、宇宙、城市，第 76～95 關 ----------
+   使用者 12/04「接著做蛋蛋島中間章節的聯名」的第二批（整體第四批）。做法跟第三批一樣。
+   對照蛋蛋島（js/mapart.js 第 157～160 行、js/levels.js 第 76～95 關的盤面、js/story.js 第 76、81、86、91 關，只讀）：
+     音樂會 76～80 關   音符、音箱、聚光燈；盤面是音符、吉他、小鼓、鋼琴，最後一關第 80 關是麥克風；舞台搭在海邊，往下跳進海裡
+     海底 81～85 關     海草、珊瑚、魚、泡泡、光線；盤面是章魚、貝殼、水母、鯨魚，最後一關第 85 關是寶箱；泡泡往上飄變成星星
+     宇宙 86～90 關     星球、星星、月亮、火箭；盤面是幽浮、彗星、外星人、星球，最後一關第 90 關是銀河漩渦；夜空下出現城市的剪影
+     城市 91～95 關     大樓、路燈；盤面是公寓、公車、雨傘、咖啡杯，最後一關第 95 關是城市高塔；天亮了，城市後面是最後一座山
+   要避開的：海邊系列（貝殼燈、魚缸、小船床、游泳圈）、第二批的海邊站燈塔、B 的水母燈；太空系列（望遠鏡、星球燈、月亮椅、火箭床、隕石凳）、
+   B 的月亮島夜燈、土星；小窩自己的雨傘燈。小窩沒有樂器、音箱、唱片。所以挑：
+     音樂會：麥克風立燈（第 80 關），旁邊飄著音符。放浴室：在浴室裡唱歌。
+     海底：打開的寶箱（第 85 關），裡面是金幣和一顆龍龍蛋，旁邊海草和泡泡。放臥室床尾當收納箱。不做貝殼、水母、魚。
+     宇宙：幽浮燈（第 86 關），駕駛艙裡坐一個外星人（第 88 關），光束把龍龍蛋吸上去。放閣樓。不做星球、月亮、火箭。
+     城市：城市高塔（第 95 關）做成的杯架，窗戶晚上會亮，架子兩邊放咖啡杯（第 94 關）。放廚房。不做雨傘。
+   房間：臥室 3、廚房 2 件，照「小窩最新更新」的意思先補這兩間；浴室 2、閣樓 1 各放一件；客廳 5 件不放。 */
+// 音符：符頭的中心 (x, y)
+const egmB4Note = (x, y, c, k = 1) => `<ellipse cx="${x}" cy="${y}" rx="${3.600 * k}" ry="${2.700 * k}" fill="${c}" ${st('#7a5ad0', 1.100)} transform="rotate(-20 ${x} ${y})"/>`
+  + `<rect x="${x + 2.400 * k}" y="${y - 12 * k}" width="${1.600 * k}" height="${12 * k}" fill="#7a5ad0"/><path d="M${x + 4 * k} ${y - 12 * k}q${4 * k} ${2 * k} ${3 * k} ${6.400 * k}q${-1 * k} ${-3 * k} ${-3 * k} ${-3.400 * k}z" fill="#7a5ad0"/>`;
+// 咖啡杯：杯底的中心 (x, y)
+const egmB4Cup = (x, y, c, k = 1) => `<path d="M${x + 5 * k} ${y - 9 * k}c${4 * k} 0 ${4 * k} ${6 * k} 0 ${6 * k}" ${st('#9a6431', 1.400)} fill="none"/>`
+  + `<path d="M${x - 6 * k} ${y - 11 * k}h${12 * k}v${6 * k}a${6 * k} ${5 * k} 0 0 1 ${-12 * k} 0z" fill="${c}" ${st('#9a6431', 1.400)}/>`
+  + `<path d="M${x - 2 * k} ${y - 14 * k}q${-2 * k} ${-3 * k} 0 ${-6 * k}M${x + 2 * k} ${y - 14 * k}q${-2 * k} ${-3 * k} 0 ${-6 * k}" ${st('#c8d6e4', 1.200)} fill="none"/>`;
+const EGM_B4_FURN = {
+  // 第 14 站 音樂會（第 80 關）：粉紅麥克風的立燈，晚上麥克風頭會亮，旁邊飄著三個音符，燈座旁邊一顆龍龍蛋
+  egm_miclamp: {room: 'bath', name: '音樂會站麥克風燈', gift: 1, collab: 'egg', egL: 80, egCh: '音樂會', vb: [52, 112], w: 12, glow: [.46, .14], svg: () => `
+    <rect x="10" y="100" width="30" height="8" rx="3.600" fill="#5a6a8a" ${st('#3a4a6a', 1.800)}/>
+    <rect x="23" y="36" width="4" height="65" rx="1.600" fill="#c8d6e4" ${st('#8a9ab4', 1.400)}/>
+    <rect x="19" y="32" width="12" height="6" rx="2" fill="#5a6a8a" ${st('#3a4a6a', 1.400)}/>
+    <rect x="16" y="5" width="18" height="28" rx="9" fill="#ff8fb8" ${st('#e0609d', 2)}/>
+    <path d="M16 15a9 9 0 0 1 18 0v4H16z" fill="#f2f6fb" ${st('#c8d6e4', 1.400)}/>
+    ${[[21, 11], [25, 9], [29, 11], [21, 15.500], [25, 14], [29, 15.500]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#a8b4c8"/>`).join('')}
+    <rect x="15" y="19" width="20" height="4" rx="2" fill="#ffd45c" ${st('#d99a1c', 1.200)}/>
+    ${egmB4Note(42, 34, '#ffd3e3')}${egmB4Note(8, 52, '#d6ebff', .9)}${egmB4Note(44, 66, '#fff3b0', .8)}
+    ${egmEarlyEgg(40, 99, .55)}`},
+  // 第 15 站 海底（第 85 關）：打開的寶箱（第 85 關的盤面），金幣和一顆龍龍蛋露出來，左邊兩條海草，右上幾顆泡泡（往宇宙那段）
+  egm_treasure: {room: 'bed', name: '海底站寶箱', gift: 1, collab: 'egg', egL: 85, egCh: '海底', vb: [88, 72], w: 21, svg: () => `
+    <path d="M10 70c-6-10 4-16-2-26s3-14 0-22c6 6 2 12 7 20s-1 16 2 28z" fill="#6cc48a" ${st('#3f8a58', 1.600)}/>
+    <path d="M17 70c-3-8 4-12 1-20s2-10 1-16c4 5 2 9 4 15s-2 13-1 21z" fill="#8ad6a0" ${st('#3f8a58', 1.400)}/>
+    <path d="M22 34Q22 8 50 8Q78 8 78 34z" fill="#b98257" ${st('#8a5a34', 2)}/>
+    <path d="M27 34Q28 15 50 15Q72 15 73 34z" fill="#5a3a28"/>
+    ${[[34, 32], [42, 29], [58, 30], [66, 33], [38, 34], [62, 34], [47, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.600" fill="#ffd45c" ${st('#d99a1c', 1.200)}/>`).join('')}
+    ${egmEarlyEgg(52, 25, .62)}
+    <rect x="20" y="33" width="60" height="31" rx="4" fill="#c98f56" ${st('#9a6431', 2.200)}/>
+    <rect x="29" y="33" width="5" height="31" fill="#ffd45c" ${st('#d99a1c', 1.200)}/><rect x="66" y="33" width="5" height="31" fill="#ffd45c" ${st('#d99a1c', 1.200)}/>
+    <rect x="44" y="37" width="12" height="13" rx="2.400" fill="#ffd45c" ${st('#d99a1c', 1.400)}/><path d="M50 41.500v4" ${st('#7a4a32', 1.800)} fill="none"/>
+    <rect x="23" y="63" width="8" height="6" rx="2" fill="#9a6431"/><rect x="69" y="63" width="8" height="6" rx="2" fill="#9a6431"/>
+    <circle cx="16" cy="68" r="3.400" fill="#ffd45c" ${st('#d99a1c', 1.200)}/><circle cx="84" cy="67" r="3" fill="#ffd45c" ${st('#d99a1c', 1.200)}/>
+    ${[[80, 22, 3.400], [85, 12, 2.400], [78, 5, 1.800]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2f6ff" ${st('#8fc9ff', 1.200)}/>`).join('')}`},
+  // 第 16 站 宇宙（第 90 關）：浮在燈座上的幽浮（第 86 關），駕駛艙裡坐一個外星人（第 88 關），光束把一顆龍龍蛋吸上去；晚上幽浮會亮
+  egm_ufolamp: {room: 'attic', name: '宇宙站幽浮燈', gift: 1, collab: 'egg', egL: 90, egCh: '宇宙', vb: [72, 106], w: 17, glow: [.5, .3], svg: () => `
+    <rect x="16" y="95" width="40" height="9" rx="4" fill="#6a5a9a" ${st('#4a3a7a', 2)}/>
+    ${[[24, 99.500], [36, 98.500], [48, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.200" fill="#fff3b0"/>`).join('')}
+    <rect x="34" y="40" width="4" height="56" rx="1.600" fill="#c8d6e4" ${st('#8a9ab4', 1.200)}/>
+    <path d="M25 42h22l8 53H17z" fill="#fff3b0" opacity=".55"/>
+    ${egmEarlyEgg(36, 72, .62)}
+    <ellipse cx="36" cy="40" rx="12" ry="3.600" fill="#fff3b0" ${st('#e0b84a', 1.400)}/>
+    <ellipse cx="36" cy="34" rx="33" ry="9" fill="#b99bff" ${st('#7a5ad0', 2.200)}/>
+    ${[14, 25, 36, 47, 58].map(x => `<circle cx="${x}" cy="35.500" r="2.200" fill="#ffd45c"/>`).join('')}
+    <path d="M23 30a13 12.500 0 0 1 26 0z" fill="#bfe8f7" ${st('#4a90d0', 1.800)}/>
+    <rect x="35.200" y="13" width="1.600" height="5" fill="#7fc86e"/><circle cx="36" cy="12.600" r="1.600" fill="#ffd45c"/>
+    <circle cx="36" cy="24" r="5.400" fill="#9be08a" ${st('#5fa84e', 1.200)}/><circle cx="34" cy="23.400" r="1.300" fill="#2a3a2a"/><circle cx="38" cy="23.400" r="1.300" fill="#2a3a2a"/>
+    <path d="M27 24a9 8 0 0 1 6-6" ${st('#fff', 1.400)} fill="none"/>`},
+  // 第 17 站 城市（第 95 關）：城市高塔（第 95 關的盤面）做成的杯架，晚上窗戶會亮。兩層架子伸出塔身，放三個咖啡杯（第 94 關）和一顆龍龍蛋
+  egm_towerrack: {room: 'kitchen', name: '城市站高塔杯架', gift: 1, collab: 'egg', egL: 95, egCh: '城市', vb: [64, 114], w: 15, glow: [.5, .5], svg: () => `
+    <rect x="12" y="104" width="40" height="8" rx="3" fill="#5a4a7a" ${st('#3a2a5a', 1.800)}/>
+    <rect x="31" y="1" width="2" height="10" fill="#c8d6e4"/><circle cx="32" cy="2" r="1.800" fill="#ff6b8a"/>
+    <path d="M18 26L32 9l14 17z" fill="#b99bff" ${st('#7a5ad0', 2)}/>
+    <rect x="18" y="24" width="28" height="81" rx="3" fill="#8b6fae" ${st('#5e4a86', 2.200)}/>
+    ${Array.from({length: 8}, (_, r) => [0, 1, 2].map(c => `<rect x="${22.500 + c * 7.500}" y="${30 + r * 9.200}" width="4.600" height="5" rx="1" fill="${(r * 3 + c) % 4 === 1 ? '#6a5a8a' : '#fff3b0'}"/>`).join('')).join('')}
+    <rect x="3" y="58" width="58" height="4" rx="2" fill="#c98f56" ${st('#9a6431', 1.600)}/>
+    <rect x="3" y="86" width="58" height="4" rx="2" fill="#c98f56" ${st('#9a6431', 1.600)}/>
+    ${egmB4Cup(10, 58, '#ffc2dc')}${egmB4Cup(53, 58, '#d6ebff')}${egmB4Cup(10, 86, '#fff3b0')}
+    ${egmEarlyEgg(53, 80.500, .6)}`},
+};
+Object.keys(EGM_B4_FURN).forEach(id => {
+  if (FURN[id]) { console.warn('[eggdata] 家具 id 已經有了，跳過', id); return; }
+  FURN[id] = EGM_B4_FURN[id];
+  const l = ROOM_FURN[FURN[id].room] = ROOM_FURN[FURN[id].room] || [];
+  if (!l.includes(id)) l.push(id);
+});
+
 /* 過關送（H-04）：蛋蛋島那一章的最後一關有星星就送。id 要跟蛋蛋島那邊的 NEST_GIFTS（BONK520/shubing js/cosmetics.js）一樣，
    蛋蛋島才能在那幾關的開始卡寫「過關送薯餅小窩「…」」。B 那七批（145～210 關）沒有接，表裡也不放。
    2026-12-04 加第二批四筆：egg-lighthouse-35、egg-chocobox-40、egg-birdhouse-45、egg-tuliplamp-50。
    2026-12-04 再加第三批四筆：egg-dollhouse-55、egg-trophy-60、egg-coaster-70、egg-owllamp-75（雪地 61～65 不送）。
+   2026-12-04 再加第四批四筆：egg-miclamp-80、egg-treasure-85、egg-ufolamp-90、egg-towerrack-95。
    領過的記在 S.album.cg = {獎勵 id: 領到的那一刻}（規則不收新的最上層欄位，所以不照草稿放 S.collabGot）。兩台合併取聯集、留比較早的時間。 */
-// 第一批四筆（第 15、20、25、30 關）＋第二批四筆（第 35、40、45、50 關）＋第三批四筆（第 55、60、70、75 關），照關卡排
-const EGM_GIFT_FURN = Object.assign({}, EGM_EARLY_FURN, EGM_MID_FURN, EGM_B3_FURN);
+// 第一批四筆（第 15、20、25、30 關）＋第二批四筆（第 35、40、45、50 關）＋第三批四筆（第 55、60、70、75 關）＋第四批四筆（第 80、85、90、95 關），照關卡排
+const EGM_GIFT_FURN = Object.assign({}, EGM_EARLY_FURN, EGM_MID_FURN, EGM_B3_FURN, EGM_B4_FURN);
 const EGM_GIFTS = Object.keys(EGM_GIFT_FURN).map(id => ({id: 'egg-' + id.replace(/^egm_/, '') + '-' + EGM_GIFT_FURN[id].egL, level: EGM_GIFT_FURN[id].egL, chapter: EGM_GIFT_FURN[id].egCh, furn: id, name: EGM_GIFT_FURN[id].name}));
 const egmGot = () => { const a = S.album || (S.album = {}); if (!a.cg || typeof a.cg !== 'object' || Array.isArray(a.cg)) a.cg = {}; return a.cg; };
 // stars：蛋蛋島存檔的 stars（{關卡: 星星}，key 可能是字串）。回這次要送的（還沒領、那一關有星星、小窩認得這件家具）
