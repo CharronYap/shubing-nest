@@ -120,11 +120,12 @@ function lookRoll(){
   return {kind:'look', id:left[Math.floor(Math.random() * left.length)]};
 }
 function lookGet(k){ if (!hasLook(k)) S.closet.push(k); save(); }
-// 卡片和衣櫃格子上的小圖：帽子只畫帽子，衣服畫薯餅穿著
-function lookIcon(k){
+// 卡片和衣櫃格子上的小圖：帽子只畫帽子，衣服畫那隻娃娃穿著。
+// 2026-12-04 使用者：「娃娃們的服裝示意圖都是薯餅你改一下要顯示改娃娃的示意圖」：衣櫃格子畫選到的那隻（d），扭蛋卡片沒給 d，衣服八隻共用，照樣畫薯餅
+function lookIcon(k, d){
   const it = LOOK_ITEMS[k];
   if (it.kind === 'hat') return it.id === 'none' ? NONE_ICON : `<img alt="" src="${svgSrc(LOOKS.ACCESSORY_SVG[it.id])}">`;
-  return dollPic('sloth', {outfit:it.id, hat:'none'});
+  return dollPic(d && OUTFIT_OK(d) ? d : 'sloth', {outfit:it.id, hat:'none'});
 }
 const NONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#d9c9d3" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>';
 const HANGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V11"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg>';
@@ -140,7 +141,7 @@ function wdPage(){
     const it = LOOK_ITEMS[k], own = hasLook(k);
     const on = (l[it.kind] || 'none') === it.id;
     return `<button class="tile wd-it ${own ? '' : 'lock'} ${on ? 'cur' : ''} ${wdTry === k ? 'try' : ''} ${cant && it.id !== 'none' ? 'dim' : ''}" data-wk="${k}" aria-label="${it.name}${own ? '' : `，${it.price} 枚幣`}" aria-pressed="${on}">
-      ${lookIcon(k)}${own ? '' : `<span class="pr">${it.price}</span>`}</button>`;
+      ${lookIcon(k, d)}${own ? '' : `<span class="pr">${it.price}</span>`}</button>`;
   }).join('');
   let bar = '';
   if (wdTry){
