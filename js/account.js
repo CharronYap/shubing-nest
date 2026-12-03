@@ -503,6 +503,9 @@ function mergeSave(remote, guest) {
   }
   // 幣取比較多的。拿的是這台的，跟錢包對帳用的 base（earn.wb）也要用這台的，不然這段差額會重複算進蛋蛋島的錢包
   if ((guest.coins || 0) > (m.coins || 0) && guest.earn && Number.isInteger(guest.earn.wb) && m.earn) { m.earn.wb = guest.earn.wb; m.earn.wu = guest.earn.wu; }
+  // 娃娃機每天換新（js/claw.js 的 clawDaily）：換過的日子取比較新的，另一台今天換過，這台今天就不再換一次
+  { const gc = guest.earn && guest.earn.claw, mc = m.earn && m.earn.claw;
+    if (gc && mc && typeof gc.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(gc.day) && !(typeof mc.day === 'string' && mc.day >= gc.day)) mc.day = gc.day; }
   m.coins = Math.max(m.coins || 0, guest.coins || 0);
   m.wins = Math.max(m.wins || 0, guest.wins || 0);
   m.t = Date.now();
