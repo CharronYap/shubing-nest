@@ -253,6 +253,48 @@ function roamWalk(it, st, x, y){
     }, wait);
   });
 }
+/* 已經睡著的，一出現就在睡的地方（2026-12-04 使用者回報：每次重新整理房間，已經睡著的娃娃又把之前的動作做一次）
+   原因：RS 只在記憶體，重新整理、換房間、去朋友家回來都從家開始（在原地睡的那隻換房間也不會記進 RSK），
+   晚上 roamTick 看到「還沒睡」就從家再走一次去床上。
+   現在分兩種：
+   - 這一次畫這一間時已經是睡覺時間（重新整理、換房間回來、去朋友家回來、半夜打開）：直接放到睡的地方、直接睡著，不走、不跳。
+   - 在看的時候天黑了（這一隻在這一間醒著被看過，st.awake）：照舊自己走過去，走到了就睡。
+   睡哪裡：先看這台記的（localStorage ROAM_SLEEP_KEY，只記這一晚哪一間哪一隻睡哪個位子；只是畫面，不進存檔、不上雲端，讀不到就算了），
+   那件家具還在、位子空著就睡那裡；沒記的照 roamTick 的挑法（分數高的、近的）挑一個，都沒有就在原地睡。去朋友家不讀也不記。
+   關掉「讓娃娃自己玩」、減少動態效果、存檔裡就坐著的，跟以前一樣在原地睡。 */
+const ROAM_SLEEP_KEY = 'shubingNest.sleepAt';
+const roamNight = () => { const d = new Date(); if (d.getHours() < WAKE_AT) d.setDate(d.getDate() - 1); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function roamSleepMem(){
+  try { const o = JSON.parse(localStorage.getItem(ROAM_SLEEP_KEY) || 'null'); return o && o.n === roamNight() && o.s && typeof o.s === 'object' ? o.s : {}; } catch (e) { return {}; }
+}
+function roamSleepSave(it, v){
+  if (VISIT || window.PIC_LOCK || it.guest) return;
+  try { const s = roamSleepMem(), r = s[roomId] = s[roomId] && typeof s[roomId] === 'object' ? s[roomId] : {}; r[it.uid] = v; localStorage.setItem(ROAM_SLEEP_KEY, JSON.stringify({n: roamNight(), s})); } catch (e) {}
+}
+const roamSleepOk = (it, f) => (!FURN[f.id].own || (FURN[f.id].own === it.id && !it.guest)) && roamSleepScore(it, f) > 0;
+function roamSleepFirst(it, st){
+  st.slept = true; clearTimeout(st.timer); st.busy = false;
+  if (!roamOn || REDUCE || it.sit || st.sit !== null) return;   // 原地睡（跟 roamTick 一樣）
+  const m = !VISIT && !it.guest ? (roamSleepMem()[roomId] || {})[it.uid] : undefined;
+  let pick = null;
+  if (typeof m === 'string' && m.includes(':')){
+    const [fu, k] = m.split(':'), f = items.find(o => o.kind === 'furn' && String(o.uid) === fu && FURN[o.id] && FURN[o.id].seats);
+    if (f && FURN[f.id].seats[+k] && !roamSeatTaken(f, +k, it.uid) && roamSleepOk(it, f)) pick = [f, +k];
+  }
+  if (!pick) pick = roamSeats(it, f => roamSleepOk(it, f)).sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]))[0] || null;
+  if (!pick) return;
+  st.x = null; st.y = null; st.sit = pick[0].uid; st.seat = pick[1]; st.sleepTo = pick[0].uid + ':' + pick[1];
+  roamSleepSave(it, st.sleepTo);
+  roamApply(it, elFor(it));
+}
+// 畫一間的時候（load 之後）：這一間已經睡著的先放好，不等下一輪 roamTick（不然會先在家出現一下再跳過去）
+function roamSleepAll(){
+  if (typeof asleep !== 'function') return;
+  // 記得睡哪裡的先放，才不會被沒記的搶走位子
+  const L = roamDolls().filter(it => asleep(it.id) && !(RS[it.uid] && RS[it.uid].slept));
+  const has = it => { const m = !VISIT && !it.guest ? (roamSleepMem()[roomId] || {})[it.uid] : undefined; return typeof m === 'string' && m.includes(':'); };
+  [...L.filter(has), ...L.filter(it => !has(it))].forEach(it => { try { roamSleepFirst(it, roamSt(it)); } catch (e) { console.info('[roam] 睡覺的位子', e); } });
+}
 // 兩個動作之間隔幾秒（2026-11-28 F；js/roamdata.js 的 every 不改，這裡蓋過去）
 // 規格原本寫皮蛋 2～4、彈跳豬 3～5、龍龍 3～6、貓咪老師／史努比／火腿 4～7、薯餅 8～14、蛋黃哥 10～16 秒，
 // 照那個值實測客廳薯餅＋火腿白天 83 秒跳 16～17 次，超過研究對話的驗收範圍 8～14 次（move 一半是兩段跳、還有 meet 和回家），
@@ -268,6 +310,7 @@ function roamTick(){
     const st = roamSt(it);
     if (st.busy || now < st.rest) continue;
     if (typeof asleep === 'function' && asleep(it.id)){
+      if (!st.slept && !st.awake){ roamSleepFirst(it, st); continue; }   // 一出現就已經是睡覺時間：直接在睡的地方（上面）
       // 晚上：還沒坐著的，自己找一個適合睡的空位（js/roamdata.js 的 ROAM_SLEEP_SPOT、ROAM_SLEEP_FAV：床、懶骨頭分數高，
       // 凳子、木箱是 0 不睡；每隻有自己最喜歡睡的地方），一樣分數挑近的，之後就不動了。都沒有就在原地睡
       // 同時在走的已經滿了：有好位子的先別睡，下一輪再走過去（以前這時候就直接在原地睡了，娃娃一多就大多睡在原地）。
@@ -279,11 +322,12 @@ function roamTick(){
           .sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]));
         if (s.length){
           if (moving >= cap) continue;
-          st.sleepTo = s[0][0].uid + ':' + s[0][1]; roamSitOn(it, s[0][0], s[0][1]); moving++;
+          st.sleepTo = s[0][0].uid + ':' + s[0][1]; roamSitOn(it, s[0][0], s[0][1]); moving++; roamSleepSave(it, st.sleepTo);
         }
       }
       st.slept = true; continue;
     }
+    st.awake = true;   // 在這一間醒著被看過：之後天黑了照舊自己走去睡
     if (st.slept){ st.slept = false; st.sleepTo = null; st.trips = st.tripMax || 3; }   // 睡醒：下一個動作是回家
     if (now < st.next) continue;
     const before = st.busy;
@@ -336,9 +380,12 @@ function roamBack(r){
     if (VISIT && !VISIT.card && !lock) Object.keys(RSK).forEach(k => delete RSK[k]);   // 看明信片（js/card.js，VISIT.card）不算出門，不清
     roamReset(); prev();
     if (mine) roamBack(roomId);
+    if (!lock) roamSleepAll();   // 已經睡著的直接在睡的地方（上面 roamSleepFirst）
     roamAt = {r: roomId, mine};
   };
 }
+// 打開網頁時第一次畫房間是 js/main.js 做的，那時候這個檔還沒載入、上面那一層還沒包上：這裡補放一次
+try { if (typeof items !== 'undefined' && !VISIT) roamSleepAll(); } catch (e) { console.info('[roam] 睡覺的位子', e); }
 // 玩家抓起一隻在外面晃的娃娃：從牠現在的位置開始拖（先把那個位置暫時當成家）
 let roamGrab = null;
 const roamDropped = [];   // 玩家把娃娃放到新的地方之後要做的事（js/duo.js：放到龍龍旁邊，蛋黃哥就去塞）。每個收到放下的那一隻
