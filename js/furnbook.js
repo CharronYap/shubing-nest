@@ -32,7 +32,7 @@ function fbGroups(){
 const fbPass = id => !fbFilter || (fbFilter.length === 1 ? furnGrade(id) === fbFilter : furnSrc(id) === fbFilter);
 function fbTile(id){
   const own = !!FURN_OWN[id], g = furnGrade(id), n = typeof furnOwnN === 'function' && FURN[id].souv ? furnOwnN(id) : 0;
-  return `<button type="button" class="tile fb-t ${own ? '' : 'lock'} ${fbSel === id ? 'sel' : ''} ${g ? 'g-' + g : ''}" data-fbi="${id}" aria-label="${furnName(id)}${own ? '' : '，還沒有'}">${furnSVG(id)}${own ? '' : `<small class="how">${trayHow('furn', id)[0]}</small>`}${n > 1 ? `<small class="cnt">×${n}</small>` : ''}</button>`;
+  return `<button type="button" class="tile nm fb-t ${own ? '' : 'lock'} ${fbSel === id ? 'sel' : ''} ${g ? 'g-' + g : ''}" data-fbi="${id}" aria-label="${furnName(id)}${own ? '' : '，還沒有'}">${furnSVG(id)}${own ? '' : `<small class="how">${trayHow('furn', id)[0]}</small>`}${n > 1 ? `<small class="cnt">×${n}</small>` : ''}${tileNm(furnName(id))}</button>`;
 }
 function fbInfo(id){
   if (!FURN[id]) return '';

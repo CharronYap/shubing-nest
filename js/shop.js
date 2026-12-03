@@ -64,7 +64,7 @@ function shopReroll(){
 const shopPic = x => (x.kind === 'furn' ? furnSVG(x.id) : x.kind === 'wall' ? `<span class="sw w-${x.id}"></span>` : x.kind === 'floor' ? `<span class="sw f-${x.id}"></span>` : (typeof shopKeyPic === 'function' ? shopKeyPic(x.id) : ''));
 // 原本 18 件家具的名字（新家具自己帶 name）
 const FURN_NAME = {bed:'床', rug:'地毯', lamp:'檯燈', eggchair:'蛋椅', frame:'相框', toybox:'玩具箱', closet:'衣櫃', sofa:'沙發', tv:'電視', table:'茶几', shelf:'櫃子', plant:'盆栽', clock:'時鐘', tub:'浴缸', sink:'洗手台', mat:'踏墊', towel:'毛巾架', duck:'小鴨'};
-const shopName = x => (x.kind === 'furn' ? FURN[x.id].name || FURN_NAME[x.id] || '家具' : x.kind === 'wall' ? '壁紙' : x.kind === 'floor' ? '地板' : (typeof shopKeyName === 'function' ? shopKeyName(x.id) : ''));
+const shopName = x => (x.kind === 'furn' ? FURN[x.id].name || FURN_NAME[x.id] || '家具' : x.kind === 'wall' ? (typeof decoName === 'function' ? decoName('wall', x.id) : '') + '壁紙' : x.kind === 'floor' ? (typeof decoName === 'function' ? decoName('floor', x.id) : '') + '地板' : (typeof shopKeyName === 'function' ? shopKeyName(x.id) : ''));
 let shopQuip = '';
 function shopOpen(keep){
   if (VISIT) return;

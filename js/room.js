@@ -236,10 +236,23 @@ function onUp(e){
   if(!drag)return;const {it,el}=drag;
   el.removeEventListener('pointermove',onMove);el.removeEventListener('pointerup',onUp);el.removeEventListener('pointercancel',onUp);
   el.classList.remove('drag');room.classList.remove('dragdoll');tray.classList.remove('over','ghost');
-  if(!drag.moved){drag=null;if(it.kind==='doll')react(it);else if(!(typeof onFurnTap==='function'&&onFurnTap(it)))nudge(el);return;}
+  if(!drag.moved){drag=null;if(it.kind==='doll')react(it);else if(!(typeof onFurnTap==='function'&&onFurnTap(it))){nudge(el);furnTag(it,el);}return;}
   if(overTray(e)){removeItem(it.uid);drag=null;clearSeats();return;}
   if(it.kind==='doll'&&drag.seatHot){it.sit=+drag.seatHot.dataset.f;it.seat=+drag.seatHot.dataset.k;}
   drag=null;clearSeats();render();
+}
+/* 房間裡點一下家具（沒有拖動）：上面冒一個名字小牌子，一下子就收起來（2026-12-04，跟收納架格子下面的名字一起）。
+   只在「點一下」那一條路上：拖、放回收納架、點擊範圍（FIX-08）都沒變；牌子不接手指（pointer-events:none），不會擋到後面的東西。
+   點了會打開東西的（衣櫃、電視、廚房）照舊打開，不冒牌子，那一頁上面本來就有名字 */
+let furnTagT=0;
+function furnTag(it,el){
+  if(!FURN[it.id]||!el||!el.isConnected)return;
+  room.querySelectorAll('.f-tag').forEach(x=>x.remove());clearTimeout(furnTagT);
+  const r=el.getBoundingClientRect(),R=room.getBoundingClientRect();if(!R.width||!R.height)return;
+  const t=document.createElement('div');t.className='f-tag';t.textContent=furnName(it.id);t.setAttribute('role','status');
+  t.style.left=Math.max(10,Math.min(90,(r.left+r.width/2-R.left)/R.width*100))+'%';
+  t.style.top=Math.max(9,(r.top-R.top)/R.height*100)+'%';
+  room.appendChild(t);furnTagT=setTimeout(()=>t.remove(),1900);
 }
 function nudge(el){if(REDUCE)return;el.animate([{transform:'translate(-50%,-100%)'},{transform:'translate(-50%,-100%) scale(1.04,.96)'},{transform:'translate(-50%,-100%)'}],{duration:320,easing:'ease-out'});}
 function removeItem(u,list=items){
@@ -331,7 +344,28 @@ function seriesAll(){
   return L.filter(s=>Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>FURN[id]));
 }
 const seriesHave=s=>s.ids.filter(id=>FURN_OWN[id]).length;
-const seriesTile=id=>FURN_OWN[id]?`<span class="tile">${furnSVG(id)}</span>`:`<span class="tile lock" aria-label="${furnName(id)}，還沒有">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small></span>`;
+/* 格子下面的名字（2026-12-04 使用者：「家具可以幫我列名字嗎，不然我每次都是看樣子猜他是什麼。」）
+   收納架四頁、家具收藏、家具系列的格子都在圖下面寫名字，還沒有的也寫（娃娃還沒來的寫「？？？」，留著猜）。
+   圖還是正方形，名字固定兩行高，最多兩行：--c 是一行要放幾個字（字數的一半），字的大小照格子的寬度和 --c 算，
+   格子窄（橫的手機）、名字長的才會變小（css .tile.nm、.tn）。名字只是字，點、拖都還是整個格子 */
+// 兩行時從哪裡斷：有「的」「站」從那裡（「龍龍的／山洞帳篷」）；常見的三個字結尾（鑰匙圈、雪花球）；「小」前面（「旋轉木馬／小馬」）；
+// 其他的最後兩個字一起（「甜甜圈／坐墊」），七個字以上前四個一行。兩段各包一個不會折的小塊
+const TN_T3=['鑰匙圈','雪地毯','糖粒罐','雪花球','展示架','紀念票','借書卡','食譜卡','相框牆','遊戲盒','塔樓櫃','小模型','小帆船','小旗子','小玩偶'];
+function tileSplit(t){
+  const L=t.length;if(L<4)return [t];
+  const m=L>4&&/^(.{1,5}?[的站])(.{2,6})$/.exec(t);if(m)return [m[1],m[2]];
+  const t3=TN_T3.find(x=>t.endsWith(x)&&L-x.length>=2);if(t3)return [t.slice(0,L-t3.length),t3];
+  const k=t.lastIndexOf('小');if(k>=2&&L-k>=2)return [t.slice(0,k),t.slice(k)];
+  const a=L>=7?4:L===4?2:L-2;return [t.slice(0,a),t.slice(a)];
+}
+// --c：兩行時一行最多幾個字；l：整個名字幾個字，格子夠寬（一行放得下 9.5px 以上）就排一行（css @container）
+const tileNm=t=>{const P=tileSplit(t);
+  return `<span class="tn l${Math.min(t.length,11)}" style="--c:${Math.max(3,...P.map(x=>x.length))}">${P.length>1?P.map(x=>`<span class="tp">${x}</span>`).join(''):t}</span>`;};
+// 壁紙、地板原本沒有名字（小店寫「壁紙」「地板」）：照花色取。湊齊系列送的跟系列那邊寫的一樣
+const DECO_NAME={wall:{stripe:'粉紅條紋',dots:'黃色點點',sky:'藍天白雲',tile:'水藍磁磚',star:'星星夜空',cream:'奶油',wave:'海浪',peach:'蜜桃格子',lav:'紫色條紋',mintdot:'薄荷點點',forest:'森林'},
+  floor:{wood:'木頭',check:'粉紅格子',mint:'薄荷格子',cloud:'雲朵',grass:'草皮',space:'星空',honey:'蜂蜜格子',pinkwood:'粉紅木頭',stone:'石板',sand:'沙灘'}};
+const decoName=(k,id)=>(DECO_NAME[k]&&DECO_NAME[k][id])||(k==='wall'?'壁紙':'地板');
+const seriesTile=id=>FURN_OWN[id]?`<span class="tile nm">${furnSVG(id)}${tileNm(furnName(id))}</span>`:`<span class="tile nm lock" aria-label="${furnName(id)}，還沒有">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</span>`;
 // FUR-01（2026-12-03）：改成「家具收藏」那一頁（js/furnbook.js），系列照舊列在裡面
 function seriesOpen(){
   if(typeof furnBookOpen==='function')return furnBookOpen();
@@ -355,15 +389,15 @@ function renderTray(){
   if(tab==='doll'){
     const own=DOLLS.filter(id=>DOLL_N[id]),rank=id=>{const w=whereDoll(id);return w===roomId?0:w==='trip'||w==='out'?2:1;};
     own.map((id,i)=>[id,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).forEach(([id])=>{const w=whereDoll(id),here=w===roomId,away=w&&!here;
-      h+=`<button class="tile ${here?'placed':''} ${away?'away':''}" data-doll="${id}" aria-label="${DOLL_NAME[id]}${here?'，在這一間':w==='trip'?'，去旅行了':w==='out'?'，去朋友家過夜了':away?'，在'+((typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[w])||'別間'):''}"><img src="${SPR[id]}" alt="">${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}</button>`;});
-    h+=trayLocked(DOLLS.filter(id=>!DOLL_N[id]),id=>`<button class="tile lock" data-doll="${id}" aria-label="還沒來的娃娃，${trayHow('doll',id)[1]}"><img src="${SPR[id]}" alt=""><small class="how">${trayHow('doll',id)[0]}</small></button>`);
+      h+=`<button class="tile nm ${here?'placed':''} ${away?'away':''}" data-doll="${id}" aria-label="${DOLL_NAME[id]}${here?'，在這一間':w==='trip'?'，去旅行了':w==='out'?'，去朋友家過夜了':away?'，在'+((typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[w])||'別間'):''}"><img src="${SPR[id]}" alt="">${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}${tileNm(DOLL_NAME[id])}</button>`;});
+    h+=trayLocked(DOLLS.filter(id=>!DOLL_N[id]),id=>`<button class="tile nm lock" data-doll="${id}" aria-label="還沒來的娃娃，${trayHow('doll',id)[1]}"><img src="${SPR[id]}" alt=""><small class="how">${trayHow('doll',id)[0]}</small>${tileNm('？？？')}</button>`);
   } else if(tab==='furn'){
     // 家具每一間都能擺（2026-11-27）：列全部的家具，不只這一間的。一件同時只在一間，擺在別間的標那一間的小圖、點了搬過來。
     // 掛牆上的不放花園。三組，每組裡：新的 → 還沒擺的 → 擺在這一間的 → 擺在別間的；同一種裡「這一間常用的」（原本限定這一間的）排前面
     const ids=Object.keys(FURN).filter(id=>!FURN[id].season&&!FURN[id].souv&&furnFits(id));
     const lab=w=>(typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[w])||'別間';
     const tile=id=>{const w=whereFurn(id),here=w===roomId,away=!!w&&!here,isNew=!w&&nw.includes(id);
-      return `<button class="tile ${here?'placed':''} ${away?'away':''}" data-furn="${id}" aria-label="${furnName(id)}${here?'，擺在這一間':away?`，擺在${lab(w)}，點了搬過來`:isNew?'，新的':''}">${furnSVG(id)}${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}${isNew?'<span class="nw">新</span>':''}</button>`;};
+      return `<button class="tile nm ${here?'placed':''} ${away?'away':''}" data-furn="${id}" aria-label="${furnName(id)}${here?'，擺在這一間':away?`，擺在${lab(w)}，點了搬過來`:isNew?'，新的':''}">${furnSVG(id)}${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}${isNew?'<span class="nw">新</span>':''}${tileNm(furnName(id))}</button>`;};
     const rank=id=>{const w=whereFurn(id);return w===roomId?2:w?3:nw.includes(id)?0:1;};
     const order=l=>l.map((id,i)=>[id,i,rank(id),FURN[id].room===roomId?0:1]).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[1]-b[1]).map(x=>x[0]);
     const own=ids.filter(id=>FURN_OWN[id]);
@@ -377,25 +411,25 @@ function renderTray(){
       const l=order(own.filter(is));if(!l.length)return;const shut=!!trayShut[k];
       h+=`<button class="grp grp-b ${shut?'shut':''}" data-traygrp="${k}" aria-expanded="${!shut}">${name}<small>${l.length} 件</small><i></i></button>`+(shut?'':l.map(tile).join(''));});
     if(!own.length)h+='<p class="al-em tray-em">還沒有家具。娃娃機夾得到，火腿的小店也有賣。</p>';
-    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]),id=>`<button class="tile lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small></button>`);
+    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else if(tab==='keep'){
     // 紀念品：旅行的土產、節日的東西。有了才列在上面；每一間都能擺
     const all=Object.keys(FURN).filter(id=>(FURN[id].souv||FURN[id].season)&&furnFits(id)),own=all.filter(id=>FURN_OWN[id]);
     // 土產可以有很多個：右下角寫「×N」（只有 1 個不寫）；這一間有擺就打勾，別間有擺就標那一間
     const tile=id=>{const n=furnOwnN(id),hn=furnIn(roomId,id).length,ow=RIDS.find(r=>r!==roomId&&furnIn(r,id).length),here=hn>0,away=!!ow,isNew=nw.includes(id)&&(isSouv(id)||!here&&!away);
       const lab=n>1?`，有 ${n} 個${here?`，這一間擺了 ${hn} 個`:''}${away?'，別間也有擺':''}`:here?'，擺在這一間':away?'，擺在別間，點了搬過來':'';
-      return `<button class="tile ${here?'placed':''} ${away&&!here?'away':''}" data-furn="${id}" aria-label="${FURN[id].name}${lab}${isNew?'，新的':''}">${furnSVG(id)}${here?CK:''}${away?`<span class="rm${here?' rm2':''}">${ICON[ow]||''}</span>`:''}${isNew?'<span class="nw">新</span>':''}${n>1?`<small class="cnt">×${n}</small>`:''}</button>`;};
+      return `<button class="tile nm ${here?'placed':''} ${away&&!here?'away':''}" data-furn="${id}" aria-label="${FURN[id].name}${lab}${isNew?'，新的':''}">${furnSVG(id)}${here?CK:''}${away?`<span class="rm${here?' rm2':''}">${ICON[ow]||''}</span>`:''}${isNew?'<span class="nw">新</span>':''}${n>1?`<small class="cnt">×${n}</small>`:''}${tileNm(furnName(id))}</button>`;};
     const sv=own.filter(id=>FURN[id].souv),se=own.filter(id=>FURN[id].season);
     if(sv.length)h+=trayGrp('旅行帶回來的')+sv.map(tile).join('');
     if(se.length)h+=trayGrp('節日的')+se.map(tile).join('');
     if(!own.length)h+='<p class="al-em tray-em">還沒有紀念品。娃娃去旅行會帶土產回來，過節的時候這裡會多出節日的東西。每一間都能擺。</p>';
-    h+=trayLocked(all.filter(id=>!FURN_OWN[id]),id=>`<button class="tile lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small></button>`);
+    h+=trayLocked(all.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else {
-    const wt=id=>`<button class="tile ${cur().wall===id?'cur':''}" data-wall="${id}" aria-label="壁紙${cur().wall===id?'，現在用的':''}"><span class="sw w-${id}"></span></button>`;
-    const ft=id=>`<button class="tile ${cur().floor===id?'cur':''}" data-floor="${id}" aria-label="地板${cur().floor===id?'，現在用的':''}"><span class="sw f-${id}"></span></button>`;
+    const wt=id=>`<button class="tile nm ${cur().wall===id?'cur':''}" data-wall="${id}" aria-label="${decoName('wall',id)}壁紙${cur().wall===id?'，現在用的':''}"><span class="sw w-${id}"></span>${tileNm(decoName('wall',id))}</button>`;
+    const ft=id=>`<button class="tile nm ${cur().floor===id?'cur':''}" data-floor="${id}" aria-label="${decoName('floor',id)}地板${cur().floor===id?'，現在用的':''}"><span class="sw f-${id}"></span>${tileNm(decoName('floor',id))}</button>`;
     h+=trayGrp('壁紙')+WALLS.filter(id=>WALL_OWN[id]).map(wt).join('')+trayGrp('地板')+FLOORS.filter(id=>FLOOR_OWN[id]).map(ft).join('');
     const lw=WALLS.filter(id=>!WALL_OWN[id]).map(id=>['wall',id]),lf=FLOORS.filter(id=>!FLOOR_OWN[id]).map(id=>['floor',id]);
-    h+=trayLocked([...lw,...lf],([k,id])=>`<button class="tile lock" data-${k}="${id}" aria-label="${k==='wall'?'壁紙':'地板'}，還沒有，${trayHow(k,id)[1]}"><span class="sw ${k==='wall'?'w':'f'}-${id}"></span><small class="how">${trayHow(k,id)[0]}</small></button>`);
+    h+=trayLocked([...lw,...lf],([k,id])=>`<button class="tile nm lock" data-${k}="${id}" aria-label="${decoName(k,id)}${k==='wall'?'壁紙':'地板'}，還沒有，${trayHow(k,id)[1]}"><span class="sw ${k==='wall'?'w':'f'}-${id}"></span><small class="how">${trayHow(k,id)[0]}</small>${tileNm(decoName(k,id))}</button>`);
   }
   box.innerHTML=h;
 }

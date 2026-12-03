@@ -1867,3 +1867,30 @@ span.yd-kind{cursor:default}
 /* 旅行相簿蛋蛋島那一段的標語和入口（2026-12-03，P2 聯名，PDF LINK-06「一起創造薯於我們的回憶。」） */
 .tv-slg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-2px 2px 10px;font-size:13px;color:#7a4a5e}
 .tv-slg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* 格子下面的名字（2026-12-04，js/room.js tileNm）：收納架四頁、家具收藏、家具系列。
+   圖還是正方形（寬的 86%），名字在圖下面一排、固定兩行高，同一排的格子一樣高。
+   字的大小：格子的寬（100cqi）除以一行要放的字數（--c），最大 10px、最小 7px，所以窄的格子、長的名字才會變小，兩行一定放得下。
+   右下角的「怎麼拿」「×N」、別間的小圖往上移到圖的底下，不壓到名字 */
+.tile.nm{--tnh:24px;container-type:inline-size;aspect-ratio:auto;grid-template:auto auto/minmax(0,1fr);align-items:center;justify-items:center;row-gap:2px;padding-bottom:3px}
+.tile.nm>svg,.tile.nm>img,.tile.nm>.sw,.yd-grid>span.tile.nm>svg,.yd-grid>span.tile.nm.lock>svg,.fb-t.nm>svg{position:static;width:86%;height:auto;aspect-ratio:1;min-height:0;margin:0;align-self:center}
+.tile .tn{display:block;align-self:start;width:100%;height:var(--tnh);max-height:var(--tnh);overflow:hidden;font-size:clamp(7px,calc(100cqi / (var(--c,3) + .4)),10px);font-weight:800;line-height:12px;text-align:center;color:var(--ink);word-break:break-all;text-wrap:balance;pointer-events:none}
+.tile.lock .tn{color:var(--soft)}
+.tile .tn .tp{display:inline-block;white-space:nowrap}
+/* 一行放得下（字不小於 9.5px）就排一行，放不下才分兩行，兩行時字照 --c 算 */
+@container (min-width:40.85px){.tile .tn.l4{font-size:min(10px,calc(100cqi / 4.3))}}
+@container (min-width:50.35px){.tile .tn.l5{font-size:min(10px,calc(100cqi / 5.3))}}
+@container (min-width:59.85px){.tile .tn.l6{font-size:min(10px,calc(100cqi / 6.3))}}
+@container (min-width:69.35px){.tile .tn.l7{font-size:min(10px,calc(100cqi / 7.3))}}
+@container (min-width:78.85px){.tile .tn.l8{font-size:min(10px,calc(100cqi / 8.3))}}
+@container (min-width:88.35px){.tile .tn.l9{font-size:min(10px,calc(100cqi / 9.3))}}
+@container (min-width:97.85px){.tile .tn.l10{font-size:min(10px,calc(100cqi / 10.3))}}
+.tile.nm .how,.tile.nm .cnt{bottom:calc(var(--tnh) + 4px)}
+.tile.nm .rm.rm2{bottom:calc(var(--tnh) + 21px)}
+/* 大格子（平板直放、家具收藏）：名字 12px，兩行高跟著加大 */
+@container (min-width:100px){.tile.nm .tn[class]{font-size:12px;line-height:14px;height:28px;max-height:28px}.tile.nm .how,.tile.nm .cnt{bottom:32px}.tile.nm .rm.rm2{bottom:49px}}
+/* 房間裡點一下家具冒出來的名字小牌子（js/room.js furnTag） */
+.f-tag{position:absolute;z-index:600;transform:translate(-50%,calc(-100% - 6px));padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.96);color:var(--ink);font-size:12.500px;font-weight:800;line-height:1.4;white-space:nowrap;box-shadow:0 2px 0 #ecdff2,0 0 0 1.5px var(--line);pointer-events:none;animation:ftag 1.9s ease forwards}
+@keyframes ftag{0%{opacity:0;transform:translate(-50%,calc(-100% + 2px))}12%,78%{opacity:1;transform:translate(-50%,calc(-100% - 6px))}100%{opacity:0;transform:translate(-50%,calc(-100% - 6px))}}
+@media (prefers-reduced-motion:reduce){.f-tag{animation:ftagr 1.9s linear forwards}@keyframes ftagr{0%,85%{opacity:1}100%{opacity:0}}}
+.look-paper .f-tag{background:var(--p-paper);color:var(--p-ink);box-shadow:0 2px 0 var(--p-edge)}
