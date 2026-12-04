@@ -1402,6 +1402,14 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 button.ydx{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .yd-tree{transform-origin:50% 96%}
 .yd-slot{z-index:6}
+.yd-slot{transform-origin:50% 100%}
+/* 澆水（2026-12-05，js/yard.js 的 ydWaterAnim）：長嘴澆水壺、水滴；今天澆過的那一格土深一點 */
+.yd-can{position:absolute;z-index:60;pointer-events:none}
+.yd-can svg{display:block;width:100%;height:auto}
+.yd-wdrop{position:absolute;z-index:59;aspect-ratio:.72;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;pointer-events:none;transform:translate(-50%,-50%)}
+.yd-slot.soak::before{content:"";position:absolute;left:50%;bottom:-3%;width:96%;height:13%;transform:translateX(-50%);border-radius:50%;background:rgba(60,32,18,.32);pointer-events:none;z-index:-1}
+.yd-slot.soak-in::before{animation:ydSoak .5s ease-out}
+@keyframes ydSoak{from{opacity:0}to{opacity:1}}
 .yd-slot::after{content:"";position:absolute;inset:-6% -4% -18%}
 .yd-slot.empty::before{content:"+";position:absolute;left:50%;bottom:2%;transform:translateX(-50%);width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;color:#fff;background:rgba(35,38,74,.32)}
 .screen.visiting .yd-slot.empty::before{display:none}

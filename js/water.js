@@ -25,22 +25,26 @@ function waterClean(y){
 
 /* ---------- 去朋友家：點他的一朵花 ---------- */
 async function waterTap(i){
-  const v = VISIT, y = v && v.yard; if (!y || y.busy) return;
+  const v = VISIT, y = v && v.yard; if (!y || y.busy || (typeof ydWaterBusy !== 'undefined' && ydWaterBusy)) return;
   const b = y.bed[i], net = sNet();
   if (y.done === i){ toast('你澆過水了。他下次打開小窩，這朵會長快一點'); return; }
   if (!b){ toast('這一格還沒種東西'); return; }
   if (b.g >= 3){ toast(`${YD_FLOWERS[b.k].name}已經開了，不用澆`); return; }
   if (!net){ toast('登入之後才能幫朋友澆水'); return; }
   y.busy = true;
+  let anim = null;
   try {
     if (!y.asked){ const mine = await net.waterMine(v.uid, nestDayN()); y.asked = true; if (mine) y.done = mine && typeof mine.plot === 'number' ? mine.plot : -1; }
     if (y.done !== null){ toast('今天幫他澆過了，明天可以再來'); return; }
+    // 澆水壺的動畫（js/yard.js 的 ydWaterAnim）跟寫雲端同時開始，兩樣都好了才跳提示
+    anim = typeof ydWaterAnim === 'function' ? new Promise(r => ydWaterAnim(i, r)) : null;
     await net.waterAdd(v.uid, nestDayN(), {fromName: net.me.name, plot: i});
     y.done = i;
     S.coins += WATER_COIN; save();
     if (typeof renderHud === 'function') renderHud();
+    if (anim) await anim;
     toast(`幫${sText(v.name, 12)}的${YD_FLOWERS[b.k].name}澆了水，拿到 ${WATER_COIN} 枚幣`);
-  } catch (e) { sQuiet('water', e); toast(e && e.code === 'permission-denied' ? '現在澆不了，晚點再試' : sErr(e)); }
+  } catch (e) { sQuiet('water', e); if (anim) await anim; toast(e && e.code === 'permission-denied' ? '現在澆不了，晚點再試' : sErr(e)); }
   finally { y.busy = false; if (VISIT === v && roomId === 'yard') ydPaint(); }
 }
 

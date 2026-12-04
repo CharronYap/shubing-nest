@@ -217,6 +217,7 @@ function ydBedTap(i){
   const sign = y.ws.find(w => w.p === i);
   if (sign){ y.ws = y.ws.filter(w => w !== sign); save(); ydPaint(); toast(`${sText(sign.n, 12) || '朋友'}來澆過水，這朵長得比較快`); return; }
   if (!b){ ydPick(i); return; }
+  if (ydWaterBusy && ydWaterSlot === i) return;   // 這朵正在澆：連點不重播、也不會在播的時候被收走
   const st = ydStage(b), f = YD_FLOWERS[b.k];
   if (st === 3){
     y.bed[i] = null; y.fl[b.k] = (y.fl[b.k] || 0) + 1;
@@ -226,14 +227,85 @@ function ydBedTap(i){
     return;
   }
   if (b.w !== todayStr()){
+    if (ydWaterBusy) return;   // 正在澆別朵：連點不重播、不重複澆
     b.w = todayStr(); b.t -= YD_WATER_H * YD_H;
-    save(); ydPaint(); ydSplash(i);
-    toast(ydStage(b) === 3 ? `澆了水，${f.name}開了` : `澆了水，${f.name}會長快一點`);
+    save();
+    const msg = ydStage(b) === 3 ? `澆了水，${f.name}開了` : `澆了水，${f.name}會長快一點`;
+    ydWaterAnim(i, () => { ydPaint(); toast(msg); });   // 先播澆水壺，播完花才長大、跳原本的提示
   } else toast(`${f.name}${YD_STAGE[st]}，大概${ydBloomWhen(b)}開花。今天澆過水了`);
 }
-function ydSplash(i){
-  const el = room.querySelector(`.yd-slot[data-i="${i}"]`); if (!el || REDUCE) return;
-  el.animate([{transform: 'translateX(-50%) scale(1)'}, {transform: 'translateX(-50%) scale(1.12,.92)'}, {transform: 'translateX(-50%) scale(1)'}], {duration: 420, easing: 'ease-out'});
+/* ---------- 澆水的動畫（2026-12-05 使用者：「澆花沒有互動的感覺，可以點了之後有一個長嘴澆水壺澆水出來的動畫」） ----------
+   點一朵要澆的花：花的右上方出現一個長嘴澆水壺，壺身往前斜、壺嘴對著那朵花，水滴一顆一顆落下，花輕輕晃一下、土變深一點，
+   一共約 1.3 秒，播完再接原本的提示。去朋友家幫忙澆水（js/water.js 的 waterTap）用同一個。
+   今天澆過的、開了的不播（照舊跳提示）；收成、種花、看牌子不會被擋。減少動態效果（REDUCE）時壺只淡入淡出一下，不晃、不滴。
+   壺和水滴不放進 .ydx，花園重畫（ydPaint）時不會被收掉，播完自己拿掉 */
+let ydWaterBusy = false, ydWaterSlot = -1;
+const YD_CAN_TIP = [3.5, 9], YD_CAN_VB = [60, 40], YD_CAN_O = [.72, .92], YD_CAN_TILT = -30;   // 壺嘴尖端、畫布大小、轉的中心（比例）、斜幾度
+function ydCanSVG(c){
+  const body = ydMix(c.a2, c.paper, .12), trim = ydMix(c.a2, c.ink, .28);
+  return `<svg viewBox="0 0 ${YD_CAN_VB[0]} ${YD_CAN_VB[1]}" aria-hidden="true">
+    <path d="M33 17q8-15 17 0" fill="none" stroke="${trim}" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M32 29L7 11" stroke="#12152a" stroke-opacity=".2" stroke-width="4.6" stroke-linecap="round" transform="translate(0 1.2)"/>
+    <path d="M32 29L7 11" stroke="${trim}" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M32 29L7 11" stroke="${body}" stroke-width="2" stroke-linecap="round"/>
+    ${ydSh('<path d="M29 18h24l-2 18a3 3 0 0 1-3 2.6H34a3 3 0 0 1-3-2.6z"/>', body)}
+    <rect x="28" y="16" width="26" height="4.400" rx="2.200" fill="${trim}"/>
+    <path d="M33 24h16" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="5" cy="9.500" rx="2.600" ry="4.200" transform="rotate(-36 5 9.500)" fill="${c.sun}" stroke="${ydMix(c.sun, c.ink, .3)}" stroke-width="1"/>
+  </svg>`;
+}
+// 盒子 r 在房間裡的位置換成百分比（房間有縮放時也對）
+function ydWaterAnim(i, done){
+  let fin = false; const end = () => { if (fin) return; fin = true; ydWaterBusy = false; ydWaterSlot = -1; done && done(); };
+  const el = room.querySelector(`.yd-slot[data-i="${i}"]`);
+  if (!el){ end(); return; }
+  ydWaterBusy = true; ydWaterSlot = i;
+  const R = room.getBoundingClientRect(), S0 = el.getBoundingClientRect();
+  if (!R.width || !S0.width){ end(); return; }
+  const c = ydC(), W = Math.max(S0.width * 1.9, 46), H = W * YD_CAN_VB[1] / YD_CAN_VB[0];
+  // 壺嘴尖端斜下去之後在哪：照轉的中心轉 YD_CAN_TILT 度
+  const a = YD_CAN_TILT * Math.PI / 180, ox = YD_CAN_O[0] * W, oy = YD_CAN_O[1] * H, tx = YD_CAN_TIP[0] / YD_CAN_VB[0] * W, ty = YD_CAN_TIP[1] / YD_CAN_VB[1] * H;
+  const rx = ox + (tx - ox) * Math.cos(a) - (ty - oy) * Math.sin(a), ry = oy + (tx - ox) * Math.sin(a) + (ty - oy) * Math.cos(a);
+  const gx = S0.left + S0.width * .62, gy = S0.top - S0.height * .12;   // 壺嘴要對到的地方：花的右上
+  const left = gx - rx - R.left, top = gy - ry - R.top;
+  const can = document.createElement('div');
+  can.className = 'yd-can'; can.setAttribute('aria-hidden', 'true');
+  can.style.cssText = `left:${left / R.width * 100}%;top:${top / R.height * 100}%;width:${W / R.width * 100}%;transform-origin:${YD_CAN_O[0] * 100}% ${YD_CAN_O[1] * 100}%`;
+  can.innerHTML = ydCanSVG(c);
+  room.appendChild(can);
+  if (REDUCE){
+    can.style.transform = `rotate(${YD_CAN_TILT}deg)`;
+    can.animate([{opacity: 0}, {opacity: 1, offset: .35}, {opacity: 1, offset: .65}, {opacity: 0}], {duration: 420, easing: 'ease-in-out'}).onfinish = () => { can.remove(); end(); };
+    el.classList.add('soak');
+    setTimeout(() => { if (can.isConnected){ can.remove(); end(); } }, 900);   // onfinish 沒來（分頁在背景）也一定收尾
+    return;
+  }
+  can.animate([
+    {opacity: 0, transform: 'translateY(-14%) rotate(0deg)'},
+    {opacity: 1, transform: 'translateY(0) rotate(0deg)', offset: .14},
+    {opacity: 1, transform: `rotate(${YD_CAN_TILT}deg)`, offset: .3},
+    {opacity: 1, transform: `rotate(${YD_CAN_TILT}deg)`, offset: .82},
+    {opacity: 0, transform: 'translateY(-10%) rotate(-6deg)'},
+  ], {duration: 1350, easing: 'ease-in-out', fill: 'forwards'});
+  // 水滴：從壺嘴尖端落到花上，一顆一顆
+  const x0 = gx - R.left, y0 = gy - R.top, y1 = S0.top + S0.height * .55 - R.top, dw = Math.max(5, S0.width * .16);
+  for (let k = 0; k < 7; k++){
+    const d = document.createElement('i');
+    d.className = 'yd-wdrop'; d.setAttribute('aria-hidden', 'true');
+    const jx = (k % 3 - 1) * S0.width * .14 + (k % 2 ? 2 : -2);
+    d.style.cssText = `left:${x0 / R.width * 100}%;top:${y0 / R.height * 100}%;width:${dw}px;opacity:0;background:${ydMix(c.a2, c.paper, .35)}`;
+    room.appendChild(d);
+    d.animate([{opacity: 0, transform: 'translate(-50%,-50%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15}, {opacity: 1, offset: .85, transform: `translate(calc(-50% + ${jx}px),calc(-50% + ${(y1 - y0) * .9}px)) scale(1)`}, {opacity: 0, transform: `translate(calc(-50% + ${jx}px),calc(-50% + ${y1 - y0}px)) scale(1.3,.5)`}],
+      {duration: 420, delay: 420 + k * 95, easing: 'ease-in', fill: 'forwards'}).onfinish = () => d.remove();
+  }
+  // 花晃一下、土變深
+  setTimeout(() => {
+    const e2 = room.querySelector(`.yd-slot[data-i="${i}"]`) || el;
+    e2.classList.add('soak', 'soak-in');
+    e2.animate([{transform: 'translateX(-50%) rotate(0deg)'}, {transform: 'translateX(-50%) rotate(-6deg)'}, {transform: 'translateX(-50%) rotate(5deg)'}, {transform: 'translateX(-50%) rotate(-2deg)'}, {transform: 'translateX(-50%) rotate(0deg)'}],
+      {duration: 600, easing: 'ease-in-out'});
+  }, 650);
+  setTimeout(() => { can.remove(); room.querySelectorAll('.yd-wdrop').forEach(d => d.remove()); end(); }, 1400);
 }
 function ydPick(i){
   const y = S.yard;
@@ -454,7 +526,9 @@ function ydPaint(){
   bed.forEach((b, i) => {
     const sign = own ? y.ws.some(w => w.p === i) : !!(vy && vy.done === i);
     const html = (b ? ydFlowerSVG(b.k, b.g) : '<svg viewBox="0 0 30 44"></svg>') + (sign ? '<i class="yd-sign"></i>' : '') + (own && b && b.g === 3 ? '<i class="yd-ready"></i>' : '');
-    const el = add(`yd-slot ${b ? 'g' + b.g : 'empty'}`, html, `left:${33.9 + i * 7.85}%;width:7.6%;${base(9.2)}`,
+    // 今天澆過水的（自己的：今天澆過、還沒開；朋友家：自己剛澆的那一朵）土的顏色深一點
+    const soak = b && b.g < 3 && (own ? y.bed[i].w === todayStr() : !!(vy && vy.done === i));
+    const el = add(`yd-slot ${b ? 'g' + b.g : 'empty'}${soak ? ' soak' : ''}`, html, `left:${33.9 + i * 7.85}%;width:7.6%;${base(9.2)}`,
       own ? () => ydBedTap(i) : (typeof waterTap === 'function' ? () => waterTap(i) : null), b ? `${YD_FLOWERS[b.k].name}，${YD_STAGE[b.g]}` : '空的花圃');
     el.dataset.i = i;
   });
