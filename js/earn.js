@@ -121,11 +121,15 @@ function earnClerks(){
     el.addEventListener('click', e => { const b = e.target.closest('[data-clerk]'); if (b) clerkOpen(b.dataset.clerk); });
   }
   earnData();
-  const sp = DOLLS.filter(d => (DOLL_N[d] || 0) >= 2);
-  if (el.dataset.k === sp.join()) return;   // 沒變就不重畫
-  el.dataset.k = sp.join();
-  el.hidden = !sp.length;
-  el.innerHTML = sp.length ? `<small>店員</small>${sp.map(d => `<button data-clerk="${d}" aria-label="店員${DOLL_NAME[d]}，點一下可以送給朋友"><img src="${SPR[d]}" alt=""></button>`).join('')}` : '';
+  // 1203-48：有的店員去咖啡店、麵包店、車站上班了（js/street.js），這裡只站分到娃娃機的；晚上大家都回來。下面一行寫誰在哪間店
+  const all = DOLLS.filter(d => (DOLL_N[d] || 0) >= 2);
+  const sp = typeof stwClawList === 'function' ? stwClawList() : all, line = typeof stwJobLine === 'function' ? stwJobLine() : '';
+  const k = sp.join() + '|' + line;
+  if (el.dataset.k === k) return;   // 沒變就不重畫
+  el.dataset.k = k;
+  el.hidden = !all.length;
+  el.innerHTML = all.length ? `<small>店員</small>${sp.map(d => `<button data-clerk="${d}" aria-label="店員${DOLL_NAME[d]}，點一下可以換地方上班、送給朋友"><img src="${SPR[d]}" alt=""></button>`).join('')}`
+    + (line ? `<small class="wk-at">${line.split('・').map(x => `<button type="button" data-clerk="${all.find(d => x.endsWith('：' + DOLL_NAME[d]))}">${x}</button>`).join('')}</small>` : '') : '';
 }
 function clerkOpen(d){
   if (VISIT || (DOLL_N[d] || 0) < 2) return;
