@@ -1436,12 +1436,24 @@ span.yd-kind{cursor:default}
 .tv-pics .tv-th{scroll-snap-align:start;min-width:0}
 /* 面板本身會上下捲、裡面這一排又會左右捲：每一列照內容的高度，不要被壓扁 */
 .tv-album{grid-auto-rows:max-content}
-.tv-tabs{grid-template-columns:repeat(9,minmax(0,1fr));margin-bottom:8px;flex:none}
+.tv-tabs{grid-template-columns:repeat(9,minmax(0,1fr)) minmax(0,1.3fr);align-items:start;margin-bottom:8px;flex:none}   /* 最後一格「朋友寄的」四個字，寬一點 */
 .tv-tabs button[disabled]{cursor:default}
 .tv-pictab{gap:0;align-content:center}
 .tv-pictab svg{width:62%;height:auto;pointer-events:none}
 .tv-pictab small{font-size:10px;line-height:1;color:var(--soft);pointer-events:none}
 .tv-pictab.on small{color:var(--pink)}
+/* 朋友寄的（2026-12-04，js/travel.js 的 tvFrBody）：分頁的字四個，窄的時候字小一點、兩行；小圖兩欄，房間的是直的、旅行的是橫的，各自照比例 */
+.tv-frtab{container-type:inline-size;aspect-ratio:auto;align-self:stretch}   /* 寬一點，但跟旁邊一樣高 */
+.tv-pictab small{white-space:nowrap}
+.tv-frtab small{font-size:min(10px,calc(100cqi / 4.5));letter-spacing:-.3px;white-space:nowrap;overflow:hidden;max-width:100%}
+.tv-frchips{margin:0 0 6px;flex:none}
+.tv-box>.tv-frgrid{align-items:start}
+.tv-fr{position:relative}
+.tv-fr .thm{border-width:3px;width:68%;margin:0 auto}   /* 房間的是直的，縮窄一點，不要比旁邊旅行的高太多 */
+.tv-fr.unread::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff}
+.tv-fr.on{outline:3px solid var(--pink);outline-offset:1px;border-radius:10px}
+.tv-frno{display:flex;align-items:center;justify-content:center;aspect-ratio:1.5;padding:6px;border-radius:8px;background:#f8f1f5;border:2px dashed #eadde4;font-size:11px;color:var(--soft);text-align:center}
+.tv-frbig .ml{margin:0}
 .tv-dn{margin:0 0 2px}
 .tv-box>.tv-picgrid{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;overflow:visible}
 .tv-box>.tv-pics{overflow-y:hidden}

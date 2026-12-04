@@ -940,8 +940,49 @@ let tvBig = null, tvPicN = 30;   // 合照先畫最新的 30 張，按「再看 
    tvTab：現在看哪一隻（娃娃 id），'pic' 是合照；空的時候打開第一隻有明信片的 */
 let tvTab = '';
 const TV_PIC_TAB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.500" width="18" height="13" rx="3" fill="#ff8a66"/><path d="M8.500 6.500l1.500-2.500h4l1.500 2.500z" fill="#ff8a66"/><circle cx="12" cy="13" r="4" fill="#fbf6ea"/><circle cx="12" cy="13" r="2.200" fill="#3f6f93"/></svg>';
+/* 朋友寄的（2026-12-04 使用者：「朋友給我的明信片可以整理成一個項目放在明信片裡面嗎」）：合照旁邊一格，tvTab 'fr'。
+   裡面是朋友寄來的每一張（房間的、朋友分的旅行明信片都算），資料照舊是信箱那一份（S.mail.pc，js/card.js），信箱的分類也照舊。
+   搬到雲端的舊明信片（js/keep.js 的 cardOld）按「看更早的」讀回來接在後面。排法跟信箱一樣：收到的日子、時間新的在上面。
+   點了打開：旅行的在這裡展開信箱那一張（js/mail.js 的 mailTvRow，正面、背面的字、署名、時間、留言串、回信都一樣）；
+   房間的打開信箱那一頁（js/card.js 的 cardShow），看完回這裡 */
+let tvFr = '', tvFrN = 30, tvFrBack = false;   // tvFr：照朋友挑（tvFrKey，空的是全部）；tvFrN：先畫幾張；tvFrBack：房間的那張看完回相簿
+const TV_FR_TAB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2.500" fill="#7fb6e0"/><rect x="14.500" y="7.500" width="4.500" height="5" rx=".800" fill="#fbf6ea"/><path d="M5.500 10h6M5.500 13h6M5.500 16h4" stroke="#fbf6ea" stroke-width="1.500" stroke-linecap="round"/></svg>';
+const tvFrKey = c => (c.u ? 'u:' + c.u : 'n:' + (c.w || ''));
+function tvFrAll(){
+  const main = (S.mail && Array.isArray(S.mail.pc) ? S.mail.pc : []).map((c, i) => ({c, i, old: 0})).filter(x => x.c && (x.c.snap || x.c.tv));
+  const have = new Set(main.map(x => x.c.id));
+  const old = (typeof cardOld !== 'undefined' ? cardOld : []).map((c, i) => ({c, i, old: 1})).filter(x => x.c && (x.c.snap || x.c.tv) && !have.has(x.c.id));
+  const cmp = (x, y) => (x < y ? 1 : x > y ? -1 : 0), hs = c => (typeof mailHmSort === 'function' ? mailHmSort(c.h) : '');
+  return [...main, ...old].map((x, n) => [x, n]).sort((a, b) => cmp(a[0].c.t || '', b[0].c.t || '') || cmp(hs(a[0].c), hs(b[0].c)) || a[1] - b[1]).map(x => x[0]);
+}
+const tvFrDay = c => (/^\d{4}-\d{2}-\d{2}/.test(c.t || '') ? md(c.t.slice(0, 10)) : '');   // 收到的那一天
+const tvFrMore = () => typeof cardOldMore === 'function' && cardOldMore();
+// 一張的小圖：旅行的照那一張畫，房間的畫縮小的房間（js/thread.js 的 thMini）；這台畫不出來的寫一行
+function tvFrPic(c){
+  if (c.tv){ const x = typeof thTv === 'function' ? thTv(c.tv) : null; return x ? x.img : '<span class="tv-frno">要更新遊戲才看得到</span>'; }
+  const s = typeof thPack === 'function' ? thPack(c.snap) : '';
+  return (s && thMini(s)) || '<span class="tv-frno">這張打不開</span>';
+}
+function tvFrBody(){
+  const all = tvFrAll(), keys = [...new Set(all.map(x => tvFrKey(x.c)))];
+  if (tvFr && !keys.includes(tvFr)) tvFr = '';
+  const L = tvFr ? all.filter(x => tvFrKey(x.c) === tvFr) : all;
+  const nm = k => { const x = all.find(y => tvFrKey(y.c) === k); return txSlot((x && x.c.w) || '朋友'); };
+  const chips = keys.length > 1 ? `<div class="ng-chips tv-frchips" role="group" aria-label="照朋友看"><button class="ng-chip ${tvFr ? '' : 'on'}" data-tvfrw="" aria-pressed="${!tvFr}">全部</button>${keys.map(k => `<button class="ng-chip ${k === tvFr ? 'on' : ''}" data-tvfrw="${sEsc(k)}" aria-pressed="${k === tvFr}">${nm(k)}</button>`).join('')}</div>` : '';
+  let big = '';
+  if (tvBig && tvBig[0] === 'fr'){
+    const x = all.find(y => y.c.id === tvBig[1]);
+    if (x && x.c.tv && typeof mailTvRow === 'function') big = `<div class="tv-big tv-frbig">${mailTvRow(x.c, x.i, false, !!x.old, {open: true, back: () => tvAlbumOpen()})}</div>`;
+  }
+  const on = typeof sNet === 'function' && !!sNet();
+  const more = L.length > tvFrN ? `<button class="btn sm tv-more" data-tv="frmore">再看 ${Math.min(30, L.length - tvFrN)} 張</button>` : tvFrMore() ? '<button class="btn sm tv-more" data-tv="frold">看更早的</button>' : '';
+  const grid = L.length ? `<div class="tv-pics tv-picgrid tv-frgrid">${L.slice(0, tvFrN).map(x => { const c = x.c, w = txSlot(c.w || '朋友');
+      return `<button class="tv-th tv-fr ${c.r || x.old ? '' : 'unread'} ${tvBig && tvBig[0] === 'fr' && tvBig[1] === c.id ? 'on' : ''}" data-tvfr="${sEsc(String(c.id))}" aria-label="${sEsc(c.w || '朋友')}寄來的明信片${tvFrDay(c) ? '，' + tvFrDay(c) : ''}">${tvFrPic(c)}<small>${w}${tvFrDay(c) ? '・' + tvFrDay(c) : ''}</small></button>`; }).join('')}</div>`
+    : tvFrMore() ? '' : `<p class="al-em">${on ? '還沒有朋友寄明信片來。朋友把房間或旅行的明信片寄給你，就會收在這裡。' : '還沒有朋友寄明信片來。登入、加了好友之後，朋友寄來的明信片會收在這裡。'}</p>`;
+  return `<div class="al-sec">朋友寄的<small>${all.length ? `信箱裡也看得到・${all.length} 張${tvFrMore() ? '（還有更早的）' : ''}` : '信箱裡也看得到'}</small></div>${chips}${big}${grid}${more}`;
+}
 function tvTabNow(t){
-  if (tvTab === 'pic' || (DOLLS.includes(tvTab) && S.album.met[tvTab])) return tvTab;
+  if (tvTab === 'pic' || tvTab === 'fr' || (DOLLS.includes(tvTab) && S.album.met[tvTab])) return tvTab;
   return DOLLS.find(d => S.album.met[d] && Object.keys(TV_PLACES).some(p => tvDcGot(t, d, p))) || DOLLS.find(d => S.album.met[d]) || DOLLS[0];
 }
 function tvAlbumOpen(){
@@ -949,9 +990,11 @@ function tvAlbumOpen(){
   const nOf = d => all.reduce((n, p) => n + tvBits(tvDcGot(t, d, p)), 0);
   const total = DOLLS.reduce((n, d) => n + nOf(d), 0);
   const tabs = [...DOLLS.map(x => { const m = !!S.album.met[x]; return `<button class="${x === tab ? 'on' : ''} ${m ? '' : 'no'}" data-tvtab="${x}" aria-label="${m ? `${DOLL_NAME[x]}的明信片，${nOf(x)} 張` : '還沒來的娃娃'}" aria-pressed="${x === tab}"${m ? '' : ' disabled'}><img src="${SPR[x]}" alt=""></button>`; }),
-    `<button class="tv-pictab ${tab === 'pic' ? 'on' : ''}" data-tvtab="pic" aria-label="合照" aria-pressed="${tab === 'pic'}">${TV_PIC_TAB}<small>合照</small></button>`].join('');
+    `<button class="tv-pictab ${tab === 'pic' ? 'on' : ''}" data-tvtab="pic" aria-label="合照" aria-pressed="${tab === 'pic'}">${TV_PIC_TAB}<small>合照</small></button>`,
+    `<button class="tv-pictab tv-frtab ${tab === 'fr' ? 'on' : ''}" data-tvtab="fr" aria-label="朋友寄的明信片" aria-pressed="${tab === 'fr'}">${TV_FR_TAB}<small>朋友寄的</small></button>`].join('');
   let body = '';
-  if (tab === 'pic'){
+  if (tab === 'fr') body = tvFrBody();
+  else if (tab === 'pic'){
     const pics = tvPicAll().reverse().filter(x => TV_PLACES[x.p] && TV_CARDS[x.p][x.c]);
     const pk = x => String(x.ds).split('+');
     let big = '';
@@ -993,7 +1036,7 @@ function tvAlbumOpen(){
   openSheet(`<div class="hd">${TV_BAG_ICON}<span>旅行</span><small class="pc-left">明信片 ${total} / ${per * DOLLS.length}</small></div>
     <div class="al-tabs tv-tabs">${tabs}</div>
     <div class="tv-box tv-album">${t.out.length ? `<ul class="al-ln al-st">${t.out.map(tvOutLi).join('')}</ul>` : ''}${body}
-      <p class="bk-note">明信片是牠們路上寄回來的，信箱裡看得到背面寫的話。每一隻各收各的，兩隻一起去的那張兩隻都有。合照是回家前拍的。土產每一間都能擺。</p></div>
+      <p class="bk-note">${tab === 'fr' ? '朋友寄來的明信片都收在這裡，信箱的「明信片」裡也看得到。點一張打開，看背面寫的話、回信。' : '明信片是牠們路上寄回來的，信箱裡看得到背面寫的話。每一隻各收各的，兩隻一起去的那張兩隻都有。合照是回家前拍的。土產每一間都能擺。'}</p></div>
     <div class="ml-ft"><button class="btn" data-tv="bag">看行李</button><button class="btn" data-tv="back">返回</button></div>`);
   evOpen = false; alOpen = false;
 }
@@ -1098,6 +1141,18 @@ $('#sheet').addEventListener('click', e => {
   const wv = e.target.closest('[data-tvw]');
   if (wv){ const n = document.querySelectorAll('#sheet .tv-wc').length; if (wv.dataset.tvw === 'prev') tvWelGo(tvWelI - 1); else if (tvWelI >= n - 1) $('#sheet').hidden = true; else tvWelGo(tvWelI + 1); return; }
   const tb = e.target.closest('[data-tvtab]'); if (tb){ if (tb.disabled) return; tvTab = tb.dataset.tvtab; tvBig = null; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
+  // 朋友寄的：點一張打開（旅行的在這裡展開、房間的開信箱那一頁），再點一次收起來；上面一排照朋友挑
+  const fw = e.target.closest('[data-tvfrw]'); if (fw){ tvFr = fw.dataset.tvfrw; tvBig = null; tvFrN = 30; tvAlbumOpen(); return; }
+  const fr = e.target.closest('[data-tvfr]'); if (fr){
+    const x = tvFrAll().find(y => String(y.c.id) === fr.dataset.tvfr); if (!x) return;
+    if (!x.c.tv){ if (typeof cardShow === 'function'){ tvFrBack = true; cardShow(x.c, !!x.old); } return; }
+    if (tvBig && tvBig[0] === 'fr' && tvBig[1] === x.c.id){ tvBig = null; tvAlbumOpen(); return; }
+    tvBig = ['fr', x.c.id];
+    if (!x.old && typeof whenSeen === 'function' && whenSeen(x.c)){ save(); if (typeof mailBadge === 'function') mailBadge(); }
+    tvAlbumOpen(); const bx = $('#sheet .tv-album'), bg = $('#sheet .tv-frbig'); if (bx && bg) bx.scrollTop = Math.max(0, bg.offsetTop - bx.offsetTop - 8); return;
+  }
+  // 展開的那張最上面一行（信箱裡是收起來）：這裡也是收起來
+  if (e.target.closest('.tv-frbig .ml-hd')){ tvBig = null; tvAlbumOpen(); return; }
   const pic = e.target.closest('[data-tvpic]'); if (pic){ tvBig = tvBig && tvBig[0] === 'pic' && tvBig[1] === pic.dataset.tvpic ? null : ['pic', pic.dataset.tvpic]; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const c = e.target.closest('[data-tvc]'); if (c){ const [pl, i] = c.dataset.tvc.split(':'); tvBig = tvBig && tvBig[0] === pl && tvBig[1] === +i ? null : [pl, +i]; tvAlbumOpen(); const bx = $('#sheet .tv-album'); if (bx) bx.scrollTop = 0; return; }
   const b = e.target.closest('[data-tv]'); if (!b) return;
@@ -1109,6 +1164,19 @@ $('#sheet').addEventListener('click', e => {
     const bx = $('#sheet .tv-album'), row = $('#sheet .tv-pics'), y = bx ? bx.scrollTop : 0, x = row ? row.scrollLeft : 0;
     tvPicN += 30; tvAlbumOpen();
     const bx2 = $('#sheet .tv-album'), row2 = $('#sheet .tv-pics'); if (bx2) bx2.scrollTop = y; if (row2) row2.scrollLeft = x;
+  }
+  else if (a === 'frmore'){ const bx = $('#sheet .tv-album'), y = bx ? bx.scrollTop : 0; tvFrN += 30; tvAlbumOpen(); const bx2 = $('#sheet .tv-album'); if (bx2) bx2.scrollTop = y; }
+  else if (a === 'frold'){
+    // 主存檔的都畫完了：讀搬到雲端的舊明信片（跟信箱的「看更早的」同一份）
+    if (b.disabled || typeof cardOldRead !== 'function') return;
+    b.disabled = true; b.textContent = '讀取中…';
+    const want = tvFrAll().length;
+    cardOldRead().then(() => {
+      if (!b.isConnected) return;
+      const bx = $('#sheet .tv-album'), y = bx ? bx.scrollTop : 0;
+      tvFrN = Math.min(tvFrN, want) + 30; tvAlbumOpen();
+      const bx2 = $('#sheet .tv-album'); if (bx2) bx2.scrollTop = y;
+    }).catch(e => { sQuiet('travel', e); toast('現在讀不到更早的，晚點再試'); if (b.isConnected){ b.disabled = false; b.textContent = '看更早的'; } });
   }
   else if (a === 'older'){
     // 主存檔的合照都畫完了：去讀雲端舊的那一段，讀到了多畫 30 張

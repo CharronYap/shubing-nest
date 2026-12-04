@@ -717,8 +717,9 @@ function mailTvStory(t){
   let r = null; try { r = tvMailText(q.d, q); } catch (e) {}
   return r && r.body ? {body: r.body, from: r.from} : null;
 }
-function mailTvRow(c, i, tag, old){
-  const t = c.tv, open = mlOpenPc === c.id, w = txSlot(c.w || '朋友');
+// open：旅行相簿「朋友寄的」那一頁直接畫打開的樣子；back：回信寫完回哪裡（沒給就回信箱）
+function mailTvRow(c, i, tag, old, opt){
+  const t = c.tv, open = (opt && opt.open) || mlOpenPc === c.id, w = txSlot(c.w || '朋友'), back = opt && opt.back ? opt.back : () => openMail(true);
   const ds = String(t.ds || '').split('+').filter(d => SPR[d] && DOLL_NAME[d]);
   const P = typeof TV_PLACES !== 'undefined' ? TV_PLACES[t.p] : null, card = P && TV_CARDS[t.p] ? TV_CARDS[t.p][+t.c] : null;
   const ok = !!(card && ds.length && ds.length === String(t.ds).split('+').length && typeof tvCardHTML === 'function');
@@ -740,7 +741,7 @@ function mailTvRow(c, i, tag, old){
     const th = typeof thHTML === 'function' ? thHTML(c.id, {skipRoot: true}) : '';
     const re = !th && !VISIT && typeof letterOfCard === 'function' && typeof sNet === 'function' && sNet() ? letterOfCard(c) : null;
     if (th) inner += th;
-    else if (re && typeof ltKey === 'function') inner += `<div class="lt-row"><button class="btn sm lt-btn" data-ltr="${ltKey(re, () => openMail(true))}">回信</button></div>`;
+    else if (re && typeof ltKey === 'function') inner += `<div class="lt-row"><button class="btn sm lt-btn" data-ltr="${ltKey(re, back)}">回信</button></div>`;
   }
   return `<div class="ml pc ${c.r ? '' : 'unread'} ${open ? 'open' : ''}"><button class="ml-hd" data-mpt${old ? 'x' : ''}="${i}" aria-expanded="${open}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${w}分你一張明信片</b><small>${tag ? MAIL_CAT_NAME.pal + '・' : ''}${cardWhenOf(c)}</small>${open ? '' : `<i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i>`}</span></button>${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
 }

@@ -276,7 +276,7 @@ async function memoOlder(){
 }
 // 信箱：已經讀進來的舊信和舊明信片（js/mail.js 畫的時候接在後面）
 let mailOld = [], mailOldN = 0, cardOld = [], cardOldEnd = false, cardOldPaged = false, mailOldBusy = false;   // cardOldPaged：舊明信片開始一頁一頁讀了沒
-const mailOldMore = cat => cat !== 'news' && (keepMonths('mail').length > mailOldN || ((cat === 'pc' || cat === 'all') && !cardOldEnd && (!!(S.mail && S.mail.pcA) || Object.keys(keepBag(keepUid()).cards).length > 0)));
+const mailOldMore = cat => cat !== 'news' && (keepMonths('mail').length > mailOldN || ((cat === 'pc' || cat === 'all') && cardOldMore()));
 async function mailOlder(cat){
   if (mailOldBusy) return; mailOldBusy = true;
   try {
@@ -286,16 +286,20 @@ async function mailOlder(cat){
       mailOld = mailOld.concat(rows.filter(o => o && typeof o.k === 'string' && !have.has(keepMailKey(o))));
       mailOldN++;
     }
-    if ((cat === 'pc' || cat === 'all') && !cardOldEnd){
-      const net = sNet(), u = keepUid(), have = new Set(cardOld.map(c => c.id));
-      let list = Object.values(keepBag(u).cards).filter(c => c && !have.has(c.id));
-      if (net && u && S.mail && S.mail.pcA){ const r = await net.keepCards(20, !cardOldPaged); cardOldPaged = true; list = list.concat((r.list || []).filter(c => c && !have.has(c.id) && !list.some(x => x.id === c.id))); if (!r.more) cardOldEnd = true; }
-      else cardOldEnd = true;
-      cardOld = cardOld.concat(list).sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0));
-    }
+    if ((cat === 'pc' || cat === 'all') && !cardOldEnd) await cardOldRead();
   } catch (e) { sQuiet('keep', e); toast('現在讀不到更早的，晚點再試'); }
   finally { mailOldBusy = false; }
 }
+// 舊明信片再讀一頁（這台裝置的那一份、雲端 20 張）。信箱的「看更早的」和旅行相簿「朋友寄的」那一頁共用（2026-12-04）
+async function cardOldRead(){
+  const net = sNet(), u = keepUid(), have = new Set(cardOld.map(c => c.id));
+  let list = Object.values(keepBag(u).cards).filter(c => c && !have.has(c.id));
+  if (net && u && S.mail && S.mail.pcA){ const r = await net.keepCards(20, !cardOldPaged); cardOldPaged = true; list = list.concat((r.list || []).filter(c => c && !have.has(c.id) && !list.some(x => x.id === c.id))); if (!r.more) cardOldEnd = true; }
+  else cardOldEnd = true;
+  cardOld = cardOld.concat(list).sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0));
+}
+// 還有沒讀的舊明信片嗎（mailOldMore 裡明信片那一半）
+const cardOldMore = () => !cardOldEnd && (!!(S.mail && S.mail.pcA) || Object.keys(keepBag(keepUid()).cards).length > 0);
 // 紀念冊、朋友面板點到一張主存檔裡沒有的明信片：去記憶體、這台裝置、雲端找。找不到回 null
 async function keepCardFind(id){
   let c = cardOld.find(x => x.id === id) || keepBag(keepUid()).cards[id] || null;

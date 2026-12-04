@@ -233,7 +233,8 @@ function cardClose(then){
   visitClose();
   // 從信箱點開的回信箱（留在原本那一類）；其他的照舊回朋友面板（js/friend.js）
   let back;
-  if (typeof mailCardBack !== 'undefined' && mailCardBack){ mailCardBack = false; back = () => openMail(); }
+  if (typeof tvFrBack !== 'undefined' && tvFrBack){ tvFrBack = false; back = () => tvAlbumOpen(); }   // 從旅行相簿「朋友寄的」點開的回相簿（js/travel.js）
+  else if (typeof mailCardBack !== 'undefined' && mailCardBack){ mailCardBack = false; back = () => openMail(); }
   else if (typeof frOpen === 'function' && typeof sNet === 'function' && sNet()) back = () => frOpen('in');
   else back = () => openMail();
   if (typeof then === 'function') then(back); else back();
