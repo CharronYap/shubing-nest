@@ -255,6 +255,21 @@ startStep('收納架的高度', () => { trayTo('c'); });   // 一律從收著開
 setInterval(() => { if (S.day.date !== todayStr()){ planDay(); grantCoins(); evRefresh(); } }, 60000);
 
 /* 1127-25 手機防誤觸：iOS Safari 的雙指縮放不看 touch-action（css/style.css 的 #screen），遊戲畫面裡另外擋 gesturestart。
-   只擋 #screen 裡面，畫面外照樣能縮放；也不動 viewport。圖片、按鈕不能被拖走（輸入框裡的字照樣能拖） */
-['gesturestart', 'gesturechange'].forEach(ty => document.addEventListener(ty, e => { if (e.target instanceof Element && e.target.closest('#screen')) e.preventDefault(); }, {passive: false}));
+   只擋 #screen 裡面，畫面外照樣能縮放。圖片、按鈕不能被拖走（輸入框裡的字照樣能拖）。
+   1203-44：畫面已經被放大（visualViewport.scale 大於 1）的時候不擋，讓兩指可以縮回來；縮到 1 倍又照樣擋 */
+const nestZoomed = () => !!(window.visualViewport && visualViewport.scale > 1.01);
+['gesturestart', 'gesturechange'].forEach(ty => document.addEventListener(ty, e => { if (nestZoomed()) return; if (e.target instanceof Element && e.target.closest('#screen')) e.preventDefault(); }, {passive: false}));
+/* 1203-44 保險：iOS 上被放大卡住時（離開輸入框、重新整理、從背景回來），把 viewport 暫時改成不能縮放再還原，畫面回到 1 倍。
+   還在別的輸入框裡打字時不動；Android 不動，使用者自己放大的照舊 */
+function nestZoomBack(){
+  if (!window.NEST_IOS || !nestZoomed()) return;
+  const a = document.activeElement; if (a && a.matches && a.matches('input,textarea,select,[contenteditable]')) return;
+  const m = document.querySelector('meta[name=viewport]'); if (!m) return;
+  const c = m.content; m.content = 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover';
+  setTimeout(() => { m.content = c; }, 400);
+}
+document.addEventListener('focusout', e => { if (e.target instanceof Element && e.target.matches('input,textarea,select')) setTimeout(nestZoomBack, 120); });
+addEventListener('pageshow', () => { nestZoomBack(); setTimeout(nestZoomBack, 1200); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nestZoomBack(); });
+addEventListener('orientationchange', () => setTimeout(nestZoomBack, 400));
 $('#screen').addEventListener('dragstart', e => { if (!(e.target instanceof Element && e.target.closest('input,textarea'))) e.preventDefault(); });

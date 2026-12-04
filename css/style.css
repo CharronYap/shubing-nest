@@ -1727,7 +1727,7 @@ span.yd-kind{cursor:default}
 .th-old{margin:10px 2px 0;font-size:11.5px;line-height:1.5;color:var(--soft)}
 .th-fr{margin-left:4px;padding:0;border:0;background:none;font:inherit;font-weight:800;color:var(--pink2);text-decoration:underline;cursor:pointer}
 .th-w{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
-.th-w .th-ta{flex:1;min-width:0;resize:none;font-size:15px;line-height:1.5;padding:7px 11px}
+.th-w .th-ta{flex:1;min-width:0;resize:none;font-size:16px;line-height:1.5;padding:7px 11px}
 .th-w .btn{flex:none}
 .th-back{margin:10px 0 4px;padding:8px 12px;border-radius:12px;border:2px dashed #efdcc0;background:#fffaf0;text-align:left}
 .th-back small{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:#a86f00}
@@ -1974,3 +1974,6 @@ span.yd-kind{cursor:default}
 .hm-st{margin-top:8px}
 .hm-st .hm-pic{aspect-ratio:430/74;background:var(--p-sky,#a9c8ea)}
 @media (prefers-reduced-motion: reduce){.stw-rain{animation:none}}
+/* 1203-44 iPhone 的 Safari 聚焦字小於 16px 的輸入框會自己放大，放大了就卡住。手機上打字的格子一律 16px，
+   想看起來小一點請改留白或框的大小，不要把字調到 16px 以下 */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select{font-size:16px!important}}
