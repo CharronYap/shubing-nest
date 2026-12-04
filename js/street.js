@@ -1,6 +1,8 @@
 /* ================= 出門逛街第一期（2026-12-05，「小窩最新更新」轉來使用者要的） =================
    小窩外面多一條往左右滑的街，像蛋蛋島的地圖一站接一站：咖啡店、麵包店、火腿的小店、車站。
-   - 怎麼去：客廳左邊的大門（以前那一邊沒有門口）；小屋地圖下面的「出門逛街」；火腿的小店那顆鈕照舊在，按了直接走到小店門口、打開小店。
+   - 怎麼去：客廳左邊的大門（以前那一邊沒有門口）；小屋地圖下面的「出門逛街」；火腿的小店那顆鈕照舊在，按了走到小店門口、走進店裡。
+   - 1203-46：街和店裡跟房間一樣大（同一個框）；店裡平常只看到店和娃娃，點黑板菜單、麵包櫃或價目表、售票窗口才升起品項和價錢的小卡；
+     火腿的小店有了店裡（櫃台、火腿站在後面、牆上掛的家具、放票和鑰匙的小櫃子、櫥窗），點櫃台或火腿打開原本的小店清單（js/shop.js 不動）。
    - 街景：天色、星星、太陽月亮、下雨跟著 ydC()（花園那一套，紙雕色調），晚上路燈和店裡的燈會亮。
      元素從蛋蛋島 js/mapart.js 挑來，照小窩的色紙畫法重畫（城市的大樓和路燈、麵包店的烤爐和麵粉袋、星光車站的火車站牌和月台燈、毛毛村的小屋和柵欄）。蛋蛋島那邊不動。
    - 店裡：擺設是固定的，不是自己的房間，不能擺家具。
@@ -264,16 +266,20 @@ function stwSkySVG(c, w){
 }
 
 /* ---------- 畫面 ---------- */
-let stwIn = '', stwKey = '', stwSay = 0;
+let stwIn = '', stwKey = '', stwSay = 0, stwMenu = 0;
+/* 火腿在哪：自己出門去別間店 → 不在小店；跟你一起出門 → 走進小店就站回櫃台後面（不會同時是客人又是老闆）；
+   其他時候照原本的規則（家裡照樣有火腿，小店門口和櫃台後面也有，跟第一期一樣） */
+const stwPigAt = () => { const o = stwOut().piggy; return !o ? 'ham' : o.w ? 'with' : o.s; };
 const stwOpenNow = () => { const e = $('#stw'); return !!(e && !e.hidden); };
 function stwEl(){
   let e = $('#stw'); if (e) return e;
   e = document.createElement('div'); e.className = 'stw'; e.id = 'stw'; e.hidden = true;
   e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '出門逛街');
-  e.innerHTML = `<div class="stw-top"><button type="button" class="ib w stw-home" aria-label="回家">${STW_HOME}</button><b class="stw-ttl">${STW_ICON}<span>出門逛街</span></b>
+  // 1203-46：上面一排（回家、回到街上、店名、幣）放在房間上面那一條；街和店裡放在房間那一格（stwFit）
+  e.innerHTML = `<div class="stw-top"><button type="button" class="ib w stw-home" aria-label="回家">${STW_HOME}</button><button type="button" class="btn sm stw-back" hidden>回到街上</button><b class="stw-ttl">${STW_ICON}<span>出門逛街</span></b>
       <span class="coin stw-coin" role="button" tabindex="0" aria-label="幣，點一下看怎麼賺">${COIN}<span class="stw-n">0</span></span></div>
-    <div class="stw-view"><div class="stw-sky"></div><div class="stw-sc"><div class="stw-strip"></div></div><div class="stw-rain" aria-hidden="true"></div><div class="stw-in" hidden></div></div>
-    <p class="stw-tip">往左右滑，點店門進去</p>`;
+    <div class="stw-view"><div class="stw-sky"></div><div class="stw-sc"><div class="stw-strip"></div></div><div class="stw-rain" aria-hidden="true"></div>
+      <p class="stw-tip">往左右滑，點店門進去</p><div class="stw-in" hidden></div></div>`;
   screen.appendChild(e);
   e.querySelector('.stw-home').onclick = () => stwClose();
   e.querySelector('.stw-coin').onclick = () => { if (typeof earnOpen === 'function') earnOpen(false); };
@@ -281,15 +287,31 @@ function stwEl(){
     const b = ev.target.closest('[data-stw]'); if (b){ stwEnter(b.dataset.stw); return; }
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
     if (ev.target.closest('.stw-back')){ stwLeave(); return; }
+    if (ev.target.closest('[data-stwmenu]')){ stwMenuOpen(); return; }
+    if (ev.target.closest('[data-stwx]')){ stwMenuClose(); return; }
+    if (ev.target.closest('[data-stwshop]')){ if (typeof shopOpen === 'function') shopOpen(); return; }
     if (ev.target.closest('[data-stwbag]') && typeof tvBagOpen === 'function'){ tvBagOpen(); }
   });
+  e.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stwMenu){ ev.stopPropagation(); stwMenuClose(); } });
   return e;
+}
+// 街和店裡的框＝房間（#room）在畫面上的位置和大小；上面那一排用房間上面的空間。房間量不到（不在房間頁）就照以前排滿
+function stwFit(){
+  const e = stwEl(), v = e.querySelector('.stw-view'), top = e.querySelector('.stw-top');
+  const rm = $('#room'), r = rm ? rm.getBoundingClientRect() : {width: 0}, s = e.getBoundingClientRect();
+  if (!r.width || !r.height || !s.width){ e.classList.remove('fit'); v.removeAttribute('style'); top.removeAttribute('style'); return; }
+  const pt = parseFloat(getComputedStyle(e).paddingTop) || 0, y = r.top - s.top;
+  e.classList.add('fit');
+  v.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;top:${y.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
+  top.style.cssText = `top:${pt}px;height:${Math.max(34, y - pt).toFixed(1)}px`;
+  e.classList.toggle('tight', y - pt < 48);
 }
 const stwKeyNow = () => { const c = ydC(); return [c.dark, c.wet, typeof skyPhase === 'function' ? skyPhase() : ''].join(); };
 // 街上：哪一間店的窗戶裡有誰
 const stwPx = (x, y) => `left:${(x / STW_W * 100).toFixed(2)}%;top:${y}%`;
 function stwPaint(){
   const e = stwEl(), c = stwC();
+  stwFit();
   stwKey = stwKeyNow();
   e.classList.toggle('dk', c.dark); e.classList.toggle('wet', !!c.wet);
   e.style.setProperty('--stw-ink', c.dark ? '#fbf6ea' : '#23264a');
@@ -301,7 +323,7 @@ function stwPaint(){
       + `<span class="stw-nm" style="left:${(o.cx / STW_W * 100).toFixed(2)}%">${o.name}</span>`; }).join('')
     + STW_ORDER.filter(s => s !== 'station').map(win).join('')
     + trip.map((d, i) => `<span class="stw-wd tr" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)}">${dollPic(d)}</span>`).join('')
-    + `<span class="stw-ham" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)}"><img src="${SPR.piggy}" alt=""></span>`;
+    + (stwPigAt() === 'ham' ? `<span class="stw-ham" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)}"><img src="${SPR.piggy}" alt=""></span>` : '');
   $('#stw .stw-n').textContent = S.coins;
   if (stwIn) stwInPaint();
 }
@@ -317,8 +339,8 @@ function streetOpen(s, opt){
   $('#sheet').hidden = true;
   const e = stwEl();
   const was = !e.hidden;
-  e.hidden = false; stwIn = '';
-  e.querySelector('.stw-in').hidden = true;
+  e.hidden = false; stwIn = ''; stwMenu = 0;
+  e.querySelector('.stw-in').hidden = true; stwBar();
   stwPaint();
   if (!was) stwScroll(o.walk || !s ? 'cafe' : s, false);   // walk：從街頭走過去（火腿的小店那顆鈕）
   if (s){ stwScroll(s, true); if (o.enter) setTimeout(() => { if (stwOpenNow()) stwEnter(s); }, REDUCE ? 60 : o.walk ? 900 : 300); }
@@ -333,14 +355,20 @@ function stwClose(quiet){
 }
 
 /* ---------- 店裡 ---------- */
+// 上面那一排：在街上寫「出門逛街」，在店裡寫店名、多一顆「回到街上」
+function stwBar(){
+  const e = stwEl(), o = STW_SHOPS[stwIn];
+  e.querySelector('.stw-ttl span').textContent = o ? o.name : '出門逛街';
+  e.querySelector('.stw-back').hidden = !o;
+  e.classList.toggle('inside', !!o);
+}
 function stwEnter(s){
   if (!STW_SHOPS[s]) return;
-  if (s === 'ham'){ if (typeof shopOpen === 'function') shopOpen(); return; }   // 火腿的小店：就是原本的小店
-  stwIn = s;
-  stwInPaint();
-  const b = $('#stw .stw-in .stw-back'); if (b) b.focus({preventScroll: true});
+  stwIn = s; stwMenu = 0;   // 1203-46：火腿的小店也有店裡了，點櫃台或火腿才打開原本的小店清單
+  stwBar(); stwInPaint();
+  const b = $('#stw .stw-back'); if (b) b.focus({preventScroll: true});
 }
-function stwLeave(){ stwIn = ''; const i = $('#stw .stw-in'); if (i) i.hidden = true; stwPaint(); }
+function stwLeave(){ stwIn = ''; stwMenu = 0; const i = $('#stw .stw-in'); if (i) i.hidden = true; stwBar(); stwPaint(); }
 // 店裡現在有誰：自己來的＋跟你一起來的（車站另外加旅行中的，坐在火車上）
 const stwInDolls = s => [...stwWith(), ...stwHere(s)].filter((d, i, a) => a.indexOf(d) === i);
 const stwToday = () => { const t = todayStr(); let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return STW_DRINKS[h % STW_DRINKS.length]; };
@@ -350,51 +378,164 @@ const stwPut = (id, x, y, w) => { const f = STW_CAFE[id]; return `<svg x="${x}" 
 const stwInWin = (x, y, w, h, c) => stwR(x, y, w, h, 2, c.dk('#8a5a45')) + `<rect x="${x + 1.6}" y="${y + 1.6}" width="${w - 3.2}" height="${h - 3.2}" rx="1" fill="${c.sky}"/>`
   + (c.wet ? Array.from({length: 6}, (_, i) => `<path d="M${x + 3 + i * (w - 6) / 6} ${y + 4}l-1.4 4" stroke="${c.paper}" stroke-width=".5" opacity=".7"/>`).join('') : c.dark ? `<circle cx="${x + w - 6}" cy="${y + 6}" r="2.2" fill="${c.sun}"/><circle cx="${x + 5}" cy="${y + 8}" r=".4" fill="${c.sun}"/><circle cx="${x + 9}" cy="${y + 4.5}" r=".4" fill="${c.sun}"/>` : `<circle cx="${x + w - 6}" cy="${y + 6}" r="2.6" fill="${c.sun}"/>`)
   + `<path d="M${x + w / 2} ${y + 1.6}v${h - 3.2}M${x + 1.6} ${y + h / 2}h${w - 3.2}" stroke="${c.dk('#8a5a45')}" stroke-width="1"/>`;
-// 三間店裡的樣子（100×75）
-function stwScene(s, c){
-  const plank = (y0, col) => Array.from({length: 5}, (_, i) => `<path d="M0 ${y0 + 3 + i * 6}h100" stroke="${ydMix(col, c.ink, .12)}" stroke-width=".5"/>`).join('');
+/* ---------- 店裡的樣子（1203-46）：跟房間一樣大 ----------
+   寬 100、高 H（照房間那一格的比例），牆畫到 wy（照房間的牆高 --wh），下面是地板；直拿的手機地板比較深，多擺一點東西。
+   回傳 bg：背景；fg：蓋在火腿前面的（小店的櫃台）；hot：點了打開菜單或小店的地方；spot：娃娃站哪（腳底）；
+   train：車站火車窗戶（旅行中的娃娃）；pig：火腿站哪；note：火腿不在時櫃台上的紙條 */
+const stwH = (id, w) => w * STW_CAFE[id].vb[1] / STW_CAFE[id].vb[0];
+// 小店牆上掛的、櫥窗擺的家具：照家具原本的畫法縮小放進 bw×bh 的格子（只是畫，不是家具、不進收納架和扭蛋）
+const stwPutF = (id, x, y, bw, bh, ay = 0) => { const f = FURN[id]; if (!f) return ''; const k = Math.min(bw / f.vb[0], bh / f.vb[1]), w = f.vb[0] * k, h = f.vb[1] * k;
+  return `<svg x="${(x + (bw - w) / 2).toFixed(2)}" y="${(y + (bh - h) * ay).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" viewBox="0 0 ${f.vb[0]} ${f.vb[1]}">${f.svg()}</svg>`; };
+const stwWig = inner => `<g class="stw-wig">${inner}</g>`;   // 點得到的東西每隔幾秒輕輕晃一下
+const stwKeyIc = (x, y, col, c) => `<circle cx="${x}" cy="${y}" r="2.3" fill="none" stroke="${c.dk(col)}" stroke-width="1.3"/><path d="M${x + 2.1} ${y}h6.2M${x + 6.4} ${y}v2M${x + 8.2} ${y}v1.5" stroke="${c.dk(col)}" stroke-width="1.3" stroke-linecap="round"/>`;
+// 票：兩邊有缺口；m = 'plane' 機票、'boat' 船票
+const stwTk = (x, y, col, m, c) => stwR(x, y, 9, 5.4, 1, c.dk(col), .6) + `<circle cx="${x}" cy="${y + 2.7}" r="1" fill="${c.dk(c.paper)}"/><circle cx="${x + 9}" cy="${y + 2.7}" r="1" fill="${c.dk(c.paper)}"/>`
+  + (m === 'plane' ? `<path d="M${x + 2.6} ${y + 3.3}l4-1.6M${x + 4.4} ${y + 1.7}l.8 2.2" stroke="${c.dk(c.paper)}" stroke-width=".8" stroke-linecap="round"/>`
+    : `<path d="M${x + 2.4} ${y + 3.4}q1 1 2 0t2 0" fill="none" stroke="${c.dk(c.paper)}" stroke-width=".8" stroke-linecap="round"/><path d="M${x + 3.6} ${y + 2.6}h2l-1-1.4z" fill="${c.dk(c.paper)}"/>`);
+function stwScene(s, c, H, wy){
+  const F = H - wy, fy = f => wy + F * f;   // 地板：0 在牆腳、1 在最前面
+  const base = (wall, floor) => `<rect width="100" height="${H}" fill="${wall}"/><rect y="${wy}" width="100" height="${F + 1}" fill="${floor}"/>`;
+  const rows = (col, n) => Array.from({length: n}, (_, i) => `<path d="M0 ${(wy + (i + 1) * F / (n + 1)).toFixed(1)}h100" stroke="${ydMix(col, c.ink, .12)}" stroke-width=".5"/>`).join('');
+  const spot = l => l.map(([x, f]) => [x, fy(f)]);
   if (s === 'cafe'){
-    const wall = c.dk('#f6e6cf'), floor = c.dk('#b98a62');
-    return `<rect width="100" height="48" fill="${wall}"/><rect y="38" width="100" height="10" fill="${c.dk('#c98f56')}"/><rect y="48" width="100" height="27" fill="${floor}"/>${plank(48, floor)}`
-      + stwInWin(70, 8, 22, 22, c) + stwPut('cafesign', 36, 3, 26) + stwPut('menuboard', 9, 9, 15) + stwPut('cafelamp', 29, 0, 6) + stwPut('cafelamp', 64, 0, 6)
-      + stwPut('coffeetree', 4, 34, 13) + stwPut('cafebar', 30, 33, 42) + stwPut('espresso', 63.5, 32.2, 8) + stwPut('beansack', 80, 41, 12);
+    const wall = c.dk('#f6e6cf'), floor = c.dk('#b98a62'), by = wy + 16 - stwH('cafebar', 44);
+    let bg = base(wall, floor) + `<rect y="${wy - 11}" width="100" height="11" fill="${c.dk('#c98f56')}"/>` + rows(floor, Math.max(4, Math.round(F / 7)))
+      + stwInWin(68, wy - 54, 26, 28, c) + stwPut('cafesign', 35, wy - 66, 28) + stwPut('cafelamp', 25, 0, 7) + stwPut('cafelamp', 63, 0, 7)
+      + stwWig(stwPut('menuboard', 6, wy - 54, 22))
+      + stwPut('coffeetree', 2, wy + 10 - stwH('coffeetree', 14), 14) + stwPut('cafebar', 28, by, 44) + stwPut('espresso', 60, by + 6 - stwH('espresso', 9), 9)
+      + stwPut('beansack', 84, wy - 1, 13);
+    // 直拿的手機地板深：前面多一張小圓桌和兩張凳子
+    if (F > 80){
+      const ty = fy(.74), wood = c.dk('#8a5a45');
+      bg += [36, 64].map(x => stwR(x - .7, ty - 6, 1.4, 6, .6, wood) + `<ellipse cx="${x}" cy="${ty - 6}" rx="4.4" ry="1.6" fill="${c.dk('#f6a6c1')}"/>`).join('')
+        + stwR(49.2, ty - 10, 1.6, 10, .7, wood) + `<ellipse cx="50" cy="${ty}" rx="4" ry="1.1" fill="${wood}"/>` + ydSh(`<ellipse cx="50" cy="${ty - 10}" rx="11" ry="3"/>`, c.dk('#fff6ea'), .8, .2)
+        + stwCup(46, ty - 11.6, .6, c.dk('#8a5a45'), c) + stwCup(54, ty - 11.6, .6, c.dk('#f6a6c1'), c);
+    }
+    return {bg, hot: [{x: 5, y: wy - 55, w: 24, h: 28, label: '看菜單'}], spot: spot([[18, .3], [44, .36], [70, .3], [88, .4]])};
   }
   if (s === 'bakery'){
     const wall = c.dk('#fbeed8'), floor = c.dk('#e9d2b4'), wood = c.dk('#a8653f');
-    const shelf = y => stwR(8, y, 40, 2.4, 1, wood) + [12, 20, 28, 36, 44].map((x, i) => (i % 2 ? stwBun(x, y - 2.4, .9, c) : stwLoaf(x, y - 2.2, .9, c))).join('');
-    return `<rect width="100" height="50" fill="${wall}"/><rect y="50" width="100" height="25" fill="${floor}"/>`
-      + Array.from({length: 9}, (_, i) => `<path d="M${i * 12 + 6} 50v25" stroke="${ydMix(floor, c.ink, .1)}" stroke-width=".5"/>`).join('')
-      + stwR(6, 8, 44, 40, 2, c.dk('#d9b48a')) + shelf(18) + shelf(30) + shelf(42)
-      // 烤爐（蛋蛋島 ovenprop 重畫）
-      + stwP('M60 50V30Q60 14 77 14Q94 14 94 30V50z', c.dk('#e8b89a')) + stwP('M68 50V38Q68 28 77 28Q86 28 86 38V50z', c.dk('#5a3424'))
-      + `<path d="M71 50Q73 42 77 40Q81 42 83 50z" fill="${c.dk('#ffb02e')}"/><path d="M74.5 50Q75.5 45 77 44Q78.5 45 79.5 50z" fill="#ffe28a"/>` + stwR(86, 6, 6, 10, 1.2, c.dk('#c98f6b'))
+    const shelf = y => stwR(6, y, 36, 2.4, 1, wood) + [10, 17, 24, 31, 38].map((x, i) => (i % 2 ? stwBun(x, y - 2.2, .8, c) : stwLoaf(x, y - 2, .8, c))).join('');
+    const bg = base(wall, floor) + Array.from({length: 9}, (_, i) => `<path d="M${i * 12 + 6} ${wy}v${F + 1}" stroke="${ydMix(floor, c.ink, .1)}" stroke-width=".5"/>`).join('')
+      // 麵包櫃（點了看今天的麵包）
+      + stwWig(stwR(4, wy - 56, 40, 58, 2, c.dk('#d9b48a')) + shelf(wy - 41) + shelf(wy - 26) + shelf(wy - 11))
+      // 價目表：釘在牆上的小黑板
+      + stwWig(`<path d="M53 ${wy - 58}l-4.4 4M53 ${wy - 58}l4.4 4" stroke="${c.dk('#9a8f96')}" stroke-width=".7" fill="none"/>` + stwR(47, wy - 54, 12, 15, 1.5, wood)
+        + `<rect x="48.6" y="${wy - 52.4}" width="8.8" height="11.8" rx="1" fill="${c.dk('#3a3d42')}"/>` + stwBun(51, wy - 49.2, .5, c) + `<path d="M53.4 ${wy - 50}h2.6M49.6 ${wy - 46}h6M49.6 ${wy - 43.4}h4.4" stroke="#fff" stroke-width=".6" stroke-linecap="round"/>`)
+      // 烤爐（蛋蛋島 ovenprop 重畫）、煙囪
+      + stwR(84, -2, 6, wy - 26, 1.2, c.dk('#c98f6b'))
+      + stwP(`M61 ${wy + 6}V${wy - 12}Q61 ${wy - 30} 78 ${wy - 30}Q95 ${wy - 30} 95 ${wy - 12}V${wy + 6}z`, c.dk('#e8b89a')) + stwP(`M69 ${wy + 6}V${wy - 2}Q69 ${wy - 12} 78 ${wy - 12}Q87 ${wy - 12} 87 ${wy - 2}V${wy + 6}z`, c.dk('#5a3424'))
+      + `<path d="M72 ${wy + 6}Q74 ${wy - 2} 78 ${wy - 4}Q82 ${wy - 2} 84 ${wy + 6}z" fill="${c.dk('#ffb02e')}"/><path d="M75.5 ${wy + 6}Q76.5 ${wy + 1} 78 ${wy}Q79.5 ${wy + 1} 80.5 ${wy + 6}z" fill="#ffe28a"/>`
       // 櫃台和籃子、麵粉袋
-      + stwR(20, 52, 44, 16, 2, wood) + stwR(18, 50, 48, 3.4, 1.5, c.dk('#fbf6ea')) + stwP('M28 50l2-5h12l2 5z', c.dk('#d9a35f')) + stwLoaf(33, 45.5, .8, c) + stwBun(39, 45.5, .8, c)
-      + stwP('M84 70q-2 -10 1 -14h8q3 4 1 14z', c.dk('#fffaf0')) + `<circle cx="89" cy="64" r="1.6" fill="${c.dk('#ffd45c')}"/>`;
+      + stwR(18, wy + 6, 44, 16, 2, wood) + stwR(16, wy + 4, 48, 3.4, 1.5, c.dk('#fbf6ea')) + stwP(`M26 ${wy + 4}l2-5h12l2 5z`, c.dk('#d9a35f')) + stwLoaf(31, wy - .5, .8, c) + stwBun(37, wy - .5, .8, c)
+      + stwP(`M84 ${fy(.4)}q-2 -10 1 -14h8q3 4 1 14z`, c.dk('#fffaf0')) + `<circle cx="89" cy="${fy(.4) - 6}" r="1.6" fill="${c.dk('#ffd45c')}"/>`
+      // 直拿的手機地板深：前面多一張放麵包籃的小桌子
+      + (F > 80 ? (() => { const ty = fy(.6); return stwR(28, ty - 9, 1.6, 9, .7, wood) + stwR(42.4, ty - 9, 1.6, 9, .7, wood) + stwR(25, ty - 11, 22, 3, 1.2, c.dk('#fbf6ea'))
+        + stwP(`M29 ${ty - 11}l1.6-4.4h10.8l1.6 4.4z`, c.dk('#d9a35f')) + stwBun(33, ty - 16, .7, c) + stwLoaf(38.4, ty - 15.6, .7, c); })() : '');
+    return {bg, hot: [{x: 3, y: wy - 57, w: 42, h: 60, label: '看今天的麵包'}, {x: 45.5, y: wy - 59, w: 15, h: 21, label: '看價目表'}], spot: spot([[72, .6], [50, .88], [88, .82], [14, .66]])};
   }
-  // 車站：月台、火車停在那裡
-  const sky = `<rect width="100" height="75" fill="${c.sky}"/>` + (c.dark && !c.wet ? Array.from({length: 10}, (_, i) => `<circle cx="${(i * 37 + 9) % 100}" cy="${(i * 19 + 3) % 22}" r=".45" fill="${c.sun}"/>`).join('') : '')
-    + (c.wet ? '' : `<circle cx="86" cy="9" r="4" fill="${c.sun}"/>${c.dark ? `<circle cx="84.4" cy="8" r="3.4" fill="${c.sky}"/>` : ''}`);
-  return sky + ydSh('<path d="M0 44c14-8 30-9 46-3 16-8 36-8 54 1v10H0z"/>', ydMix(c.dk(c.hill2), c.sky, .3), .8, .12) + stwR(0, 9, 100, 5, 2, c.dk('#3f6f93')) + [6, 50, 94].map(x => stwR(x - 1, 14, 2, 46, 1, c.dk('#5a6a8a'))).join('')
-    + stwTrain(10, 26, 1.42, c, '#ff8fb8') + `<rect y="58" width="100" height="1" fill="${c.dk('#8a7a9a')}"/>`
-    + stwR(0, 60, 100, 15, 0, c.stone2) + `<rect y="60" width="100" height="1.4" fill="${c.dk('#ffd45c')}"/>`
-    + stwR(66, 56, 18, 3, 1.4, c.dk('#c98a5a')) + stwR(68, 59, 1.6, 5, .6, c.dk('#8a5a45')) + stwR(80.4, 59, 1.6, 5, .6, c.dk('#8a5a45'))
-    + stwR(91.2, 38, 1.6, 22, .8, c.dk('#8a7a9a')) + stwO(92, 34, 5, c.dk(c.paper)) + `<circle cx="92" cy="34" r="3.9" fill="none" stroke="${c.dk('#7fd6a6')}" stroke-width="1.4"/>`;
+  if (s === 'ham'){
+    const wall = c.dk('#ffe6ee'), wood = c.dk('#c98a5a'), pink = c.dk('#ff8fb8'), trim = c.dk('#c95f86');
+    const cb = wy + Math.max(23, F * .4), cT = cb - 17;
+    // 地板：粉白格子
+    let floor = ''; for (let r = 0; r * 10 < F + 1; r++) for (let k = 0; k < 10; k++) floor += `<rect x="${k * 10}" y="${(wy + r * 10).toFixed(1)}" width="10.05" height="10.05" fill="${c.dk((r + k) % 2 ? '#ffc9da' : '#fff4f7')}"/>`;
+    // 上面的三角旗（毛毛村的掛旗）
+    const flag = Array.from({length: 9}, (_, i) => { const t = (i + .5) / 9, x = 100 * t, y = 3 + 16 * t * (1 - t);
+      return `<path d="M${(x - 2.6).toFixed(1)} ${y.toFixed(1)}h5.2l-2.6 5z" fill="${c.dk(['#ff8fb8', '#ffd36e', '#9fd8c0', '#9fb4ea'][i % 4])}"/>`; }).join('');
+    // 牆上的洞洞板：掛起來賣的家具（兩排，每樣有價錢小牌子）
+    const hang = (ids, y, bh) => ids.map((id, i) => { const x = 3.5 + i * 9;
+      return `<path d="M${x + 4.25} ${y - 2}v2" stroke="${c.dk('#9a8f96')}" stroke-width=".5"/><circle cx="${x + 4.25}" cy="${y - 2.4}" r=".7" fill="${c.dk('#8a5a45')}"/>` + stwPutF(id, x, y, 8.5, bh)
+        + `<rect x="${x + 6}" y="${y + 1}" width="3" height="2" rx=".5" fill="${c.dk('#fff')}" stroke="${trim}" stroke-width=".3"/>`; }).join('');
+    const rug = `<ellipse cx="50" cy="${fy(F > 80 ? .74 : .8)}" rx="34" ry="${Math.min(9, F * .1)}" fill="${c.dk('#ff8fb8')}" opacity=".55"/><ellipse cx="50" cy="${fy(F > 80 ? .74 : .8)}" rx="29" ry="${Math.min(9, F * .1) - 2}" fill="none" stroke="${c.dk(c.paper)}" stroke-width=".7" stroke-dasharray="2 1.6" opacity=".8"/>`;
+    const bg = `<rect width="100" height="${H}" fill="${wall}"/>` + Array.from({length: 25}, (_, i) => `<rect x="${i * 4}" y="${wy - 12}" width="2" height="12" fill="${c.dk('#ffd3e1')}"/>`).join('')
+      + `<rect y="${wy - 13}" width="100" height="1.4" fill="${trim}" opacity=".5"/>` + floor + rug
+      + `<path d="M0 3Q50 11 100 3" stroke="${c.dk('#9a8f96')}" stroke-width=".5" fill="none"/>` + flag
+      + stwR(2, wy - 56, 30, 40, 2, c.dk('#f3d6b8')) + Array.from({length: 24}, (_, i) => `<circle cx="${5 + (i % 6) * 5}" cy="${wy - 53 + Math.floor(i / 6) * 10}" r=".45" fill="${c.dk('#c9a27e')}"/>`).join('')
+      + hang(['lollilamp', 'umbrellalamp', 'planetlamp'].filter(id => FURN[id]), wy - 50, 14) + hang(['macaron', 'stump', 'bootstool'].filter(id => FURN[id]), wy - 31, 11)
+      // 招牌：火腿的臉（跟街上店門口的一樣）
+      + stwO(41, wy - 58, 5.6, pink) + `<ellipse cx="41" cy="${wy - 57.4}" rx="3" ry="2.2" fill="${c.dk('#ffc2d6')}"/><circle cx="40" cy="${wy - 57.4}" r=".7" fill="${trim}"/><circle cx="42" cy="${wy - 57.4}" r=".7" fill="${trim}"/>`
+      // 窗戶和櫥窗（毛毛村的小柵欄圍著兩件家具）
+      + stwInWin(50, wy - 50, 20, 24, c) + stwR(48, wy - 3, 24, 3.4, 1, wood)
+      + stwPutF('rockhorse', 48.5, wy - 15, 11, 12, 1) + stwPutF('ferrislamp', 60, wy - 17, 11, 14, 1)
+      + Array.from({length: 8}, (_, i) => `<path d="M${49 + i * 3} ${wy + 2}v-4l.9-1 .9 1v4z" fill="${c.dk(c.paper)}"/>`).join('') + `<rect x="48" y="${wy - 1.6}" width="24" height="1.2" rx=".6" fill="${c.dk(c.paper)}"/>`
+      // 小櫃子（毛毛村的小屋）：鑰匙、機票、船票
+      + stwP(`M71.5 ${wy - 44}L84.5 ${wy - 56}L97.5 ${wy - 44}z`, c.dk('#f6a6c1')) + stwR(73, wy - 45, 23, 51, 2, c.dk(c.paper))
+      + `<rect x="75" y="${wy - 41}" width="19" height="42" rx="1.2" fill="${c.dk('#e8f1fb')}"/>` + [wy - 27, wy - 13].map(y => `<rect x="75" y="${y}" width="19" height="1.4" fill="${wood}"/>`).join('')
+      + stwKeyIc(78, wy - 33, '#e0a020', c) + stwKeyIc(86, wy - 36, '#9a8f96', c)
+      + stwTk(76, wy - 21, '#ff8fb8', 'plane', c) + stwTk(85, wy - 22.5, '#7fb7c9', 'boat', c)
+      + stwTk(76, wy - 7, '#7fb7c9', 'boat', c) + stwTk(85, wy - 8, '#ff8fb8', 'plane', c);
+    // 櫃台（蓋在火腿前面）：收銀機、小鈴鐺
+    const fg = stwR(16, cT + 3, 54, cb - cT - 3, 2, wood) + stwR(14, cT, 58, 3.6, 1.5, c.dk('#ffdbe6'))
+      + Array.from({length: 4}, (_, i) => `<path d="M${22 + i * 13} ${cT + 5}v${cb - cT - 8}" stroke="${ydMix(wood, c.ink, .2)}" stroke-width=".6"/>`).join('')
+      + stwO(43, cT + (cb - cT) / 2 + 1.5, 3.4, pink, .5) + `<ellipse cx="43" cy="${cT + (cb - cT) / 2 + 1.9}" rx="1.8" ry="1.3" fill="${c.dk('#ffc2d6')}"/>`
+      + stwR(15, cT - 7, 10, 7, 1.5, c.dk('#9fb4ea')) + stwR(16.5, cT - 10.5, 7, 3.6, 1, c.dk('#5a6a8a')) + `<rect x="16.5" y="${cT - 4.6}" width="7" height="1" rx=".5" fill="${c.dk(c.paper)}"/>`
+      + `<path d="M64 ${cT}a3.4 3.4 0 0 1 6.8 0z" fill="${c.dk('#ffd36e')}"/><circle cx="67.4" cy="${cT - 3.8}" r=".8" fill="${c.dk('#e0a020')}"/>`;
+    const at = stwPigAt(), here = at === 'ham' || at === 'with';
+    return {bg, fg, hot: [{x: 13, y: cT - 11, w: 60, h: cb - cT + 11, k: 'shop', label: '到櫃台看看今天賣什麼'}],
+      pig: here ? [38, cT + 7] : null, note: here ? null : [38, cT - 1], spot: spot([[12, .8], [88, .78], [28, .95], [64, .96]])};
+  }
+  // 車站：月台、火車停在那裡、售票窗口
+  const ty = wy, y0 = ty - 37, blue = c.dk('#3f6f93'), trim = c.dk('#5a6a8a'), by = fy(.42);
+  const bg = `<rect width="100" height="${H}" fill="${c.sky}"/>` + (c.dark && !c.wet ? Array.from({length: 12}, (_, i) => `<circle cx="${(i * 37 + 9) % 100}" cy="${(i * 19 + 3) % Math.max(10, y0 - 22)}" r=".45" fill="${c.sun}"/>`).join('') : '')
+    + (c.wet ? '' : `<circle cx="86" cy="${Math.max(6, ty - 62)}" r="4" fill="${c.sun}"/>${c.dark ? `<circle cx="84.4" cy="${Math.max(6, ty - 62) - 1}" r="3.4" fill="${c.sky}"/>` : ''}`)
+    + ydSh(`<path d="M0 ${ty - 14}c14-8 30-9 46-3 16-8 36-8 54 1V${ty}H0z"/>`, ydMix(c.dk(c.hill2), c.sky, .3), .8, .12)
+    + stwR(0, ty - 58, 100, 5, 2, blue) + [6, 50, 94].map(x => stwR(x - 1, ty - 53, 2, 55, 1, trim)).join('')
+    + stwTrain(10, y0, 1.42, c, '#ff8fb8') + `<rect y="${ty}" width="100" height="1" fill="${c.dk('#8a7a9a')}"/>`
+    + stwR(0, ty + 1, 100, F, 0, c.stone2) + `<rect y="${ty + 1}" width="100" height="1.4" fill="${c.dk('#ffd45c')}"/>`
+    + Array.from({length: Math.max(1, Math.floor(F / 14))}, (_, i) => `<path d="M0 ${ty + 8 + i * 14}h100" stroke="${ydMix(c.stone2, c.ink, .1)}" stroke-width=".5"/>`).join('')
+    // 長椅、站牌
+    + stwR(20, fy(.3) - 6, 18, 3, 1.4, c.dk('#c98a5a')) + stwR(22, fy(.3) - 3, 1.6, 3, .6, c.dk('#8a5a45')) + stwR(34.4, fy(.3) - 3, 1.6, 3, .6, c.dk('#8a5a45'))
+    + stwR(7.2, fy(.34) - 20, 1.6, 20, .8, c.dk('#8a7a9a')) + stwO(8, fy(.34) - 24, 5, c.dk(c.paper)) + `<circle cx="8" cy="${fy(.34) - 24}" r="3.9" fill="none" stroke="${c.dk('#7fd6a6')}" stroke-width="1.4"/>`
+    // 售票窗口（點了看誰在旅行、打開背包）
+    + stwWig(stwP(`M62 ${by - 30}L81 ${by - 41}L100 ${by - 30}z`, blue) + stwR(65, by - 31, 32, 31, 2, c.dk('#dfe3f0'))
+      + stwR(69, by - 27, 24, 15, 2, trim) + `<rect x="70.6" y="${by - 25.4}" width="20.8" height="11.8" rx="1" fill="${c.glass}"/>` + stwTk(76.5, by - 22.4, '#ff8fb8', 'plane', c)
+      + stwR(67, by - 13, 28, 2.6, 1, c.dk('#c98a5a')) + Array.from({length: 5}, (_, i) => `<rect x="${67 + i * 6}" y="${by - 8}" width="3" height="7" rx="1" fill="${c.dk('#c9d0e4')}"/>`).join('')
+      + (c.dark ? `<circle cx="81" cy="${by - 30}" r="5" fill="${c.sun}" opacity=".25"/>` : '') + `<circle cx="81" cy="${by - 30}" r="1.4" fill="${c.dark ? c.sun : ydMix(c.paper, c.sun, .35)}"/>`);
+  return {bg, hot: [{x: 63, y: by - 42, w: 36, h: 43, label: '到售票窗口看看'}], train: {x: 10 + 1.42 * 9.5, dx: 1.42 * 12.5, y: y0 + 1.42 * 12, w: 1.42 * 9, h: 1.42 * 8},
+    spot: spot([[16, .62], [38, .82], [54, .58], [24, .96]])};
 }
-// 娃娃在店裡站哪裡（x, y：腳底，單位跟店裡一樣 100×75）
-const STW_SPOT = {cafe: [[22, 70], [50, 72], [70, 70], [88, 68]], bakery: [[70, 70], [52, 72], [86, 72], [12, 70]], station: [[18, 72], [40, 73], [62, 72], [82, 71]]};
+const STW_MENU_T = {cafe: '菜單', bakery: '今天的麵包', station: '售票窗口'};
+const STW_TAP = '<svg viewBox="0 0 24 24"><path d="M9.5 11.5V4.6a1.6 1.6 0 0 1 3.2 0v5.8l4.6 1a2.2 2.2 0 0 1 1.7 2.4l-.6 4.8A3 3 0 0 1 15.4 21h-4a3 3 0 0 1-2.4-1.2l-3.4-4.4a1.6 1.6 0 0 1 2.5-2z" fill="#fff" stroke="#6b2d4a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const STW_X = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function stwInPaint(){
   const s = stwIn, box = $('#stw .stw-in'); if (!box || !STW_SHOPS[s]) return;
-  const c = stwC(), o = STW_SHOPS[s], ds = stwInDolls(s).slice(0, 4);
+  box.hidden = false;
+  const v = $('#stw .stw-view'), vw = v.clientWidth || 360, vh = v.clientHeight || 480;
+  const H = Math.max(100, Math.min(220, 100 * vh / vw));
+  const rm = $('#room'), wh = (rm && parseFloat(rm.style.getPropertyValue('--wh'))) || 52;
+  const wy = Math.max(56, Math.min(76, H * wh / 100));
+  const sw = Math.min(vw, vh * 100 / H), sh = sw * H / 100;
+  const c = stwC(), o = STW_SHOPS[s], sc = stwScene(s, c, H, wy);
+  const ds = stwInDolls(s).filter(d => !(s === 'ham' && d === 'piggy')).slice(0, 4);   // 火腿跟你來小店：站回櫃台後面
   const trip = s === 'station' && typeof tvData === 'function' ? tvData().out : [];
   const tripD = [...new Set(trip.flatMap(x => x.ds || []))].filter(d => DOLL_NAME[d]).slice(0, 4);
-  const sp = STW_SPOT[s];
-  const doll = (d, i) => `<span class="stw-idoll" data-d="${d}" style="left:${sp[i][0]}%;top:${(sp[i][1] / 75 * 100).toFixed(1)}%">${dollPic(d)}</span>`;
-  const win = tripD.map((d, i) => `<span class="stw-idoll tr" style="left:${(10 + 1.42 * (5 + i * 12.5 + 4.5)).toFixed(1)}%;top:${((26 + 1.42 * 12) / 75 * 100).toFixed(1)}%">${dollPic(d)}</span>`).join('');
-  box.innerHTML = `<div class="stw-ibar"><button type="button" class="btn sm stw-back">回到街上</button><b>${o.name}</b></div>
-    <div class="stw-ibody"><div class="stw-scene" aria-hidden="true"><svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid meet">${stwScene(s, c)}</svg>${win}${ds.map(doll).join('')}</div>
-      <div class="stw-panel">${stwPanel(s, ds, trip)}</div></div>`;
-  box.hidden = false;
+  const P = (x, y) => `left:${x.toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`, Ph = (y, h) => `top:${(y / H * 100).toFixed(2)}%;height:${(h / H * 100).toFixed(2)}%`;
+  const doll = (d, i) => `<span class="stw-idoll" data-d="${d}" style="${P(sc.spot[i][0], sc.spot[i][1])}">${dollPic(d)}</span>`;
+  const T = sc.train, win = T ? tripD.map((d, i) => `<span class="stw-idoll tr" style="left:${(T.x + i * T.dx).toFixed(2)}%;width:${T.w.toFixed(2)}%;${Ph(T.y, T.h)}">${dollPic(d)}</span>`).join('') : '';
+  const hot = sc.hot.map(h => `<button type="button" class="stw-hot" ${h.k === 'shop' ? 'data-stwshop' : 'data-stwmenu'}="1" aria-label="${h.label}" style="left:${h.x}%;width:${h.w}%;${Ph(h.y, h.h)}"><span class="stw-tapic" aria-hidden="true">${STW_TAP}</span></button>`).join('');
+  const pig = sc.pig ? `<button type="button" class="stw-pig" data-stwshop="1" aria-label="跟火腿說話，看今天賣什麼" style="${P(sc.pig[0], sc.pig[1])}"><img src="${SPR.piggy}" alt=""></button>` : '';
+  const note = sc.note ? `<span class="stw-note" style="${P(sc.note[0], sc.note[1])}">火腿出去一下</span>` : '';
+  const svg = (cls, inner) => `<svg class="${cls}" viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
+  const t = STW_MENU_T[s];
+  box.innerHTML = `<div class="stw-scene" style="left:${((vw - sw) / 2).toFixed(1)}px;top:${((vh - sh) / 2).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px">${svg('stw-bg', sc.bg)}${win}${pig}${sc.fg ? svg('stw-fg', sc.fg) : ''}${hot}${ds.map(doll).join('')}${note}</div>`
+    + (t ? `<div class="stw-cardbg" data-stwx="1"${stwMenu ? '' : ' hidden'}></div><div class="stw-card" role="dialog" aria-label="${o.name}的${t}"${stwMenu ? '' : ' hidden'}>
+      <div class="stw-chd"><b>${t}</b><button type="button" class="stw-x" data-stwx="1" aria-label="關掉">${STW_X}</button></div><div class="stw-panel">${stwPanel(s, ds, trip)}</div></div>` : '');
+  box.classList.toggle('menu', !!stwMenu);
+}
+// 點菜單、麵包櫃、價目表、售票窗口：從下面升起一張小卡；點外面或叉叉收起來
+function stwMenuOpen(){
+  if (!STW_MENU_T[stwIn]) return;
+  stwMenu = 1;
+  const box = $('#stw .stw-in'), cd = box && box.querySelector('.stw-card'); if (!cd){ stwInPaint(); return; }
+  cd.hidden = false; box.querySelector('.stw-cardbg').hidden = false; box.classList.add('menu');
+  cd.classList.remove('up'); void cd.offsetWidth; cd.classList.add('up');
+  const x = cd.querySelector('.stw-x'); if (x) x.focus({preventScroll: true});
+}
+function stwMenuClose(){
+  stwMenu = 0;
+  const box = $('#stw .stw-in'); if (!box) return;
+  box.querySelectorAll('.stw-card,.stw-cardbg').forEach(e => { e.hidden = true; }); box.classList.remove('menu');
+  const h = box.querySelector('.stw-hot'); if (h) h.focus({preventScroll: true});
 }
 const stwCupIc = col => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h12v5a6 6 0 0 1-12 0z" fill="${col}"/><path d="M17 10.500a3 3 0 0 1 0 6" fill="none" stroke="${col}" stroke-width="2"/><path d="M9 3.500c-1 1.500 1 2.500 0 4M13 3.500c-1 1.500 1 2.500 0 4" stroke="#c9b5a0" stroke-width="1.400" fill="none" stroke-linecap="round"/></svg>`;
 function stwPanel(s, ds, trip){
@@ -403,7 +544,7 @@ function stwPanel(s, ds, trip){
   if (s === 'cafe'){
     const r = stwToday();
     return `${who}<div class="stw-rec">${stwCupIc(r.c)}<span><small>今日推薦</small><b>${r.name}</b></span>${buy(r.id, r.p, '點一杯' + r.name)}</div>
-      <ul class="stw-menu">${STW_DRINKS.filter(x => x.id !== r.id).map(x => `<li>${stwCupIc(x.c)}<b>${x.name}</b>${buy(x.id, x.p, '點一杯' + x.name)}</li>`).join('')}</ul>
+      <ul class="stw-menu g2">${STW_DRINKS.filter(x => x.id !== r.id).map(x => `<li>${stwCupIc(x.c)}<b>${x.name}</b>${buy(x.id, x.p, '點一杯' + x.name)}</li>`).join('')}</ul>
       <p class="bk-note">點一杯在這裡喝。帶娃娃來，就是牠喝。</p>`;
   }
   if (s === 'bakery'){
@@ -422,7 +563,7 @@ function stwSays(d, text){
   const el = $(`#stw .stw-idoll[data-d="${d}"]`); if (!el) return;
   $('#stw').querySelectorAll('.stw-say').forEach(x => x.remove());
   const b = document.createElement('span'); b.className = 'stw-say'; b.textContent = text;
-  b.style.left = el.style.left; b.style.top = `calc(${el.style.top} - 24%)`;   // 頭頂上面
+  b.style.left = el.style.left; b.style.top = (el.offsetTop - el.offsetHeight - 4) + 'px';   // 頭頂上面（店裡的高度照房間，用娃娃自己的高算）
   el.parentNode.appendChild(b);
   clearTimeout(stwSay); stwSay = setTimeout(() => b.remove(), 3200);
 }

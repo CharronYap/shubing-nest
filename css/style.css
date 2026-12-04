@@ -1940,24 +1940,60 @@ span.yd-kind{cursor:default}
 .stw-rain{position:absolute;inset:0;pointer-events:none;display:none;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.3) 14px 15px);background-size:60px 60px;animation:stwRain .5s linear infinite}
 .stw.wet .stw-rain{display:block}
 @keyframes stwRain{to{background-position:-12px 60px}}
-.stw-tip{margin:6px 0 8px;text-align:center;font-size:12px;color:#a2637f;font-weight:700}
-.stw-in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--p-paper,#fbf6ea)}
+.stw-tip{position:absolute;z-index:2;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.88);white-space:nowrap;text-align:center;font-size:12px;color:#a2637f;font-weight:700;pointer-events:none;animation:stwTip 6s ease forwards}
+@keyframes stwTip{0%,70%{opacity:1}100%{opacity:0}}
+/* 1203-46 街和店裡跟房間一樣大：.fit 時 .stw-view 擺在房間那一格（js/street.js 的 stwFit），上面那一排用房間上面那一條 */
+.stw.fit .stw-view{position:absolute;margin:0;flex:none}
+.stw.fit .stw-top{position:absolute;left:0;right:0;padding:0 12px;box-sizing:border-box}
+.stw.tight .stw-top .ib{width:34px;height:34px;border-width:2px}
+.stw.tight .stw-top .ib svg{width:18px;height:18px}
+.stw.tight .stw-ttl{font-size:15px}
+.stw-back[hidden]{display:none}
+.stw-top .stw-back{flex:none;white-space:nowrap}
+.stw.inside .stw-ttl{justify-content:flex-start}
+.stw-ttl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stw-in{position:absolute;inset:0;z-index:5;background:var(--p-paper,#fbf6ea);overflow:hidden}
 .stw-in[hidden]{display:none}
-.stw-ibar{display:flex;align-items:center;gap:10px;padding:8px 4px}
-.stw-ibar b{font-size:16px;color:#6b2d4a}
-.stw-ibody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 2px 8px}
-.stw-scene{position:relative;flex:0 0 auto;width:100%;max-width:calc((100cqh - 230px) * 4 / 3);aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden}
+.stw-scene{position:absolute;overflow:hidden}
 .stw-scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.stw-idoll{position:absolute;width:17%;transform:translate(-50%,-100%);pointer-events:none}
-.stw-idoll.tr{width:11%;height:15%;overflow:hidden;border-radius:4px}
-.stw-say{position:absolute;z-index:3;transform:translate(-50%,-100%);width:max-content;max-width:62%;padding:5px 10px;border-radius:12px;background:#fff;color:#6b2d4a;font-size:12px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 2px 6px rgba(60,30,50,.16)}
-.stw-panel{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:16px;padding:10px 12px}
+.stw-fg{pointer-events:none}
+.stw-idoll{position:absolute;width:21%;transform:translate(-50%,-100%);pointer-events:none}
+.stw-idoll.tr{overflow:hidden;border-radius:4px;transform:translate(-50%,-100%)}
+.stw-pig{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stw-pig img{display:block;width:100%;pointer-events:none}
+.stw-note{position:absolute;transform:translate(-50%,-100%);padding:2px 8px;border-radius:6px;background:#fffaf0;color:#6b2d4a;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(107,45,74,.18);pointer-events:none}
+/* 點得到的東西：透明的鈕蓋在畫上面，角落一隻小手上下點；畫本身每隔幾秒輕輕晃一下 */
+.stw-hot{position:absolute;padding:0;border:0;background:none;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stw-hot:focus-visible,.stw-pig:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px}
+.stw-tapic{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(107,45,74,.2));animation:stwTap 1.6s ease-in-out infinite}
+.stw-tapic svg{display:block;width:100%;height:100%}
+@keyframes stwTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.stw-wig{transform-box:fill-box;transform-origin:50% 0;animation:stwWig 4s ease-in-out infinite}
+@keyframes stwWig{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-2deg)}91%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
+.stw-in.menu .stw-tapic{display:none}
+/* 菜單：從下面升起的小卡，點外面（.stw-cardbg）或叉叉收起來 */
+.stw-cardbg{position:absolute;inset:0;z-index:6;background:rgba(60,30,50,.12)}
+.stw-card{position:absolute;z-index:7;left:8px;right:8px;bottom:8px;max-width:420px;margin:0 auto;max-height:min(74%,460px);display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(80,40,70,.22)}
+.stw-card[hidden],.stw-cardbg[hidden]{display:none}
+@container stw (max-height: 440px){.stw-card{left:4px;right:4px;bottom:4px;max-height:calc(100% - 8px)}.stw-chd{padding-top:4px}.stw-panel{padding-top:2px}}
+.stw-card.up{animation:stwUp .22s ease-out}
+@keyframes stwUp{from{transform:translateY(18px);opacity:0}}
+.stw-chd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 0 14px}
+.stw-chd b{font-size:16px;color:#6b2d4a}
+.stw-x{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff1f7;color:#c95f86;cursor:pointer}
+.stw-x svg{width:18px;height:18px}
+.stw-say{position:absolute;z-index:9;transform:translate(-50%,-100%);width:max-content;max-width:62%;padding:5px 10px;border-radius:12px;background:#fff;color:#6b2d4a;font-size:12px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 2px 6px rgba(60,30,50,.16)}
+.stw-panel{flex:1;min-height:0;overflow:auto;padding:6px 12px 12px;border-radius:0 0 18px 18px}
 .stw-rec{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff3c4;margin-bottom:8px}
 .stw-rec>svg,.stw-menu li>svg{width:34px;height:34px;flex:0 0 auto}
 .stw-rec>span{flex:1;display:flex;flex-direction:column}
 .stw-rec small{font-size:11px;color:#c2733a;font-weight:900}
 .stw-menu{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .stw-menu li{display:flex;align-items:center;gap:10px;padding:2px}
+.stw-menu.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}
+.stw-menu.g2 li{gap:6px}
+.stw-menu.g2 li>svg{width:28px;height:28px}
+.stw-menu.g2 li>b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stw-menu li>b,.stw-bt{flex:1;min-width:0}
 .stw-panel .btn.sm{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .stw-panel .btn.sm svg{width:15px;height:15px}
@@ -1966,14 +2002,9 @@ span.yd-kind{cursor:default}
 .stw-who{margin:0 0 6px;font-weight:900;color:#6b2d4a}
 .stw-trip{margin:4px 0 8px;padding-left:18px;font-size:13px;line-height:1.5}
 .stw-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-@container stw (orientation: landscape){
-  .stw-ibody{flex-direction:row}
-  .stw-scene{width:auto;height:calc(100cqh - 56px);max-width:none;margin:0}
-  .stw-panel{min-width:240px}
-}
 .hm-st{margin-top:8px}
 .hm-st .hm-pic{aspect-ratio:430/74;background:var(--p-sky,#a9c8ea)}
-@media (prefers-reduced-motion: reduce){.stw-rain{animation:none}}
+@media (prefers-reduced-motion: reduce){.stw-rain,.stw-tapic,.stw-wig,.stw-card.up,.stw-tip{animation:none}}
 /* 1203-44 iPhone 的 Safari 聚焦字小於 16px 的輸入框會自己放大，放大了就卡住。手機上打字的格子一律 16px，
    想看起來小一點請改留白或框的大小，不要把字調到 16px 以下 */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select{font-size:16px!important}}
