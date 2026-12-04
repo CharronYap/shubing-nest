@@ -1959,8 +1959,8 @@ span.yd-kind{cursor:default}
 .stw-fg{pointer-events:none}
 .stw-idoll{position:absolute;width:21%;transform:translate(-50%,-100%);pointer-events:none}
 .stw-idoll.tr{overflow:hidden;border-radius:4px;transform:translate(-50%,-100%)}
-.stw-pig{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.stw-pig img{display:block;width:100%;pointer-events:none}
+.stw-pig{position:absolute;width:28%;filter:drop-shadow(0 2px 0 rgba(90,60,40,.18));aspect-ratio:1;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stw-pig img,.stw-pig .dz{display:block;width:100%;pointer-events:none}
 .stw-note{position:absolute;transform:translate(-50%,-100%);padding:2px 8px;border-radius:6px;background:#fffaf0;color:#6b2d4a;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgba(107,45,74,.18);pointer-events:none}
 /* 點得到的東西：透明的鈕蓋在畫上面，角落一隻小手上下點；畫本身每隔幾秒輕輕晃一下 */
 .stw-hot{position:absolute;padding:0;border:0;background:none;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
