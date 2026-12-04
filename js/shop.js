@@ -121,6 +121,7 @@ $('#sheet').addEventListener('click', e => {
 (function(){
   const b = document.createElement('button');
   b.className = 'rbtn shopb'; b.id = 'shopBtn'; b.setAttribute('aria-label', '火腿的小店'); b.innerHTML = SHOP_ICON;
-  b.addEventListener('click', () => { if (!$('#sheet').hidden && $('#sheet .sp-box')){ $('#sheet').hidden = true; return; } shopOpen(); });
+  // 小店搬到街上了（js/street.js）：按了從街頭走到小店門口、打開小店
+  b.addEventListener('click', () => { if (!$('#sheet').hidden && $('#sheet .sp-box')){ $('#sheet').hidden = true; return; } if (typeof streetOpen === 'function' && !VISIT) streetOpen('ham', {enter: 1, walk: 1}); else shopOpen(); });
   room.appendChild(b);
 })();

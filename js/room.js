@@ -388,9 +388,9 @@ function renderTray(){
   const box=$('#items');let h='';
   const nw=typeof newFurnList==='function'?newFurnList():[];
   if(tab==='doll'){
-    const own=DOLLS.filter(id=>DOLL_N[id]),rank=id=>{const w=whereDoll(id);return w===roomId?0:w==='trip'||w==='out'?2:1;};
+    const own=DOLLS.filter(id=>DOLL_N[id]),rank=id=>{const w=whereDoll(id);return w===roomId?0:w==='trip'||w==='out'||w==='street'?2:1;};
     own.map((id,i)=>[id,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).forEach(([id])=>{const w=whereDoll(id),here=w===roomId,away=w&&!here;
-      h+=`<button class="tile nm ${here?'placed':''} ${away?'away':''}" data-doll="${id}" aria-label="${DOLL_NAME[id]}${here?'，在這一間':w==='trip'?'，去旅行了':w==='out'?'，去朋友家過夜了':away?'，在'+((typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[w])||'別間'):''}"><img src="${SPR[id]}" alt="">${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}${tileNm(DOLL_NAME[id])}</button>`;});
+      h+=`<button class="tile nm ${here?'placed':''} ${away?'away':''}" data-doll="${id}" aria-label="${DOLL_NAME[id]}${here?'，在這一間':w==='trip'?'，去旅行了':w==='out'?'，去朋友家過夜了':w==='street'?'，出門逛街了':away?'，在'+((typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[w])||'別間'):''}"><img src="${SPR[id]}" alt="">${here?CK:''}${away?`<span class="rm">${ICON[w]||''}</span>`:''}${tileNm(DOLL_NAME[id])}</button>`;});
     h+=trayLocked(DOLLS.filter(id=>!DOLL_N[id]),id=>`<button class="tile nm lock" data-doll="${id}" aria-label="還沒來的娃娃，${trayHow('doll',id)[1]}"><img src="${SPR[id]}" alt=""><small class="how">${trayHow('doll',id)[0]}</small>${tileNm('？？？')}</button>`);
   } else if(tab==='furn'){
     // 家具每一間都能擺（2026-11-27）：列全部的家具，不只這一間的。一件同時只在一間，擺在別間的標那一間的小圖、點了搬過來。
@@ -489,6 +489,7 @@ $('#items').addEventListener('click',e=>{
     if(w===roomId){removeItem(items.find(i=>i.kind==='doll'&&i.id===id).uid);trayDone();return;}
     if(w==='out'){trayDone();if(typeof stayTap==='function')stayTap();return;}
     if(w==='trip'){trayDone();if(typeof tvNoteTap==='function')tvNoteTap(id);return;}   // 去旅行了（js/travel.js）
+    if(w==='street'){trayDone();const o=S.album.street.out[id];if(typeof streetOpen==='function')streetOpen(o.w?'':o.s,{enter:!o.w});return;}   // 出門逛街了（js/street.js）：走到那間店
     if(w){const o=home[w].items.find(i=>i.kind==='doll'&&i.id===id);removeItem(o.uid,home[w].items);}
     const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);}
   else if(t.dataset.furn){const id=t.dataset.furn;if(!FURN_OWN[id]){toast(trayHow('furn',id)[1]);return;}

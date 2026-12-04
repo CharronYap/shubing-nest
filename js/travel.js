@@ -129,7 +129,7 @@ const tvNobody = () => tvData().out.length > 0 && tvHomeDolls().length === 0;
   whereDoll = function(id){ return (typeof S !== 'undefined' && S.album && S.album.tv && Array.isArray(S.album.tv.out) && S.album.tv.out.some(o => o && Array.isArray(o.ds) && o.ds.includes(id))) ? 'trip' : prev(id); };
 }
 // 在家的：有這隻、沒去旅行、沒去朋友家過夜（在花園裡的也算在家）
-const tvHomeDolls = () => DOLLS.filter(d => DOLL_N[d] && !['trip', 'out'].includes(whereDoll(d)));
+const tvHomeDolls = () => DOLLS.filter(d => DOLL_N[d] && !['trip', 'out', 'street'].includes(whereDoll(d)));   // street：出門逛街（js/street.js）
 
 /* ---------- 出門：這一刻把整趟的結果決定好 ---------- */
 const tvPickW = (list, wOf) => { const ws = list.map(wOf), sum = ws.reduce((a, b) => a + b, 0); let r = Math.random() * sum; for (let i = 0; i < list.length; i++){ r -= ws[i]; if (r <= 0) return list[i]; } return list[list.length - 1]; };
@@ -839,7 +839,7 @@ function tvPack(id){
 const tvHaveN = id => { const t = tvData(), g = TV_GOODS[id]; return (t.inv[id] || 0) + ((g.slot === 'tool' ? tvToolList(t.bag.tool).includes(id) : t.bag[g.slot] === id) ? 1 : 0); };
 function tvShopHTML(){
   const t = tvData();
-  const cards = Object.keys(TV_GOODS).map(id => {
+  const cards = Object.keys(TV_GOODS).filter(id => !TV_GOODS[id].bake).map(id => {   // bake：麵包店賣的（js/street.js），小店不賣
     const g = TV_GOODS[id], tool = g.slot === 'tool' && !g.once, n = tool ? (t.tool[id] ? 1 : 0) : tvHaveN(id);
     const full = tool ? n > 0 : n >= TV_INV_MAX;
     return `<div class="sp-it tv-git ${tool && n ? 'own' : ''}"><span class="tile tv-gd">${g.ic}${!tool && n ? `<span class="nw">${n}</span>` : ''}</span><b>${g.name}</b><span class="rm-tag">${g.tip}</span>

@@ -422,6 +422,11 @@ function mergeSave(remote, guest) {
     const cg = ma.cg && typeof ma.cg === 'object' && !Array.isArray(ma.cg) ? ma.cg : (ma.cg = {});
     for (const [id, t] of Object.entries(ga.cg)) if (Number.isInteger(t) && t > 0 && (!Number.isInteger(cg[id]) || t < cg[id])) cg[id] = t;
   }
+  // 出門逛街（js/street.js 的 S.album.street）：點過幾杯、買過幾個麵包、花園的小餐包取大的；出門中的娃娃跟著帳號裡的房間，不從這台搬過去
+  if (ga.street && typeof ga.street === 'object' && !Array.isArray(ga.street)) {
+    const st = ma.street && typeof ma.street === 'object' && !Array.isArray(ma.street) ? ma.street : (ma.street = {});
+    for (const k of ['dk', 'bk', 'bread']) if (Number.isInteger(ga.street[k]) && ga.street[k] >= 0 && !(st[k] >= ga.street[k])) st[k] = ga.street[k];
+  }
   // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
   if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});
   if (Array.isArray(ga.wantOk)) {
