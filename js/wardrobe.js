@@ -41,7 +41,7 @@ if (!FURN_OWN.closet){
   if (!b.some(i => i.kind === 'furn' && i.id === 'closet')) b.push({uid:uid++, kind:'furn', id:'closet', x:12, y:68, sit:null, seat:0});
   save();
 }
-const lookOf = d => S.look[d] || {};
+const lookOf = d => (typeof calLook === 'function' && calLook(d)) || S.look[d] || {};   // 生日那天借穿生日派對（js/calday.js），不改 S.look
 const hasLook = k => S.closet.includes(k);
 
 /* ---------- 把帽子、衣服疊在娃娃圖上 ---------- */

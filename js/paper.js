@@ -599,7 +599,7 @@ if (PAPER_ON) (() => {
         ${w === 'sun' ? cloud(24, 21, 1) : cloud(22, 19, 1.15) + cloud(50, 25, .95)}
         ${sh(path('M6 44Q24 28 40 39T74 34V52H6Z'), .8)}${path('M6 44Q24 28 40 39T74 34V52H6Z')(C.hill2)}
         ${sh(path('M6 48Q28 37 46 46T74 43V52H6Z'), .8)}${path('M6 48Q28 37 46 46T74 43V52H6Z')(C.hill)}
-        ${rain}${typeof winSeason === 'function' && !(VISIT && VISIT.card) ? paperize(winSeason(phase === 'night'), 'win-season-' + todayStr().slice(5, 7), false) : ''}
+        ${rain}${typeof winSeason === 'function' && !(VISIT && VISIT.card) ? paperize(winSeason(phase === 'night'), 'win-season-' + todayStr().slice(5, 7) + (typeof calWinKey === 'function' ? calWinKey(phase === 'night') : ''), false) : ''}
         <path d="M8 8h64v3.6H11.6V50H8z" fill="${C.ink}" opacity=".26"/></g>
       ${rect(39.1, 8, 1.8, 42)(C.wood)}${rect(8, 28.1, 64, 1.8)(C.wood)}
       ${L(rect(0, 54, 80, 6, 2.5), C.wood2, 1.2)}
