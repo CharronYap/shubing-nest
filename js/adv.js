@@ -108,10 +108,12 @@ function advData(){
   S.album = S.album || {};
   const a = S.album.adv && typeof S.album.adv === 'object' && !Array.isArray(S.album.adv) ? S.album.adv : (S.album.adv = {});
   a.v = 1;
-  a.p = Array.isArray(a.p) ? a.p.filter(m => m && ADV_SP[m.s]) : [];
-  a.box = Array.isArray(a.box) ? a.box.filter(m => m && ADV_SP[m.s]) : [];
-  a.bag = Object.assign({cookie: 0, cake: 0, cocoa: 0, milk: 0, mint: 0, pillow: 0}, a.bag || {});
-  a.dex = a.dex && typeof a.dex === 'object' ? a.dex : {};
+  // 清單沒壞就不換掉（別的地方可能正拿著同一個陣列）
+  const ok = m => m && ADV_SP[m.s];
+  for (const k of ['p', 'box']) if (!Array.isArray(a[k])) a[k] = []; else if (!a[k].every(ok)) a[k] = a[k].filter(ok);
+  if (!a.bag || typeof a.bag !== 'object') a.bag = {};
+  for (const k of ADV_ITEM_ORDER) if (!(a.bag[k] >= 0)) a.bag[k] = 0;
+  if (!a.dex || typeof a.dex !== 'object') a.dex = {};
   if (!Array.isArray(a.pos) || !advWalk(a.pos[0], a.pos[1])) a.pos = ADV_START.slice();
   a.n = a.n || 1; a.boss = a.boss || 0;
   if (a.d !== todayStr()){ a.d = todayStr(); a.w = 0; }
@@ -338,7 +340,7 @@ function advPick(html, lock){
 }
 const advHpBar = m => { const M = advMax(m), r = Math.max(0, m.h) / M;
   return `<span class="adv-hp"><i style="width:${(r * 100).toFixed(1)}%" class="${r > .5 ? '' : r > .2 ? 'y' : 'r'}"></i></span>`; };
-const advStChip = m => m.h <= 0 ? '<i class="adv-st ko">累倒</i>' : m.st ? `<i class="adv-st ${m.st}">${ADV_STATUS[m.st]}</i>` : '';
+const advStChip = m => m.h <= 0 ? '<i class="adv-st adv-st-ko">累倒</i>' : m.st ? `<i class="adv-st adv-st-${m.st}">${ADV_STATUS[m.st]}</i>` : '';
 const advRow = (m, extra = '') => `<div class="adv-row"><span class="adv-rp">${advPic(m.s)}</span><span class="adv-rn"><b>${advName(m)}</b> <small>${m.l} 級</small> ${advStChip(m)}<br>${advHpBar(m)}<small class="adv-hpn">${Math.max(0, m.h)} / ${advMax(m)}</small></span>${extra}</div>`;
 
 /* ---------- 三選一 ---------- */
@@ -372,7 +374,7 @@ async function advRest(){
 }
 function advShop(){
   const a = advData();
-  const html = () => `<h3>小店</h3><p class="adv-note">用小窩的幣買。你有 ${COIN}<b>${S.coins}</b> 枚。</p>
+  const html = () => `<h3>小店</h3><p class="adv-note">用小窩的幣買。你有 <span class="adv-ci">${COIN}</span><b>${S.coins}</b> 枚。</p>
     <div class="adv-list">${ADV_ITEM_ORDER.map(id => { const it = ADV_ITEMS[id];
       return `<div class="adv-row"><span class="adv-ic">${advItemSvg[id]}</span><span class="adv-rn"><b>${it.n}</b> <small>有 ${a.bag[id]} 個</small><br><small>${it.d}</small></span>
         <button type="button" class="btn sm" data-buy="${id}" ${S.coins < it.p ? 'disabled' : ''}>${it.p} 枚</button></div>`; }).join('')}</div>
@@ -528,7 +530,7 @@ function advPaint(pics){
   advQ('.adv-box.me').innerHTML = advBox(B.me, true);
   if (pics){
     advQ('.adv-spr.foe .adv-sp').innerHTML = advPic(B.foe.m.s);
-    advQ('.adv-spr.me .adv-sp').innerHTML = advPic(B.me.m.s, 'back');
+    advQ('.adv-spr.me .adv-sp').innerHTML = advPic(B.me.m.s, 'adv-back');
     ['foe', 'me'].forEach(k => { const e = advQ(`.adv-spr.${k}`); e.classList.remove('ko', 'hit', 'in', 'away', 'gone'); e.offsetWidth; e.classList.add('in'); });
   }
 }
@@ -692,7 +694,7 @@ async function advUse(u, t, x){
   }
   if (x.forced) advStop(u);
   else if (k === 'me' && x.i != null) m.p[x.i] = Math.max(0, m.p[x.i] - 1);
-  await advSay(`${who}用了「${v.n}」！`);
+  await advSay(`${who}用了「${v.n}」${/！$/.test(v.n) ? '' : '！'}`);
   const onFoe = v.pw || v.fs || v.st || v.cf;
   // 命中
   if (onFoe && v.ac){
@@ -741,7 +743,7 @@ function advStop(u){
 async function advEnter(k, m){
   const e = advQ(`.adv-spr.${k}`);
   e.classList.remove('ko', 'hit', 'in', 'away', 'dig', 'fly', 'chew', 'happy');
-  e.querySelector('.adv-sp').innerHTML = advPic(m.s, k === 'me' ? 'back' : '');
+  e.querySelector('.adv-sp').innerHTML = advPic(m.s, k === 'me' ? 'adv-back' : '');
   advPaint(false); e.offsetWidth; e.classList.add('in');
   await advWait(350);
 }
@@ -793,11 +795,12 @@ async function advFaintCheck(){
 }
 async function advExp(foe){
   const B = advBt, a = advData(), base = Math.floor(ADV_SP[foe.s].ex * foe.l / 5 * (B.boss ? 1.5 : 1));
-  for (const m of a.p){
-    if (m.h <= 0 || m.l >= 50) continue;
+  const got = a.p.filter(m => m.h > 0 && m.l < 50), side = got.filter(m => !B.part.has(m.u));
+  for (const m of got) if (B.part.has(m.u)) await advSay(`${advName(m)}拿到 ${base} 點經驗。`);
+  if (side.length && Math.floor(base / 2)) await advSay(`${andJoin(side.map(advName))}在旁邊看，也拿到 ${Math.floor(base / 2)} 點經驗。`);
+  for (const m of got){
     const g = B.part.has(m.u) ? base : Math.floor(base / 2); if (!g) continue;
     m.x += g;
-    await advSay(`${advName(m)}拿到 ${g} 點經驗${B.part.has(m.u) ? '' : '（在旁邊看也有學到）'}。`);
     while (m.l < 50 && m.x >= advLvExp(m.l + 1)){
       const s0 = advStats(m); m.l++; const s1 = advStats(m);
       m.h = Math.min(s1.hp, m.h + s1.hp - s0.hp);

@@ -6,6 +6,7 @@
 .adv-ttl{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--f-head);font-size:15px;min-width:0;white-space:nowrap}
 .adv-ttl svg{width:20px;height:20px;flex:none;color:#7cc46a}
 .adv-coin{flex:none}
+.adv-ci{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin:0 2px}.adv-ci svg{width:100%;height:100%;display:block}
 .adv-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 10px}
 .adv-map{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 3px 0 #e3d6b8,0 8px 18px rgba(80,60,40,.14);touch-action:none;cursor:pointer}
 .adv-bg,.adv-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -49,7 +50,7 @@
 .adv-img{display:block;width:100%;height:100%;object-fit:contain}
 .adv-ty{display:inline-block;padding:1px 6px;margin:0 1px;border-radius:7px;background:var(--c);color:#fff;font-style:normal;font-size:11px;font-weight:900;line-height:1.5;vertical-align:1px;text-shadow:0 1px 0 rgba(0,0,0,.12)}
 .adv-st{display:inline-block;padding:1px 6px;border-radius:7px;font-style:normal;font-size:11px;font-weight:900;line-height:1.5;vertical-align:1px;background:#efe7f6;color:#7a5ea8}
-.adv-st.wet{background:#dcefff;color:#3f7fae}.adv-st.stk{background:#fff0c9;color:#a8742a}.adv-st.ko{background:#f1e4e4;color:#a86a6a}
+.adv-st-wet{background:#dcefff;color:#3f7fae}.adv-st-stk{background:#fff0c9;color:#a8742a}.adv-st-ko{background:#f1e4e4;color:#a86a6a}
 .adv-got{display:inline-block;padding:1px 6px;border-radius:7px;font-style:normal;font-size:10px;font-weight:900;background:#ffe3ef;color:var(--pink2)}
 
 /* 三選一 */
@@ -106,8 +107,8 @@
 /* 對戰 */
 .adv-bt{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:#fbf6ea;padding-top:var(--sat,0px);padding-bottom:var(--sab,0px)}
 .adv-bt[hidden]{display:none}
-.adv-field{position:relative;flex:1;min-height:250px;overflow:hidden;background:linear-gradient(#d9efff 0 46%,#cfeab4 46%,#b6dd98)}
-.adv-field.night{background:linear-gradient(#3a3f7a 0 46%,#5b7a62 46%,#4c6a54)}
+.adv-field{position:relative;flex:1;min-height:250px;overflow:hidden;background:linear-gradient(#d9efff 0 30%,#cfeab4 30%,#b6dd98)}
+.adv-field.night{background:linear-gradient(#3a3f7a 0 30%,#5b7a62 30%,#4c6a54)}
 .adv-box{position:absolute;z-index:3;width:56%;padding:7px 10px;border-radius:14px;background:rgba(255,253,248,.95);box-shadow:0 3px 0 rgba(160,130,110,.3);font-size:13px;line-height:1.55}
 .adv-box .adv-hp{display:block;width:100%;max-width:none;margin:3px 0 1px}
 .adv-box.foe{left:10px;top:12px}
