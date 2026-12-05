@@ -7,6 +7,7 @@ const PAW = '<svg viewBox="0 0 24 24" fill="#6b3a00"><ellipse cx="12" cy="15.5" 
 /* ---------- 換頁：房間 ↔ 娃娃機 ---------- */
 function setPage(p){
   page = p;
+  if (typeof deskFit === 'function') deskFit();   // 電腦、平板橫放：房間頁置中，別頁兩邊歸零（js/room.js）
   $('#roomPage').hidden = p !== 'room';
   $('#clawPage').hidden = p !== 'claw';
   $('#nav').hidden = p !== 'room';

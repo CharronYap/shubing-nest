@@ -624,9 +624,37 @@ $('#lsw').addEventListener('click',()=>{if(VISIT)return;cur().light=!lightOn();p
 // 房間最寬的寬高比：平常 1.18；橫的畫面（FIX-10，css 的 --room-max）房間維持接近手機的形狀，兩邊放按鈕和收納架。
 // 家具、娃娃存的是房間的百分比位置，這裡只決定房間畫多大，存檔裡的座標不會動
 function roomMax(){const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--room-max'));return v>0?v:1.18;}
+/* 電腦、平板橫放：房間那一格在視窗水平置中（1203-51，使用者：「我覺得所有的畫面可以置中包含在家」）
+   以前左邊一排按鈕（--rail）和右邊收納架（--side）寬度不一樣，房間夾在中間就偏左（2000px 寬時房間中心在 859）。
+   這裡算出房間的寬（照高度，fitStage 的算法），把兩邊多出來的空白分給 .screen 的左右 padding（--dl、--dr），
+   讓房間中心落在視窗正中間，左邊按鈕和收納架貼在房間兩邊。上面那一排跟著變窄。
+   手機橫放（高度 520 以下）照 FIX-10 原本的樣子，不動；直的畫面本來就是整排。只在房間頁做，別頁兩邊歸零。
+   房間裡的東西存的是百分比，房間大小不變，位置不會跑。 */
+const DESK_MQ=matchMedia('(orientation:landscape) and (min-width:560px) and (min-height:521px)');
+function deskFit(){
+  const sc=document.getElementById('screen');if(!sc)return;
+  const set=(l,r)=>{const L=l.toFixed(0)+'px',R=r.toFixed(0)+'px';if(sc.style.getPropertyValue('--dl')!==L)sc.style.setProperty('--dl',L);if(sc.style.getPropertyValue('--dr')!==R)sc.style.setProperty('--dr',R);};
+  let pg='room';try{pg=page;}catch(e){}   // page 在 main.js 才宣告（let），還沒載到時當作房間
+  if(!DESK_MQ.matches||pg!=='room'){set(0,0);return;}
+  const rail=document.querySelector('.hudwrap'),ar=area.getBoundingClientRect();
+  const side=[document.getElementById('tray'),document.getElementById('vbar')].find(e=>e&&!e.hidden&&e.offsetWidth);
+  if(!rail||!ar.height)return;
+  const ms=e=>{const c=getComputedStyle(e);return (parseFloat(c.marginLeft)||0)+(parseFloat(c.marginRight)||0);};
+  const L=rail.offsetWidth+(parseFloat(getComputedStyle(area).marginLeft)||0);
+  const Rt=(parseFloat(getComputedStyle(area).marginRight)||0)+(side?side.offsetWidth+ms(side):0);
+  const W=sc.clientWidth;   // clientWidth 含 padding，是整個視窗的寬
+  const w=Math.ceil(ar.height*roomMax());
+  const free=Math.floor(W-L-Rt-w-2);   // 留 2px，房間不會因為差一點點被擠窄
+  if(free<=0){set(0,0);return;}
+  let l=(free+Rt-L)/2,r=free-l;
+  if(r<0){r=0;l=free;}else if(l<0){l=0;r=free;}
+  set(l,r);
+}
+DESK_MQ.addEventListener&&DESK_MQ.addEventListener('change',()=>{try{deskFit();}catch(e){}});
 function fitStage(W,H){const ratio=Math.max(.5,Math.min(roomMax(),W/H));const w=Math.min(W,H*ratio);return [w,w/ratio,ratio];}
 function layout(){
   if(window.PIC_LOCK)return;   // 合照重畫（js/pic.js 的 photoScene）時房間固定成 600×800，拍完才放開
+  deskFit();
   const r=area.getBoundingClientRect();
   if(!r.width||!r.height)return;
   const [w,h,ratio]=fitStage(r.width,r.height);

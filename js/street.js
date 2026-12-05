@@ -403,7 +403,9 @@ function stwFit(){
   const pt = parseFloat(getComputedStyle(e).paddingTop) || 0, y = r.top - s.top;
   e.classList.add('fit');
   v.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;top:${y.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
-  top.style.cssText = `top:${pt}px;height:${Math.max(34, y - pt).toFixed(1)}px`;
+  // 1203-51：電腦、平板橫放時上面那一排跟著房間那一格（回家在房間左上、幣在右上），不散到視窗兩邊；手機照舊整排
+  const desk = typeof DESK_MQ !== 'undefined' && DESK_MQ.matches;
+  top.style.cssText = `top:${pt}px;height:${Math.max(34, y - pt).toFixed(1)}px` + (desk ? `;left:${(r.left - s.left).toFixed(1)}px;right:auto;width:${r.width.toFixed(1)}px;padding-left:0;padding-right:0` : '');
   e.classList.toggle('tight', y - pt < 48);
 }
 const stwKeyNow = () => { const c = ydC(); return [c.dark, c.wet, typeof skyPhase === 'function' ? skyPhase() : ''].join(); };

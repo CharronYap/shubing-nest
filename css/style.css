@@ -2097,3 +2097,8 @@ span.yd-kind{cursor:default}
 .stw-arr:hover{background:rgba(255,250,240,.9)}
 .stw-arr:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px}
 @media (max-width:520px),(max-height:520px){.stw-arr{width:28px;height:44px;border-radius:12px}.stw-arr svg{width:16px;height:16px}}
+/* 1203-51 電腦、平板橫放：房間那一格在視窗置中（js/room.js 的 deskFit 算 --dl、--dr）；手機橫放（高度 520 以下）照 FIX-10 */
+@media (orientation:landscape) and (min-width:560px) and (min-height:521px){
+  .screen{padding-left:calc(env(safe-area-inset-left,0px) + var(--dl,0px));padding-right:calc(env(safe-area-inset-right,0px) + var(--dr,0px))}
+  .toast{left:50%}
+}
