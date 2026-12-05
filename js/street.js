@@ -51,7 +51,7 @@ const STW_CAFE = {
     <rect x="8" y="22" width="96" height="46" rx="4" fill="#c98f56" ${st('#9a6431',2.200)}/>
     <path d="M24 26v38M56 26v38M88 26v38" ${st('#9a6431',1.600)} opacity=".7"/>
     <rect x="2" y="14" width="108" height="10" rx="4" fill="#fff6ea" ${st('#e0a85a',2)}/>
-    ${stwFCup(22, 10, .8)}${stwFCup(86, 10, .8)}<rect x="46" y="2" width="20" height="12" rx="3" fill="#ffd66b" ${st('#d99a1c',1.600)}/><path d="M50 2c0-3 12-3 12 0" fill="none" ${st('#d99a1c',1.600)}/>`},
+    ${stwFCup(22, 10, .8)}${stwFCup(76, 10, .8)}<rect x="46" y="2" width="20" height="12" rx="3" fill="#ffd66b" ${st('#d99a1c',1.600)}/><path d="M50 2c0-3 12-3 12 0" fill="none" ${st('#d99a1c',1.600)}/>`},
   menuboard:{vb:[60,70],svg:()=>`
     <path d="M30 2l-14 12M30 2l14 12" ${st('#9a8f96',1.600)} fill="none"/>
     <rect x="6" y="12" width="48" height="56" rx="4" fill="#c98f56" ${st('#9a6431',2)}/><rect x="11" y="17" width="38" height="46" rx="2" fill="#3a3d42"/>
@@ -91,9 +91,6 @@ const STW_HAM = {
     <rect x="10" y="6" width="26" height="15" rx="3" fill="#cfd6e6" ${st('#7a86a6',1.800)}/><rect x="14" y="2" width="18" height="7" rx="2" fill="#3f4a5a" ${st('#23264a',1.200)}/>
     <path d="M15 13h4M21 13h4M27 13h4M15 17h4M21 17h4M27 17h4" ${st('#7a86a6',1.600)}/>
     <path d="M94 20a8 8 0 0 1 16 0z" fill="#ffd66b" ${st('#d99a1c',1.800)}/><circle cx="102" cy="10.500" r="2" fill="#ffd66b" ${st('#d99a1c',1.400)}/>`},
-  pegboard:{vb:[80,104],svg:()=>`
-    <rect x="4" y="4" width="72" height="96" rx="6" fill="#f3dcc0" ${st('#c9a27e',2.200)}/>
-    ${[14, 27, 40, 53, 66].map(x => [14, 27, 40, 53, 66, 79, 92].map(y => `<circle cx="${x}" cy="${y}" r="1.300" fill="#c9a27e"/>`).join('')).join('')}`},
   keycab:{vb:[56,124],svg:()=>`
     <path d="M2 31L28 6L54 31z" fill="#f6b8c8" ${st('#d9809a',2.200)}/>
     <rect x="6" y="28" width="44" height="94" rx="4" fill="#fff6ea" ${st('#c9a27e',2.200)}/>
@@ -455,15 +452,21 @@ function stwClose(quiet){
 }
 
 /* ---------- 店裡 ---------- */
-// 上面那一排：在街上寫「出門逛街」，在店裡寫店名、多一顆「回到街上」
+// 上面那一排：在店裡寫店名、多一顆「回到街上」；在街上不寫字（1203-49 使用者說不用寫出來）
 function stwBar(){
   const e = stwEl(), o = STW_SHOPS[stwIn];
-  e.querySelector('.stw-ttl span').textContent = o ? o.name : '出門逛街';
+  e.querySelector('.stw-ttl span').textContent = o ? o.name : '';
   e.querySelector('.stw-back').hidden = !o;
   e.classList.toggle('inside', !!o);
 }
+// 點的提示（小手、輕輕晃）：每間店只在第一次進去時出現，之後就不出現（1203-49；記在這台裝置，不進存檔）
+const STW_SEEN_K = 'shubing-stw-seen';
+const stwSeenList = () => { try { const a = JSON.parse(localStorage.getItem(STW_SEEN_K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+let stwHintOff = false;
 function stwEnter(s){
   if (!STW_SHOPS[s]) return;
+  const seen = stwSeenList(); stwHintOff = seen.includes(s);
+  if (!stwHintOff) try { localStorage.setItem(STW_SEEN_K, JSON.stringify([...seen, s])); } catch (e) {}
   stwIn = s; stwMenu = 0;   // 1203-46：火腿的小店也有店裡了，點櫃台或火腿才打開原本的小店清單
   stwBar(); stwInPaint();
   const b = $('#stw .stw-back'); if (b) b.focus({preventScroll: true});
@@ -504,7 +507,7 @@ function stwScene(s, c, H, wy){
       + stwWig(stwPut('menuboard', 6, wy - 54, 22))
       + stwPut('coffeetree', 2, wy + 10 - stwH('coffeetree', 14), 14) + stwPut('beansack', 84, wy - 1, 13);
     // 吧台蓋在店員前面（1203-48）；晚上吧台上放投幣箱
-    const fg = stwPut('cafebar', 28, by, 44) + stwPut('espresso', 60, by + 6 - stwH('espresso', 9), 9) + (shut ? stwPut('coinbox', 42, by + 6.5 - 7.2, 8) : '');
+    const fg = stwPut('cafebar', 28, by, 44) + stwPut('espresso', 63, by + 6 - stwH('espresso', 9), 9) + (shut ? stwPut('coinbox', 38.6, by + 6.5 - 6.3, 7) : '');
     // 直拿的手機地板深：前面多一張小圓桌和兩張凳子
     if (F > 80){
       const ty = fy(.74), wood = c.dk('#8a5a45');
@@ -543,13 +546,12 @@ function stwScene(s, c, H, wy){
     // 1203-47：跟咖啡店、麵包店同一套：暖紙色的牆、腰板一條、木地板加淡淡的線；擺設都剪成紙，只帶一點粉
     const wall = c.dk('#f8e6dc'), floor = c.dk('#c99a82'), ch = 66 * 62 / 120;
     const cT = wy + Math.max(8, F * .4 - 22), cy = cT - 20 * 62 / 120;   // cT：櫃台檯面；cy：櫃台那張圖的上緣
-    // 洞洞板上掛起來賣的家具（兩排），每件掛勾＋價錢小牌子
-    const hang = (ids, y, bh) => ids.map((id, i) => { const x = 3.5 + i * 9;
-      return `<path d="M${x + 4.25} ${y - 2.2}v2.2" stroke="${c.dk('#9a8f96')}" stroke-width=".5"/>` + stwPutF(id, x, y, 8.5, bh)
-        + `<rect x="${x + 6}" y="${y + 1}" width="3" height="2" rx=".5" fill="${c.dk('#fff6ea')}" stroke="${c.dk('#d9809a')}" stroke-width=".35"/>`; }).join('');
+    // 牆上兩層木頭架子，放賣的家具（1203-49：洞洞板和價錢小牌子拿掉，使用者說左上角不要格子）
+    const shelfW = c.dk('#c98f56'), shelfD = c.dk('#9a6431');
+    const shelf = (y) => stwR(2, y, 29, 2, .8, shelfW) + [6, 27].map(x => stwP(`M${x} ${y + 2}h2l-2 3z`, shelfD)).join('');
+    const hang = (ids, y, bh) => ids.map((id, i) => stwPutF(id, 3.5 + i * 9, y, 8.5, bh, 1)).join('') + shelf(y + bh);
     const bg = base(wall, floor) + `<rect y="${wy - 11}" width="100" height="11" fill="${c.dk('#e3b7a4')}"/>` + rows(floor, Math.max(4, Math.round(F / 7)))
       + stwPut('cafelamp', 22, 0, 7) + stwPut('cafelamp', 64, 0, 7)
-      + stwPut('pegboard', 2, wy - 58, 30)
       + hang(['lollilamp', 'umbrellalamp', 'planetlamp'].filter(id => FURN[id]), wy - 52, 13) + hang(['macaron', 'stump', 'bootstool'].filter(id => FURN[id]), wy - 35, 11)
       + stwPut('hamsign', 34, wy - 66, 14)
       // 窗戶和櫥窗：小柵欄圍著兩件家具
@@ -614,7 +616,7 @@ function stwInPaint(){
   box.innerHTML = `<div class="stw-scene${lit}left:${((vw - sw) / 2).toFixed(1)}px;top:${((vh - sh) / 2).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px">${svg('stw-bg', sc.bg)}${win}${pig}${clerk}${sc.fg ? svg('stw-fg', sc.fg) : ''}${hot}${ds.map(doll).join('')}${note}</div>`
     + (t ? `<div class="stw-cardbg" data-stwx="1"${stwMenu ? '' : ' hidden'}></div><div class="stw-card" role="dialog" aria-label="${o.name}的${t}"${stwMenu ? '' : ' hidden'}>
       <div class="stw-chd"><b>${t}</b><button type="button" class="stw-x" data-stwx="1" aria-label="關掉">${STW_X}</button></div><div class="stw-panel">${ck ? `<p class="stw-ck">店員是${DOLL_NAME[ck]}<button type="button" class="btn sm" data-clerkopen="${ck}">換地方上班</button></p>` : ''}${shut ? '<p class="stw-ck">晚上沒人顧店，自己拿，錢投在櫃台上。</p>' : ''}${stwPanel(s, ds, trip)}</div></div>` : '');
-  box.classList.toggle('menu', !!stwMenu);
+  box.classList.toggle('menu', !!stwMenu); box.classList.toggle('seen', stwHintOff);
 }
 // 點菜單、麵包櫃、價目表、售票窗口：從下面升起一張小卡；點外面或叉叉收起來
 function stwMenuOpen(){
