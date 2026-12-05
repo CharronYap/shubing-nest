@@ -375,11 +375,14 @@ function stwEl(){
   e.innerHTML = `<div class="stw-top"><button type="button" class="ib w stw-home" aria-label="回家">${STW_HOME}</button><button type="button" class="btn sm stw-back" hidden>回到街上</button><b class="stw-ttl">${STW_ICON}<span>出門逛街</span></b>
       <span class="coin stw-coin" role="button" tabindex="0" aria-label="幣，點一下看怎麼賺">${COIN}<span class="stw-n">0</span></span></div>
     <div class="stw-view"><div class="stw-sky"></div><div class="stw-sc"><div class="stw-strip"></div></div><div class="stw-rain" aria-hidden="true"></div>
+      <button type="button" class="stw-arr l" data-stwarr="-1" aria-label="往左走一間店" hidden>${STW_ARR}</button><button type="button" class="stw-arr r" data-stwarr="1" aria-label="往右走一間店" hidden>${STW_ARR}</button>
       <p class="stw-tip">往左右滑，點店門進去</p><div class="stw-in" hidden></div></div>`;
   screen.appendChild(e);
   e.querySelector('.stw-home').onclick = () => stwClose();
   e.querySelector('.stw-coin').onclick = () => { if (typeof earnOpen === 'function') earnOpen(false); };
+  stwMove(e.querySelector('.stw-sc'));
   e.addEventListener('click', ev => {
+    const a = ev.target.closest('[data-stwarr]'); if (a){ stwStep(+a.dataset.stwarr); return; }
     const b = ev.target.closest('[data-stw]'); if (b){ stwEnter(b.dataset.stw); return; }
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
     if (ev.target.closest('.stw-back')){ stwLeave(); return; }
@@ -422,6 +425,7 @@ function stwPaint(){
     + trip.map((d, i) => `<span class="stw-wd tr" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)}">${dollPic(d)}</span>`).join('')
     + (stwPigAt() === 'ham' && !stwShut() ? `<span class="stw-ham" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)}"><img src="${SPR.piggy}" alt=""></span>` : '');
   $('#stw .stw-n').textContent = S.coins;
+  requestAnimationFrame(stwArrUpd);
   if (stwIn) stwInPaint();
 }
 function stwScroll(s, smooth){
@@ -429,6 +433,76 @@ function stwScroll(s, smooth){
   const o = STW_SHOPS[s] || STW_SHOPS.cafe;
   sc.scrollTo({left: Math.max(0, st.offsetWidth * o.cx / STW_W - sc.clientWidth / 2), behavior: smooth && !REDUCE ? 'smooth' : 'auto'});
 }
+/* ---------- 電腦上走街（1203-50）：滾輪、滑鼠拖、左右箭頭、方向鍵 ----------
+   使用者說電腦上的街很難走、不能用滑鼠滑：以前只有瀏覽器自己的橫向捲動（細捲軸、觸控板左右滑）。
+   - 滾輪上下滾換成左右走；觸控板本來的左右滑照舊。捲到底了就不擋，讓頁面自己處理。
+   - 滑鼠按住左右拖（只有 mouse，手機觸控照原本的捲動），拖超過 6px 才算拖，放開有一點慣性；拖完放開不會點到店門，只點一下照樣進店。
+   - 兩側半透明箭頭：往那邊走一間店（停在店的正中間），走到最旁邊那一顆就藏起來。
+   - 方向鍵左右：街打開、不在店裡、沒有打開別的視窗時也能走。 */
+const STW_ARR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const stwMax = sc => Math.max(0, sc.scrollWidth - sc.clientWidth);
+function stwArrUpd(){
+  const e = $('#stw'), sc = e && e.querySelector('.stw-sc'); if (!sc) return;
+  const m = stwMax(sc), x = sc.scrollLeft;
+  e.querySelector('.stw-arr.l').hidden = !(m > 2 && x > 2);
+  e.querySelector('.stw-arr.r').hidden = !(m > 2 && x < m - 2);
+}
+// 往左（-1）或往右（1）走一間：找下一間店的正中間，捲到那裡；後面沒有店了就捲到最旁邊
+function stwStep(dir){
+  const sc = $('#stw .stw-sc'), st = $('#stw .stw-strip'); if (!sc || !st) return;
+  stwGlide = 0;
+  const m = stwMax(sc);
+  const xs = STW_ORDER.map(s => Math.max(0, Math.min(m, st.offsetWidth * STW_SHOPS[s].cx / STW_W - sc.clientWidth / 2)));
+  const cur = sc.scrollLeft, nx = dir > 0 ? xs.find(x => x > cur + 4) : [...xs].reverse().find(x => x < cur - 4);
+  sc.scrollTo({left: nx === undefined ? (dir > 0 ? m : 0) : nx, behavior: REDUCE ? 'auto' : 'smooth'});
+}
+let stwGlide = 0, stwDragged = 0;
+function stwMove(sc){
+  if (!sc || sc.dataset.mv) return; sc.dataset.mv = '1';
+  let raf = 0;
+  sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; stwArrUpd(); }); }, {passive: true});
+  // 滾輪：上下滾換成左右走；左右滑（觸控板）本來就會捲，不管它
+  sc.addEventListener('wheel', ev => {
+    if (stwIn || ev.ctrlKey || Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+    const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? sc.clientWidth : 1), m = stwMax(sc);
+    if ((dy < 0 && sc.scrollLeft <= 0) || (dy > 0 && sc.scrollLeft >= m - 1)) return;   // 捲到底了：不擋
+    ev.preventDefault(); stwGlide = 0; sc.scrollLeft += dy;
+  }, {passive: false});
+  // 滑鼠拖：只管 mouse，手機觸控照瀏覽器自己的捲動
+  let d = null;
+  sc.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0 || stwIn) return;
+    stwGlide = 0; d = {id: ev.pointerId, x0: ev.clientX, l0: sc.scrollLeft, moved: false, lx: ev.clientX, lt: performance.now(), v: 0};
+  });
+  sc.addEventListener('pointermove', ev => {
+    if (!d || ev.pointerId !== d.id) return;
+    const dx = ev.clientX - d.x0;
+    if (!d.moved){ if (Math.abs(dx) < 6) return; d.moved = true; sc.classList.add('drag'); try { sc.setPointerCapture(d.id); } catch (e) {} }
+    sc.scrollLeft = d.l0 - dx;
+    const t = performance.now(), dt = Math.max(1, t - d.lt); d.v = d.v * .5 + ((d.lx - ev.clientX) / dt) * .5; d.lx = ev.clientX; d.lt = t;
+    ev.preventDefault();
+  });
+  const up = ev => {
+    if (!d || ev.pointerId !== d.id) return;
+    const was = d; d = null; sc.classList.remove('drag');
+    try { sc.releasePointerCapture(was.id); } catch (e) {}
+    if (!was.moved) return;
+    stwDragged = performance.now();   // 拖完放開的那一下不算點店門
+    if (REDUCE || performance.now() - was.lt > 90) return;
+    let v = Math.max(-3, Math.min(3, was.v)), last = performance.now(); const g = ++stwGlide;   // 一點點慣性
+    const step = t => { if (g !== stwGlide) return; const dt = t - last; last = t; sc.scrollLeft += v * dt; v *= Math.pow(.9, dt / 16); if (Math.abs(v) > .03) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+  sc.addEventListener('click', ev => { if (performance.now() - stwDragged < 300){ ev.stopPropagation(); ev.preventDefault(); } }, true);
+  sc.addEventListener('dragstart', ev => ev.preventDefault());
+}
+document.addEventListener('keydown', ev => {
+  if ((ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') || ev.altKey || ev.ctrlKey || ev.metaKey || !stwOpenNow() || stwIn) return;
+  if (!$('#sheet').hidden || document.querySelector('.over:not([hidden])')) return;
+  const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  ev.preventDefault(); stwStep(ev.key === 'ArrowRight' ? 1 : -1);
+});
 // 打開街：s 是要走到哪一間門口；enter 走到了就進去
 function streetOpen(s, opt){
   if (VISIT) return;
@@ -440,6 +514,7 @@ function streetOpen(s, opt){
   e.querySelector('.stw-in').hidden = true; stwBar();
   stwPaint();
   if (!was) stwScroll(o.walk || !s ? 'cafe' : s, false);   // walk：從街頭走過去（火腿的小店那顆鈕）
+  requestAnimationFrame(stwArrUpd);
   if (s){ stwScroll(s, true); if (o.enter) setTimeout(() => { if (stwOpenNow()) stwEnter(s); }, REDUCE ? 60 : o.walk ? 900 : 300); }
 }
 function stwClose(quiet){
