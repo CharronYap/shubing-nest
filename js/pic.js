@@ -50,6 +50,7 @@ function picSnap(){
       its.push({uid: u++, kind: 'doll', id: g.doll, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, sit, seat: sit ? seat : 0, look: stayLook(g.look), ...(el.classList.contains('sleep') ? {zz: 1} : {})});
     });
   }
+  if (here && typeof duoSnapMark === 'function') duoSnapMark(its);   // 朋友家的蛋黃哥正塞在龍龍裡：照片重畫也要是那個樣子（js/duo.js，1203-52）
   return JSON.parse(JSON.stringify({rid, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight()}));
 }
 

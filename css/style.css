@@ -1749,18 +1749,21 @@ span.yd-kind{cursor:default}
 .th-pcq{flex:none;width:26px;height:26px;color:#d9c3cf}
 .th-pcq svg{width:100%;height:100%;display:block}
 .th-pcimg .tvpc{border-width:3px}
-.thm{position:relative;width:100%;aspect-ratio:.8;overflow:hidden;border:4px solid #fff;border-radius:8px;background:#fff2f7;box-shadow:0 2px 0 rgba(80,40,70,.12),0 4px 10px rgba(80,40,70,.14)}
+/* 明信片縮圖（1203-52 起）：裡面是 js/card.js 的 cardMini 借房間畫好複製的那一份（.snw 外框 + .room.snr），跟打開明信片、存到手機同一套樣子。
+   .snw 帶 .screen（和新風格的 .ppon、晚上的 .night）只是讓房間那幾條樣式找得到它；它自己不要長得像畫面（大小、圓角、底色、排版都蓋掉）。
+   天色照快照那一刻：外面的畫面現在是晚上、清晨、傍晚、下雨，都不要影響到小圖（窗邊的光、關燈的暗色、清晨傍晚的色調） */
+.thm{position:relative;width:100%;aspect-ratio:.75;overflow:hidden;border:4px solid #fff;border-radius:8px;background:#fff2f7;box-shadow:0 2px 0 rgba(80,40,70,.12),0 4px 10px rgba(80,40,70,.14);pointer-events:none}
 .thm.big{border-width:7px;border-radius:10px}
-.thm-w{position:absolute;left:0;right:0;top:0;height:52%;background-color:#fff2f7}
-.thm-f{position:absolute;left:0;right:0;top:52%;bottom:0;background-color:#f3cb9a}
-.thm-f::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(90,50,80,.13),rgba(90,50,80,0) 40%)}
-.thm.yd .thm-w{background:linear-gradient(#bfe8ff,#eaf8ff)}
-.thm.yd .thm-f{background:linear-gradient(#a9dd8c,#8fcf74)}
-.thm-it{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
-.thm-it>svg{display:block;width:100%;height:auto}
-.thm-d>img{display:block;width:100%;height:auto}
-.thm.n::after,.thm.o::after{content:"";position:absolute;inset:0;z-index:999;pointer-events:none;background:rgba(40,42,96,.3)}
-.thm.o::after{background:rgba(24,22,44,.45)}
+.thm>.snw.screen{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border-radius:0!important;
+  display:block!important;overflow:hidden!important;background:none!important;box-shadow:none!important;transition:none!important}
+.thm .snw *{animation:none!important;transition:none!important}
+.thm .room.snr{touch-action:auto;cursor:default}
+.thm .room.snr .wall::before{background-image:var(--sn-wb-image)!important;background-color:var(--sn-wb-color)!important;background-size:var(--sn-wb-size)!important;
+  background-position:var(--sn-wb-position)!important;background-repeat:var(--sn-wb-repeat)!important;background-blend-mode:var(--sn-wb-blend-mode)!important}
+.thm .snw:not(.night) .win::before{opacity:0!important}
+.thm .snw .room:not(.off) .nightov{opacity:0!important}
+.thm .snw:not(.night) .room.off .nightov{opacity:.9!important;background:rgba(40,40,110,.42)!important}
+.thm .snw.ppon:not(.night) .room.off .nightov{background:color-mix(in srgb,var(--p-ink) 55%,transparent)!important}
 .th-zoom{position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,24,40,.55)}
 .th-zb{width:min(100%,340px);max-height:100%;overflow:auto;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(80,40,70,.3);text-align:center}
 .th-zi{margin:0 auto;max-width:300px}

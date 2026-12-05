@@ -70,12 +70,14 @@ function duoPut(el, x, y, w, z, rot){
   const bd = el.querySelector('.body'); if (bd) bd.style.rotate = rot ? rot.toFixed(1) + 'deg' : '';   // 以腳為中心倒（.body 的原點在底部中間）
 }
 // b 換成照片／換回來
-function duoCombo(bEl, on){
+// c：哪一組（平常是正在塞的那一組；明信片、合照重畫時照快照裡記的，js/duo.js 下面的 duoSnapPaint）
+function duoCombo(bEl, on, c){
   const body = bEl && bEl.querySelector('.body'); if (!body) return null;
   let pic = body.querySelector('.duo-pic');
   if (on && !pic){
-    pic = document.createElement('img'); pic.className = 'duo-pic'; pic.alt = ''; pic.src = duoT.c.pic; pic.draggable = false;
-    pic.style.width = duoT.c.pw * 100 + '%'; pic.style.bottom = duoT.c.pb * 100 + '%';
+    c = c || duoT.c;
+    pic = document.createElement('img'); pic.className = 'duo-pic'; pic.alt = ''; pic.src = c.pic; pic.draggable = false;
+    pic.style.width = c.pw * 100 + '%'; pic.style.bottom = c.pb * 100 + '%';
     body.prepend(pic);   // 放第一個：拍照（js/photo.js 的 phSnapDoll）拿 .body 的第一個圖
   }
   if (!on && pic) pic.remove();
@@ -401,6 +403,36 @@ if (typeof phSnapAll === 'function'){ const prev = phSnapAll; phSnapAll = functi
     } catch (e) { console.info('[duo]', e); }
     return list;
   }; }
+
+/* ---------- 明信片、合照：記下塞在一起的樣子（1203-52） ----------
+   使用者：「畫面我看的時候明明是蛋黃哥在龍龍身體裡面，為什麼發給朋友之後卻沒有看到這個畫面」。
+   以前快照只記每一隻站在哪、坐哪裡，塞在一起只記在記憶體（duoT），寄出去、重畫就變回兩隻分開站。
+   現在拍快照（js/card.js 的 cardSnap、js/pic.js 的 picSnap）時，塞好的那一組在 a 那一筆多記：
+     tk 塞在哪一隻裡（b 的 uid）、tf 1 = b 左右翻過來（往右跳的時候）。
+   重畫（看明信片、紀念冊重畫合照、留言串的縮圖）照這兩欄畫：a 不畫，b 換成照片那張，跟房間裡看到的一樣。
+   只在快照那一份裡，不寫進自己的房間；舊的快照沒有這兩欄就照原本兩隻分開畫。
+   房間的每一筆欄位雲端規則沒有限制（firestore.rules 的 okNestRoom 只看 items 是陣列、最多 300 筆），不用改規則。 */
+function duoSnapMark(its){
+  if (!duoT || duoT.ph !== 'on' || !Array.isArray(its)) return;
+  const at = o => its.find(i => i && i.kind === 'doll' && i.uid === o.uid && i.id === o.id);
+  const a = at(duoT.a), b = at(duoT.b); if (!a || !b) return;
+  a.tk = b.uid; delete a.tf;
+  const bEl = duoEl(duoT.b); if (bEl && bEl.classList.contains('flipx')) a.tf = 1;
+}
+// 看明信片、重畫照片（VISIT）時：房間畫好之後照 tk 把兩隻併成照片那張
+function duoSnapPaint(){
+  items.forEach(a => {
+    if (!a || a.kind !== 'doll' || a.tk == null) return;
+    const b = items.find(o => o && o !== a && o.kind === 'doll' && o.uid === a.tk), c = b && DUO_TUCK.find(x => x.a === a.id && x.b === b.id);
+    if (!c || b.sit) return;   // b 坐在家具上：不會塞，照兩隻分開畫
+    const aEl = duoEl(a), bEl = duoEl(b); if (!aEl || !bEl) return;
+    aEl.style.display = 'none';
+    duoCombo(bEl, true, c);
+    bEl.classList.toggle('flipx', !!a.tf);
+    const s = duoSps(bEl); if (s){ s.hold = true; s.turn = null; s.f = s.t = 0; spinLive.delete(bEl); spinDraw(bEl, s); }   // 照片不會轉：b 當正面
+  });
+}
+{ const prev = render; render = function(){ prev(); if (VISIT) try { duoSnapPaint(); } catch (e) { console.info('[duo]', e); } }; }
 
 /* ---------- 相簿：那兩隻的頁面寫一行 ---------- */
 function duoRows(d){
