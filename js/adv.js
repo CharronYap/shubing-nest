@@ -156,7 +156,7 @@ function advEl(){
   e = document.createElement('div'); e.id = 'adv'; e.className = 'adv'; e.hidden = true;
   e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '出門冒險');
   const arr = r => `<svg viewBox="0 0 24 24" style="transform:rotate(${r}deg)"><path d="M12 5l7 9H5z" fill="currentColor"/></svg>`;
-  e.innerHTML = `<div class="adv-top"><button type="button" class="ib w adv-home" aria-label="回小窩">${typeof STW_HOME !== 'undefined' ? STW_HOME : '⌂'}</button>
+  e.innerHTML = `<div class="adv-top"><button type="button" class="ib w adv-home" aria-label="回小窩">${typeof STW_HOME !== 'undefined' ? STW_HOME : ''}</button>
       <b class="adv-ttl">${ADV_ICON}<span>小窩後面的小路</span></b>
       <span class="coin adv-coin" aria-label="幣">${typeof COIN !== 'undefined' ? COIN : ''}<span class="adv-cn">0</span></span></div>
     <div class="adv-wrap"><div class="adv-map"><div class="adv-bg"></div><div class="adv-me"></div><p class="adv-tip" hidden></p></div></div>

@@ -64,7 +64,7 @@ const ADV_MOVES = {
   // 史努比
   nose:     {n: '鼻子頂一下', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 35, d: '用鼻子頂一下。'},
   readers:  {n: '各位讀者', t: 'dream', c: 'x', ac: 0, pp: 20, ss: {spa: 1}, d: '開場白，心思升一階。'},
-  write:    {n: '寫一段', t: 'dream', c: 's', pw: 45, ac: 100, pp: 25, d: '寫一段故事給對方聽。'},
+  write:    {n: '寫一段', t: 'dream', c: 's', pw: 40, ac: 100, pp: 35, d: '寫一段故事給對方聽。'},
   act:      {n: '演一齣', t: 'dream', c: 's', pw: 25, ac: 100, pp: 15, hits: 2, d: '演兩段，打兩下。'},
   dinner:   {n: '晚餐最重要', t: 'sweet', c: 'x', ac: 0, pp: 10, heal: .5, d: '回一半體力。'},
   blanket:  {n: '毯子披風', t: 'soft', c: 's', pw: 60, ac: 100, pp: 20, d: '披著毯子撲過去。'},
@@ -137,7 +137,7 @@ const ADV_SP = {
            ls: [[1, 'bump'], [1, 'daydream'], [7, 'roast'], [11, 'bank'], [15, 'iknow'], [19, 'coin'], [24, 'scheme'], [30, 'lecture'], [37, 'candy'], [44, 'drham']]},
   snoopy: {n: '史努比', doll: 1, t: ['dream'], b: [70, 50, 55, 120, 70, 85], ex: 64, rate: 45,
            d: '心思最高，講故事最痛。又快又會演，可是不太經打。',
-           ls: [[1, 'nose'], [1, 'readers'], [7, 'write'], [11, 'act'], [15, 'dinner'], [19, 'blanket'], [24, 'dance'], [30, 'pilot'], [37, 'tub'], [44, 'finale']]},
+           ls: [[1, 'write'], [1, 'readers'], [5, 'nose'], [9, 'act'], [13, 'dinner'], [17, 'blanket'], [22, 'dance'], [28, 'pilot'], [35, 'tub'], [44, 'finale']]},
   // 小怪（圖鑑照這個順序）
   dust:   {n: '灰塵毛球', no: 1, t: ['soft'], b: [45, 35, 40, 35, 40, 55], ex: 40, rate: 255,
            d: '沙發底下滾出來的。風一吹就跑，怎麼掃都掃不完。',
