@@ -1,0 +1,212 @@
+/* ================= 出門冒險：資料（2026-12-05，企劃 docs/出門冒險企劃_1205.md） =================
+   玩法照收集怪物遊戲：6 項數值、6 種屬性、招式有威力和效果、升級學招、送點心交朋友。名字、招式、屬性表、小怪都是小窩自己的。
+   這個檔和 js/adv.js 只有點進冒險才載入（js/advdoor.js），不放進 NEST_JS。存檔在 S.album.adv（js/adv.js 的 advData）。
+
+   數值：hp 體力、atk 力氣、def 耐打、spa 心思、spd 定力、spe 速度。
+   招式：t 屬性、c 類（p 力氣招、s 心思招、x 變化招）、pw 威力、ac 命中（0 = 一定中）、pp 次數、pri 先後（1 先出手），
+     效果：st [狀態, 機率]（slp 睡著、wet 濕答答、stk 黏黏）、cf 分心機率、fl 嚇一跳機率、
+     fs {對方能力: 升降} ＋ fsc 機率、ss {自己能力: 升降}（ssc 機率，沒寫 = 一定）、
+     dr 吸回打到的幾成、hits 打幾下、heal 回幾成體力、chg 兩回合招（'dig' 鑽到地下、'fly' 飛上去，第一回合打不到）、cr 容易打得特別準 */
+
+const ADV_TYPES = {
+  soft:  {n: '軟綿', c: '#f39cc0'},
+  water: {n: '水',   c: '#6cb8e6'},
+  sweet: {n: '甜',   c: '#f2b33d'},
+  wild:  {n: '野',   c: '#7cc46a'},
+  dream: {n: '夢',   c: '#9d8fe0'},
+  hard:  {n: '硬',   c: '#9a98ad'},
+};
+// 相剋：每種剛好打 2 種很有效、2 種不太有效（含自己）；也剛好怕 2 種、擋 2 種
+const ADV_CHART = {
+  soft:  {water: 2, hard: 2, soft: .5, sweet: .5},
+  water: {sweet: 2, dream: 2, water: .5, soft: .5},
+  sweet: {wild: 2, soft: 2, sweet: .5, water: .5},
+  wild:  {soft: 2, hard: 2, wild: .5, dream: .5},
+  dream: {wild: 2, water: 2, dream: .5, hard: .5},
+  hard:  {dream: 2, sweet: 2, hard: .5, wild: .5},
+};
+// 為什麼（圖鑑最後一頁的屬性表用）
+const ADV_WHY = {
+  'soft>water': '軟的把水吸乾', 'soft>hard': '軟軟的包住硬的，撞不響',
+  'water>sweet': '糖碰到水就化了', 'water>dream': '一盆水把做夢的潑醒',
+  'sweet>wild': '跑來跑去的看到點心就停下來', 'sweet>soft': '懶洋洋的聞到點心就起來了',
+  'wild>soft': '軟的最好咬（問皮蛋）', 'wild>hard': '存錢筒一翻就倒',
+  'dream>wild': '聽故事聽到坐下來', 'dream>water': '亂踢水的聽到晚安故事就安靜了',
+  'hard>dream': '一句吐槽就把幻想戳破', 'hard>sweet': '硬的一敲，糖就碎了',
+};
+const ADV_STAT = {hp: '體力', atk: '力氣', def: '耐打', spa: '心思', spd: '定力', spe: '速度', acc: '命中', eva: '閃避'};
+const ADV_STATUS = {slp: '睡著', wet: '濕答答', stk: '黏黏'};
+
+/* ---------- 招式 ---------- */
+const ADV_MOVES = {
+  // 皮蛋
+  pounce:   {n: '撲過去', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 35, d: '撲過去。'},
+  woof:     {n: '汪！', t: 'wild', c: 'x', ac: 100, pp: 30, fs: {def: -1}, d: '叫一聲，對方耐打降一階。'},
+  zoom:     {n: '跑一圈就回來', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 30, pri: 1, d: '一定先出手。'},
+  hidenot:  {n: '我什麼都沒藏', t: 'dream', c: 'x', ac: 90, pp: 15, cf: 100, d: '讓對方分心。'},
+  bonk:     {n: '骨頭敲敲', t: 'hard', c: 'p', pw: 60, ac: 100, pp: 20, d: '拿骨頭敲一下。'},
+  slipper:  {n: '叼走拖鞋', t: 'wild', c: 'p', pw: 65, ac: 100, pp: 20, fl: 30, d: '30% 讓對方嚇一跳。'},
+  dig:      {n: '挖洞找拖鞋', t: 'wild', c: 'p', pw: 80, ac: 100, pp: 10, chg: 'dig', d: '第一回合鑽到地下（打不到），第二回合打。'},
+  found:    {n: '找到了！', t: 'wild', c: 'x', ac: 0, pp: 10, heal: .25, ss: {spe: 1}, d: '挖出藏好的點心吃掉，回四分之一體力、速度升一階。'},
+  guard:    {n: '看家', t: 'wild', c: 'x', ac: 0, pp: 15, ss: {def: 1, spd: 1}, d: '耐打、定力各升一階。'},
+  missile:  {n: '拖鞋飛彈', t: 'wild', c: 'p', pw: 120, ac: 85, pp: 5, d: '把藏起來的拖鞋全部丟出去。'},
+  // 火腿
+  bump:     {n: '撞一下', t: 'hard', c: 'p', pw: 40, ac: 100, pp: 35, d: '存錢筒很硬。'},
+  daydream: {n: '你又在發呆', t: 'hard', c: 'x', ac: 100, pp: 30, fs: {spa: -1}, d: '對方心思降一階。'},
+  roast:    {n: '吐槽', t: 'hard', c: 's', pw: 50, ac: 100, pp: 25, fs: {spa: -1}, fsc: 20, d: '20% 對方心思降一階。'},
+  bank:     {n: '存錢筒', t: 'hard', c: 'x', ac: 0, pp: 20, ss: {def: 2}, d: '耐打升兩階。'},
+  iknow:    {n: '其實我知道', t: 'dream', c: 'x', ac: 0, pp: 15, ss: {spa: 1, acc: 1}, d: '看穿對方，心思、命中各升一階。'},
+  coin:     {n: '丟硬幣', t: 'hard', c: 'p', pw: 65, ac: 100, pp: 15, cr: 1, d: '比較容易打得特別準。'},
+  scheme:   {n: '邪惡計畫', t: 'dream', c: 'x', ac: 0, pp: 10, ss: {spa: 2}, d: '心思升兩階。'},
+  lecture:  {n: '長篇大論', t: 'hard', c: 's', pw: 90, ac: 100, pp: 10, d: '講很久。'},
+  candy:    {n: '請你吃糖', t: 'sweet', c: 's', pw: 70, ac: 100, pp: 15, d: '硬塞一顆糖。'},
+  drham:    {n: '邪惡豬排博士', t: 'dream', c: 's', pw: 110, ac: 90, pp: 5, d: '博士登場。'},
+  // 史努比
+  nose:     {n: '鼻子頂一下', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 35, d: '用鼻子頂一下。'},
+  readers:  {n: '各位讀者', t: 'dream', c: 'x', ac: 0, pp: 20, ss: {spa: 1}, d: '開場白，心思升一階。'},
+  write:    {n: '寫一段', t: 'dream', c: 's', pw: 45, ac: 100, pp: 25, d: '寫一段故事給對方聽。'},
+  act:      {n: '演一齣', t: 'dream', c: 's', pw: 25, ac: 100, pp: 15, hits: 2, d: '演兩段，打兩下。'},
+  dinner:   {n: '晚餐最重要', t: 'sweet', c: 'x', ac: 0, pp: 10, heal: .5, d: '回一半體力。'},
+  blanket:  {n: '毯子披風', t: 'soft', c: 's', pw: 60, ac: 100, pp: 20, d: '披著毯子撲過去。'},
+  dance:    {n: '快樂舞', t: 'dream', c: 'x', ac: 0, pp: 15, ss: {spa: 1, spe: 1}, d: '心思、速度各升一階。'},
+  pilot:    {n: '王牌飛行員', t: 'dream', c: 's', pw: 90, ac: 95, pp: 10, chg: 'fly', d: '第一回合飛上椅背（打不到），第二回合俯衝。'},
+  tub:      {n: '浴缸號出航', t: 'water', c: 's', pw: 85, ac: 100, pp: 10, d: '浴缸變成船衝過去。'},
+  finale:   {n: '小說大結局', t: 'dream', c: 's', pw: 130, ac: 90, pp: 5, ss: {spa: -2}, d: '寫完自己心思降兩階。'},
+  // 小怪
+  roll:     {n: '滾過來', t: 'soft', c: 'p', pw: 40, ac: 100, pp: 35, d: '滾過來撞一下。'},
+  dust:     {n: '揚灰塵', t: 'soft', c: 'x', ac: 100, pp: 15, fs: {acc: -1}, d: '對方命中降一階。'},
+  curl:     {n: '縮成一團', t: 'soft', c: 'x', ac: 0, pp: 30, ss: {def: 1}, d: '耐打升一階。'},
+  fluff:    {n: '毛球亂飛', t: 'soft', c: 's', pw: 50, ac: 100, pp: 25, d: '毛球飛得到處都是。'},
+  sneeze:   {n: '哈啾', t: 'soft', c: 's', pw: 60, ac: 100, pp: 15, cf: 20, d: '20% 讓對方分心。'},
+  bigball:  {n: '抱成一大團', t: 'soft', c: 'p', pw: 80, ac: 100, pp: 10, d: '整團壓過去。'},
+  stinky:   {n: '臭臭味', t: 'wild', c: 'x', ac: 100, pp: 30, fs: {atk: -1}, d: '對方力氣降一階。'},
+  paw:      {n: '撲撲', t: 'wild', c: 'p', pw: 45, ac: 100, pp: 30, d: '撲上去。'},
+  knot:     {n: '打個結', t: 'wild', c: 'x', ac: 95, pp: 20, fs: {spe: -1}, d: '對方速度降一階。'},
+  elastic:  {n: '鬆緊帶彈', t: 'wild', c: 'p', pw: 60, ac: 100, pp: 20, d: '拉長了彈回來。'},
+  pair:     {n: '一雙一起上', t: 'wild', c: 'p', pw: 25, ac: 100, pp: 15, hits: 2, d: '左腳右腳，打兩下。'},
+  button:   {n: '鈕扣彈', t: 'hard', c: 'p', pw: 40, ac: 100, pp: 35, d: '彈出去撞一下。'},
+  shell:    {n: '縮起來', t: 'hard', c: 'x', ac: 0, pp: 30, ss: {def: 1}, d: '耐打升一階。'},
+  thread:   {n: '線頭纏', t: 'wild', c: 'x', ac: 95, pp: 20, fs: {spe: -1}, d: '對方速度降一階。'},
+  spin:     {n: '滾滾', t: 'hard', c: 'p', pw: 55, ac: 95, pp: 25, d: '立起來滾過去。'},
+  stare:    {n: '四個洞瞪你', t: 'dream', c: 'x', ac: 100, pp: 20, fs: {spd: -1}, d: '對方定力降一階。'},
+  pin:      {n: '釘牢牢', t: 'hard', c: 'p', pw: 75, ac: 95, pp: 15, d: '把對方釘住。'},
+  sugar:    {n: '糖粒噴', t: 'sweet', c: 's', pw: 40, ac: 100, pp: 30, st: ['stk', 30], d: '30% 讓對方黏黏。'},
+  yum:      {n: '好香喔', t: 'sweet', c: 'x', ac: 100, pp: 30, fs: {spe: -1}, d: '對方聞著聞著慢下來，速度降一階。'},
+  web:      {n: '黏黏網', t: 'sweet', c: 'x', ac: 90, pp: 20, st: ['stk', 100], d: '讓對方黏黏。'},
+  lick:     {n: '舔一口', t: 'sweet', c: 's', pw: 55, ac: 100, pp: 20, dr: .5, d: '打到的一半變成自己的體力。'},
+  frost:    {n: '糖霜', t: 'sweet', c: 's', pw: 70, ac: 100, pp: 15, d: '撒一大片糖霜。'},
+  splash:   {n: '小水花', t: 'water', c: 's', pw: 40, ac: 100, pp: 30, d: '濺一點水。'},
+  swim:     {n: '游來游去', t: 'water', c: 'x', ac: 0, pp: 30, ss: {spe: 1}, d: '速度升一階。'},
+  soak:     {n: '濺你一身', t: 'water', c: 'x', ac: 90, pp: 20, st: ['wet', 100], d: '讓對方濕答答。'},
+  tailslap: {n: '尾巴拍水', t: 'water', c: 'p', pw: 55, ac: 100, pp: 25, d: '用尾巴拍。'},
+  rain:     {n: '下大雨', t: 'water', c: 's', pw: 75, ac: 95, pp: 15, d: '下一陣大雨。'},
+  dart:     {n: '紙飛機衝刺', t: 'dream', c: 'p', pw: 40, ac: 100, pp: 35, d: '咻地衝過來。'},
+  drift:    {n: '飄來飄去', t: 'dream', c: 'x', ac: 0, pp: 20, ss: {eva: 1}, d: '閃避升一階。'},
+  poke:     {n: '紙角戳', t: 'hard', c: 'p', pw: 50, ac: 100, pp: 25, d: '用尖尖的紙角戳。'},
+  fold:     {n: '折一折', t: 'dream', c: 'x', ac: 0, pp: 20, ss: {spa: 1}, d: '心思升一階。'},
+  lost:     {n: '迷路了', t: 'dream', c: 's', pw: 65, ac: 100, pp: 15, cf: 20, d: '20% 讓對方分心。'},
+  prick:    {n: '刺刺', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 35, d: '用刺刺戳。'},
+  ball:     {n: '捲成球', t: 'wild', c: 'x', ac: 0, pp: 30, ss: {def: 1}, d: '耐打升一階。'},
+  leaves:   {n: '落葉旋風', t: 'wild', c: 's', pw: 45, ac: 100, pp: 25, d: '葉子轉圈圈。'},
+  spikeroll:{n: '滾刺球', t: 'wild', c: 'p', pw: 60, ac: 95, pp: 20, d: '捲起來滾過去。'},
+  leafbed:  {n: '落葉被子', t: 'soft', c: 'x', ac: 0, pp: 10, heal: .5, d: '蓋著落葉休息，回一半體力。'},
+  burst:    {n: '刺刺大爆發', t: 'wild', c: 'p', pw: 85, ac: 100, pp: 10, d: '刺全部豎起來。'},
+  glow:     {n: '亮亮的', t: 'dream', c: 's', pw: 40, ac: 100, pp: 30, d: '亮一下。'},
+  nightlight:{n: '晚安光', t: 'dream', c: 'x', ac: 75, pp: 15, st: ['slp', 100], d: '讓對方睡著。'},
+  headbutt: {n: '蘑菇頭撞', t: 'wild', c: 'p', pw: 55, ac: 100, pp: 25, d: '用頭撞。'},
+  spores:   {n: '發光粉', t: 'dream', c: 's', pw: 60, ac: 100, pp: 20, cf: 20, d: '20% 讓對方分心。'},
+  moon:     {n: '吸收月光', t: 'dream', c: 'x', ac: 0, pp: 10, heal: .5, d: '回一半體力。'},
+  fullmoon: {n: '滿月夜', t: 'dream', c: 's', pw: 90, ac: 100, pp: 10, d: '整片月光照下來。'},
+  pillow:   {n: '枕頭壓', t: 'soft', c: 'p', pw: 65, ac: 100, pp: 25, d: '整顆壓下來。'},
+  plush:    {n: '軟綿綿身體', t: 'soft', c: 'x', ac: 0, pp: 20, ss: {def: 1, spd: 1}, d: '耐打、定力各升一階。'},
+  sleeptalk:{n: '夢話', t: 'dream', c: 's', pw: 60, ac: 100, pp: 20, cf: 20, d: '20% 讓對方分心。'},
+  pillowwar:{n: '枕頭大戰', t: 'soft', c: 'p', pw: 90, ac: 100, pp: 10, d: '枕頭滿天飛。'},
+  // 招式次數全部用完的時候（沒有屬性）
+  flail:    {n: '亂揮一通', t: '', c: 'p', pw: 40, ac: 0, pp: 1, d: '招式都用完了，只好亂揮。'},
+};
+
+/* ---------- 娃娃和小怪 ----------
+   b：底子（hp atk def spa spd spe）；ls：[等級, 招式]；rate：交朋友的難易（255 最容易）；ex：打贏的經驗底；pic：小怪的圖（js/adv.js 的 ADV_ART） */
+const ADV_SP = {
+  // 初始三選一：野 ＞ 硬 ＞ 夢 ＞ 野
+  dog:    {n: '皮蛋', doll: 1, t: ['wild'], b: [75, 90, 60, 50, 60, 115], ex: 64, rate: 45,
+           d: '跑最快，衝第一個。力氣招很痛，可是不太耐打。',
+           ls: [[1, 'pounce'], [1, 'woof'], [7, 'zoom'], [11, 'hidenot'], [15, 'bonk'], [19, 'slipper'], [24, 'dig'], [30, 'found'], [37, 'guard'], [44, 'missile']]},
+  piggy:  {n: '火腿', doll: 1, t: ['hard'], b: [85, 60, 100, 90, 75, 40], ex: 64, rate: 45,
+           d: '很硬，嘴也很硬。慢慢打，靠吐槽和存錢筒撐下去。',
+           ls: [[1, 'bump'], [1, 'daydream'], [7, 'roast'], [11, 'bank'], [15, 'iknow'], [19, 'coin'], [24, 'scheme'], [30, 'lecture'], [37, 'candy'], [44, 'drham']]},
+  snoopy: {n: '史努比', doll: 1, t: ['dream'], b: [70, 50, 55, 120, 70, 85], ex: 64, rate: 45,
+           d: '心思最高，講故事最痛。又快又會演，可是不太經打。',
+           ls: [[1, 'nose'], [1, 'readers'], [7, 'write'], [11, 'act'], [15, 'dinner'], [19, 'blanket'], [24, 'dance'], [30, 'pilot'], [37, 'tub'], [44, 'finale']]},
+  // 小怪（圖鑑照這個順序）
+  dust:   {n: '灰塵毛球', no: 1, t: ['soft'], b: [45, 35, 40, 35, 40, 55], ex: 40, rate: 255,
+           d: '沙發底下滾出來的。風一吹就跑，怎麼掃都掃不完。',
+           ls: [[1, 'roll'], [1, 'dust'], [6, 'curl'], [10, 'fluff'], [14, 'sneeze'], [20, 'bigball']]},
+  sock:   {n: '襪子精', no: 2, t: ['soft', 'wild'], b: [50, 55, 45, 30, 40, 60], ex: 50, rate: 200,
+           d: '洗衣機吃掉的那一隻。一直在找另一隻。',
+           ls: [[1, 'roll'], [1, 'stinky'], [5, 'paw'], [9, 'knot'], [13, 'elastic'], [18, 'pair']]},
+  button: {n: '鈕扣蟲', no: 3, t: ['hard'], b: [40, 50, 70, 30, 50, 35], ex: 50, rate: 200,
+           d: '從外套掉下來，長出了腳。四個洞是牠的眼睛和鼻孔。',
+           ls: [[1, 'button'], [1, 'shell'], [6, 'thread'], [10, 'spin'], [15, 'stare'], [20, 'pin']]},
+  sugar:  {n: '糖粒小蟲', no: 4, t: ['sweet'], b: [45, 40, 40, 55, 45, 55], ex: 50, rate: 200,
+           d: '點心盤附近最多。走過的地方都黏黏的。',
+           ls: [[1, 'sugar'], [1, 'yum'], [6, 'web'], [11, 'lick'], [16, 'frost']]},
+  drop:   {n: '雨滴蝌蚪', no: 5, t: ['water'], b: [50, 35, 40, 60, 45, 60], ex: 55, rate: 180,
+           d: '下雨天從屋簷掉下來的。下雨的時候特別多。',
+           ls: [[1, 'splash'], [1, 'swim'], [6, 'soak'], [11, 'tailslap'], [16, 'rain']]},
+  hog:    {n: '落葉刺蝟', no: 6, t: ['wild'], b: [55, 65, 60, 30, 40, 50], ex: 58, rate: 170,
+           d: '背上的刺是落葉。走路會沙沙響，所以躲不起來。',
+           ls: [[1, 'prick'], [1, 'ball'], [6, 'leaves'], [11, 'spikeroll'], [16, 'leafbed'], [20, 'burst']]},
+  plane:  {n: '迷路的紙飛機', no: 7, t: ['dream'], b: [45, 45, 35, 65, 45, 75], ex: 60, rate: 150,
+           d: '不知道是誰折的。一直在找要寄去哪裡。',
+           ls: [[1, 'dart'], [1, 'drift'], [7, 'poke'], [12, 'fold'], [17, 'lost']]},
+  shroom: {n: '夜光蘑菇', no: 8, t: ['dream', 'wild'], b: [60, 50, 55, 80, 70, 45], ex: 90, rate: 45, rare: 1,
+           d: '只有晚上才看得到。一靠近就會亮，很少見。',
+           ls: [[1, 'glow'], [1, 'nightlight'], [8, 'headbutt'], [12, 'spores'], [18, 'moon'], [24, 'fullmoon']]},
+  pillow: {n: '枕頭山怪', no: 9, t: ['soft', 'dream'], b: [110, 80, 90, 70, 90, 40], ex: 140, rate: 3, boss: 1,
+           d: '小路最上面那一座軟綿綿的山。睡醒的時候會跟人比賽，比完就變好朋友。',
+           ls: [[1, 'pillow'], [1, 'plush'], [8, 'nightlight'], [12, 'sleeptalk'], [20, 'pillowwar']]},
+};
+const ADV_STARTERS = ['dog', 'piggy', 'snoopy'];
+const ADV_DEX = Object.keys(ADV_SP).filter(k => ADV_SP[k].no).sort((a, b) => ADV_SP[a].no - ADV_SP[b].no);
+
+/* ---------- 道具（價錢是小窩的幣） ---------- */
+const ADV_ITEMS = {
+  cookie: {n: '小餅乾', p: 3, k: 'ball', bonus: 1, d: '送給小怪交朋友。小怪越沒力氣越容易收下。'},
+  cake:   {n: '杯子蛋糕', p: 6, k: 'ball', bonus: 1.5, d: '交朋友用，比小餅乾容易成功。'},
+  cocoa:  {n: '熱可可', p: 2, k: 'heal', hp: 20, d: '回 20 體力。'},
+  milk:   {n: '鮮奶', p: 5, k: 'heal', hp: 50, d: '回 50 體力。'},
+  mint:   {n: '薄荷糖', p: 2, k: 'cure', d: '治好睡著、濕答答、黏黏。'},
+  pillow: {n: '小枕頭', p: 8, k: 'revive', d: '讓累倒的起來，回一半體力。'},
+};
+const ADV_ITEM_ORDER = ['cookie', 'cake', 'cocoa', 'milk', 'mint', 'pillow'];
+
+/* ---------- 第一區：小窩後面的小路（11 × 16 格） ----------
+   T 樹、g 草叢（會遇到小怪）、. 路、f 花（可以走）、w 水、r 石頭、H 小窩後門（休息、小店、回家）、S 牌子、B 枕頭山怪 */
+const ADV_MAP = [
+  'TTTTTBTTTTT',
+  'TTgg...ggTT',
+  'Tggg.f.gggT',
+  'TggT...TggT',
+  'T....r....T',
+  'Tww.ggg.f.T',
+  'Tww.ggg...T',
+  'T...ggg.TTT',
+  'Tf........T',
+  'TTT.gggg..T',
+  'Tgg.gggg.fT',
+  'Tgg.......T',
+  'Tggg.TT.ggT',
+  'T....f..ggT',
+  'Tf...H.S..T',
+  'TTTTTTTTTTT',
+];
+const ADV_START = [5, 13];
+// 草叢分三段：越上面小怪越強
+const ADV_ZONES = [
+  {rows: [9, 14], lv: [2, 4], mons: {dust: 40, sock: 25, sugar: 20, button: 15}},
+  {rows: [5, 8],  lv: [4, 7], mons: {sock: 20, button: 20, sugar: 15, hog: 25, drop: 20}},
+  {rows: [0, 4],  lv: [7, 10], mons: {hog: 25, plane: 35, drop: 15, dust: 15}, night: {shroom: 10}},
+];
+const ADV_BOSS_LV = 13;
+const ADV_WIN_COINS = 2, ADV_WIN_COIN_TOP = 5, ADV_BOSS_COINS = 20;

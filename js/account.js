@@ -427,6 +427,11 @@ function mergeSave(remote, guest) {
     const st = ma.street && typeof ma.street === 'object' && !Array.isArray(ma.street) ? ma.street : (ma.street = {});
     for (const k of ['dk', 'bk', 'bread']) if (Number.isInteger(ga.street[k]) && ga.street[k] >= 0 && !(st[k] >= ga.street[k])) st[k] = ga.street[k];
   }
+  // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
+  if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {
+    const sc = x => x && typeof x === 'object' && !Array.isArray(x) ? [].concat(Array.isArray(x.p) ? x.p : [], Array.isArray(x.box) ? x.box : []).reduce((n, o) => n + ((o && o.l) || 0), 0) + Object.keys(x.dex || {}).length : -1;
+    if (sc(ga.adv) > sc(ma.adv)) ma.adv = ga.adv;
+  }
   // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
   if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});
   if (Array.isArray(ga.wantOk)) {
