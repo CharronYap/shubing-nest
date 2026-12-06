@@ -9,12 +9,12 @@
      dr 吸回打到的幾成、hits 打幾下、heal 回幾成體力、chg 兩回合招（'dig' 鑽到地下、'fly' 飛上去，第一回合打不到）、cr 容易打得特別準 */
 
 const ADV_TYPES = {
-  soft:  {n: '軟綿', c: '#f39cc0'},
-  water: {n: '水',   c: '#6cb8e6'},
-  sweet: {n: '甜',   c: '#f2b33d'},
-  wild:  {n: '野',   c: '#7cc46a'},
-  dream: {n: '夢',   c: '#9d8fe0'},
-  hard:  {n: '硬',   c: '#9a98ad'},
+  soft:  {n: '棉花', c: '#f39cc0'},
+  water: {n: '泡泡', c: '#6cb8e6'},
+  sweet: {n: '點心', c: '#f2b33d'},
+  wild:  {n: '元氣', c: '#7cc46a'},
+  dream: {n: '星星', c: '#9d8fe0'},
+  hard:  {n: '硬幣', c: '#9a98ad'},
 };
 // 相剋：每種剛好打 2 種很有效、2 種不太有效（含自己）；也剛好怕 2 種、擋 2 種
 const ADV_CHART = {
@@ -27,12 +27,12 @@ const ADV_CHART = {
 };
 // 為什麼（圖鑑最後一頁的屬性表用）
 const ADV_WHY = {
-  'soft>water': '軟的把水吸乾', 'soft>hard': '軟軟的包住硬的，撞不響',
-  'water>sweet': '糖碰到水就化了', 'water>dream': '一盆水把做夢的潑醒',
-  'sweet>wild': '跑來跑去的看到點心就停下來', 'sweet>soft': '懶洋洋的聞到點心就起來了',
-  'wild>soft': '軟的最好咬（問皮蛋）', 'wild>hard': '存錢筒一翻就倒',
-  'dream>wild': '聽故事聽到坐下來', 'dream>water': '亂踢水的聽到晚安故事就安靜了',
-  'hard>dream': '一句吐槽就把幻想戳破', 'hard>sweet': '硬的一敲，糖就碎了',
+  'soft>water': '棉花一吸，泡泡就不見了', 'soft>hard': '硬幣掉進棉花裡，一點聲音都沒有',
+  'water>sweet': '點心泡到水就軟掉了', 'water>dream': '一盆水潑過去，數星星的就醒了',
+  'sweet>wild': '再有元氣，看到點心也會停下來', 'sweet>soft': '窩在棉花裡的，聞到點心就爬出來了',
+  'wild>soft': '棉花最好咬（問皮蛋）', 'wild>hard': '元氣一撞，存錢筒就翻了',
+  'dream>wild': '一起數星星，跑累的就睡著了', 'dream>water': '看到滿天星星，玩水的也安靜下來',
+  'hard>dream': '存錢筒叮叮響，數星星的數錯了', 'hard>sweet': '硬幣一敲，點心就碎了',
 };
 const ADV_STAT = {hp: '體力', atk: '力氣', def: '耐打', spa: '心思', spd: '定力', spe: '速度', acc: '命中', eva: '閃避'};
 const ADV_STATUS = {slp: '睡著', wet: '濕答答', stk: '黏黏'};
@@ -128,7 +128,7 @@ const ADV_MOVES = {
 /* ---------- 娃娃和小怪 ----------
    b：底子（hp atk def spa spd spe）；ls：[等級, 招式]；rate：交朋友的難易（255 最容易）；ex：打贏的經驗底；pic：小怪的圖（js/adv.js 的 ADV_ART） */
 const ADV_SP = {
-  // 初始三選一：野 ＞ 硬 ＞ 夢 ＞ 野
+  // 初始三選一：元氣 ＞ 硬幣 ＞ 星星 ＞ 元氣
   dog:    {n: '皮蛋', doll: 1, t: ['wild'], b: [75, 90, 60, 50, 60, 115], ex: 64, rate: 45,
            d: '跑最快，衝第一個。力氣招很痛，可是不太耐打。',
            ls: [[1, 'pounce'], [1, 'woof'], [7, 'zoom'], [11, 'hidenot'], [15, 'bonk'], [19, 'slipper'], [24, 'dig'], [30, 'found'], [37, 'guard'], [44, 'missile']]},

@@ -105,9 +105,11 @@
 .adv-chr small{color:var(--soft);font-weight:700;margin:0 6px 0 2px}
 
 /* 對戰 */
-.adv-bt{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:#fbf6ea;padding-top:var(--sat,0px);padding-bottom:var(--sab,0px)}
+.adv-bt{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:#fbf6ea;padding-top:var(--sat,0px);padding-bottom:var(--sab,0px);
+  padding-left:max(0px,calc((100% - 680px) / 2));padding-right:max(0px,calc((100% - 680px) / 2))}
 .adv-bt[hidden]{display:none}
-.adv-field{position:relative;flex:1;min-height:250px;overflow:hidden;background:linear-gradient(#d9efff 0 30%,#cfeab4 30%,#b6dd98)}
+.adv-field{position:relative;flex:1;min-height:250px;overflow:hidden;container-type:size;background:linear-gradient(#d9efff 0 30%,#cfeab4 30%,#b6dd98)}
+@media (min-width:700px){.adv-field{margin-top:10px;border-radius:16px}}
 .adv-field.night{background:linear-gradient(#3a3f7a 0 30%,#5b7a62 30%,#4c6a54)}
 .adv-box{position:absolute;z-index:3;width:56%;padding:7px 10px;border-radius:14px;background:rgba(255,253,248,.95);box-shadow:0 3px 0 rgba(160,130,110,.3);font-size:13px;line-height:1.55}
 .adv-box .adv-hp{display:block;width:100%;max-width:none;margin:3px 0 1px}
@@ -115,9 +117,10 @@
 .adv-box.me{right:10px;bottom:12px}
 .adv-exp{display:block;height:4px;border-radius:2px;background:#efe6dc;overflow:hidden;margin-top:2px}
 .adv-exp i{display:block;height:100%;background:#9fd3ee;transition:width .5s}
-.adv-spr{position:absolute;z-index:2;width:38%;aspect-ratio:1}
+/* 圖的大小看寬也看高，取小的：寬螢幕上才不會兩隻都變超大、擠到同一排（怪物在右上，自己的在左下） */
+.adv-spr{position:absolute;z-index:2;width:38%;width:min(38cqw,40cqh);aspect-ratio:1}
 .adv-spr.foe{right:6%;top:13%}
-.adv-spr.me{left:5%;bottom:12%;width:42%}
+.adv-spr.me{left:5%;bottom:12%;width:42%;width:min(42cqw,46cqh)}
 .adv-plat{position:absolute;left:-6%;right:-6%;bottom:-2%;height:22%;border-radius:50%;background:rgba(90,140,70,.28)}
 .adv-field.night .adv-plat{background:rgba(20,30,40,.3)}
 .adv-sp{position:absolute;inset:0;display:block}

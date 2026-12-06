@@ -187,8 +187,9 @@ function advEl(){
   if (!advKeyOn){
     advKeyOn = true;
     document.addEventListener('keydown', ev => {
-      if (!advOpenNow()) return;
-      const d = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[ev.key];
+      if (!advOpenNow() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      // 方向鍵或 WASD；用 code 才不會被注音／拼音輸入法吃掉
+      const d = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]}[ev.code];
       if (ev.key === 'Escape'){ ev.stopPropagation(); if (!advQ('.adv-sheet').hidden && !advQ('.adv-sheet').dataset.lock) advSheetClose(); return; }
       if (!d || !advQ('.adv-bt').hidden || !advQ('.adv-sheet').hidden) return;
       ev.preventDefault(); ev.stopPropagation(); advPath = null; advStep(d[0], d[1]);
@@ -349,7 +350,7 @@ async function advStarter(){
   const card = s => { const sp = ADV_SP[s]; return `<button type="button" class="adv-pick" data-pick="${s}"><span class="adv-pp">${advPic(s)}</span><b>${sp.n}</b>${sp.t.map(advChip).join('')}<small>${sp.d}</small></button>`; };
   const s = await advPick(`<h3>出門冒險</h3>
     <p class="adv-say">我跟你說喔……小窩後面的小路，草叢裡有野生的小怪。<br>牠們很愛比賽，比完了，送點心就會變成朋友。<br>我走路太慢了……你帶一隻去吧。</p>
-    <p class="adv-note">三隻互相剋：野打硬很有效、硬打夢很有效、夢打野很有效。</p>
+    <p class="adv-note">三隻互相剋：${[['wild', 'hard'], ['hard', 'dream'], ['dream', 'wild']].map(([x, y]) => `${ADV_TYPES[x].n}打${ADV_TYPES[y].n}很有效`).join('、')}。</p>
     <div class="adv-picks">${ADV_STARTERS.map(card).join('')}</div>`, true);
   if (!s) return;
   const m = advNew(s, 5);
@@ -493,7 +494,7 @@ async function advBossAsk(){
   const a = advData();
   if (a.boss){ advTip('枕頭山怪後面的路還沒開，下一區還在準備中。'); return; }
   const k = await advPick(`<div class="adv-big">${advSvg('pillow')}</div><p class="adv-say">枕頭山怪打了一個大哈欠：「要比賽嗎？比贏的話……我就跟你們一起走。」</p>
-    <p class="adv-note">枕頭山怪 ${ADV_BOSS_LV} 級，軟綿・夢。這一場不能逃跑，輸了也什麼都不會少。</p>
+    <p class="adv-note">枕頭山怪 ${ADV_BOSS_LV} 級，${ADV_SP.pillow.t.map(t => ADV_TYPES[t].n).join('・')}。這一場不能逃跑，輸了也什麼都不會少。</p>
     <div class="adv-btns"><button type="button" class="btn" data-pick="no">再等一下</button><button type="button" class="btn y" data-pick="go">比賽</button></div>`);
   if (k === 'go') advBattle(advNew('pillow', ADV_BOSS_LV), {boss: 1});
 }
