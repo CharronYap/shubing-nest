@@ -48,6 +48,14 @@ function cardSnap(){
   // 照畫面上看得到的：這一間出門去別間串門子的不放（js/roam2.js 的 rvOut）
   const its = r.items.filter(i => !(i.kind === 'doll' && typeof rvOut === 'function' && rvOut(i)));
   const snap = JSON.parse(JSON.stringify({rid: roomId, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight()}));
+  // 在外面晃的娃娃照牠現在的位置記（1203-52；跟 js/pic.js 的 picSnap 一樣），不然寄出去的是牠的家、跟畫面上不一樣
+  if (!VISIT && typeof RS !== 'undefined' && typeof roamAway === 'function') snap.room.items.forEach(o => {
+    const i = o.kind === 'doll' && r.items.find(x => x.uid === o.uid && x.kind === 'doll'), st = i && RS[i.uid];
+    if (!st || !roamAway(st)) return;
+    const [x, y, f] = roamPos(i);
+    o.x = Math.round(x * 10) / 10; o.y = Math.round(y * 10) / 10; o.sit = f ? f.uid : null; o.seat = f ? st.seat | 0 : 0;
+  });
+  if (!VISIT && typeof duoSnapMark === 'function') duoSnapMark(snap.room.items);   // 蛋黃哥塞在龍龍裡（js/duo.js）
   let u = Math.max(0, ...snap.room.items.map(i => +i.uid || 0)) + 1000;
   // 從別間來串門子的（js/roam2.js）：是自己的娃娃，衣服照自己的
   if (typeof RV !== 'undefined' && !VISIT) Object.values(RV).forEach(v => {
@@ -170,15 +178,19 @@ function cardSection(){
 }
 function cardOpen(i){ cardShow(cardMail().pc[i]); }
 // old：這一張不在主存檔裡，是從舊的那邊讀回來的（js/keep.js）
+// 明信片是哪一間：自己還沒開的房間（朋友寄來書房、陽台，自己還沒買鑰匙）也照那一間畫（1203-52；以前會變成客廳的牆和門）。
+// 每一間固定的構造是照房間的名字畫的，不看自己有沒有開。花園照舊：自己有花園才畫
+const cardRid = r => ((typeof ROOM_NAME !== 'undefined' && ROOM_NAME[r]) || RIDS.includes(r) ? r : 'living');
 function cardShow(c, old){
   if (!c || VISIT) return;
   // 旅行明信片：不用擺房間，在信箱裡展開那一張（紀念冊、朋友面板點到的也走這裡）
   if (c.tv){ if (typeof mailOpenTv === 'function') mailOpenTv(c, old); return; }
   if (!c.snap || !c.snap.room){ toast('這張明信片打不開'); return; }   // 壞掉的資料：不要整個卡住
   if (!old && whenSeen(c)){ save(); mailBadge(); }
-  const s = c.snap, rid = RIDS.includes(s.rid) ? s.rid : 'living';
+  const s = c.snap, rid = cardRid(s.rid);
   // 借「去朋友家」那一套把房間擺出來：三間都放同一份，只看得到這一間
-  const v = visitClean({home: Object.fromEntries(RIDS.map(r => [r, s.room])), look: s.look});
+  const v = visitClean({home: Object.fromEntries([...new Set([...RIDS, rid])].map(r => [r, s.room])), look: s.look});
+  if (!v.home[rid]) v.home[rid] = (v.more && v.more[rid]) || v.home.living;   // 自己還沒開的那一間：visitClean 收在 more，這裡放回來
   visitBack = roomId;
   VISIT = {name: c.w, uid: '', home: v.home, look: v.look, card: true, night: !!s.night};
   cardView = c;
@@ -250,3 +262,71 @@ $('#sheet').addEventListener('click', e => {
 addEventListener('nestnet', () => cardRefresh(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cardRefresh(true); });
 setInterval(() => { if (!document.hidden) cardRefresh(true); }, 5 * 60000);
+
+/* ---------- 明信片的縮圖（1203-52） ----------
+   使用者：「為什麼這個明信片是另一個風格」。以前留言串最上面、相簿「朋友寄的」那一格的小圖是另外畫的（js/thread.js 的 thMini：
+   舊的圓點壁紙、沒有窗戶和房間的構造、沒有影子），跟打開明信片、存到手機看到的不一樣。
+   現在小圖直接借房間那一套畫：把房間現在的東西整個收起來，照快照畫一次（跟打開明信片同一條路：visitClean、VISIT.card、paintRoom、render），
+   複製一份，再把原本的東西原封不動放回去。全部在同一段程式裡做完，中間瀏覽器不會畫出來，娃娃晃到哪、在講話、塞在一起都不受影響。
+   固定照 3:4（跟拍照、紀念冊重畫一樣），大小用 % 算，小圖、放大都是同一份縮放。
+   壁紙、地板的顏色和 --p-* 色調照快照那一刻的天色（白天、晚上）寫在小圖自己身上，不跟著現在的天色。畫好的照快照的鍵記在記憶體裡，同一張不重畫。 */
+const CM_CACHE = new Map();
+function cardMini(snap, key){
+  if (key && CM_CACHE.has(key)) return CM_CACHE.get(key);
+  let h = '';
+  try { h = cardMiniDraw(snap); } catch (e) { console.info('[card] 明信片小圖畫不出來', e); h = ''; }
+  if (key && h){ if (CM_CACHE.size >= 80) CM_CACHE.delete(CM_CACHE.keys().next().value); CM_CACHE.set(key, h); }
+  return h;
+}
+function cardMiniDraw(snap){
+  if (!snap || !snap.room || !Array.isArray(snap.room.items)) return '';
+  const one = visitClean({home: {living: snap.room}, look: snap.look}), clean = one.home.living;
+  const rid = cardRid(snap.rid);
+  const sk = ['wall', 'floor', 'win', 'lsw'].map(id => document.getElementById(id)).filter(e => e && e.parentNode === room);
+  const attrs = el => [...el.attributes].map(a => [a.name, a.value]);
+  const back = (el, L) => { [...el.attributes].forEach(a => el.removeAttribute(a.name)); L.forEach(([n, v]) => el.setAttribute(n, v)); };
+  const hasRS = typeof RS !== 'undefined', hasDuo = typeof duoT !== 'undefined';
+  const keep = {VISIT, roomId, items, RATIO, WALL, quiet, lock: window.PIC_LOCK, duo: hasDuo ? duoT : null, rs: hasRS ? Object.assign({}, RS) : null,
+    order: [...room.childNodes], room: attrs(room), scr: attrs(screen), sk: sk.map(el => ({el, a: attrs(el), kids: document.createDocumentFragment()}))};
+  const fixed = n => sk.includes(n) || (n.classList && n.classList.contains('nightov'));
+  let out = '';
+  try {
+    // 1. 收起來：房間裡會變的東西、窗戶和開關裡面的圖（paintRoom 會整個換掉）
+    keep.order.forEach(n => { if (!fixed(n)) n.remove(); });
+    keep.sk.forEach(k => { if (k.el.id === 'win' || k.el.id === 'lsw') while (k.el.firstChild) k.kids.appendChild(k.el.firstChild); });
+    window.PIC_LOCK = true;   // layout() 不要跟著量房間大小
+    if (hasRS) Object.keys(RS).forEach(k => delete RS[k]);   // 晃到哪裡記在 RS（照 uid）：快照的東西 uid 可能一樣，先拿開
+    if (hasDuo) duoT = null;
+    VISIT = {name: '', uid: '', home: Object.fromEntries([...new Set([...RIDS, rid])].map(r => [r, clean])), look: one.look, card: true, night: !!snap.night};
+    roomId = rid; items = clean.items; RATIO = .75; WALL = .52; quiet = true;
+    room.style.setProperty('--wh', '52%');
+    paintRoom(); render();
+    // 2. 複製一份
+    const c = room.cloneNode(true);
+    c.removeAttribute('id'); c.classList.add('snr'); c.classList.remove('dragdoll', 'hide-pick', 'ph-still', 'incard');
+    c.querySelectorAll('.lsw,.say,.drop,.hfx,.tvx,.gst,.rv,button').forEach(e => e.remove());
+    c.querySelectorAll('#wall,#floor,#win').forEach(e => e.removeAttribute('id'));
+    screen.classList.toggle('ppon', screen.classList.contains('pp'));   // 新風格的樣式掛在 .ppon（平常由 js/paper.js 等一下才補上）：量顏色之前先對好
+    const W = c.querySelector('.wall'), F = c.querySelector('.floor'), lw = document.getElementById('wall'), lf = document.getElementById('floor');
+    const BG = ['background-image', 'background-color', 'background-size', 'background-position', 'background-repeat', 'background-blend-mode'];
+    const bg = el => { const cs = getComputedStyle(el); return BG.map(p => `${p}:${cs.getPropertyValue(p)}!important`).join(';'); };
+    if (W && lw) W.setAttribute('style', (W.getAttribute('style') || '') + ';' + bg(lw));
+    if (F && lf) F.setAttribute('style', (F.getAttribute('style') || '') + ';' + bg(lf));
+    if (lw){ const cs = getComputedStyle(lw, '::before'); BG.forEach(p => c.style.setProperty('--sn-wb-' + p.slice(11), cs.getPropertyValue(p))); }
+    const v = [...screen.style].filter(n => n.startsWith('--p-')).map(n => `${n}:${screen.style.getPropertyValue(n)}`).join(';');
+    const cls = ['screen', 'snw', screen.classList.contains('pp') ? 'ppon' : '', VISIT.night ? 'night' : ''].filter(Boolean).join(' ');
+    out = `<div class="${cls}" style="${v.replace(/"/g, '&quot;')}">${c.outerHTML}</div>`;
+  } finally {
+    // 3. 原封不動放回去
+    [...room.childNodes].forEach(n => { if (!fixed(n)) n.remove(); });
+    keep.sk.forEach(k => { if (k.el.id === 'win' || k.el.id === 'lsw'){ while (k.el.firstChild) k.el.firstChild.remove(); k.el.appendChild(k.kids); } back(k.el, k.a); });
+    keep.order.forEach(n => room.appendChild(n));
+    back(room, keep.room); back(screen, keep.scr);
+    VISIT = keep.VISIT; roomId = keep.roomId; items = keep.items; RATIO = keep.RATIO; WALL = keep.WALL; quiet = keep.quiet; window.PIC_LOCK = keep.lock;
+    if (hasDuo) duoT = keep.duo;
+    if (hasRS){ Object.keys(RS).forEach(k => delete RS[k]); Object.assign(RS, keep.rs); }
+    // 天色換回現在的；換過的話收納架的小色塊也照現在的重畫（js/paper.js 換天色時本來就會這樣做）
+    if (window.PAPER && window.PAPER.retone && window.PAPER.retone() && typeof renderTray === 'function') try { renderTray(); } catch (e) {}
+  }
+  return out;
+}

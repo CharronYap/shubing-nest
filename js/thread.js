@@ -155,19 +155,21 @@ function thTvBack(p, c, d, ds, z){
 /* ---------- 每一串最上面那張明信片（1203-25） ---------- */
 // 房間明信片縮成一串字（自己寄的存在 S.mail.wr 那一筆的 s；朋友寄的拿 snap 現算）。只放畫縮圖用得到的：
 // 1|房間|牆|地板|n 晚上 o 關燈|家具 f:id:x:y:配色，娃娃 d:id:x:y:坐在第幾樣:第幾個位子:帽子:衣服（用逗號接）。整串是字，存檔裡不會有陣列包陣列
-const TH_RATIO = .8;   // 縮圖的寬:高
+// 1203-52 娃娃多一段「塞在第幾樣裡」（js/duo.js 的 tk；左右翻過來後面多一個 f，像 3f）。舊的版本讀到多的這一段不理它，照兩隻分開畫
 function thPack(snap){
   const R = snap && snap.room; if (!R || typeof R !== 'object' || !Array.isArray(R.items)) return '';
   const ok = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
   const n = v => { v = +v; return Number.isFinite(v) ? Math.round(Math.max(-50, Math.min(150, v)) * 10) / 10 : 50; };
   const its = R.items.filter(i => i && typeof i === 'object' && (i.kind === 'furn' || i.kind === 'doll') && ok(i.id)).slice(0, 150);
-  const fi = new Map(); its.forEach((i, k) => { if (i.kind === 'furn' && i.uid != null && !fi.has(i.uid)) fi.set(i.uid, k); });
+  const fi = new Map(), di = new Map(); its.forEach((i, k) => { const m = i.kind === 'furn' ? fi : di; if (i.uid != null && !m.has(i.uid)) m.set(i.uid, k); });
   const L = snap.look && typeof snap.look === 'object' ? snap.look : {};
   const out = its.map(i => {
     if (i.kind === 'furn') return ['f', i.id, n(i.x), n(i.y), ok(i.cv)].join(':');
     const on = i.sit != null && fi.has(i.sit) ? fi.get(i.sit) : '';
     const l = (i.look && typeof i.look === 'object' ? i.look : L[i.id]) || {};
-    return ['d', i.id, n(i.x), n(i.y), on, on === '' ? 0 : (i.seat | 0), ok(l.hat), ok(l.outfit)].join(':');
+    const d = ['d', i.id, n(i.x), n(i.y), on, on === '' ? 0 : (i.seat | 0), ok(l.hat), ok(l.outfit)];
+    if (i.tk != null && di.has(i.tk)) d.push(di.get(i.tk) + (i.tf ? 'f' : ''));   // 塞在哪一隻裡（js/duo.js）
+    return d.join(':');
   });
   const head = ['1', ok(snap.rid), ok(R.wall), ok(R.floor), (snap.night ? 'n' : '') + (R.light === false ? 'o' : '')].join('|');
   while (out.length && head.length + out.join(',').length > LT_S1 - 2) out.pop();
@@ -181,35 +183,34 @@ function thUnpack(s){
     const q = t.split(':'), x = +q[2], y = +q[3];
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
     if (q[0] === 'f' && FURN[q[1]]) return {k: 'f', id: q[1], x, y, cv: q[4] || ''};
-    if (q[0] === 'd' && SPR[q[1]]) return {k: 'd', id: q[1], x, y, on: q[4] === '' || q[4] === undefined ? -1 : +q[4], seat: +q[5] || 0, hat: q[6] || '', outfit: q[7] || ''};
+    if (q[0] === 'd' && SPR[q[1]]){
+      const tk = /^(\d+)(f?)$/.exec(q[8] || '');
+      return {k: 'd', id: q[1], x, y, on: q[4] === '' || q[4] === undefined ? -1 : +q[4], seat: +q[5] || 0, hat: q[6] || '', outfit: q[7] || '', tk: tk ? +tk[1] : -1, tf: !!(tk && tk[2])};
+    }
     return null;
   });
   return {rid: a[1], wall: a[2], floor: a[3], night: a[4].includes('n'), off: a[4].includes('o'), all};
 }
 const thRoomName = rid => (rid === 'yard' ? '花園' : typeof ROOM_NAME !== 'undefined' && ROOM_NAME[rid]) || '房間';
-// 畫縮圖：跟房間同一套算法（js/room.js 的 depth、sizeOf、seatPos、zOf），牆固定佔上面 52%
-function thMini(s, big){
-  const p = thUnpack(s); if (!p) return '';
-  const dep = y => .8 + .2 * Math.max(0, Math.min(1, (y - 52) / 42));
-  const fw = i => FURN[i.id].w * (FURN[i.id].wall ? 1 : dep(i.y));
-  const fz = i => { const f = FURN[i.id]; return f.floor ? 6 : f.wall ? 8 : 20 + Math.round(i.y * 3); };
-  let h = '';
-  p.all.forEach(i => {
+// 縮圖（1203-52 起）：拆回一份快照，交給 js/card.js 的 cardMini 用房間那一套畫（跟打開明信片、存到手機一樣的樣子），不再另外畫一套
+// 每一樣的 uid 用它在字串裡的順序（從 1 起），坐在第幾樣、塞在第幾樣都換成那一樣的 uid
+function thSnap(s){
+  const p = thUnpack(s); if (!p) return null;
+  const its = [];
+  p.all.forEach((i, k) => {
     if (!i) return;
-    try {
-      if (i.k === 'f'){ h += `<div class="thm-it" style="left:${i.x}%;top:${i.y}%;width:${fw(i).toFixed(2)}%;z-index:${fz(i)}">${furnSVG(i.id, i.cv)}</div>`; return; }
-      let x = i.x, y = i.y, z = 21 + Math.round(y * 3), sit = false;
-      const f = i.on >= 0 ? p.all[i.on] : null, sv = f && f.k === 'f' && FURN[f.id].seats;
-      if (sv && Array.isArray(sv[i.seat])){
-        const w = fw(f), hh = w * (FURN[f.id].vb[1] / FURN[f.id].vb[0]) * TH_RATIO, [sx, sy] = sv[i.seat];
-        x = Math.max(7, Math.min(93, f.x + (sx - .5) * w)); y = f.y - (1 - sy) * hh + .5; z = fz(f) + 1 + i.seat; sit = true;
-      }
-      const look = {}; if (i.hat) look.hat = i.hat; if (i.outfit) look.outfit = i.outfit;
-      h += `<div class="thm-it thm-d" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${(22 * dep(y) * (sit ? .92 : 1)).toFixed(2)}%;z-index:${z}">${dollPic(i.id, look)}</div>`;
-    } catch (e) { console.info('[thread] 縮圖這一樣畫不出來，跳過', i, e); }
+    if (i.k === 'f'){ its.push({uid: k + 1, kind: 'furn', id: i.id, x: i.x, y: i.y, ...(i.cv ? {cv: i.cv} : {})}); return; }
+    const f = i.on >= 0 ? p.all[i.on] : null, h = i.tk >= 0 ? p.all[i.tk] : null;
+    const look = {}; if (i.hat) look.hat = i.hat; if (i.outfit) look.outfit = i.outfit;
+    its.push({uid: k + 1, kind: 'doll', id: i.id, x: i.x, y: i.y, sit: f && f.k === 'f' ? i.on + 1 : null, seat: f && f.k === 'f' ? i.seat : 0, look,
+      ...(h && h.k === 'd' ? {tk: i.tk + 1, ...(i.tf ? {tf: 1} : {})} : {})});
   });
-  const yd = p.rid === 'yard' || p.wall === 'yard';
-  return `<div class="thm${big ? ' big' : ''}${p.night ? ' n' : ''}${p.off ? ' o' : ''}${yd ? ' yd' : ''}" aria-hidden="true"><div class="thm-w${yd ? '' : ' w-' + p.wall}"></div><div class="thm-f${yd ? '' : ' f-' + p.floor}"></div>${h}</div>`;
+  return {rid: p.rid, room: {wall: p.wall, floor: p.floor, items: its, ...(p.off ? {light: false} : {})}, look: {}, night: p.night};
+}
+function thMini(s, big){
+  const sn = thSnap(s); if (!sn) return '';
+  const h = typeof cardMini === 'function' ? cardMini(sn, s) : '';
+  return h ? `<div class="thm${big ? ' big' : ''}" aria-hidden="true">${h}</div>` : '';
 }
 // 旅行明信片（朋友寄的 c.tv、自己分出去的 e.tv）：{img 小的, big 大的, place 地方}；這台不認得就回 null
 function thTv(t){

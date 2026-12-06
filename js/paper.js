@@ -716,5 +716,6 @@ if (PAPER_ON) (() => {
   });
   document.documentElement.classList.add('look-paper');
   tone();
-  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase, paperize};   // paperize：之後加的房間擺設（js/study.js）也剪成紙
+  // retone：照現在的天色（看明信片時是 VISIT.night）重新定色調，回傳天色有沒有換。明信片縮圖（js/card.js 的 cardMini）借畫面畫完，換回原本的天色時用
+  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase, paperize, retone: () => tone()};   // paperize：之後加的房間擺設（js/study.js）也剪成紙
 })();
