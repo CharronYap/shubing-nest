@@ -2007,6 +2007,8 @@ span.yd-kind{cursor:default}
 .stw-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .hm-st{margin-top:8px}
 .hm-st .hm-pic{aspect-ratio:430/74;background:var(--p-sky,#a9c8ea)}
+.hm-adv{margin-top:8px}   /* 出門冒險（js/advdoor.js），冒險自己的樣式在 css/adv.css，點進去才載入 */
+.hm-adv .hm-pic{aspect-ratio:430/74;background:#d9efff}
 @media (prefers-reduced-motion: reduce){.stw-rain,.stw-tapic,.stw-wig,.stw-card.up,.stw-tip{animation:none}}
 /* 1203-44 iPhone 的 Safari 聚焦字小於 16px 的輸入框會自己放大，放大了就卡住。手機上打字的格子一律 16px，
    想看起來小一點請改留白或框的大小，不要把字調到 16px 以下 */
