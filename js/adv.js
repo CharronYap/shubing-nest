@@ -13,8 +13,10 @@
      boss: 打贏枕頭山怪的時間, d: 哪一天, w: 那天拿過幣的場數, t0: 第一次來的時間}
    每一隻：{u 編號, s 種類, l 等級, x 經驗, h 體力, m [招式], p [剩幾次], st 狀態, sl 還要睡幾回合, t 哪天變朋友} */
 
-/* ---------- 小怪的圖 ---------- */
-const ADV_INK = '#6b4a5a';
+/* ---------- 小怪的圖（2026-12-08 重畫：紙雕，每隻是一隻小動物加上家裡的東西） ----------
+   advPaper 一層一層疊色紙：後面的先寫。每層 {d 形狀, c 顏色, sh 下面墊影子, clip 只畫在這層裡面的花紋, hl 亮面, t 轉動, w 線條粗細（只畫線）}。
+   clipPath 的編號每次都換，同一個畫面放兩隻也不會打架。 */
+let advUid = 0;
 function advBlob(cx, cy, r, n, amp){
   let d = '';
   for (let i = 0; i <= n; i++){
@@ -25,71 +27,167 @@ function advBlob(cx, cy, r, n, amp){
   }
   return d + 'Z';
 }
-const advEyes = (x1, x2, y, r = 4.2) => `<g fill="${ADV_INK}"><ellipse cx="${x1}" cy="${y}" rx="${r * .8}" ry="${r}"/><ellipse cx="${x2}" cy="${y}" rx="${r * .8}" ry="${r}"/></g><g fill="#fff"><circle cx="${x1 + 1}" cy="${y - 1.4}" r="${r * .32}"/><circle cx="${x2 + 1}" cy="${y - 1.4}" r="${r * .32}"/></g>`;
-const advBlush = (x1, x2, y) => `<g fill="#ff9cc0" opacity=".55"><ellipse cx="${x1}" cy="${y}" rx="4.5" ry="2.6"/><ellipse cx="${x2}" cy="${y}" rx="4.5" ry="2.6"/></g>`;
-const advSmile = (x, y, w = 4) => `<path d="M${x - w} ${y}q${w} ${w * .8} ${w * 2} 0" fill="none" stroke="${ADV_INK}" stroke-width="2.2" stroke-linecap="round"/>`;
-const ADV_S = `stroke="${ADV_INK}" stroke-width="3" stroke-linejoin="round"`;
+function advEll(cx, cy, rx, ry, rot = 0){
+  const k = .5523, r = rot * Math.PI / 180;
+  const T = ([x, y]) => { const dx = x - cx, dy = y - cy; return (cx + dx * Math.cos(r) - dy * Math.sin(r)).toFixed(2) + ' ' + (cy + dx * Math.sin(r) + dy * Math.cos(r)).toFixed(2); };
+  const c = [[[cx - rx, cy - ry * k], [cx - rx * k, cy - ry], [cx, cy - ry]], [[cx + rx * k, cy - ry], [cx + rx, cy - ry * k], [cx + rx, cy]],
+    [[cx + rx, cy + ry * k], [cx + rx * k, cy + ry], [cx, cy + ry]], [[cx - rx * k, cy + ry], [cx - rx, cy + ry * k], [cx - rx, cy]]];
+  return `M${T([cx - rx, cy])}` + c.map(s => 'C' + s.map(T).join(' ')).join('') + 'Z';
+}
+function advStar(cx, cy, r, ri = r * .48){
+  let d = '';
+  for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? ri : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(1) + ' ' + (cy + Math.sin(a) * q).toFixed(1); }
+  return d + 'Z';
+}
+const advRect = (cx, cy, s, r) => { const a = cx - s / 2, b = cy - s / 2, e = s - r * 2;
+  return `M${a + r} ${b}h${e}q${r} 0 ${r} ${r}v${e}q0 ${r} ${-r} ${r}h${-e}q${-r} 0 ${-r} ${-r}v${-e}q0 ${-r} ${r} ${-r}Z`; };
+const ADV_INK = '#2b2240';
+// 大眼睛：黑眼珠、下半一圈顏色、兩個亮點
+const advEye = (x, y, rx, ry, iris) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${ADV_INK}"/>${iris ? `<ellipse cx="${x}" cy="${(y + ry * .38).toFixed(1)}" rx="${(rx * .62).toFixed(2)}" ry="${(ry * .4).toFixed(2)}" fill="${iris}"/>` : ''}<circle cx="${(x + rx * .3).toFixed(1)}" cy="${(y - ry * .38).toFixed(1)}" r="${(rx * .42).toFixed(2)}" fill="#fff"/><circle cx="${(x - rx * .35).toFixed(1)}" cy="${(y + ry * .2).toFixed(1)}" r="${(rx * .18).toFixed(2)}" fill="#fff"/>`;
+const advBlush = (x1, x2, y, rx = 4.6) => `<g fill="#ff9cc0" opacity=".7"><ellipse cx="${x1}" cy="${y}" rx="${rx}" ry="${rx * .56}"/><ellipse cx="${x2}" cy="${y}" rx="${rx}" ry="${rx * .56}"/></g>`;
+const advLine = (d, c = ADV_INK, w = 1.8) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const advGround = (rx = 30) => `<ellipse cx="50" cy="93" rx="${rx}" ry="4.6" fill="#000" opacity=".1"/>`;
+function advPaper(L){
+  const P = 'ap' + (advUid++);
+  let defs = '', out = '';
+  L.forEach((s, i) => {
+    const t = s.t ? ` transform="${s.t}"` : '', ts = ` transform="translate(0 2.6)${s.t ? ' ' + s.t : ''}"`;
+    if (s.w){
+      if (s.sh) out += `<path d="${s.d}" fill="none" stroke="#23264a" stroke-opacity=".2" stroke-width="${s.w}" stroke-linecap="round"${ts}/>`;
+      out += `<path d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"${t}/>`;
+      return;
+    }
+    if (s.sh) out += `<path d="${s.d}" fill="#23264a" opacity=".2"${ts}/>`;
+    out += `<path d="${s.d}" fill="${s.c}"${t}/>`;
+    if (s.clip){
+      defs += `<clipPath id="${P}_${i}"><path d="${s.d}"${t}/></clipPath>`;
+      out += `<g clip-path="url(#${P}_${i})">${s.clip.map(c => `<path d="${c.d}" fill="${c.c}"${c.t ? ` transform="${c.t}"` : ''}/>`).join('')}</g>`;
+    }
+    if (s.hl) out += `<ellipse cx="${s.hl[0]}" cy="${s.hl[1]}" rx="${s.hl[2]}" ry="${s.hl[3]}" fill="#fff" opacity=".45"${s.hl[4] ? ` transform="rotate(${s.hl[4]} ${s.hl[0]} ${s.hl[1]})"` : ''}/>`;
+  });
+  return (defs ? `<defs>${defs}</defs>` : '') + out;
+}
+// 葉子：尖的朝上，放到 (x, y) 再轉 r 度
+const advLeaf = (x, y, r, c, s = 1) => ({d: 'M0 0Q-7 -9 0 -21Q7 -9 0 0Z', c, sh: 1, t: `translate(${x} ${y}) rotate(${r}) scale(${s})`});
+
 const ADV_ART = {
-  dust: () => `<ellipse cx="50" cy="88" rx="26" ry="5" fill="#000" opacity=".08"/>
-    <path d="${advBlob(50, 58, 28, 22, 6)}" fill="#d9d3e2" ${ADV_S}/>
-    <path d="${advBlob(42, 50, 10, 9, 3)}" fill="#ece8f2" opacity=".8"/>
-    ${advEyes(42, 58, 56)}${advBlush(35, 65, 64)}${advSmile(50, 64, 3)}
-    <g fill="#d9d3e2" stroke="${ADV_INK}" stroke-width="2"><circle cx="16" cy="40" r="3"/><circle cx="84" cy="30" r="2.4"/><circle cx="86" cy="76" r="2"/></g>`,
-  sock: () => `<ellipse cx="60" cy="90" rx="30" ry="5" fill="#000" opacity=".08"/>
-    <path d="M36 12H64V56Q66 62 74 63L84 65Q95 68 93 78Q91 87 80 87H46Q32 87 33 74Z" fill="#fffaf2" ${ADV_S}/>
-    <path d="M36 12H64V24H36Z" fill="#ff9cc8" ${ADV_S}/><path d="M36 18H64" stroke="#fff" stroke-width="2.4"/>
-    <path d="M84 65Q95 68 93 78Q91 87 80 87H76Q80 76 76 65Z" fill="#ffc2dc"/><path d="M46 87Q32 87 33 74L34 70Q44 72 46 87Z" fill="#ffc2dc"/>
-    <path d="M36 12H64V56Q66 62 74 63L84 65Q95 68 93 78Q91 87 80 87H46Q32 87 33 74Z" fill="none" ${ADV_S}/>
-    ${advEyes(44, 56, 38, 3.8)}${advBlush(39, 61, 45)}<path d="M46 47q4 -3 8 0" fill="none" stroke="${ADV_INK}" stroke-width="2.2" stroke-linecap="round"/>`,
-  button: () => `<ellipse cx="50" cy="88" rx="28" ry="5" fill="#000" opacity=".08"/>
-    <g stroke="${ADV_INK}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M30 70l-10 10M28 60l-13 3M32 78l-4 10M70 70l10 10M72 60l13 3M68 78l4 10"/>
-      <path d="M42 33q-4 -14 -12 -16q-6 0 -4 6M58 33q4 -14 12 -16q6 0 4 6"/></g>
-    <circle cx="50" cy="58" r="27" fill="#f4c55a" ${ADV_S}/><circle cx="50" cy="58" r="20" fill="none" stroke="#d99a2b" stroke-width="2.6"/>
-    <g fill="#fff8e2" stroke="${ADV_INK}" stroke-width="2.4"><circle cx="42" cy="51" r="6"/><circle cx="58" cy="51" r="6"/><circle cx="43" cy="66" r="3.4"/><circle cx="57" cy="66" r="3.4"/></g>
-    <g fill="${ADV_INK}"><circle cx="43" cy="52" r="3"/><circle cx="59" cy="52" r="3"/></g><g fill="#fff"><circle cx="44" cy="50.8" r="1"/><circle cx="60" cy="50.8" r="1"/></g>`,
-  sugar: () => `<ellipse cx="50" cy="86" rx="36" ry="5" fill="#000" opacity=".08"/>
-    <g stroke="${ADV_INK}" stroke-width="2.6" stroke-linecap="round"><path d="M18 80v6M30 80v6M44 76v8M58 72v8"/></g>
-    <rect x="8" y="58" width="24" height="24" rx="7" fill="#fffaf3" ${ADV_S} transform="rotate(-8 20 70)"/>
-    <rect x="30" y="52" width="26" height="26" rx="7" fill="#fffaf3" ${ADV_S} transform="rotate(4 43 65)"/>
-    <rect x="52" y="34" width="38" height="38" rx="11" fill="#fffaf3" ${ADV_S}/>
-    <g fill="#ff9cc8"><circle cx="16" cy="66" r="1.6"/><circle cx="24" cy="74" r="1.6"/><circle cx="38" cy="60" r="1.6"/><circle cx="48" cy="70" r="1.6"/><circle cx="58" cy="40" r="1.6"/><circle cx="84" cy="40" r="1.6"/></g>
-    <g fill="#9fd3ee"><circle cx="20" cy="62" r="1.4"/><circle cx="44" cy="58" r="1.4"/><circle cx="86" cy="64" r="1.4"/></g>
-    ${advEyes(64, 78, 52, 3.8)}${advBlush(59, 84, 60)}${advSmile(71, 60, 3)}
-    <path d="M62 34q-4 -10 -10 -12M80 34q4 -10 10 -12" fill="none" stroke="${ADV_INK}" stroke-width="2.4" stroke-linecap="round"/><g fill="#ff9cc8"><circle cx="51" cy="21" r="3"/><circle cx="91" cy="21" r="3"/></g>`,
-  drop: () => `<ellipse cx="50" cy="90" rx="24" ry="4.5" fill="#000" opacity=".08"/>
-    <path d="M32 66Q16 66 10 76Q18 74 20 84Q26 74 34 74Z" fill="#a8d8f5" ${ADV_S}/>
-    <path d="M50 14Q72 42 72 62A22 22 0 0 1 28 62Q28 42 50 14Z" fill="#a8d8f5" ${ADV_S}/>
-    <ellipse cx="40" cy="50" rx="4" ry="8" fill="#fff" opacity=".75" transform="rotate(20 40 50)"/>
-    ${advEyes(43, 59, 62, 4.4)}${advBlush(37, 65, 70)}<ellipse cx="51" cy="72" rx="3" ry="2.4" fill="${ADV_INK}"/>
-    <g fill="#a8d8f5" stroke="${ADV_INK}" stroke-width="2"><path d="M84 30q5 7 0 10q-5 -3 0 -10Z"/><path d="M16 26q4 6 0 8q-4 -2 0 -8Z"/></g>`,
-  plane: () => `<ellipse cx="54" cy="90" rx="26" ry="4" fill="#000" opacity=".08"/>
-    <g stroke="#c9c2d8" stroke-width="2.6" stroke-linecap="round"><path d="M6 40h14M2 52h12M8 64h12"/></g>
-    <path d="M18 54L92 26L58 72Z" fill="#fffdf8" ${ADV_S}/><path d="M58 72L50 86L46 60Z" fill="#e6e0ef" ${ADV_S}/>
-    <path d="M18 54L92 26L46 60Z" fill="#f4f0fa" ${ADV_S}/><path d="M46 60L92 26" stroke="${ADV_INK}" stroke-width="2"/>
-    ${advEyes(62, 72, 48, 3.4)}${advBlush(58, 78, 54)}`,
-  hog: () => `<ellipse cx="50" cy="88" rx="34" ry="5" fill="#000" opacity=".08"/>
-    ${[[18, 52, -60, '#e8873a'], [24, 38, -38, '#f2b33d'], [36, 28, -18, '#d9663a'], [50, 24, 0, '#e8873a'], [64, 28, 18, '#f2b33d'], [28, 62, -80, '#d9663a'], [42, 40, -25, '#f2a43d'], [56, 36, 8, '#d9663a']]
-      .map(([x, y, r, c]) => `<path d="M0 0Q-8 -10 0 -22Q8 -10 0 0Z" fill="${c}" ${ADV_S} stroke-width="2.4" transform="translate(${x} ${y + 16}) rotate(${r})"/>`).join('')}
-    <path d="M18 70Q18 44 48 42Q74 42 84 62Q92 66 90 72Q86 80 70 80H28Q18 80 18 70Z" fill="#f3dcb6" ${ADV_S}/>
-    <path d="M20 66Q22 46 46 44Q40 60 44 78H28Q18 78 20 66Z" fill="#e8873a" opacity=".55"/>
-    <circle cx="90" cy="68" r="3.4" fill="${ADV_INK}"/>
-    <g fill="${ADV_INK}"><ellipse cx="68" cy="60" rx="3" ry="3.8"/></g><circle cx="69" cy="58.6" r="1.1" fill="#fff"/>
-    <ellipse cx="74" cy="68" rx="4" ry="2.4" fill="#ff9cc0" opacity=".6"/>
-    <g fill="#c9a074"><ellipse cx="36" cy="82" rx="6" ry="3.4"/><ellipse cx="66" cy="82" rx="6" ry="3.4"/></g>`,
-  shroom: () => `<defs><radialGradient id="adv-glow"><stop offset="0" stop-color="#d6ccff" stop-opacity=".9"/><stop offset="1" stop-color="#d6ccff" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="50" cy="48" r="46" fill="url(#adv-glow)"/>
-    <ellipse cx="50" cy="90" rx="22" ry="4" fill="#000" opacity=".08"/>
-    <path d="M36 50Q34 78 38 88H62Q66 78 64 50Z" fill="#fff5e6" ${ADV_S}/>
-    <path d="M12 52Q12 18 50 16Q88 18 88 52Q70 58 50 56Q30 58 12 52Z" fill="#b7a6ff" ${ADV_S}/>
-    <g fill="#fff" opacity=".9"><circle cx="34" cy="32" r="5"/><circle cx="56" cy="26" r="4"/><circle cx="72" cy="38" r="5.5"/><circle cx="46" cy="44" r="3"/><circle cx="24" cy="46" r="2.6"/></g>
-    ${advEyes(44, 56, 68, 3.4)}${advBlush(40, 60, 75)}${advSmile(50, 76, 2.4)}`,
-  pillow: () => `<ellipse cx="50" cy="92" rx="40" ry="5" fill="#000" opacity=".1"/>
-    <path d="M10 40Q6 28 16 26Q50 20 84 26Q94 28 90 40Q86 62 90 82Q92 90 82 90Q50 94 18 90Q8 90 10 82Q14 62 10 40Z" fill="#fffdf8" ${ADV_S}/>
-    <g stroke="#d6ccff" stroke-width="3" fill="none"><path d="M20 40Q50 36 80 40"/><path d="M18 78Q50 82 82 78"/></g>
-    <path d="M28 26L58 2Q62 0 64 4L74 26Z" fill="#9d8fe0" ${ADV_S}/><circle cx="60" cy="4" r="5" fill="#fffdf8" ${ADV_S}/>
-    <g fill="none" stroke="${ADV_INK}" stroke-width="3" stroke-linecap="round"><path d="M30 56q6 5 12 0M58 56q6 5 12 0"/></g>
-    ${advBlush(28, 72, 64)}<ellipse cx="50" cy="70" rx="4.5" ry="3.4" fill="${ADV_INK}"/>
-    <g fill="#9d8fe0" font-family="var(--f-head)" font-weight="900"><text x="80" y="18" font-size="10">z</text><text x="88" y="10" font-size="7">z</text></g>`,
+  // 灰塵毛球：沙發底下的小毛鼠，圓耳朵，捲捲的毛尾巴
+  dust: () => advGround(28) + advPaper([
+    {d: advBlob(80, 72, 8.5, 9, 2.6), c: '#e6e0ef', sh: 1},
+    {d: advEll(27, 36, 12, 12), c: '#e6e0ef', sh: 1, clip: [{d: advEll(29, 38, 7, 7), c: '#f6b3cf'}]},
+    {d: advEll(73, 36, 12, 12), c: '#e6e0ef', sh: 1, clip: [{d: advEll(71, 38, 7, 7), c: '#f6b3cf'}]},
+    {d: advEll(39, 88, 7.5, 4), c: '#cfc5e0'}, {d: advEll(61, 88, 7.5, 4), c: '#cfc5e0'},
+    {d: advBlob(50, 63, 26, 18, 3.6), c: '#e6e0ef', sh: 1, hl: [37, 50, 7, 4.5, -20], clip: [{d: advEll(50, 80, 14, 9), c: '#f5f0f8'}]},
+    {d: advBlob(46, 39, 5, 7, 1.6) + advBlob(54, 37, 5.4, 7, 1.6), c: '#e6e0ef'},
+    {d: advEll(31, 74, 5, 4, -20), c: '#d8cfe6'}, {d: advEll(69, 74, 5, 4, 20), c: '#d8cfe6'},
+    {d: advEll(21, 86, 3.4, 3), c: '#d8cfe6'}, {d: advEll(84, 88, 2.6, 2.3), c: '#d8cfe6'},
+  ]) + `${advEye(41, 60, 5.2, 6.4, '#7a5ea8')}${advEye(59, 60, 5.2, 6.4, '#7a5ea8')}${advBlush(32, 68, 67)}
+    <ellipse cx="50" cy="66" rx="2" ry="1.5" fill="#f08cb4"/>${advLine('M45.5 68.4q2.2 2.6 4.5 0q2.3 2.6 4.5 0')}
+    <g fill="#fff"><path d="${advStar(13, 46, 4, 1.4)}"/><path d="${advStar(88, 46, 3, 1)}" fill="#f6b3cf"/><circle cx="18" cy="62" r="1.5"/></g>`,
+
+  // 襪子精：站著的一隻襪子，襪口在下面，腳尖那頭是嘴巴
+  sock: () => advGround(26) + `<g transform="rotate(-4 44 92)">` + advPaper([
+    {d: 'M30 90L30 49Q30 22 55 20L80 21Q96 22 96 37Q96 51 81 52L61 53Q58 59 58 67L58 90Q44 94 30 90Z', c: '#fff4e6', sh: 1, hl: [38, 52, 3, 10],
+      clip: [{d: 'M20 68H70V96H20Z', c: '#ffd9e6'}, {d: 'M20 72H70V76.5H20Z M20 81H70V85.5H20Z', c: '#ff8fb4'},
+        {d: advEll(34, 25, 14, 12), c: '#ffb3cc'}, {d: advEll(96, 37, 14, 18), c: '#ffb3cc'}]},
+    {d: 'M97 35Q86 38.5 74 38Q85 47 96 42Z', c: '#c4567c'},
+    {d: 'M95 41.5Q88 45 81 42Q88 44.5 95 41.5Z', c: '#ff8fb4'},
+    {d: 'M80 38.6L82.4 43L84.6 38.4Z', c: '#fff'},
+    {d: 'M45 94Q47 98 51 99', c: '#ff8fb4', w: 1.6},
+  ]) + `${advEye(62, 32, 4, 5, '#c85a7e')}${advEye(73.5, 30.5, 4, 5, '#c85a7e')}
+    ${advLine('M57.6 25.4l7.6 2.2M69.6 24.6l8 .6')}<ellipse cx="58" cy="42" rx="4" ry="2.3" fill="#ff8fb4" opacity=".7"/></g>
+    <g fill="#b8b0a2" opacity=".7"><path d="M8 40q3 -4 0 -8q-3 -4 0 -8" fill="none" stroke="#b8b0a2" stroke-width="1.6" stroke-linecap="round"/></g>`,
+
+  // 鈕扣蟲：背著一顆鈕扣的小甲蟲，四個洞是眼睛和鼻孔，線頭變成觸角
+  button: () => advGround(30) + advPaper([
+    {d: 'M28 64L14 58M27 74L12 76M32 82L22 90M72 64L86 58M73 74L88 76M68 82L78 90', c: '#6f6a8a', w: 4, sh: 1},
+    {d: 'M44 34Q40 22 30 18M56 34Q60 22 70 18', c: '#e8687c', w: 2.6},
+    {d: advEll(29, 17, 3.6, 3.6) + advEll(71, 17, 3.6, 3.6), c: '#e8687c', sh: 1},
+    {d: advEll(50, 60, 29, 28), c: '#c3c0da', sh: 1, hl: [36, 42, 8, 4.5, -30],
+      clip: [{d: advEll(50, 60, 22, 21), c: '#aeaacb'}, {d: advEll(50, 60, 19.6, 18.6), c: '#d4d1e8'}]},
+    {d: advEll(42, 53, 6.4, 6.4) + advEll(58, 53, 6.4, 6.4), c: '#fffdf8'},
+    {d: advEll(43.5, 67, 3.2, 3.4) + advEll(56.5, 67, 3.2, 3.4), c: '#5c5878'},
+  ]) + `${advEye(43.4, 53.6, 3.4, 4, '#6c84c8')}${advEye(59.4, 53.6, 3.4, 4, '#6c84c8')}${advBlush(32, 68, 66, 3.6)}
+    ${advLine('M46 75q4 2.4 8 0')}<path d="${advStar(84, 34, 3.6, 1.3)}" fill="#fff"/>`,
+
+  // 糖粒小蟲：方糖接成的毛毛蟲，拱起來走路，頭上淋了焦糖
+  sugar: () => advGround(36) + advPaper([
+    {d: advEll(10, 86, 4, 3) + advEll(18, 86, 4, 3) + advEll(52, 84, 4, 3) + advEll(60, 84, 4, 3) + advEll(70, 85, 4.4, 3.2) + advEll(84, 85, 4.4, 3.2), c: '#e0b25a'},
+    {d: advRect(14, 76, 16, 4.4), c: '#fff6e2', sh: 1, t: 'rotate(-10 14 76)', clip: [{d: advEll(10, 72, 1.8, .9, 30) + advEll(18, 79, 1.8, .9, -20), c: '#ff8fb4'}]},
+    {d: advRect(26, 63, 18, 5), c: '#ffe7b0', sh: 1, t: 'rotate(-18 26 63)', clip: [{d: advEll(22, 60, 2, 1, 40) + advEll(30, 67, 2, 1, -10), c: '#6cb8e6'}]},
+    {d: advRect(42, 57, 19, 5.2), c: '#fff6e2', sh: 1, clip: [{d: advEll(37, 54, 2, 1, -30) + advEll(46, 61, 2, 1, 20), c: '#ff8fb4'}, {d: advEll(45, 52, 1.6, .9, 60), c: '#7cc46a'}]},
+    {d: advRect(56, 66, 20, 5.4), c: '#ffe7b0', sh: 1, t: 'rotate(14 56 66)', clip: [{d: advEll(52, 62, 2, 1, 10) + advEll(60, 71, 2, 1, -40), c: '#6cb8e6'}]},
+    {d: 'M69 46Q65 36 59 31M85 45Q89 35 95 30', c: '#c98a2a', w: 2.2},
+    {d: advEll(59, 30, 4, 4), c: '#ff8fb4', sh: 1}, {d: advEll(95, 29, 4, 4), c: '#6cb8e6', sh: 1},
+    {d: advRect(77, 61, 34, 9), c: '#fff6e2', sh: 1, hl: [67, 51, 4.4, 2.4],
+      clip: [{d: 'M58 38H96V49Q93 54 90 49.5Q87 57 83 50Q80 54.5 76 50Q72 56 68.5 49.5Q65 53 61 49Q59.5 51 58 49Z', c: '#f2b33d'}]},
+  ]) + `${advEye(70.5, 63, 3.8, 4.8, '#c9832a')}${advEye(83.5, 63, 3.8, 4.8, '#c9832a')}${advBlush(65, 89, 70, 3.6)}
+    <path d="M73 70.6q4 4.6 8 0z" fill="${ADV_INK}"/><path d="M75.4 72.6q1.6 1.6 3.2 0" fill="#ff8fb4"/>`,
+
+  // 雨滴蝌蚪：頭是一顆雨滴，尾巴往上甩，快長出小腳了
+  drop: () => advGround(26) + advPaper([
+    {d: 'M56 70Q74 78 85 66Q93 56 89 42Q98 51 97 63Q95 81 77 86Q64 88 54 80Z', c: '#8ccbee', sh: 1, clip: [{d: 'M86 48Q94 56 92 66Q88 76 78 80Q90 70 86 48Z', c: '#c6e7f8'}]},
+    {d: advEll(32, 86, 5, 3) + advEll(52, 87, 5, 3), c: '#6cb8e6'},
+    {d: 'M46 18Q57 33 63 49Q68 62 62 73Q54 84 42 84Q28 83 24 70Q21 57 30 44Q38 31 46 18Z', c: '#a8dcf6', sh: 1, hl: [34, 46, 3.6, 8, 25],
+      clip: [{d: advEll(43, 76, 14, 8), c: '#e2f4fd'}]},
+    {d: 'M12 26q4 6 0 8.6q-4 -2.6 0 -8.6Z M84 18q3.4 5 0 7.4q-3.4 -2.4 0 -7.4Z', c: '#a8dcf6', sh: 1},
+  ]) + `${advEye(36, 59, 5, 6.2, '#3f7fb0')}${advEye(52, 59, 5, 6.2, '#3f7fb0')}${advBlush(29, 59, 67, 3.8)}
+    <ellipse cx="44" cy="69.6" rx="2.6" ry="2.8" fill="${ADV_INK}"/><ellipse cx="44" cy="70.8" rx="1.5" ry="1.2" fill="#ff8fb4"/>`,
+
+  // 落葉刺蝟：背上的刺是秋天的葉子，頭上黏著一片新的綠葉
+  hog: () => advGround(34) + advPaper([
+    ...[[-168, '#d9663a', 1], [-150, '#f2b33d', 1.1], [-128, '#e8873a', 1.15], [-104, '#7cc46a', 1.1], [-80, '#d9663a', 1.15], [-56, '#f2b33d', 1.05], [-34, '#e8873a', .95]]
+      .map(([a, c, s]) => advLeaf(44 + Math.cos(a * Math.PI / 180) * 22, 66 + Math.sin(a * Math.PI / 180) * 18, a + 90, c, s)),
+    ...[[-150, '#e8873a'], [-122, '#d9663a'], [-94, '#f2b33d'], [-66, '#9bd36f'], [-42, '#d9663a']]
+      .map(([a, c]) => advLeaf(46 + Math.cos(a * Math.PI / 180) * 14, 66 + Math.sin(a * Math.PI / 180) * 11, a + 90, c, .9)),
+    {d: advEll(32, 85, 6.4, 3.6) + advEll(64, 85, 6.4, 3.6), c: '#c9a074'},
+    {d: 'M16 72Q16 50 44 49Q66 49 77 58Q88 60 93 66Q94 74 83 77Q73 83 48 83H26Q16 83 16 72Z', c: '#f3dcb6', sh: 1,
+      clip: [{d: advEll(82, 69, 15, 10), c: '#fff1dc'}, {d: 'M14 52Q30 62 44 58Q40 70 46 86H10Z', c: '#e8c48f'}]},
+    {d: advEll(64, 54, 4.6, 5.4, -10), c: '#f3dcb6', sh: 1, clip: [{d: advEll(64.4, 55, 2.4, 3, -10), c: '#ffb3cc'}]},
+    advLeaf(68, 50, 30, '#7cc46a', .7),
+  ]) + `<ellipse cx="93" cy="66.4" rx="3.4" ry="3" fill="${ADV_INK}"/><circle cx="92.2" cy="65.4" r="1" fill="#fff"/>
+    ${advEye(74, 63, 3.6, 4.6, '#8a5a2a')}<ellipse cx="78" cy="72" rx="4" ry="2.3" fill="#ff9cc0" opacity=".7"/>${advLine('M84 73q3 2.6 6 0')}`,
+
+  // 迷路的紙飛機：紙折的小鳥，翅膀上貼著郵票，一直在找要寄去哪裡
+  plane: () => advGround(24) + advPaper([
+    {d: 'M8 42h12M4 52h11M9 62h11', c: '#c9c2d8', w: 2.4},
+    {d: 'M22 52L6 42L13 52L4 61Z', c: '#d8d0f2', sh: 1},
+    {d: 'M20 52L92 24L58 72Z', c: '#e6e0f5', sh: 1},
+    {d: 'M58 72L50 86L47 59Z', c: '#c9bff0', sh: 1},
+    {d: 'M20 52L92 24L47 59Z', c: '#fffdf8', sh: 1, hl: [44, 47, 10, 2.2, -21],
+      clip: [{d: 'M28 47l12 -4.6l3.6 9.4l-12 4.6Z', c: '#9d8fe0'}, {d: advStar(35.8, 49.2, 3, 1.3), c: '#ffd36e'}]},
+    {d: 'M47 59L92 24', c: '#d8d0f2', w: 1.4},
+    {d: 'M92 24L99 25.4L93 29Z', c: '#f2b33d', sh: 1},
+  ]) + `${advEye(72, 40, 3.4, 4.2, '#7a5ea8')}${advEye(82, 35.6, 3.4, 4.2, '#7a5ea8')}${advBlush(68, 86, 47, 3.2)}
+    <g fill="#ffd36e"><path d="${advStar(28, 30, 3.2, 1.2)}"/><path d="${advStar(16, 76, 2.4, .9)}"/></g>`,
+
+  // 夜光蘑菇：戴著一頂會亮的蘑菇帽，晚上才出來
+  shroom: () => { const g = 'ag' + (advUid++); return `<defs><radialGradient id="${g}"><stop offset="0" stop-color="#e4dcff" stop-opacity=".9"/><stop offset="1" stop-color="#e4dcff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="50" cy="48" r="46" fill="url(#${g})"/>` + advGround(24) + advPaper([
+    {d: advLeaf(34, 90, -40, '#7cc46a', .6).d, c: '#7cc46a', t: 'translate(34 90) rotate(-40) scale(.6)'},
+    {d: advLeaf(67, 90, 36, '#9bd36f', .55).d, c: '#9bd36f', t: 'translate(67 90) rotate(36) scale(.55)'},
+    {d: advEll(29, 70, 6, 4, -35) + advEll(71, 70, 6, 4, 35), c: '#fff5e6', sh: 1},
+    {d: 'M35 52Q31 76 37 88H63Q69 76 65 52Z', c: '#fff5e6', sh: 1, clip: [{d: advEll(50, 92, 20, 8), c: '#ece0cc'}]},
+    {d: 'M9 50Q9 15 50 13Q91 15 91 50Q72 59 50 56Q28 59 9 50Z', c: '#b7a6ff', sh: 1, t: 'rotate(-7 50 40)', hl: [30, 26, 8, 3.6, -30],
+      clip: [{d: advEll(33, 33, 5.6, 5.6) + advEll(57, 25, 4.4, 4.4) + advEll(74, 38, 6, 6) + advEll(48, 44, 3.4, 3.4) + advEll(20, 46, 3, 3), c: '#fff7c2'},
+        {d: 'M0 50Q30 60 50 56Q70 60 100 48V70H0Z', c: '#9583ea'}]},
+  ]) + `${advEye(43.5, 67, 3.8, 4.8, '#7a5ea8')}${advEye(56.5, 67, 3.8, 4.8, '#7a5ea8')}${advBlush(39, 61, 74, 3.4)}${advLine('M47.6 75.2q2.4 2.4 4.8 0')}
+    <g fill="#fff7c2"><circle cx="14" cy="22" r="2"/><circle cx="88" cy="70" r="1.6"/><circle cx="84" cy="16" r="1.4"/><circle cx="12" cy="66" r="1.2"/></g>`; },
+
+  // 枕頭山怪：睡在大枕頭裡的熊，戴著長長的睡帽，肚子上有星星
+  pillow: () => advGround(40) + advPaper([
+    {d: advEll(10, 64, 6.5, 10, 15), c: '#f4f0ff', sh: 1}, {d: advEll(90, 64, 6.5, 10, -15), c: '#f4f0ff', sh: 1},
+    {d: advEll(20, 24, 9, 9), c: '#f4f0ff', sh: 1, clip: [{d: advEll(21, 25, 4.6, 4.6), c: '#c7bcf5'}]},
+    {d: 'M14 40Q10 28 22 26Q50 20 78 26Q90 28 86 40Q90 62 86 84Q88 92 78 90Q50 94 22 90Q12 92 14 84Q10 62 14 40Z', c: '#f4f0ff', sh: 1, hl: [27, 36, 8, 3.6, -8],
+      clip: [{d: advStar(39, 79, 5.4) + advStar(60, 83, 4.2) + advStar(51, 71, 3.2), c: '#c7bcf5'}]},
+    {d: advEll(15, 28, 3.6, 3.6) + advEll(85, 28, 3.6, 3.6) + advEll(15, 89, 3.6, 3.6) + advEll(85, 89, 3.6, 3.6), c: '#9d8fe0'},
+    {d: 'M26 31Q29 9 52 7Q75 5 87 19Q95 29 93 41Q87 33 81 29Q75 25 69 28Z', c: '#9d8fe0', sh: 1,
+      clip: [{d: advStar(44, 18, 3.2) + advStar(62, 13, 2.6) + advStar(80, 24, 2.4), c: '#c7bcf5'}]},
+    {d: 'M24 29Q47 22 71 25L72 32Q47 29 25 36Z', c: '#fffdf8', sh: 1},
+    {d: advStar(93, 44, 7.4), c: '#ffd36e', sh: 1},
+  ]) + `${advLine('M30 53q6 4.8 12 0M58 53q6 4.8 12 0', ADV_INK, 2.6)}${advBlush(28, 72, 62, 5)}
+    <ellipse cx="50" cy="65" rx="4.8" ry="5.8" fill="${ADV_INK}"/><ellipse cx="50" cy="68" rx="3.2" ry="2.2" fill="#ff8fb4"/>
+    ${advLine('M4 10h6l-6 7h6M3 0h4l-4 4.6h4', '#9d8fe0', 2)}`,
 };
 const advSvg = (s, cls = '') => `<svg class="adv-svg ${cls}" viewBox="0 0 100 100" aria-hidden="true">${ADV_ART[s]()}</svg>`;
 // 娃娃用小窩的圖（SPR），小怪用上面的圖
