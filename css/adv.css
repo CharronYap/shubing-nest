@@ -72,6 +72,7 @@
 .adv-menu{display:flex;flex-direction:column;gap:9px;min-width:104px}
 .adv-menu .btn{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:8px 14px;font-size:14px}
 .adv-uic{width:18px;height:18px;flex:none;color:var(--a-a1d)}
+.adv-shopb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px}
 
 /* 小視窗 */
 .adv-sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,var(--a-ink) 40%,transparent);padding:12px;padding-bottom:calc(12px + var(--sab,0px));animation:advFade .2s}

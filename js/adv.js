@@ -157,6 +157,7 @@ const ADV_UI = {
   party: advIco('M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17 14c2 .4 3.3 2 3.6 4.6'),
   dex: advIco('M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10M9 8.5h5'),
   swap: advIco('M7 7h11l-3-3M17 17H6l3 3'),
+  shop: advIco('M4 10h16l-1.5-5h-13zM5 10v9h14v-9M10 19v-5h4v5'),
   run: advIco('M13 5a1.5 1.5 0 1 0 0-.1M10 21l2-6l3 2v4M8 12l3-4h3l2 3h3M12 15l-2-3'),
 };
 let advBusy = false, advFace = 1, advPath = null, advHold = null, advKeyOn = false, advBt = null;
@@ -422,7 +423,8 @@ async function advRest(){
   else if (k === 'box') advParty(true);
   else if (k === 'home') advClose();
 }
-function advShop(){
+// back：按「回去」回到哪裡（小窩後門那一頁，或從背包來的就回背包）
+function advShop(back = advRest){
   const a = advData();
   const html = () => `<h3>小店</h3><p class="adv-note">用小窩的幣買。你有 <span class="adv-ci">${COIN}</span><b>${S.coins}</b> 枚。</p>
     <div class="adv-list">${ADV_ITEM_ORDER.map(id => { const it = ADV_ITEMS[id];
@@ -431,7 +433,7 @@ function advShop(){
     <button type="button" class="btn" data-back="1">回去</button>`;
   const s = advSheet(html());
   s.onclick = ev => {
-    if (ev.target.closest('[data-back]')){ s.onclick = null; advRest(); return; }
+    if (ev.target.closest('[data-back]')){ s.onclick = null; back(); return; }
     const b = ev.target.closest('[data-buy]'); if (!b || b.disabled) return;
     const it = ADV_ITEMS[b.dataset.buy]; if (S.coins < it.p) return;
     S.coins -= it.p; a.bag[b.dataset.buy]++; save(); advCoins();
@@ -483,8 +485,11 @@ async function advBag(){
   const a = advData();
   const k = await advPick(`<h3>背包</h3><div class="adv-list">${ADV_ITEM_ORDER.map(id => { const it = ADV_ITEMS[id], use = it.k !== 'ball' && a.bag[id] > 0;
       return `<div class="adv-row"><span class="adv-ic">${advItemSvg[id]}</span><span class="adv-rn"><b>${it.n}</b> <small>× ${a.bag[id]}</small><br><small>${it.d}</small></span>${use ? `<button type="button" class="btn sm" data-pick="${id}">用</button>` : ''}</div>`; }).join('')}</div>
-    <p class="adv-note">點心在比賽的時候送給小怪。道具在小窩後門的小店買。</p>`);
+    <p class="adv-note">點心在比賽的時候送給小怪。</p>
+    <button type="button" class="btn y adv-shopb" data-pick="shop">${ADV_UI.shop}去小店買</button>`);
   if (!k) return;
+  // 12/8 使用者找不到哪裡買：背包直接開小店（以前只能走到小窩後門）；回去回到背包，休息還是要回後門
+  if (k === 'shop'){ advShop(advBag); return; }
   const m = await advChooseFor(k);
   if (m){ const t = advUseItem(k, m); save(); await advPick(`<p class="adv-say">${t}</p><button type="button" class="btn" data-pick="ok">好</button>`); advBag(); }
   else advBag();
@@ -645,7 +650,8 @@ function advMenu(){
     if (k === 'bag'){
       const a = advData();
       const id = await advPick(`<h3>背包</h3><div class="adv-list">${ADV_ITEM_ORDER.map(id => { const it = ADV_ITEMS[id];
-          return `<div class="adv-row"><span class="adv-ic">${advItemSvg[id]}</span><span class="adv-rn"><b>${it.n}</b> <small>× ${a.bag[id]}</small><br><small>${it.d}</small></span><button type="button" class="btn sm" data-pick="${id}" ${a.bag[id] > 0 ? '' : 'disabled'}>用</button></div>`; }).join('')}</div>`);
+          return `<div class="adv-row"><span class="adv-ic">${advItemSvg[id]}</span><span class="adv-rn"><b>${it.n}</b> <small>× ${a.bag[id]}</small><br><small>${it.d}</small></span><button type="button" class="btn sm" data-pick="${id}" ${a.bag[id] > 0 ? '' : 'disabled'}>用</button></div>`; }).join('')}</div>
+        <p class="adv-note">比完以後，地圖上的「背包」可以去小店買。</p>`);
       if (!id) return;
       if (ADV_ITEMS[id].k === 'ball'){
         if (B.boss){ advRun(() => advSay('枕頭山怪搖搖頭：「點心等比完再說。」')); return; }
