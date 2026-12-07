@@ -142,12 +142,23 @@ const advTypes = s => ADV_SP[s].t;
 const advChip = t => `<i class="adv-ty" style="--c:${ADV_TYPES[t].c}">${ADV_TYPES[t].n}</i>`;
 const advEff = (mt, ts) => ts.reduce((k, t) => k * ((ADV_CHART[mt] || {})[t] || 1), 1);
 const advNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
+// 畫面暗不暗跟著小窩的天色（js/sky.js，傍晚也算暗）；哪些小怪出來還是看 advNight
+const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 'dusk'].includes(skyPhase()) : advNight(); } catch (e) { return advNight(); } };
 const advRain = () => { try { return typeof ydC === 'function' && !!ydC().wet; } catch (e) { return false; } };
 const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const advTile = (x, y) => (ADV_MAP[y] || '')[x] || 'T';
 const advWalk = (x, y) => '.gf'.includes(advTile(x, y));
 
 /* ---------- 畫面 ---------- */
+// 選單的小圖示（線條，跟著字的顏色）
+const advIco = d => `<svg class="adv-uic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ADV_UI = {
+  bag: advIco('M6 9h12l-1 11H7zM9 9V7a3 3 0 0 1 6 0v2M9 13h6'),
+  party: advIco('M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17 14c2 .4 3.3 2 3.6 4.6'),
+  dex: advIco('M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10M9 8.5h5'),
+  swap: advIco('M7 7h11l-3-3M17 17H6l3 3'),
+  run: advIco('M13 5a1.5 1.5 0 1 0 0-.1M10 21l2-6l3 2v4M8 12l3-4h3l2 3h3M12 15l-2-3'),
+};
 let advBusy = false, advFace = 1, advPath = null, advHold = null, advKeyOn = false, advBt = null;
 const advOpenNow = () => { const e = document.getElementById('adv'); return !!(e && !e.hidden); };
 const advQ = s => document.querySelector('#adv ' + s);
@@ -165,7 +176,7 @@ function advEl(){
         <button type="button" data-dir="0,-1" class="u" aria-label="往上">${arr(0)}</button><button type="button" data-dir="-1,0" class="l" aria-label="往左">${arr(-90)}</button>
         <button type="button" data-dir="1,0" class="r" aria-label="往右">${arr(90)}</button><button type="button" data-dir="0,1" class="d" aria-label="往下">${arr(180)}</button>
       </div>
-      <div class="adv-menu"><button type="button" class="btn sm" data-advm="party">隊伍</button><button type="button" class="btn sm" data-advm="bag">背包</button><button type="button" class="btn sm" data-advm="dex">圖鑑</button></div>
+      <div class="adv-menu"><button type="button" class="btn sm" data-advm="party">${ADV_UI.party}隊伍</button><button type="button" class="btn sm" data-advm="bag">${ADV_UI.bag}背包</button><button type="button" class="btn sm" data-advm="dex">${ADV_UI.dex}圖鑑</button></div>
     </div>
     <div class="adv-bt" hidden></div>
     <div class="adv-sheet" hidden></div>`;
@@ -191,6 +202,7 @@ function advEl(){
       // 方向鍵或 WASD；用 code 才不會被注音／拼音輸入法吃掉
       const d = {ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]}[ev.code];
       if (ev.key === 'Escape'){ ev.stopPropagation(); if (!advQ('.adv-sheet').hidden && !advQ('.adv-sheet').dataset.lock) advSheetClose(); return; }
+      if (!advQ('.adv-bt').hidden && advQ('.adv-sheet').hidden && (ev.code === 'Space' || ev.code === 'Enter') && advSayRes){ ev.preventDefault(); ev.stopPropagation(); advSayDone(); return; }
       if (!d || !advQ('.adv-bt').hidden || !advQ('.adv-sheet').hidden) return;
       ev.preventDefault(); ev.stopPropagation(); advPath = null; advStep(d[0], d[1]);
     }, true);
@@ -208,7 +220,7 @@ function advOpen(){
   if (typeof trayDone === 'function') try { trayDone(); } catch (er) {}
   const sh = document.getElementById('sheet'); if (sh) sh.hidden = true;
   e.hidden = false;
-  e.classList.toggle('night', advNight());
+  e.classList.toggle('night', advDark());
   advCoins(); advFit(); advDraw();
   if (!a.p.length) advStarter();
   else if (!a.p.some(m => m.h > 0)){ advHealAll(); save(); }
@@ -223,33 +235,70 @@ function advClose(){
 function advCoins(){ const n = advQ('.adv-cn'); if (n) n.textContent = S.coins; if (typeof renderHud === 'function') renderHud(); }
 
 /* ---------- 地圖 ---------- */
-function advTileSvg(c, x, y){
-  const X = x * 10, Y = y * 10, rnd = ((x * 7 + y * 13) % 5);
-  const ground = `<rect x="${X}" y="${Y}" width="10" height="10" fill="${c === 'g' ? '#bfe3a0' : c === 'w' ? '#9fd3ee' : c === 'T' ? '#a9d68f' : '#f1e4c6'}"/>`;
-  if (c === 'g') return ground + `<use href="#adv-tuft" x="${X + (rnd % 2) * 1.2}" y="${Y + (rnd > 2 ? .6 : 0)}"/>`;
-  if (c === 'T') return ground + `<use href="#adv-tree" x="${X}" y="${Y}"/>`;
-  if (c === 'w') return ground + `<path d="M${X + 1.5} ${Y + 4}q1.5 -1.2 3 0t3 0M${X + 2.5} ${Y + 7.5}q1.5 -1.2 3 0" stroke="#fff" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
-  if (c === 'f') return ground + `<use href="#adv-flower" x="${X}" y="${Y}"/>`;
-  if (c === 'r') return ground + `<path d="M${X + 1.6} ${Y + 8.4}q-.6 -4.6 3.4 -5.6q4.6 -.6 4 5.6z" fill="#c9c4d6" stroke="${ADV_INK}" stroke-width=".7"/>`;
-  if (c === 'H') return ground + `<use href="#adv-door" x="${X}" y="${Y}"/>`;
-  if (c === 'S') return ground + `<use href="#adv-sign" x="${X}" y="${Y}"/>`;
-  if (c === 'B') return `<rect x="${X}" y="${Y}" width="10" height="10" fill="#f1e4c6"/>`;
-  return ground;
+/* 12/8 改成小窩的紙雕畫法（使用者說畫面要美化）：每一塊是色紙剪出來的，沒有描邊，下面一塊往下錯開的影子。
+   顏色用 class，css/adv.css 照 js/paper.js 的天色（--p-*）上色，白天晚上會跟著換。
+   草叢是一整片的紙（旁邊的格子連起來，外面的角才圓）；樹是一叢一叢重疊的圓；池塘是割開的洞（上緣、左緣有影子）。 */
+const advHash = (x, y) => (((x + 3) * 73856093) ^ ((y + 7) * 19349663)) >>> 0;
+// 四個角各自圓不圓的方塊（r：左上、右上、右下、左下）
+function advRR(X, Y, w, h, r){
+  const [a, b, c, d] = r;
+  return `M${X + a} ${Y}H${X + w - b}${b ? `Q${X + w} ${Y} ${X + w} ${Y + b}` : ''}V${Y + h - c}${c ? `Q${X + w} ${Y + h} ${X + w - c} ${Y + h}` : ''}H${X + d}${d ? `Q${X} ${Y + h} ${X} ${Y + h - d}` : ''}V${Y + a}${a ? `Q${X} ${Y} ${X + a} ${Y}` : ''}Z`;
 }
 function advDraw(){
   const a = advData(), bg = advQ('.adv-bg');
-  let tiles = '';
-  ADV_MAP.forEach((row, y) => [...row].forEach((c, x) => { tiles += advTileSvg(c, x, y); }));
+  const is = (x, y, c) => advTile(x, y) === c;
+  let gpS = '', gp = '', tuftS = '', tuft = '', ground = '', deco = '', water = '';
+  const trees = [];
+  ADV_MAP.forEach((row, y) => [...row].forEach((c, x) => {
+    const X = x * 10, Y = y * 10, h = advHash(x, y);
+    if (c === 'g'){
+      const n = (dx, dy) => is(x + dx, y + dy, 'g');
+      const R = 3.2, r = [!n(-1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, 1) ? R : 0, !n(-1, 0) && !n(0, 1) ? R : 0];
+      const ex = [n(-1, 0) ? .5 : 0, n(0, -1) ? .5 : 0, n(1, 0) ? .5 : 0, n(0, 1) ? .5 : 0];
+      const d = advRR(X + .4 - ex[0], Y + .4 - ex[1], 9.2 + ex[0] + ex[2], 9.2 + ex[1] + ex[3], r);
+      gpS += `<path d="${d}" transform="translate(0 1.1)"/>`; gp += `<path d="${d}"/>`;
+      // 兩叢草：三片葉子
+      for (let k = 0; k < 2; k++){
+        const tx = X + 1.6 + ((h >> (k * 4)) % 5) * .9 + k * 3.4, ty = Y + 4.4 + ((h >> (k * 4 + 2)) % 4) * 1.2 + k * 1.4;
+        const blade = `M${tx} ${ty}l.9 -3.4l.9 3.4ZM${tx + 1.3} ${ty}l1.1 -4.4l1.1 4.4ZM${tx + 2.9} ${ty}l.8 -2.9l.8 2.9Z`;
+        tuftS += `<path d="${blade}" transform="translate(.5 .6)"/>`; tuft += `<path d="${blade}"/>`;
+      }
+    } else if (c === 'T'){
+      const r = 5.3 + (h % 5) * .22;
+      trees.push({x: X + 5 + ((h >> 3) % 3 - 1) * .45, y: Y + 5 + ((h >> 5) % 3 - 1) * .35, r, h});
+    } else if ('.fHSBr'.includes(c) && (h % 7 === 0)){
+      deco += `<ellipse class="am-pb" cx="${X + 2 + (h >> 4) % 6}" cy="${Y + 3 + (h >> 7) % 5}" rx=".7" ry=".45"/>`;
+    }
+    if (c === 'f'){
+      for (const [fx, fy] of [[X + 3, Y + 3.6], [X + 6.8, Y + 6.6]]){
+        deco += `<g transform="translate(${fx} ${fy})"><circle class="am-sh" cy=".7" r="1.5"/>${[0, 72, 144, 216, 288].map(t => `<circle class="am-fl" cx="${(Math.cos(t * Math.PI / 180) * .85).toFixed(2)}" cy="${(Math.sin(t * Math.PI / 180) * .85).toFixed(2)}" r=".7"/>`).join('')}<circle class="am-fc" r=".55"/></g>`;
+      }
+    }
+    if (c === 'r') deco += `<path class="am-sh" d="M${X + 1.8} ${Y + 9.2}q-.4 -4.2 3.4 -5q4.4 -.4 3.8 5z"/><path class="am-rk" d="M${X + 1.6} ${Y + 8.4}q-.4 -4.2 3.4 -5q4.4 -.4 3.8 5z"/><path class="am-rkl" d="M${X + 3.4} ${Y + 5.4}q1.2 -1 2.6 -.8"/>`;
+    if (c === 'S') deco += `<rect class="am-sh" x="${X + 1.6}" y="${Y + 2.4}" width="7.2" height="4.6" rx=".8"/><rect class="am-w2" x="${X + 4.4}" y="${Y + 5}" width="1.2" height="4.6"/><rect class="am-w1" x="${X + 1.4}" y="${Y + 1.6}" width="7.2" height="4.4" rx=".8"/><path class="am-wl" d="M${X + 2.8} ${Y + 3.2}h4.4M${X + 2.8} ${Y + 4.5}h3"/>`;
+    if (c === 'H') deco += `<g transform="translate(${X} ${Y})"><rect class="am-sh" x="1" y="1.4" width="8.6" height="9" rx=".6"/><rect class="am-hw" x=".7" y=".6" width="8.6" height="9.2" rx=".6"/>
+      <path class="am-sh" d="M-.6 2.2L5 -2.6L10.6 2.2Z" transform="translate(0 .9)"/><path class="am-hr" d="M-.6 2.2L5 -2.6L10.6 2.2Z"/>
+      <rect class="am-hd" x="3.2" y="4.2" width="3.6" height="5.6" rx="1.6"/><circle class="am-fc" cx="6" cy="7.2" r=".35"/><rect class="am-hwin" x="1.5" y="3.4" width="1.3" height="1.6" rx=".3"/><rect class="am-hwin" x="7.2" y="3.4" width="1.3" height="1.6" rx=".3"/></g>`;
+  }));
+  // 池塘：同一片連起來的水算一個洞
+  const seen = new Set();
+  ADV_MAP.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== 'w' || seen.has(x + ',' + y)) return;
+    let x0 = x, x1 = x, y0 = y, y1 = y; const q = [[x, y]]; seen.add(x + ',' + y);
+    while (q.length){ const [px, py] = q.pop(); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const k = (px + dx) + ',' + (py + dy); if (is(px + dx, py + dy, 'w') && !seen.has(k)){ seen.add(k); q.push([px + dx, py + dy]); } } }
+    const X = x0 * 10 + .5, Y = y0 * 10 + .5, W = (x1 - x0 + 1) * 10 - 1, H = (y1 - y0 + 1) * 10 - 1;
+    water += `<rect class="am-we" x="${X}" y="${Y}" width="${W}" height="${H}" rx="3.6"/><rect class="am-wt" x="${X + .9}" y="${Y + 1}" width="${W - .9}" height="${H - 1}" rx="3"/>
+      <path class="am-wv" d="M${X + 3} ${Y + H * .38}q1.6 -1.2 3.2 0t3.2 0M${X + W - 9} ${Y + H * .7}q1.6 -1.2 3.2 0t3.2 0"/>`;
+  }));
+  // 樹：上面的先畫，下面的疊在前面；每一叢下面一塊影子、左上一塊亮的
+  trees.sort((p, q) => p.y - q.y);
+  const tr = trees.map(t => `<circle class="am-trs" cx="${t.x + .3}" cy="${t.y + 1.5}" r="${t.r}"/><circle class="am-tr${t.h % 3 ? '' : ' b'}" cx="${t.x}" cy="${t.y}" r="${t.r}"/><circle class="am-trl" cx="${t.x - t.r * .32}" cy="${t.y - t.r * .34}" r="${t.r * .42}"/>`).join('');
   const [bx, by] = [ADV_MAP[0].indexOf('B'), 0];
-  const boss = a.boss ? `<g transform="translate(${bx * 10 - 1} ${by * 10 - 1})"><path d="M2 11V4q4 -3 8 0v7" fill="#f1e4c6"/><text x="6" y="7.4" font-size="3.2" text-anchor="middle" fill="${ADV_INK}" font-weight="900">還沒開</text></g>`
+  const boss = a.boss ? `<g transform="translate(${bx * 10} ${by * 10})"><rect class="am-sh" x="1.2" y="4.2" width="7.6" height="4.4" rx=".8"/><rect class="am-w2" x="4.4" y="7" width="1.2" height="3"/><rect class="am-w1" x="1" y="3.4" width="7.6" height="4.4" rx=".8"/><text class="am-tx" x="4.8" y="6.6" font-size="2.6" text-anchor="middle">還沒開</text></g>`
     : `<g transform="translate(${bx * 10 - 4} ${by * 10 - 3}) scale(.18)">${ADV_ART.pillow()}</g>`;
-  bg.innerHTML = `<svg viewBox="0 0 110 160" preserveAspectRatio="none" aria-hidden="true"><defs>
-      <g id="adv-tuft"><path d="M1.5 9l1-4 1 4M4 9l1.2-5 1 5M6.8 9l1-3.6 1 3.6" fill="#7cc46a" stroke="#5a9a4a" stroke-width=".5" stroke-linejoin="round"/><path d="M1 3.4l1-2 1 2M6 2.6l1-2 1 2" fill="#8fd17a" stroke="#5a9a4a" stroke-width=".45"/></g>
-      <g id="adv-tree"><rect x="4.2" y="6" width="1.6" height="3.4" rx=".5" fill="#a8744a"/><circle cx="5" cy="4.6" r="4.2" fill="#6fb35e" stroke="#4d8a42" stroke-width=".6"/><circle cx="3.6" cy="3.4" r="1.4" fill="#8fd17a"/></g>
-      <g id="adv-flower"><g fill="#ff9cc8"><circle cx="3" cy="3.4" r="1"/><circle cx="7" cy="6.6" r="1"/></g><g fill="#ffe28a"><circle cx="3" cy="3.4" r=".4"/><circle cx="7" cy="6.6" r=".4"/></g><circle cx="6.4" cy="2.6" r=".8" fill="#fff"/></g>
-      <g id="adv-door"><rect x=".5" y="1" width="9" height="9" rx="1" fill="#ffe3ef" stroke="${ADV_INK}" stroke-width=".6"/><path d="M0 2.4L5 -.6L10 2.4" fill="#ff8fbf" stroke="${ADV_INK}" stroke-width=".6" stroke-linejoin="round"/><rect x="3" y="4" width="4" height="6" rx="1.6" fill="#ff8fbf" stroke="${ADV_INK}" stroke-width=".5"/><circle cx="6.1" cy="7" r=".4" fill="#ffe28a"/></g>
-      <g id="adv-sign"><rect x="4.4" y="5" width="1.2" height="4.6" fill="#a8744a"/><rect x="1.4" y="1.6" width="7.2" height="4.4" rx=".8" fill="#f3d9a8" stroke="#a8744a" stroke-width=".6"/><path d="M2.8 3.2h4.4M2.8 4.5h3" stroke="#a8744a" stroke-width=".5"/></g>
-    </defs>${tiles}${boss}</svg>`;
+  bg.innerHTML = `<svg viewBox="0 0 110 160" preserveAspectRatio="none" aria-hidden="true">
+    <rect class="am-gr" width="110" height="160"/>${water}<g class="am-gps">${gpS}</g><g class="am-gp">${gp}</g><g class="am-ts">${tuftS}</g><g class="am-t">${tuft}</g>${deco}${tr}${boss}</svg>`;
   advMe(true);
 }
 function advMe(instant){
@@ -508,12 +557,18 @@ function advBattle(foe, o){
   const lead = a.p.findIndex(m => m.h > 0);
   advBt = {foe: advSide(foe), me: advSide(a.p[lead]), boss: !!o.boss, runs: 0, part: new Set([a.p[lead].u]), end: false};
   const el = advQ('.adv-bt');
-  el.innerHTML = `<div class="adv-field ${advNight() ? 'night' : ''}">
+  // 場景（12/8）：紙剪的天空、遠山、近山、草地，前面一排草；顏色跟著小窩的天色
+  el.innerHTML = `<div class="adv-field ${advDark() ? 'night' : ''}">
+      <div class="adv-scene" aria-hidden="true"><i class="adv-sun"></i><i class="adv-cloud c1"></i><i class="adv-cloud c2"></i>
+        <svg class="adv-hills" viewBox="0 0 400 100" preserveAspectRatio="none"><path class="h2" d="M0 52C50 18 104 24 150 44S236 14 300 30S372 46 400 36V100H0Z"/><path class="h1" d="M0 74C64 46 132 66 200 60S326 40 400 62V100H0Z"/></svg>
+        <i class="adv-meadow"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice"><path class="mt" d="M40 40l4 -14l4 14ZM46 40l5 -18l5 18ZM53 40l4 -12l4 12ZM150 22l4 -14l4 14ZM156 22l5 -18l5 18ZM163 22l4 -12l4 12ZM250 58l4 -14l4 14ZM256 58l5 -18l5 18ZM263 58l4 -12l4 12ZM330 30l4 -14l4 14ZM336 30l5 -18l5 18ZM343 30l4 -12l4 12ZM370 120l4 -14l4 14ZM376 120l5 -18l5 18ZM383 120l4 -12l4 12ZM210 150l4 -14l4 14ZM216 150l5 -18l5 18ZM223 150l4 -12l4 12ZM60 200l4 -14l4 14ZM66 200l5 -18l5 18ZM73 200l4 -12l4 12ZM300 210l4 -14l4 14ZM306 210l5 -18l5 18ZM313 210l4 -12l4 12ZM120 110l4 -14l4 14ZM126 110l5 -18l5 18ZM133 110l4 -12l4 12ZM390 250l4 -14l4 14ZM396 250l5 -18l5 18ZM403 250l4 -12l4 12Z"/><g class="mf"><circle cx="95" cy="70" r="3.2"/><circle cx="104" cy="75" r="2.6"/><circle cx="280" cy="95" r="3.2"/><circle cx="289" cy="100" r="2.6"/><circle cx="180" cy="230" r="3.2"/><circle cx="189" cy="235" r="2.6"/><circle cx="20" cy="140" r="3.2"/><circle cx="29" cy="145" r="2.6"/><circle cx="350" cy="175" r="3.2"/><circle cx="359" cy="180" r="2.6"/></g></svg></i>
+        <svg class="adv-front" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V22Q12 6 22 20Q30 4 40 18Q52 8 60 22Q74 10 82 24Q96 6 106 20Q114 12 124 24V40ZM270 40V24Q282 8 292 20Q300 2 312 18Q322 6 330 22Q344 10 352 20Q364 4 374 18Q386 10 400 20V40Z"/></svg></div>
       <div class="adv-box foe"></div><div class="adv-spr foe"><i class="adv-plat"></i><span class="adv-sp"></span></div>
       <div class="adv-spr me"><i class="adv-plat"></i><span class="adv-sp"></span></div><div class="adv-box me"></div></div>
     <div class="adv-msg" role="status" aria-live="polite"></div><div class="adv-cmd" hidden></div>`;
   el.hidden = false;
   el.querySelector('.adv-msg').onclick = () => advSayDone();
+  el.querySelector('.adv-field').onclick = () => advSayDone();
   advPaint(true);
   advRun(async () => {
     await advSay(o.boss ? '枕頭山怪站起來了！' : ADV_SP[foe.s].rare ? `是很少見的${advName(foe)}！` : `野生的${advName(foe)}跳出來了！`);
@@ -527,8 +582,17 @@ function advBox(side, me){
 }
 function advPaint(pics){
   const B = advBt; if (!B) return;
+  // 體力條、經驗條從原本的長度滑到新的長度（直接換 innerHTML 會一下子跳過去）
+  const old = pics ? null : ['foe', 'me'].map(k => [...advQ(`.adv-box.${k}`).querySelectorAll('.adv-hp i,.adv-exp i')].map(i => i.style.width));
   advQ('.adv-box.foe').innerHTML = advBox(B.foe, false);
   advQ('.adv-box.me').innerHTML = advBox(B.me, true);
+  if (old) ['foe', 'me'].forEach((k, j) => {
+    const bars = [...advQ(`.adv-box.${k}`).querySelectorAll('.adv-hp i,.adv-exp i')];
+    const to = bars.map(i => i.style.width);
+    bars.forEach((i, n) => { if (old[j][n] != null) i.style.width = old[j][n]; });
+    advQ(`.adv-box.${k}`).offsetWidth;
+    bars.forEach((i, n) => { i.style.width = to[n]; });
+  });
   if (pics){
     advQ('.adv-spr.foe .adv-sp').innerHTML = advPic(B.foe.m.s);
     advQ('.adv-spr.me .adv-sp').innerHTML = advPic(B.me.m.s, 'adv-back');
@@ -539,11 +603,12 @@ let advSayRes = null, advSayT = 0;
 function advSay(t, ms){
   return new Promise(res => {
     const box = advQ('.adv-msg'); if (!box){ res(); return; }
-    box.textContent = t; advSayRes = res; clearTimeout(advSayT);
-    advSayT = setTimeout(advSayDone, ms || Math.min(2600, 1000 + t.length * 40));
+    box.textContent = t; box.classList.add('wait'); advSayRes = res; clearTimeout(advSayT);
+    // 12/8 使用者說戰後訊息太慢：一句的時間從最多 2.6 秒改成最多 1.9 秒；點畫面任何地方、空白鍵、Enter 都能跳下一句
+    advSayT = setTimeout(advSayDone, ms || Math.min(1900, 700 + t.length * 30));
   });
 }
-function advSayDone(){ clearTimeout(advSayT); const r = advSayRes; advSayRes = null; if (r) r(); }
+function advSayDone(){ clearTimeout(advSayT); const r = advSayRes; advSayRes = null; const b = advQ('.adv-msg'); if (b) b.classList.remove('wait'); if (r) r(); }
 const advWait = ms => new Promise(r => setTimeout(r, ms));
 function advAnim(k, cls, ms = 450){
   const e = advQ(`.adv-spr.${k}`); if (!e) return advWait(0);
@@ -563,9 +628,9 @@ function advMenu(){
     return e > 1 ? '<em class="good">很有效</em>' : e < 1 ? '<em class="bad">不太有效</em>' : ''; };
   const out = m.p.every(p => p <= 0);
   c.innerHTML = `<div class="adv-mvg">${m.m.map((id, i) => { const v = ADV_MOVES[id];
-      return `<button type="button" class="adv-mb" data-mv="${i}" style="--c:${ADV_TYPES[v.t].c}" ${m.p[i] > 0 ? '' : 'disabled'}><b>${v.n}</b><small>${ADV_TYPES[v.t].n}・${v.pw ? '威力 ' + v.pw : '變化'}・${m.p[i]}/${v.pp}</small>${fx(id)}</button>`; }).join('')}
+      return `<button type="button" class="adv-mb" data-mv="${i}" style="--c:${ADV_TYPES[v.t].c}" ${m.p[i] > 0 ? '' : 'disabled'}><b>${v.n}</b><small><i class="adv-mbt">${ADV_TYPES[v.t].n}</i>${v.pw ? '威力 ' + v.pw : '變化'}<span class="adv-mbp">${m.p[i]}/${v.pp}</span></small>${fx(id)}</button>`; }).join('')}
       ${out ? '<button type="button" class="adv-mb out" data-mv="-1" style="--c:#c9b3a8"><b>亂揮一通</b><small>招式都用完了</small></button>' : ''}</div>
-    <div class="adv-cmr"><button type="button" class="btn sm" data-cmd="bag">背包</button><button type="button" class="btn sm" data-cmd="party">換人</button><button type="button" class="btn sm" data-cmd="run" ${B.boss ? 'disabled' : ''}>逃跑</button></div>`;
+    <div class="adv-cmr"><button type="button" class="btn sm" data-cmd="bag">${ADV_UI.bag}背包</button><button type="button" class="btn sm" data-cmd="party">${ADV_UI.swap}換人</button><button type="button" class="btn sm" data-cmd="run" ${B.boss ? 'disabled' : ''}>${ADV_UI.run}逃跑</button></div>`;
   c.hidden = false;
   c.onclick = async ev => {
     const b = ev.target.closest('button'); if (!b || b.disabled || c.hidden) return;
@@ -773,8 +838,8 @@ async function advFaintCheck(){
   if (B.foe.m.h <= 0){
     await advAnim('foe', 'ko', 500);
     await advSay(`${advWho(B.foe)}累倒了！`);
-    await advExp(B.foe.m);
-    if (B.boss) await advBossWin(); else await advCoinWin();
+    if (B.boss){ await advExp(B.foe.m, `拿到 ${ADV_BOSS_COINS} 枚幣！`); await advBossWin(); }
+    else await advExp(B.foe.m, advCoinWin());
     advEnd('win'); return true;
   }
   if (B.me.m.h <= 0){
@@ -794,11 +859,13 @@ async function advFaintCheck(){
   }
   return false;
 }
-async function advExp(foe){
+// 戰後：經驗、幣併成一句（12/8 以前是一隻一句、幣再一句）；升級一隻一句，數值寫在第二行
+async function advExp(foe, coin){
   const B = advBt, a = advData(), base = Math.floor(ADV_SP[foe.s].ex * foe.l / 5 * (B.boss ? 1.5 : 1));
-  const got = a.p.filter(m => m.h > 0 && m.l < 50), side = got.filter(m => !B.part.has(m.u));
-  for (const m of got) if (B.part.has(m.u)) await advSay(`${advName(m)}拿到 ${base} 點經驗。`);
-  if (side.length && Math.floor(base / 2)) await advSay(`${andJoin(side.map(advName))}在旁邊看，也拿到 ${Math.floor(base / 2)} 點經驗。`);
+  const got = a.p.filter(m => m.h > 0 && m.l < 50), side = got.filter(m => !B.part.has(m.u)), on = got.filter(m => B.part.has(m.u));
+  const half = Math.floor(base / 2);
+  const t = [on.length ? `${andJoin(on.map(advName))}拿到 ${base} 點經驗` : '', side.length && half ? `${andJoin(side.map(advName))}在旁邊拿到 ${half} 點` : ''].filter(Boolean).join('，');
+  if (t || coin) await advSay((t ? t + '。' : '') + (coin ? (t ? '\n' : '') + coin : ''), 1700);
   for (const m of got){
     const g = B.part.has(m.u) ? base : Math.floor(base / 2); if (!g) continue;
     m.x += g;
@@ -806,8 +873,8 @@ async function advExp(foe){
       const s0 = advStats(m); m.l++; const s1 = advStats(m);
       m.h = Math.min(s1.hp, m.h + s1.hp - s0.hp);
       if (m === B.me.m) advPaint(false);
-      await advSay(`${advName(m)}升到 ${m.l} 級了！`);
-      await advSay(['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map(k => `${ADV_STAT[k]} +${s1[k] - s0[k]}`).join('　'), 2200);
+      advLvPop(m === B.me.m);
+      await advSay(`${advName(m)}升到 ${m.l} 級了！\n` + ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map(k => `${ADV_STAT[k]} +${s1[k] - s0[k]}`).join('　'), 2000);
       for (const [lv, id] of ADV_SP[m.s].ls) if (lv === m.l && !m.m.includes(id)) await advLearn(m, id);
     }
     if (m === B.me.m) advPaint(false);
@@ -824,17 +891,23 @@ async function advLearn(m, id){
   const old = ADV_MOVES[m.m[+k]].n; m.m[+k] = id; m.p[+k] = v.pp;
   await advSay(`${advName(m)}忘了「${old}」，學會了「${v.n}」！`);
 }
-async function advCoinWin(){
+// 給幣，回傳要說的那一句（沒有就是空字串），由 advExp 跟經驗併成一句
+function advCoinWin(){
   const a = advData();
   if (a.d !== todayStr()){ a.d = todayStr(); a.w = 0; }
-  if ((a.w || 0) < ADV_WIN_COIN_TOP){ a.w = (a.w || 0) + 1; S.coins += ADV_WIN_COINS; advCoins(); save();
-    await advSay(`拿到 ${ADV_WIN_COINS} 枚幣。${a.w >= ADV_WIN_COIN_TOP ? '今天的幣拿完了，明天再來，比賽和經驗照舊。' : ''}`); }
+  if ((a.w || 0) >= ADV_WIN_COIN_TOP) return '';
+  a.w = (a.w || 0) + 1; S.coins += ADV_WIN_COINS; advCoins(); save();
+  return `拿到 ${ADV_WIN_COINS} 枚幣。${a.w >= ADV_WIN_COIN_TOP ? '今天的幣拿完了，比賽和經驗照舊。' : ''}`;
+}
+// 升級時，場上那一隻頭上冒「升級！」
+function advLvPop(me){
+  const e = advQ(`.adv-spr.${me ? 'me' : 'foe'}`); if (!me || !e) return;
+  e.insertAdjacentHTML('beforeend', '<i class="adv-lv">升級！</i>'); setTimeout(() => { const x = e.querySelector('.adv-lv'); if (x) x.remove(); }, 1400);
 }
 async function advBossWin(){
   const a = advData(), B = advBt;
   a.boss = Date.now(); a.dex.pillow = 2;
   S.coins += ADV_BOSS_COINS; advCoins();
-  await advSay(`拿到 ${ADV_BOSS_COINS} 枚幣！`);
   const m = advNew('pillow', B.foe.m.l); m.t = todayStr();
   if (a.p.length < 6) a.p.push(m); else a.box.push(m);
   save();
@@ -859,10 +932,8 @@ async function advTryFriend(id){
   a.dex[f.s] = 2;
   const toBox = a.p.length >= 6; (toBox ? a.box : a.p).push(f);
   await advAnim('foe', 'happy', 600);
-  await advSay(`${advName(f)}收下了！變成你的朋友了！`);
-  if (toBox) await advSay('隊伍滿了，牠先去花園玩。');
-  await advExp(f);
-  await advCoinWin();
+  await advSay(`${advName(f)}收下了！變成你的朋友了！${toBox ? '\n隊伍滿了，牠先去花園玩。' : ''}`);
+  await advExp(f, advCoinWin());
   save(); advEnd('friend'); return true;
 }
 function advEnd(k){

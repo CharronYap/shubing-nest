@@ -1940,9 +1940,9 @@ span.yd-kind{cursor:default}
 .stw-wd{position:absolute;width:2.3%;aspect-ratio:1;transform:translate(-50%,-45%);overflow:hidden;pointer-events:none}
 .stw-wd img,.stw-wd .dz,.stw-ham img,.stw-idoll img,.stw-idoll .dz{display:block;width:100%}
 .stw-ham{position:absolute;width:3%;transform:translate(-50%,-100%);pointer-events:none}
-.stw-rain{position:absolute;inset:0;pointer-events:none;display:none;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.3) 14px 15px);background-size:60px 60px;animation:stwRain .5s linear infinite}
+.stw-rain{position:absolute;inset:0;pointer-events:none;display:none;/* 12/8 使用者說太密：原本是整片連續的斜線，改成散開的短雨滴，近的一層、遠的一層（遠的小、淡、慢） */background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='160'%3E%3Cg stroke='%23f2f7ff' stroke-opacity='.55' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M20 8l-3 12M92 30l-3 12M54 70l-3 12M118 96l-3 12M30 128l-3 12'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='150'%3E%3Cg stroke='%23f2f7ff' stroke-opacity='.3' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M18 26l-2 8M96 64l-2 8M52 118l-2 8'/%3E%3C/g%3E%3C/svg%3E");background-size:140px 160px,130px 150px;animation:stwRain .75s linear infinite}
 .stw.wet .stw-rain{display:block}
-@keyframes stwRain{to{background-position:-12px 60px}}
+@keyframes stwRain{from{background-position:0 0,0 0}to{background-position:-40px 160px,-37px 150px}}
 .stw-tip{position:absolute;z-index:2;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.88);white-space:nowrap;text-align:center;font-size:12px;color:#a2637f;font-weight:700;pointer-events:none;animation:stwTip 6s ease forwards}
 @keyframes stwTip{0%,70%{opacity:1}100%{opacity:0}}
 /* 1203-46 街和店裡跟房間一樣大：.fit 時 .stw-view 擺在房間那一格（js/street.js 的 stwFit），上面那一排用房間上面那一條 */
