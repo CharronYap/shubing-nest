@@ -1089,7 +1089,7 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .sp-base{visibility:hidden}
 .sp3{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:600% 400%;pointer-events:none}
 .dz>.dz-out{transition:opacity .12s linear}
-/* 沒有 3D 的四隻：左右翻面 */
+/* 沒有 3D 的兩隻：左右翻面 */
 .doll .body>img,.doll .body>.dz{transition:scale .2s ease-out}
 .doll.flipx .body>img,.doll.flipx .body>.dz{scale:-1 1}
 .spin-snap .doll .body>img,.spin-snap .doll .body>.dz,.spin-snap .dz>.dz-out{transition:none!important}

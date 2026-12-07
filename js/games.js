@@ -348,8 +348,8 @@ function gameStars(){
 // 拍到時那隻說的（兩句輪流）。對話框只有一行，所以每句都短
 const GM5_SAY = {sloth: ['……拍好了嗎。', '我有在笑，慢慢的。'], egg: ['拍完了吧。好累。', '躺著拍比較好看。'], dog: ['汪！再拍一張！', '我有看你這邊！'], moodeng: ['我最好看！！', '再拍！！拍跳起來的！！'],
   nyanko: ['哼，拍好看一點。', '本大爺很上相吧。'], dino: ['嘿嘿，我做鬼臉了。', '被拍到了，嘿嘿。'], snoopy: ['作家的封面照。', '拍我帥的那一邊。'], piggy: ['這張我給八十分。', '拍照費下次再算。']};
-// 圖片 112 格高，腳踩在第幾格（img/ 的圖下面留的透明不一樣，照這個往下移，娃娃才會站在地上）。龍龍 2026-11-28 換成趴著的 3D 圖
-const GM5_FOOT = {sloth: 98, egg: 108, dog: 105, moodeng: 91, nyanko: 108, dino: 97, snoopy: 106, piggy: 107};
+// 圖片 112 格高，腳踩在第幾格（img/ 的圖下面留的透明不一樣，照這個往下移，娃娃才會站在地上）。龍龍 2026-11-28、火腿 2026-12-08 換成 3D 圖
+const GM5_FOOT = {sloth: 98, egg: 108, dog: 105, moodeng: 91, nyanko: 108, dino: 97, snoopy: 106, piggy: 99};
 const GM5_GRADE = [['ok3', '很清楚'], ['ok2', '還不錯'], ['ok1', '有點晃到']];
 const GM5_ICON = '<svg viewBox="0 0 40 40"><rect x="4" y="11" width="32" height="23" rx="6" fill="#8fc6e6" stroke="#4a8fb8" stroke-width="2.2"/><path d="M14 11l2.6-4.4h6.8L26 11" fill="#cdeeff" stroke="#4a8fb8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="22.5" r="7.4" fill="#fff" stroke="#4a8fb8" stroke-width="2.2"/><circle cx="20" cy="22.5" r="3.6" fill="#4a8fb8"/><circle cx="30.5" cy="16" r="1.8" fill="#ffd75e"/></svg>';
 function gm5Css(){
