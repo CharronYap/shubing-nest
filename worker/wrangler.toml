@@ -14,4 +14,4 @@ GLOBAL_DAILY = "200"  # 所有人加起來一天最多幾封。花費的上限�
 # 記「今天寫了幾封」的地方。id 要換成自己的：npx wrangler kv namespace create LIMITS
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "REPLACE_WITH_KV_ID"
+id = "e0b58b1adc444ec69272ba11b4c6029b"
