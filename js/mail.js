@@ -574,7 +574,7 @@ function mailCheck(atOpen){
   });
   // 歡迎信：沒收過、也沒收過 coin1 的新玩家。最後寄，排在最上面
   if (!old && !m.s['news-hi'] && !m.s['news-coin1']){ m.s['news-hi'] = t; if (!m.l.some(o => mailBare(o.k) === 'sloth.news.0#id=hi')) mailAdd('sloth', 'news', 'id=hi', t); changed = true; }
-  const have = DOLLS.filter(d => DOLL_N[d] && met[d]);
+  const have = DOLLS.filter(d => DOLL_N[d] && met[d] && !DOLL_LATER.includes(d));   // 鴨比（DOLL_LATER）的信第三批才寫
   if (m.last !== t && have.length && !(typeof mailAiBusy !== 'undefined' && mailAiBusy)){
     let pick = null;
     // 週年：season.js 那天已經記下 anniv-娃娃-年，這裡補一封信。同一天好幾隻，一天寄一隻

@@ -5,7 +5,7 @@ const AWAY_GAP = 3 * 3600e3;   // 隔多久算「不在」
 const AWAY_MAX = 3;            // 一次最多變幾件
 const PICK_MAX = 3;            // 一天最多撿幾個小東西拿幣
 // 會跑的程度：薯餅和蛋黃哥幾乎不動；跑到別的房間只有龍龍、皮蛋、彈跳豬
-const AWAY_W = {sloth:.08, egg:.08, dog:1, moodeng:1, nyanko:.8, dino:1.2, snoopy:.8, piggy:.7};
+const AWAY_W = {sloth:.08, egg:.08, dog:1, moodeng:1, nyanko:.8, dino:1.2, snoopy:.8, piggy:.7, platy:.6};
 const ROAM = ['dino', 'dog', 'moodeng'];
 // 誰會在地上留東西
 const DROP_BY = {dino:'leaf', dog:'slipper', snoopy:'paper'};
@@ -19,6 +19,7 @@ const AWAY_LINES = {
   dino:{mv:['龍龍玩捉迷藏，沒有人來找牠。'], drop:'龍龍把一片葉子藏在某個地方。'},
   snoopy:{mv:['史努比開著浴缸飛了一圈。'], drop:'史努比寫了小說的第一句，又撕掉。'},
   piggy:{mv:['火腿說你不在的時候，牠管得很好。', '火腿列了一張大家的壞話清單。']},
+  platy:{mv:['鴨比幫你把浴缸的水放好了，你再不回來就要涼了。', '鴨比說你出門的時候牠在水裡，沒跟你說再見，牠一直很在意。']},
 };
 const DROP_SVG = {
   leaf:'<svg viewBox="0 0 40 30"><path d="M4 22C8 8 22 3 36 6c-2 13-14 21-30 18z" fill="#8fd47a" stroke="#4f9a3c" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 22C16 16 24 12 32 9" fill="none" stroke="#4f9a3c" stroke-width="2" stroke-linecap="round"/><path d="M5 23l-3 4" stroke="#4f9a3c" stroke-width="2.4" stroke-linecap="round"/></svg>',

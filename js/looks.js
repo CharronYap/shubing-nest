@@ -316,6 +316,24 @@ function outfitSvg(id, layer, who = 'sloth') {
 TOY_FACE.dino = { x: 0.39, top: 0.08, eyes: 0.6, cheeks: 0.7, w: 0.5 };
 // 龍龍沒有脖子，圍巾照原本的大小會橫過整個身體，像腰帶：縮小，只圍在嘴巴下面（圍巾在 js/season.js）
 ACCESSORY_TUNING.dino = { scarf: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 } };
+// 鴨比（2026-12-08 加入）：3D 掃描，趴著，頭在左下、往右歪大約 19 度（兩隻眼睛連起來的斜度），嘴巴往左下伸出去
+TOY_FACE.platy = { x: 0.29, top: 0.3, eyes: 0.64, cheeks: 0.7, w: 0.51 };
+ACCESSORY_TUNING.platy = {
+  crown: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  chef: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  halo: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  bow: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  clip: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  bunny: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  beret: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  tophat: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  flowers: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  eggshell: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  santa: { offsetX: 0.03, offsetY: 0.035, scale: 0.9, rot: 15 },
+  shades: { offsetX: 0.02, offsetY: -0.02, scale: 0.85, rot: 19 },
+  heartglasses: { offsetX: 0.02, offsetY: -0.02, scale: 0.85, rot: 19 },
+  blush: { offsetX: 0.02, offsetY: -0.01, scale: 0.9, rot: 19 },
+  scarf: { offsetX: 0.06, offsetY: -0.07, scale: 0.75, rot: 18 } };   // 圍巾（js/season.js）縮小，圍在頭和身體接起來的地方
 // 彈跳豬：小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
 ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot: 18 };
 // 其他六隻也能穿衣服（2026-11-28 起，11-29 第三次重做）：蛋蛋島只有薯餅、蛋黃哥的對位，這六隻是小窩自己對的。
@@ -462,6 +480,9 @@ const OUT_NEST = {
   // 火腿：存錢豬，頭在左下、往左歪，身體橫在右上，下巴在鼻子下面
   piggy: { hat: { x: 0.3, y: 0.29, w: 0.36, r: -10 }, neck: { x: 0.34, y: 0.86, w: 0.36, chin: true }, prop: { x: 0.5, y: 0.6, w: 0.95, back: true },
            cape: { x: 0.55, y: 0.3, w: 0.9, h: 0.7 }, alt: ['sailor', 'snow', 'space', 'chef'] },
+  // 鴨比：趴著的鴨嘴獸，頭在左下、往右歪，身體往右上延伸，沒有脖子，領子圍在頭和身體接起來的地方
+  platy: { hat: { x: 0.39, y: 0.38, w: 0.34, r: 18 }, neck: { x: 0.39, y: 0.63, w: 0.32, r: 18, chin: true }, prop: { x: 0.5, y: 0.58, w: 0.8, back: true },
+           cape: { x: 0.6, y: 0.42, w: 0.6, h: 0.4 }, alt: ['sailor', 'snow', 'space', 'chef'] },
 };
 Object.entries(OUT_NEST).forEach(([d, v]) => { OUTFIT_FIT[d] = { nest: v, split: 36, per: {}, skip: [] }; });
 return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, OUTFITS, OUTFIT_FIT, outfitSvg, outfitSkipped };

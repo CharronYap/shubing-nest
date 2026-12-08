@@ -1,11 +1,13 @@
 /* 薯餅的小窩：資料（娃娃、個性、每天的小事、家具） */
-const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'img/moodeng.png',nyanko:'img/nyanko.png',dino:'img/dino.png?v=1128-08',snoopy:'img/snoopy.png',piggy:'img/piggy.png?v=1203-58'};
-const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy'];
+const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'img/moodeng.png',nyanko:'img/nyanko.png',dino:'img/dino.png?v=1128-08',snoopy:'img/snoopy.png',piggy:'img/piggy.png?v=1203-59',platy:'img/platy.png?v=1203-59'};
+const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','platy'];
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫
-const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿'};
+const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿',platy:'鴨比'};
+// 剛加入、旅行和信的台詞還沒寫的（第三批再加）：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）
+const DOLL_LATER = ['platy'];
 // 名字接成一句：兩個寫「A和B」，三個以上寫「A、B和C」（2026-11-28）
 const andJoin = a => a.length > 1 ? a.slice(0, -1).join('、') + '和' + a[a.length - 1] : (a[0] || '');
-const DOLL_TRAIT = {sloth:['愛發呆','好脾氣'],egg:['懶','厭世'],dog:['黏人','愛藏東西'],moodeng:['脾氣大','愛鬧'],nyanko:['貪吃','嘴硬心軟'],dino:['調皮','活潑'],snoopy:['愛幻想','愛演'],piggy:['愛吐槽','萬事通']};
+const DOLL_TRAIT = {sloth:['愛發呆','好脾氣'],egg:['懶','厭世'],dog:['黏人','愛藏東西'],moodeng:['脾氣大','愛鬧'],nyanko:['貪吃','嘴硬心軟'],dino:['調皮','活潑'],snoopy:['愛幻想','愛演'],piggy:['愛吐槽','萬事通'],platy:['愛玩水','慢半拍']};
 
 /* 點一下娃娃會說的話（照個性寫） */
 const LINES = {
@@ -17,6 +19,7 @@ const LINES = {
   dino:['嘿嘿','剛剛不是我','吼～','要不要玩捉迷藏'],
   snoopy:['我是王牌飛行員','今天要寫小說','噓，我在想故事','飛機準備起飛'],
   piggy:['你又在發呆','這個我知道','哼哼，計畫進行中','那個不能吃啦'],
+  platy:['咦，你什麼時候回來的？','剛剛在水裡，沒聽到。你可以再說一次嗎？','要不要一起泡腳？水我放好了','我的嘴巴軟軟的，可以摸摸看'],
 };
 
 /* 願望道具：娃娃機的扭蛋裡夾得到 */
@@ -36,9 +39,10 @@ const DREAMS = {
   dino:['龍龍夢到在薯餅頭上放了一整座森林的葉子，薯餅都沒發現。','龍龍夢到大家陪牠玩捉迷藏，這次每個人都來找牠了。','龍龍夢到自己變成很大的恐龍，結果還是被火腿吐槽。'],
   snoopy:['史努比夢到自己是王牌飛行員，開著狗屋飛過三朵雲。','史努比夢到小說寫完了，第一句跟最後一句都很滿意。','史努比夢到自己在做夢，夢裡牠是一隻普通的狗。'],
   piggy:['火腿夢到邪惡豬排博士終於贏了一次，然後覺得有點寂寞。','火腿夢到大家問牠問題，牠每一題都答得出來。','火腿夢到自己的肚子裝滿了幣，重到走不動。'],
+  platy:['鴨比夢到在河底撿到一顆會發光的石頭，一路游回家想拿給你看。醒來手裡空空的，有點失望。','鴨比夢到大家玩捉迷藏，牠躲在水裡太久，浮上來的時候，大家都坐在旁邊等牠一起吃點心。','鴨比夢到剛搬來小窩的那天，大家擠在浴缸邊跟牠說歡迎。'],
 };
-// 幾點睡（都睡到早上 7 點）：薯餅、蛋黃哥最早睡，龍龍、彈跳豬玩到半夜
-const SLEEP_FROM = {sloth:22, egg:22, dog:23, nyanko:23, snoopy:23, piggy:23, dino:24, moodeng:24};
+// 幾點睡（都睡到早上 7 點）：薯餅、蛋黃哥最早睡，龍龍、彈跳豬玩到半夜；鴨比 23 點（2026-12-08 使用者決定）
+const SLEEP_FROM = {sloth:22, egg:22, dog:23, nyanko:23, snoopy:23, piggy:23, platy:23, dino:24, moodeng:24};
 const WAKE_AT = 7;
 
 const EVENTS = [
@@ -54,10 +58,14 @@ const EVENTS = [
   {id:'dog-snoopy', d:['dog','snoopy'], t:'皮蛋一直找史努比玩，史努比假裝在想事情。', end:'丟出一顆球，兩隻一起追出去了。'},
   {id:'roast', d:['piggy','nyanko'], t:'火腿和貓咪老師又在互相吐槽。', end:'吵到最後，兩隻分著吃了同一包餅乾。'},
   {id:'prank', d:['dino','piggy'], t:'龍龍的惡作劇失敗了，火腿在旁邊說風涼話。', end:'龍龍說下次一定會成功。'},
+  // 鴨比（2026-12-08 使用者確認的字）
+  {id:'platy-tub', d:['platy'], t:'鴨比抱著毛巾在浴缸邊坐了好久，不好意思說牠想泡澡。', end:'水放好了，鴨比整隻潛下去，咕嚕咕嚕吐了一串泡泡，說謝謝。'},
+  {id:'platy-late', d:['platy','piggy'], t:'火腿叫了鴨比五次，鴨比都潛在水裡沒聽到。', end:'鴨比一直跟火腿說對不起。火腿說沒差，還是幫牠留了一塊餅乾。'},
   {id:'still', d:['sloth','egg'], t:'薯餅和蛋黃哥湊在一起，一整天都沒動。', end:'牠們動了一下，換了個更舒服的姿勢。'},
   // 花園的小事：花園裡有那種地才會出現（js/yard.js 的 yardHas）
   {id:'sloth-tree', d:['sloth'], yard:'tree', t:'薯餅想去花園的樹下發呆。', end:'薯餅在樹下坐了一個下午，說今天很有收穫。'},
   {id:'moodeng-pond', d:['moodeng'], yard:'pond', t:'彈跳豬想去池塘泡水。', end:'彈跳豬在池塘泡到睡著，鼻子還露在外面。'},
+  {id:'platy-pond', d:['platy'], yard:'pond', t:'鴨比站在池塘邊看了很久，不敢下去。', end:'陪牠在岸邊坐了一下，鴨比終於跳下去，游了好幾圈都捨不得上來。'},
   {id:'snoopy-runway', d:['snoopy'], yard:'grass', t:'史努比想在花園的草地上開飛機。', end:'史努比在草地上起飛又降落，降落得有點歪。'},
 ];
 const EVENTS_PER_DAY = 3;

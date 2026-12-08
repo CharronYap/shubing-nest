@@ -169,9 +169,10 @@ const ROAM_W = {
   nyanko:  {move: 4, sit: 2, own: 2, idle: 3.5, talk: 1},
   dino:    {move: 4, hide: 2, follow: 1.5, sit: 1, own: 1.5, idle: 3.5, talk: 1},
   snoopy:  {move: 4, sit: 2, own: 2, idle: 3.5, talk: 1},
-  piggy:   {move: 4, sit: 1, own: 1.5, idle: 3.5, talk: 1.5}
+  piggy:   {move: 4, sit: 1, own: 1.5, idle: 3.5, talk: 1.5},
+  platy:   {move: 3, follow: 2, sit: 1.5, idle: 3, talk: .8}
 };
-const ROAM_JUMP = {sloth: .25, egg: .2, dog: .5, moodeng: .6, nyanko: .3, dino: .45, snoopy: .3, piggy: .3};
+const ROAM_JUMP = {sloth: .25, egg: .2, dog: .5, moodeng: .6, nyanko: .3, dino: .45, snoopy: .3, piggy: .3, platy: .2};
 function roamPaused(){
   return !roamOn || document.hidden || (typeof page !== 'undefined' && page !== 'room') || (typeof yardOn !== 'undefined' && yardOn) || !!drag
     || !$('#sheet').hidden || !$('#cover').hidden || !!screen.querySelector('.over:not(.phov)') || Date.now() < roamHold;   // 拍照、拍完的預覽（.phov）不停
@@ -299,7 +300,7 @@ function roamSleepAll(){
 // 規格原本寫皮蛋 2～4、彈跳豬 3～5、龍龍 3～6、貓咪老師／史努比／火腿 4～7、薯餅 8～14、蛋黃哥 10～16 秒，
 // 照那個值實測客廳薯餅＋火腿白天 83 秒跳 16～17 次，超過研究對話的驗收範圍 8～14 次（move 一半是兩段跳、還有 meet 和回家），
 // 所以全部拉長 1.5 倍，快慢的順序不變。以驗收次數為準。
-const ROAM_EVERY = {sloth: [12, 21], egg: [15, 24], dog: [3, 6], moodeng: [4.5, 7.5], nyanko: [6, 10.5], dino: [4.5, 9], snoopy: [6, 10.5], piggy: [6, 10.5]};
+const ROAM_EVERY = {sloth: [12, 21], egg: [15, 24], dog: [3, 6], moodeng: [4.5, 7.5], nyanko: [6, 10.5], dino: [4.5, 9], snoopy: [6, 10.5], piggy: [6, 10.5], platy: [7, 12]};
 const roamEveryOf = id => ROAM_EVERY[id] || ROAM_P[id].every.map(v => v / 3);
 function roamTick(){
   if (roamPaused()) return;

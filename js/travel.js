@@ -136,7 +136,7 @@ const tvPickW = (list, wOf) => { const ws = list.map(wOf), sum = ws.reduce((a, b
 const tvShuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function tvPlan(now){
   const t = tvData(), bag = t.bag;
-  const outN = t.out.reduce((n, o) => n + o.ds.length, 0), homeD = tvHomeDolls();
+  const outN = t.out.reduce((n, o) => n + o.ds.length, 0), homeD = tvHomeDolls().filter(d => !DOLL_LATER.includes(d));   // DOLL_LATER（鴨比）：旅行台詞第三批才有，先不出門（還是算在家，全家出門時「家裡沒有娃娃」不成立）
   if (!homeD.length) return null;
   const hr = new Date(now).getHours();
   const tools = tvToolList(bag.tool).filter(tvToolFree), tool = tools.join(',');

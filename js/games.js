@@ -118,12 +118,13 @@ const GM3_IT = {
   nyanko: {n: '一顆饅頭', p: [['path', 'd="M6 28c0-10.4 6.4-17.4 14-17.4S34 17.6 34 28c0 2-1.6 3.4-3.6 3.4H9.6C7.6 31.4 6 30 6 28z"', '#fff8ee', '#d9b48a'], ['path', 'd="M16 14.6c1.4 2 2.6 2.8 4 2.8s2.6-.8 4-2.8"', 'none', '#d9b48a'], ['circle', 'cx="20" cy="11.4" r="1.7"', '#ff9cc8', '#e0609d']]},
   dino: {n: '一片葉子', p: [['path', 'd="M8 32C8 18 18 8 33 7c1 15-9 25-25 25z"', '#b8e986', '#78b84a'], ['path', 'd="M10 30C16 22 22 16 29 11"', 'none', '#78b84a']]},
   snoopy: {n: '一枝筆', g: 'rotate(-38 20 20)', p: [['rect', 'x="9" y="16" width="20" height="8" rx="1.4"', '#ffd66b', '#d99a1c'], ['path', 'd="M29 16l7.4 4-7.4 4z"', '#f2cf9c', '#b9773f'], ['rect', 'x="3.6" y="16" width="6.4" height="8" rx="2.4"', '#ff9cc8', '#e0609d']]},
+  platy: {n: '一條毛巾', g: 'rotate(-12 20 20)', p: [['rect', 'x="6" y="9" width="28" height="22" rx="4"', '#bfe6f5', '#4a9fd0'], ['path', 'd="M6 15h28M6 25h28"', 'none', '#ffffff'], ['rect', 'x="6" y="28" width="28" height="3" rx="1.4"', '#8fd3ef', '#4a9fd0']]},
   piggy: {n: '一枚硬幣', p: [['circle', 'cx="20" cy="20" r="13"', '#ffd66b', '#d99a1c'], ['circle', 'cx="20" cy="20" r="8.4"', '#ffe58f', '#e8b52a'], ['path', 'd="M15 15.4c1.4-1.6 3.2-2.4 5-2.4"', 'none', '#ffffff']]},
 };
 // 點對了牠說的（兩句輪流）、點錯了牠說的。對話框只有一行，所以每句都短
 const GM3_YES = {sloth: ['是我的雲。謝謝。', '雲回來了。好。'], egg: ['枕頭。好，躺了。', '剛好想躺。'], dog: ['汪！我的拖鞋！', '拖鞋！我要藏好！'], moodeng: ['水！！我的！！', '再來一盆！！'],
-  nyanko: ['饅頭！本大爺的。', '哼，送得好。'], dino: ['嘿嘿，我的葉子。', '這片要放誰頭上。'], snoopy: ['作家的筆，謝啦。', '靈感回來了。'], piggy: ['收進肚子，謝了。', '一枚，記下來。']};
-const GM3_NO = {sloth: '……不是我的耶。', egg: '不是我的。好累。', dog: '汪？不是我的！', moodeng: '不是我的！！', nyanko: '不是本大爺的。', dino: '不是我的啦。', snoopy: '作家不用這個。', piggy: '不是我的，我確定。'};
+  nyanko: ['饅頭！本大爺的。', '哼，送得好。'], dino: ['嘿嘿，我的葉子。', '這片要放誰頭上。'], snoopy: ['作家的筆，謝啦。', '靈感回來了。'], piggy: ['收進肚子，謝了。', '一枚，記下來。'], platy: ['我的毛巾，謝謝你。', '剛好要去泡澡。']};
+const GM3_NO = {sloth: '……不是我的耶。', egg: '不是我的。好累。', dog: '汪？不是我的！', moodeng: '不是我的！！', nyanko: '不是本大爺的。', dino: '不是我的啦。', snoopy: '作家不用這個。', piggy: '不是我的，我確定。', platy: '咦，這不是我的。'};
 const GM3_BOX = '<svg viewBox="0 0 40 40"><rect x="7" y="15" width="26" height="19" rx="3" fill="#f2b880" stroke="#b9773f" stroke-width="2.2"/><rect x="5" y="10" width="30" height="7" rx="2.4" fill="#ffd8a8" stroke="#b9773f" stroke-width="2.2"/><path d="M20 10v24" stroke="#e0609d" stroke-width="3.4"/><path d="M20 10c-3-6-9-5-7-1s7 1 7 1c0 0 5 3 7-1s-4-5-7 1" fill="#ff9cc8" stroke="#e0609d" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // 紙片風格（預設）：沒有描邊，每一塊下面墊一塊往下錯開的深色；?look=old 的時候照原本的畫法描邊
 function gm3Svg(it){
@@ -243,6 +244,7 @@ const GM4_SHAPES = {
   nyanko: {n: '饅頭', c: '#fff8ee', l: '是饅頭。本大爺餓了。', p: [[-.95, .45], [-.85, -.05], [-.55, -.45], [0, -.62], [.55, -.45], [.85, -.05], [.95, .45]]},
   dino: {n: '葉子', c: '#b8e986', l: '嘿嘿，是我的葉子！', p: [[0, -1], [.45, -.55], [.6, 0], [.4, .5], [0, .95], [-.4, .5], [-.6, 0], [-.45, -.55]]},
   snoopy: {n: '紙飛機', c: '#cdeeff', l: '王牌飛行員的飛機。', p: [[-.95, -.55], [0, -.25], [.95, 0], [0, .25], [-.95, .55], [-.45, 0]]},
+  platy: {n: '石頭', c: '#e6f3ff', l: '是那顆會發光的石頭。', p: [[-.2, -.85], [.45, -.7], [.85, -.2], [.75, .4], [.25, .8], [-.45, .75], [-.85, .25], [-.75, -.4]]},
   piggy: {n: '硬幣', c: '#ffd66b', l: '一枚硬幣，收下了。', p: [[0, -.8], [.57, -.57], [.8, 0], [.57, .57], [0, .8], [-.57, .57], [-.8, 0], [-.57, -.57]]},
 };
 const GM4_ICON = '<svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#3b3f8f"/><path d="M10 28L17 13l9 8 6-9" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ffd75e"><circle cx="10" cy="28" r="3"/><circle cx="17" cy="13" r="3"/><circle cx="26" cy="21" r="3"/><circle cx="32" cy="12" r="3"/></g></svg>';
@@ -347,9 +349,9 @@ function gameStars(){
 /* ---------- 快門時間 ---------- */
 // 拍到時那隻說的（兩句輪流）。對話框只有一行，所以每句都短
 const GM5_SAY = {sloth: ['……拍好了嗎。', '我有在笑，慢慢的。'], egg: ['拍完了吧。好累。', '躺著拍比較好看。'], dog: ['汪！再拍一張！', '我有看你這邊！'], moodeng: ['我最好看！！', '再拍！！拍跳起來的！！'],
-  nyanko: ['哼，拍好看一點。', '本大爺很上相吧。'], dino: ['嘿嘿，我做鬼臉了。', '被拍到了，嘿嘿。'], snoopy: ['作家的封面照。', '拍我帥的那一邊。'], piggy: ['這張我給八十分。', '拍照費下次再算。']};
-// 圖片 112 格高，腳踩在第幾格（img/ 的圖下面留的透明不一樣，照這個往下移，娃娃才會站在地上）。龍龍 2026-11-28、火腿 2026-12-08 換成 3D 圖
-const GM5_FOOT = {sloth: 98, egg: 108, dog: 105, moodeng: 91, nyanko: 108, dino: 97, snoopy: 106, piggy: 99};
+  nyanko: ['哼，拍好看一點。', '本大爺很上相吧。'], dino: ['嘿嘿，我做鬼臉了。', '被拍到了，嘿嘿。'], snoopy: ['作家的封面照。', '拍我帥的那一邊。'], piggy: ['這張我給八十分。', '拍照費下次再算。'], platy: ['咦，已經拍了嗎？', '可以再拍一張嗎？']};
+// 圖片 112 格高，腳踩在第幾格（img/ 的圖下面留的透明不一樣，照這個往下移，娃娃才會站在地上）。龍龍 2026-11-28、火腿 2026-12-08 換成 3D 圖，鴨比 2026-12-08 加入
+const GM5_FOOT = {sloth: 98, egg: 108, dog: 105, moodeng: 91, nyanko: 108, dino: 97, snoopy: 106, piggy: 99, platy: 96};
 const GM5_GRADE = [['ok3', '很清楚'], ['ok2', '還不錯'], ['ok1', '有點晃到']];
 const GM5_ICON = '<svg viewBox="0 0 40 40"><rect x="4" y="11" width="32" height="23" rx="6" fill="#8fc6e6" stroke="#4a8fb8" stroke-width="2.2"/><path d="M14 11l2.6-4.4h6.8L26 11" fill="#cdeeff" stroke="#4a8fb8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="22.5" r="7.4" fill="#fff" stroke="#4a8fb8" stroke-width="2.2"/><circle cx="20" cy="22.5" r="3.6" fill="#4a8fb8"/><circle cx="30.5" cy="16" r="1.8" fill="#ffd75e"/></svg>';
 function gm5Css(){
