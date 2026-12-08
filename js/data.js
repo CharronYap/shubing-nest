@@ -3,8 +3,9 @@ const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'
 const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','platy'];
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫
 const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿',platy:'鴨比'};
-// 剛加入、旅行和信的台詞還沒寫的（第三批再加）：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）
-const DOLL_LATER = ['platy'];
+// 剛加入、旅行和信的台詞還沒寫的：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）。
+// 鴨比的第三批（旅行、過夜、蛋蛋島、信）2026-12-08 放完，拿掉了；之後的新娃娃台詞還沒寫好時放這裡
+const DOLL_LATER = [];
 // 名字接成一句：兩個寫「A和B」，三個以上寫「A、B和C」（2026-11-28）
 const andJoin = a => a.length > 1 ? a.slice(0, -1).join('、') + '和' + a[a.length - 1] : (a[0] || '');
 const DOLL_TRAIT = {sloth:['愛發呆','好脾氣'],egg:['懶','厭世'],dog:['黏人','愛藏東西'],moodeng:['脾氣大','愛鬧'],nyanko:['貪吃','嘴硬心軟'],dino:['調皮','活潑'],snoopy:['愛幻想','愛演'],piggy:['愛吐槽','萬事通'],platy:['愛玩水','慢半拍']};
@@ -258,5 +259,13 @@ const STAY_DIARY = {
     {need:'d:piggy', t:'跟{w}家的火腿吵了一晚誰比較聰明，沒有結論。'},
     {need:'', t:'說{w}家的擺設有三個地方可以改，還列了清單。'},
     {need:'', t:'嘴上說{w}家還好而已，回來的路上一直講。'},
+  ],
+  platy: [
+    {need:'f:tub', t:'一到{w}家就去看浴缸，泡進去以後才敢跟大家說話。'},
+    {need:'f:sink', t:'在{w}家的洗手台玩水，把手洗了好多次。'},
+    {need:'f:sofa', t:'在{w}家的沙發角落坐了一晚，有人跟牠說話，牠都很認真回答。'},
+    {need:'d:piggy', t:'{w}家的火腿帶牠看了每個房間，牠跟在後面一直點頭。'},
+    {need:'', t:'到了{w}家先躲在門後面，被叫了兩次才出來打招呼。'},
+    {need:'', t:'在{w}家睡覺前有點想家，抱著自己的尾巴睡著了。'},
   ],
 };

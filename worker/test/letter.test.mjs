@@ -150,3 +150,13 @@ test('整理 Claude 寫的字', () => {
   assert.equal(tidy('一\n二\n三\n四\n五\n六', 'egg'), '');     // 太多行
   assert.equal(tidy('懶'.repeat(60), 'egg'), '');               // 太長
 });
+
+test('鴨比（2026-12-08 加）：認得、可以當室友、範本那種三行信整理得過', () => {
+  assert.equal(DOLLS.platy.name, '鴨比');
+  const c = readCtx({ doll: 'platy', type: 'miss', days: 3, pals: ['sloth', 'platy', 'piggy'] });
+  assert.ok(c); assert.equal(c.doll, 'platy'); assert.deepEqual(c.pals, ['sloth', 'piggy']);
+  assert.ok(readCtx({ doll: 'sloth', type: 'intro', pals: ['platy'] }).pals.includes('platy'));
+  assert.match(systemPrompt('platy'), /還有……/);
+  const s = '你回來了。\n這幾天大家都很好，浴缸也很好，水是溫的。\n還有……你也好嗎？';
+  assert.equal(tidy(s, 'platy'), s);
+});
