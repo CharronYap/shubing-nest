@@ -338,9 +338,12 @@ function trayHow(kind,id){
 /* 家具系列的進度（原本是右上角一顆「雲朵＋五個點」，使用者看不懂，2026-11-27 改成字）：
    家具那一頁最上面只放一行：最接近湊齊的那一個系列，「雲朵系列 3/5，湊齊送雲朵地板」，旁邊一顆「看全部」。
    全部的系列在另外一頁（seriesOpen，小窩指南也進得去）：每個系列有幾件、缺哪幾件（缺的是剪影，寫怎麼拿）。 */
+// had：獎品已經拿到了。系列後來多一件（2026-12-08 專屬家具多了鴨比的荷葉小池）時，先前湊齊、拿過獎品的人會變成 8/9，
+// 這時不再寫「湊齊送」，也不放進收納架上面那一行（setCheck 只會送、不會收回）
 function seriesAll(){
-  const L=[{k:'cloud',name:'雲朵系列',ids:CLOUD_SET,gift:'雲朵地板'}];
-  if(typeof FURN_SERIES!=='undefined')Object.entries(FURN_SERIES).forEach(([k,s])=>L.push({k,name:s.name,ids:s.ids,gift:s.gift?s.gift.name:''}));
+  const L=[{k:'cloud',name:'雲朵系列',ids:CLOUD_SET,gift:'雲朵地板',had:!!FLOOR_OWN.cloud}];
+  if(typeof FURN_SERIES!=='undefined')Object.entries(FURN_SERIES).forEach(([k,s])=>L.push({k,name:s.name,ids:s.ids,gift:s.gift?s.gift.name:'',
+    had:!!(s.gift&&(s.gift.kind==='furn'?FURN_OWN:s.gift.kind==='wall'?WALL_OWN:FLOOR_OWN)[s.gift.id])}));
   return L.filter(s=>Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>FURN[id]));
 }
 const seriesHave=s=>s.ids.filter(id=>FURN_OWN[id]).length;
@@ -372,7 +375,7 @@ function seriesOpen(){
   if(typeof furnBookOpen==='function')return furnBookOpen();
   openSheet(`<div class="hd">${ICON.living}<span>家具系列</span></div>
     <div class="yd-box">${seriesAll().map(s=>{const n=seriesHave(s),done=n===s.ids.length;
-      return `<div class="al-sec">${s.name}<small>${n} / ${s.ids.length}${s.gift?(done?`・湊齊了，送過${s.gift}`:`・湊齊送${s.gift}`):''}</small></div><div class="yd-grid">${s.ids.map(seriesTile).join('')}</div>`;}).join('')}
+      return `<div class="al-sec">${s.name}<small>${n} / ${s.ids.length}${s.gift?(done?`・湊齊了，送過${s.gift}`:s.had?`・送過${s.gift}了`:`・湊齊送${s.gift}`):''}</small></div><div class="yd-grid">${s.ids.map(seriesTile).join('')}</div>`;}).join('')}
       <p class="bk-note">灰色的是還沒有的，下面的小字是怎麼拿。娃娃機夾得到的，火腿的小店每天也會賣幾樣。</p></div>`);
   evOpen=false;alOpen=false;
 }
@@ -403,7 +406,7 @@ function renderTray(){
     const order=l=>l.map((id,i)=>[id,i,rank(id),FURN[id].room===roomId?0:1]).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[1]-b[1]).map(x=>x[0]);
     const own=ids.filter(id=>FURN_OWN[id]);
     // 系列進度只放一行：還沒湊齊、最接近湊齊的那一個（差最少件的；一樣就取已經有比較多件的）。旁邊一顆「看全部」到系列那一頁
-    const near=seriesAll().filter(x=>x.gift&&seriesHave(x)<x.ids.length).sort((a,b)=>(a.ids.length-seriesHave(a))-(b.ids.length-seriesHave(b))||seriesHave(b)-seriesHave(a))[0];
+    const near=seriesAll().filter(x=>x.gift&&!x.had&&seriesHave(x)<x.ids.length).sort((a,b)=>(a.ids.length-seriesHave(a))-(b.ids.length-seriesHave(b))||seriesHave(b)-seriesHave(a))[0];
     // FUR-05：這一間的布置（存起來的擺法，js/layout.js）
     if(typeof layOpen==='function'&&!VISIT)h+=`<div class="tray-set tray-lay"><b>${(typeof ROOM_LABEL!=='undefined'&&ROOM_LABEL[roomId])||''}的布置</b><span>${layOf(roomId).length} 套</span><button class="tray-setall" data-laybtn="1">存、換布置</button></div>`;
     if(near)h+=`<div class="tray-set"><b>${near.name} ${seriesHave(near)}/${near.ids.length}</b><span>湊齊送${near.gift}</span><button class="tray-setall" data-trayset="all">看全部</button></div>`;

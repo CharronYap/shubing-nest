@@ -812,6 +812,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 .doll.sp-cavetent .body{animation:spPeek 3.2s ease-in-out infinite}
 .doll.sp-writedesk .body{animation:spNod 1.6s ease-in-out infinite}
 .doll.sp-podium .body{animation:spPuff 2.2s ease-in-out infinite}
+/* 鴨比的荷葉小池：坐在荷葉上慢慢上下浮，旁邊偶爾冒一顆泡泡（跟吊床冒 z 一樣用 ::after）。
+   鴨比的旋轉圖每一格下面空白比較多，荷葉又很矮，照一般座位看起來像浮在荷葉上面：往下 6～12%，坐進荷葉裡。減少動態效果時停在 9% */
+.doll.sp-lilypond .body{animation:spFloat 3.4s ease-in-out infinite}
+.doll.sp-lilypond::after{content:"";position:absolute;left:74%;top:30%;width:7px;height:7px;border-radius:50%;border:1.6px solid #4a9fd0;background:rgba(205,238,255,.75);animation:spBub 4.6s ease-in infinite;pointer-events:none}
 @keyframes spSway{0%,100%{transform:scale(.92) rotate(-5deg)}50%{transform:scale(.92) rotate(5deg)}}
 @keyframes spZ{0%{opacity:0;transform:translate(0,4px) scale(.7)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-12px) scale(1.1)}}
 @keyframes spFlat{0%,100%{transform:scale(.96,.86)}50%{transform:scale(1.04,.78)}}
@@ -821,7 +825,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 @keyframes spPeek{0%,100%{transform:scale(.8) translateY(34%)}45%,60%{transform:scale(.8) translateY(0)}}
 @keyframes spNod{0%,100%{transform:scale(.92) rotate(0)}50%{transform:scale(.92) rotate(7deg)}}
 @keyframes spPuff{0%,100%{transform:scale(.92)}50%{transform:scale(1.04)}}
-@media (prefers-reduced-motion:reduce){.doll[class*="sp-"] .body,.doll.sp-hammock::after{animation:none!important}}
+@keyframes spFloat{0%,100%{transform:scale(.92) translateY(12%)}50%{transform:scale(.92) translateY(6%)}}
+@keyframes spBub{0%,55%{opacity:0;transform:translate(0,6px) scale(.5)}65%{opacity:1}100%{opacity:0;transform:translate(3px,-18px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.doll[class*="sp-"] .body,.doll.sp-hammock::after{animation:none!important}.doll.sp-lilypond::after{display:none}.doll.sp-lilypond .body{transform:scale(.92) translateY(9%)}}
 /* 天色和天氣 */
 .screen.dawn{background:linear-gradient(#ffb7a6 0%,#ffd9b8 55%,#fff0de 100%)}
 .screen.dusk{background:linear-gradient(#ff9466 0%,#ffbd8a 50%,#ffe2bd 100%)}

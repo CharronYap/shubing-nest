@@ -108,12 +108,12 @@ const SEAT_LINE = {sloth: '那我坐旁邊。', egg: '唉。', dog: '汪？被�
 const ROAM_SLEEP_SPOT = {
   bed: 10, boatbed: 9, rocketbed: 9, minitent: 8, cavetent: 8, hammock: 8, beanbag: 8, floorpad: 7,
   sofa: 6, deckchair: 6, eggchair: 5, trampoline: 4, donutseat: 4, moonchair: 4, melon: 3, rainbowbench: 3, ydbench: 3,
-  carousel: 2, tub: 2, swimring: 2, puddlecushion: 2, trunk: 1,
+  carousel: 2, tub: 2, swimring: 2, puddlecushion: 2, lilypond: 2, trunk: 1,
   shelf: 0, snackcab: 0, sliprack: 0, writedesk: 0, podium: 0, macaron: 0, stump: 0, crate: 0, meteorstool: 0,
   rockhorse: 0, traincab: 0, bootstool: 0,
 };
 const ROAM_SLEEP_FAV = {
-  platy: {tub: 20, swimring: 10, puddlecushion: 8},               // 睡在浴缸裡
+  platy: {tub: 20, lilypond: 15, swimring: 10, puddlecushion: 8},  // 睡在浴缸裡，再來是自己的荷葉小池
   sloth: {hammock: 20, bed: 2},                                  // 自己的吊床
   egg: {beanbag: 20, floorpad: 10, deckchair: 4},                // 越不用動的越好
   dog: {donutseat: 10, bed: 3},                                  // 甜甜圈坐墊像狗窩

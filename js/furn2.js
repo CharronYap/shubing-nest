@@ -1,6 +1,6 @@
 /* 家具第一批（2026-11-26）：17 件，加兩個湊齊才送的獎品。照 data.js 原本的畫法用程式畫（SVG），線條和配色跟雲朵系列一致。
    全部自己畫，沒有用外面的圖，也沒有用別的遊戲或卡通的造型。
-   - 八隻娃娃的專屬家具（8 件）：那隻娃娃放上去會做牠自己的動作（own，動作在 js/furnfx.js 和 css）；別隻放上去是一般的坐姿。湊齊送「全家福相框牆」
+   - 九隻娃娃的專屬家具（9 件，鴨比的荷葉小池 2026-12-08 加）：那隻娃娃放上去會做牠自己的動作（own，動作在 js/furnfx.js 和 css）；別隻放上去是一般的坐姿。湊齊送「全家福相框牆」
    - 甜點系列（6 件）：湊齊送「奶油壁紙」
    - 牆上的東西（3 件）：沒有獎品
    name 名字、price 小店的價錢、own 專屬的娃娃、gift 湊齊才送（扭蛋夾不到、小店不賣）
@@ -56,6 +56,16 @@ Object.assign(FURN, {
     <rect x="6" y="26" width="52" height="30" rx="6" fill="#ff9e7a" ${st('#d9623a',2.2)}/>
     <rect x="2" y="19" width="60" height="11" rx="5.500" fill="#ffc2a8" ${st('#d9623a',2.2)}/>
     ${fstar(32, 43, .95, '#ffd75e', '#d99a00')}`},
+  // 鴨比（2026-12-08 第四批）：圓圓的淺水池，中間浮一片大荷葉，座位在荷葉上；旁邊一朵小粉紅花
+  lilypond:{room:'living',name:'鴨比的荷葉小池',price:30,own:'platy',vb:[96,44],w:32,seats:[[.48,.5]],svg:()=>`
+    <ellipse cx="48" cy="27" rx="45" ry="15.500" fill="#e9e1d4" ${st('#b8a991',2.2)}/>
+    <ellipse cx="48" cy="26.500" rx="38" ry="11.500" fill="#8fd3ef" ${st('#4a9fd0',1.800)}/>
+    <path d="M15 28q5-2.400 10 0M67 32q5-2.400 10 0M62 19q4-2 8 0" ${st('#cdeeff',1.600)} fill="none"/>
+    <path d="M46 24L65.300 22.100A20 7.500 0 1 0 65.300 25.900Z" fill="#8fd16a" ${st('#4f8f32',2)}/>
+    <path d="M46 24L30 21M46 24L33 28.500M46 24L52 17.400" ${st('#4f8f32',1.200)} fill="none"/>
+    <ellipse cx="79" cy="25.500" rx="7" ry="2.600" fill="#8fd16a" ${st('#4f8f32',1.400)}/>
+    <g fill="#ffb3d3" ${st('#e0609d',1.200)}><circle cx="79" cy="18.500" r="3.200"/><circle cx="75.500" cy="21.500" r="3.200"/><circle cx="82.500" cy="21.500" r="3.200"/><circle cx="79" cy="23.200" r="3"/></g>
+    <circle cx="79" cy="21" r="2" fill="#ffd75e" ${st('#d99a00',1)}/>`},
   // ---------- 甜點系列 ----------
   puddingtable:{room:'living',name:'布丁桌',price:25,ser:'sweet',vb:[84,58],w:25,svg:()=>`
     <ellipse cx="42" cy="51" rx="38" ry="5.500" fill="#fff" ${st('#e3cfd8',2)}/>
@@ -116,7 +126,7 @@ Object.assign(FURN, {
 });
 // 系列：ids 湊齊就送 gift（沒有 gift 的系列只是分組）
 const FURN_SERIES = {
-  dollset:{name:'娃娃的專屬家具', ids:['hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium'], gift:{kind:'furn', id:'familywall', name:'全家福相框牆'}},
+  dollset:{name:'娃娃的專屬家具', ids:['hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium','lilypond'], gift:{kind:'furn', id:'familywall', name:'全家福相框牆'}},
   sweet:{name:'甜點系列', ids:['puddingtable','donutseat','macaron','cakecab','lollilamp','wafflerug'], gift:{kind:'wall', id:'cream', name:'奶油壁紙'}},
   wallset:{name:'牆上的東西', ids:['bunting','curtain','memoboard']},
 };

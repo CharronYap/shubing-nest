@@ -24,7 +24,7 @@ const fbStars = g => (GRADE[g] ? '★'.repeat(GRADE[g].star) : '');
 function fbGroups(){
   const inS = new Set(seriesAll().flatMap(s => s.ids));
   const rest = Object.keys(FURN).filter(id => !inS.has(id));
-  const L = seriesAll().map(s => ({name: s.name, ids: s.ids, gift: s.gift, ser: true}));
+  const L = seriesAll().map(s => ({name: s.name, ids: s.ids, gift: s.gift, had: s.had, ser: true}));
   [['單品', id => !furnSrc(id)], ['蛋蛋島聯名', id => furnSrc(id) === '蛋蛋島聯名'], ['聯名', id => furnSrc(id) === '聯名'], ['湊齊系列送的', id => furnSrc(id) === '集齊'], ['節日的', id => furnSrc(id) === '節日'], ['旅行帶回來的', id => furnSrc(id) === '旅行']]
     .forEach(([name, is]) => { const ids = rest.filter(is); if (ids.length) L.push({name, ids}); });
   return L;
@@ -55,7 +55,7 @@ function furnBookOpen(){
   const secs = fbGroups().map(s => {
     const ids = s.ids.filter(fbPass); if (!ids.length) return '';
     const n = s.ids.filter(id => FURN_OWN[id]).length, done = n === s.ids.length;
-    return `<div class="al-sec">${s.name}<small>${n} / ${s.ids.length}${s.gift ? (done ? `・湊齊了，送過${s.gift}` : `・湊齊送${s.gift}`) : ''}</small></div><div class="yd-grid">${ids.map(fbTile).join('')}</div>`;
+    return `<div class="al-sec">${s.name}<small>${n} / ${s.ids.length}${s.gift ? (done ? `・湊齊了，送過${s.gift}` : s.had ? `・送過${s.gift}了` : `・湊齊送${s.gift}`) : ''}</small></div><div class="yd-grid">${ids.map(fbTile).join('')}</div>`;
   }).join('');
   const s = openSheet(`<div class="hd">${ICON.living}<span>家具收藏</span><small class="fb-all">${own.length} / ${all.length} 件</small></div>
     <div class="yd-box fb-box">${fbSel ? fbInfo(fbSel) : '<p class="bk-note fb-tip">點一件看等級、來源、怎麼拿和哪一天拿到的。</p>'}

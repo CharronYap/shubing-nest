@@ -7,7 +7,7 @@ const GRADE_IDS = {
   s: ['rug','eggchair','frame','puddingtable','wafflerug','picnicmat','deckchair','parasol','moonchair','telescope',
       'capsulecab','rockhorse','ferrislamp','popcorn','ticketbooth','umbrellalamp','rainbowrug',
       // 專屬家具（js/furn2.js 的 dollset）
-      'hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium'],
+      'hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium','lilypond'],
 };
 const GRADE = {
   n: { name: '普通', star: 1, w: 70, sub: 3, pc: 1 },   // sub：這一級新家具都拿完了，扭蛋換成幾枚幣

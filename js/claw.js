@@ -92,7 +92,31 @@ function furnCap(c, fr){
   }
   return {k:'furn', g, it:furnPick(g, fr)};   // it 是空的：這一級拿完了，開出來換幣
 }
-const newDoll = c => ({id:cid(c), t:pickDoll()});
+/* ---------- 還沒拿到的娃娃（2026-12-08 使用者：娃娃機一直抽不到鴨比，「照這樣做」） ----------
+   以前每格娃娃都從九隻裡平均抽，一天出現某一隻的機率大約 44%，新來的娃娃常常好幾天都看不到。
+   現在每天換新（clawDaily → fillMachine）和夾走一格補新的（refill）時：家裡還有沒拿到的娃娃，這一台的娃娃格裡又一隻都沒有，
+   這一格就從沒拿到的裡面抽。九隻都有了就照舊平均抽。「家裡有」照 DOLL_N（1 以上；送人、當店員的照 js/earn.js 原本的規則算）。
+   扭蛋（等級、稀有保障 rp、碎片 pc）都不經過這裡，不受影響。 */
+const dollMiss = () => DOLLS.filter(d => !DOLL_N[d]);
+function pickDollFor(list){
+  const miss = dollMiss();
+  if (miss.length && !(list || []).some(e => e.t !== 'cap' && miss.includes(e.t))) return pickOne(miss);
+  return pickDoll();
+}
+const newDoll = (c, list) => ({id:cid(c), t:pickDollFor(list)});
+/* 這次更新後第一次載入娃娃機：家裡沒有鴨比、兩台機台裡也沒有，就把現在這一台（c.mode）的一格娃娃換成鴨比，一打開就看得到，不用等到隔天換新。
+   只做一次，記在 S.earn.claw.pf。兩台合併存檔時 pf 不特別合：沒做過的那一台只有在「家裡沒有、機台也沒有」時才會換，換一次也不會多。 */
+function clawPlatyFix(c){
+  if (c.pf || !DOLLS.includes('platy')) return false;
+  c.pf = 1;
+  if (DOLL_N.platy || Object.values(c.m).some(a => Array.isArray(a) && a.some(e => e.t === 'platy'))) return false;
+  const a = c.m[c.mode] = Array.isArray(c.m[c.mode]) ? c.m[c.mode] : [];
+  const i = a.findIndex(e => e.t !== 'cap');
+  const e = {id:cid(c), t:'platy'};
+  if (i < 0){ if (a.length < TOY_N) a.push(e); else return false; }
+  else { if (Number.isFinite(a[i].x)){ e.x = a[i].x; e.y = a[i].y; } a[i] = e; }
+  return true;
+}
 /* ---------- 每天換一次（2026-12-04 使用者：娃娃機的內容一直沒換，決定「改成每天換」） ----------
    以前照 CL-04 只有夾走的那一格補新的，一直夾不到就永遠是同一批。現在每天第一次（開遊戲、進娃娃機那一頁、換一批、切模式時看到跨日）
    兩種模式沒被夾走的都重新抽，照 newCap、newDoll 生成，兩台機台一起換，同一件不會同時在兩顆扭蛋（taken 兩邊都算）。
@@ -128,7 +152,7 @@ function clawFreshShow(){
 }
 function fillMachine(c, mode){
   const a = c.m[mode] = c.m[mode] || [], cap = CLAW_MODE[mode].cap;
-  while (a.length < TOY_N) a.push(a.filter(e => e.t === 'cap').length < cap ? newCap(c) : newDoll(c));
+  while (a.length < TOY_N) a.push(a.filter(e => e.t === 'cap').length < cap ? newCap(c) : newDoll(c, a));
   return a;
 }
 // 開扭蛋：生成時放的東西後來在小店買到了，就換同一級的另一件；同一級都拿完了換幣。
@@ -181,7 +205,7 @@ function clawLayout(list){
 // 有存位置就照存的擺；舊存檔、或剛補進來還沒落地就離開的，整台重新排（只換位置，內容不變）
 const spotsFor = list => list.length && list.every(posOk) ? list.map(e => ({e, x:e.x, y:e.y})) : clawLayout(list);
 function pile(){
-  const c = clawData(); clawDaily(c);
+  const c = clawData(); clawDaily(c); clawPlatyFix(c);
   const spots = spotsFor(fillMachine(c, c.mode));
   spots.forEach(p => setPos(p.e, p.x, p.y));
   toys = spots.map(p => toyNew(p.e, p.x, p.y));
@@ -189,7 +213,7 @@ function pile(){
 function refill(){
   const c = clawData(), list = c.m[c.mode] || [];
   if (list.length >= TOY_N) return;
-  const e = list.filter(e => e.t === 'cap').length < CLAW_MODE[c.mode].cap ? newCap(c) : newDoll(c);
+  const e = list.filter(e => e.t === 'cap').length < CLAW_MODE[c.mode].cap ? newCap(c) : newDoll(c, list);
   list.push(e);
   const x = 150 + Math.random()*170;   // 還沒落地沒有 y：落地時才記位置
   toys.push(Object.assign(toyNew(e, x, RAIL+60), { fall:true, rest:restY(x) }));
