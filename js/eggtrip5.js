@@ -215,6 +215,7 @@ const EGM_B5_TRIP = {
       ['dog', 'snoopy', '我們一起把旗子插上山頂！', '好！我數一二三。'],
       ['egg', 'sloth', '還要爬山喔。', '嗯，最後一座了，走慢慢的就好。'],
       ['moodeng', 'piggy', '煙火的紙片飄到哪裡去了？', '飄進下面那間工廠了。我看到它的煙囪。'],
+      ['platy', 'egg', '大家在山頂叫我的名字，我好高興。', '我也有叫。叫得比較小聲。'],
     ]},
   egmfactory: {name: '玩具工廠站', short: '玩具工廠站', country: '蛋蛋島', city: '第 19 站', fav: ['piggy', 'dino'],
     stamp: `<path d="${egm5GearD(12, 12, 10, 8)}" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>`,
@@ -254,6 +255,7 @@ const EGM_B5_TRIP = {
       ['dog', 'nyanko', '我們幫工廠把玩具做完吧！', '本大爺來檢查，你來裝箱。'],
       ['piggy', 'dino', '齒輪一個接一個，接到外面去了。', '一路接到那間鐘錶店耶。'],
       ['moodeng', 'egg', '你看，發條兔跳得好高！', '嗯。幫我轉一下發條，我也想跳。'],
+      ['piggy', 'platy', '少一隻眼睛的那個玩具，我登記在本子上了。', '我跟它說過了，會有人來幫它的。'],
     ]},
   egmclock: {name: '鐘錶店站', short: '鐘錶店站', country: '蛋蛋島', city: '第 20 站', fav: ['sloth', 'nyanko'],
     stamp: '<circle cx="12" cy="13" r="8.500" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M12 8v5l3 2" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/><path d="M5 5l3-2M19 5l-3-2" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>',
@@ -292,6 +294,7 @@ const EGM_B5_TRIP = {
       ['sloth', 'egg', '欸，鬧鐘要響了，快消掉。', '好吵。我已經在摀耳朵了。'],
       ['nyanko', 'snoopy', '時光機本大爺要坐第一個。', '好，我在旁邊把過程寫下來。'],
       ['dog', 'dino', '地下室的樓梯往下通到哪裡？', '我看到一個洞口，裡面有糖果的味道。'],
+      ['sloth', 'platy', '這裡的鐘，每一個走得都不一樣快。', '那我們看最慢的那一個。'],
     ]},
   egmmine: {name: '糖果礦坑站', short: '糖果礦坑站', country: '蛋蛋島', city: '第 21 站', fav: ['egg', 'moodeng'],
     stamp: '<path d="M4 20l4-10 4 4 3-8 5 14z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>',
@@ -338,6 +341,7 @@ const EGM_B5_TRIP = {
       ['egg', 'moodeng', '有硬殼。要敲好幾下。', '我來跳上去踩，踩一下就破了。'],
       ['dog', 'snoopy', '我們坐礦車去最深的地方！', '好！提燈交給我拿。'],
       ['dino', 'sloth', '欸，那邊在流巧克力耶。', '跟著它走，說不定會走到下一站。'],
+      ['dog', 'platy', '地下的河好冰！我腳伸進去就縮回來了！', '我泡了好久。皮蛋一直在旁邊幫我拿提燈。'],
     ]},
 };
 

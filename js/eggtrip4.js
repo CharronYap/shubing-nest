@@ -200,6 +200,7 @@ const EGM_B4_TRIP = {
       ['dog', 'moodeng', '我們上台表演吧！', '好！你唱歌，我負責跳。'],
       ['sloth', 'egg', '音樂好好聽喔。', '嗯。聽著聽著就想睡了。'],
       ['snoopy', 'dino', '舞台一路搭到海邊了。', '再往前，就要跳進海裡了。'],
+      ['moodeng', 'platy', '鴨比，上台跟我一起跳！', '我上去了。……音樂停了，我才跳第一下。'],
     ]},
   egmsea: {name: '海底站', short: '海底站', country: '蛋蛋島', city: '第 15 站', fav: ['piggy', 'egg'],
     stamp: '<path d="M3 12q6-7 13-3l5-4v14l-5-4q-7 4-13-3z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.400" fill="currentColor"/><circle cx="20" cy="4" r="1.600" fill="none" stroke="currentColor" stroke-width="1.200"/>',
@@ -241,6 +242,7 @@ const EGM_B4_TRIP = {
       ['dog', 'egg', '我們游去看鯨魚！', '你游。我抓著你的尾巴。'],
       ['piggy', 'nyanko', '章魚在跟我們揮手，八隻腳都在揮。', '本大爺也揮一下。一下就好。'],
       ['sloth', 'moodeng', '欸，泡泡一直往上飄。', '跟著它跳，說不定可以跳到星星那裡。'],
+      ['platy', 'dino', '在海裡，換我帶路了。我一直回頭看龍龍。', '我游很慢。嘿嘿，可是你每次都會等我。'],
     ]},
   egmspace: {name: '宇宙站', short: '宇宙站', country: '蛋蛋島', city: '第 16 站', fav: ['snoopy', 'moodeng'],
     stamp: '<path d="M7 10a5 4.600 0 0 1 10 0z" fill="none" stroke="currentColor" stroke-width="1.600"/><ellipse cx="12" cy="12" rx="10" ry="3" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M8 16l-2 5M16 16l2 5" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/>',
@@ -277,6 +279,7 @@ const EGM_B4_TRIP = {
       ['snoopy', 'moodeng', '我們坐幽浮去下一站！', '好！我先跳上去。'],
       ['sloth', 'egg', '泡泡真的變成星星了耶。', '嗯。好亮。很難睡。'],
       ['dog', 'dino', '夜空下面好像有一座城市！', '我看到了，好多燈。'],
+      ['snoopy', 'platy', '太空人要帶水。你有帶嗎？', '帶了一小瓶。我一直打開聞一聞，又蓋起來。'],
     ]},
   egmcity: {name: '城市站', short: '城市站', country: '蛋蛋島', city: '第 17 站', fav: ['nyanko', 'dino'],
     stamp: '<path d="M3 21V9h6v12M9 21V4h7v17M16 21v-9h5v9" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/><path d="M2 21h20" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>',
@@ -316,6 +319,7 @@ const EGM_B4_TRIP = {
       ['nyanko', 'dog', '我們去咖啡店坐一下。', '好！我要聞每一種咖啡。'],
       ['dino', 'sloth', '我們找到好多龍寶寶了。', '嗯，我數到一半就忘記了。'],
       ['egg', 'moodeng', '天亮了，高塔後面有一座山。', '那就是最後一站了吧。我先跳過去看看。'],
+      ['nyanko', 'platy', '下雨了，本大爺在屋簷下等。', '我在外面陪老師等。老師叫了我三次，我才進去。'],
     ]},
 };
 

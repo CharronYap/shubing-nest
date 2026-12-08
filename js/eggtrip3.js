@@ -196,6 +196,7 @@ const EGM_B3_TRIP = {
       ['dog', 'moodeng', '我們把積木疊到天花板！', '好，我負責跳上去放最上面那塊。'],
       ['sloth', 'dino', '欸，小熊是不是動了一下。', '嗯。我躲起來看它會不會再動。'],
       ['piggy', 'egg', '木門打開，外面就是山路。', '好遠。我在門口等你們。'],
+      ['platy', 'egg', '玩具屋有一個小浴缸，蛋黃哥要不要也坐坐看？', '不要。旁邊的小床剛剛好。'],
     ]},
   egmquest: {name: '大冒險站', short: '大冒險站', country: '蛋蛋島', city: '第 10 站', fav: ['dog', 'snoopy'],
     stamp: '<path d="M2 21L9 9l4 6 3-4 6 10z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/><path d="M9 9V2.500l5 2-5 2" fill="currentColor"/><path d="M9 9v.1" stroke="currentColor" stroke-width="1.600"/>',
@@ -236,6 +237,7 @@ const EGM_B3_TRIP = {
       ['dog', 'egg', '最後一段我們用跑的！', '你跑。我在後面慢慢走。'],
       ['snoopy', 'piggy', '這支鑰匙要開哪個寶箱呢？', '我記下來了，等找到寶箱再試。'],
       ['moodeng', 'nyanko', '山脊上積雪了，再過去就是雪地。', '那本大爺要先戴手套。'],
+      ['dog', 'platy', '山路好陡！我跑上去，再跑下來接鴨比！', '皮蛋來回跑了好幾趟。我只走一趟，就跟牠一樣喘。'],
     ]},
   egmpark: {name: '遊樂園站', short: '遊樂園站', country: '蛋蛋島', city: '第 12 站', fav: ['egg', 'moodeng'],
     stamp: '<circle cx="12" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5L7 15" stroke="currentColor" stroke-width="1"/><path d="M12 10L7 22M12 10l5 12" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>',
@@ -272,6 +274,7 @@ const EGM_B3_TRIP = {
       ['egg', 'sloth', '旋轉木馬再坐一次。', '好，我們坐同一匹，然後一起轉。'],
       ['dog', 'moodeng', '我們去坐雲霄飛車！', '好！我坐最前面。'],
       ['nyanko', 'dino', '摩天輪轉到最上面了。', '我看到一排大樹，下一站就在那裡。'],
+      ['piggy', 'platy', '雲霄飛車一圈是一分二十秒。', '我閉著眼睛數到八十，剛好停下來。'],
     ]},
   egmwood: {name: '森林站', short: '森林站', country: '蛋蛋島', city: '第 13 站', fav: ['sloth', 'dino'],
     stamp: '<ellipse cx="12" cy="13" rx="7" ry="8" fill="none" stroke="currentColor" stroke-width="1.600"/><circle cx="9.400" cy="11" r="2" fill="currentColor"/><circle cx="14.600" cy="11" r="2" fill="currentColor"/><path d="M6 7l1-4 3 3zM18 7l-1-4-3 3zM11 14l1 2 1-2z" fill="currentColor"/>',
@@ -309,6 +312,7 @@ const EGM_B3_TRIP = {
       ['sloth', 'egg', '後面好黑喔。', '嗯。靠近一點就好。'],
       ['dog', 'dino', '狐狸跑去小木屋後面了！', '我從另一邊繞過去。'],
       ['snoopy', 'moodeng', '燈泡亮了，空地變成舞台了。', '那我先上去跳一段。'],
+      ['sloth', 'platy', '小木屋的床好小。', '我們擠在一起睡。我的尾巴露在外面，晚上有點冷。'],
     ]},
 };
 

@@ -151,6 +151,7 @@ const EGM_MID_TRIP = {
       ['dog', 'dino', '我們一起跳進發光的門！', '好！出來的時候要接住我喔。'],
       ['sloth', 'egg', '燈塔要亮了，我們等一下。', '嗯。我閉著眼睛等。'],
       ['piggy', 'nyanko', '往前走，沙灘會慢慢變成糖霜。', '那本大爺走快一點。'],
+      ['snoopy', 'platy', '瓶子裡的紙，一定是一封很重要的信。', '字都糊了。史努比說，那我們來把後面寫完。'],
     ]},
   egmsweet: {name: '甜點站', short: '甜點站', country: '蛋蛋島', city: '第 6 站', fav: ['nyanko', 'dog'],
     stamp: '<circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="1.600"/><circle cx="12" cy="12" r="2.800" fill="none" stroke="currentColor" stroke-width="1.400"/><path d="M7.400 8.600l1.600-.8M15.600 7.400l1 1.400M16.600 15l-1.600.8M8 15.600l1.200 1" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/>',
@@ -191,6 +192,7 @@ const EGM_MID_TRIP = {
       ['nyanko', 'dog', '這一格的巧克力最好吃。', '我也要我也要！給我一口！'],
       ['dino', 'moodeng', '我躲在甜甜圈的洞裡。', '那我坐在上面，你就不會被發現。'],
       ['egg', 'sloth', '甜點好多。吃不完。', '那我們帶一點回家，然後明天再吃。'],
+      ['platy', 'egg', '我的腳黏在糖霜上，拔不起來了。', '那就不要拔。在這裡躺一下。'],
     ]},
   egmsky: {name: '天空站', short: '天空站', country: '蛋蛋島', city: '第 7 站', fav: ['snoopy', 'sloth'],
     stamp: '<ellipse cx="12" cy="9" rx="5.500" ry="6.800" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M12 15.800q-2 3 1 6.200" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/><path d="M2 20q2-2.600 4 0q2-2.600 4 0M15 21q1.600-2 3.200 0q1.600-2 3.200 0" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/>',
@@ -226,6 +228,7 @@ const EGM_MID_TRIP = {
       ['snoopy', 'sloth', '我們在雲上，就像在開飛機。', '嗯。那我坐後面，然後睡一下。'],
       ['dog', 'moodeng', '我們比賽誰跳得比較高！', '雲比較軟，我會贏。'],
       ['dino', 'piggy', '這顆卡在雲上的蛋要帶回去嗎？', '要。我記好是哪一朵雲了。'],
+      ['moodeng', 'platy', '雲好軟！我在上面跳得比在地上還高！', '你每跳一下，我就陷下去一點。我一直抓著雲。'],
     ]},
   egmgarden: {name: '花園站', short: '花園站', country: '蛋蛋島', city: '第 8 站', fav: ['piggy', 'egg'],
     stamp: '<path d="M12 21v-8" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/><path d="M6.500 4.500Q6 12 12 12q6 0 5.500-7.500L15 7.500 12 3.500 9 7.500z" fill="currentColor"/><path d="M12 18c-3 0-5-2-5.500-4.500 3 0 5 2 5.500 4.500zM12 17c3 0 5-2 5.500-4.500-3 0-5 2-5.500 4.500z" fill="currentColor"/><path d="M4 22h16" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/>',
@@ -263,6 +266,7 @@ const EGM_MID_TRIP = {
       ['piggy', 'egg', '鬱金香我數完了，一共二十七朵。', '好。那我躺在第二十八個位子。'],
       ['dog', 'dino', '蝴蝶飛去那邊了！快追！', '等我，我先從花裡面出來。'],
       ['sloth', 'snoopy', '彩虹掉下來了耶，它會不會痛。', '不會。它只是想下來看看花。'],
+      ['nyanko', 'platy', '本大爺在花圃旁邊午睡，被澆醒了。', '我也在旁邊。我是自己站過去給它澆的。'],
     ]},
 };
 

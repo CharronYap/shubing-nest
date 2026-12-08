@@ -160,6 +160,7 @@ const EGM_EARLY_TRIP = {
       ['dino', 'dog', '這裡就是我們的蛋漂上岸的地方！', '我知道！那個箱子的味道我還記得！'],
       ['sloth', 'egg', '我們坐在碼頭等船好不好。', '好。船不來也沒關係。'],
       ['piggy', 'moodeng', '路標說毛毛村往這邊。', '那我跳過去比較快。'],
+      ['dino', 'platy', '我的蛋就是從這片海漂過來的。', '那我游出去一點，幫你看看海的另一邊有什麼。'],
     ]},
   egmvillage: {name: '毛毛村', short: '毛毛村', country: '蛋蛋島', city: '第 2 站', fav: ['dog', 'piggy'],
     stamp: '<path d="M4 11.500l8-7 8 7V20H4z" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="12" cy="16.500" rx="2.400" ry="2"/><circle cx="9.400" cy="13.600" r="1"/><circle cx="11.100" cy="12.400" r="1"/><circle cx="12.900" cy="12.400" r="1"/><circle cx="14.600" cy="13.600" r="1"/></g>',
@@ -200,6 +201,7 @@ const EGM_EARLY_TRIP = {
       ['dog', 'piggy', '這是我的狗屋！我小時候住這裡！', '地址我記下來了。下次寄明信片給你。'],
       ['moodeng', 'nyanko', '屋頂的糖霜可以吃嗎？', '本大爺先試吃。你在旁邊等。'],
       ['dino', 'snoopy', '我躲在柵欄後面，你看得到我嗎？', '看得到。不過我在小說裡會寫你躲得很好。'],
+      ['dog', 'platy', '村子裡最大的水碗，我幫你找來了！', '我把腳泡進去了。皮蛋說那是用來喝的。'],
     ]},
   egmgrove: {name: '果樹林', short: '果樹林', country: '蛋蛋島', city: '第 3 站', fav: ['nyanko', 'egg'],
     stamp: '<circle cx="12" cy="9.500" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><rect x="11.200" y="15.500" width="1.600" height="6" fill="currentColor"/><circle cx="9.600" cy="8.400" r="1.300" fill="currentColor"/><circle cx="14.200" cy="10.600" r="1.300" fill="currentColor"/><circle cx="12" cy="6" r="1.100" fill="currentColor"/><path d="M7 21.500h10" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/>',
@@ -238,6 +240,7 @@ const EGM_EARLY_TRIP = {
       ['nyanko', 'egg', '這棵樹的巧克力最好吃。', '那我躺這棵下面。'],
       ['dog', 'sloth', '我們摘一籃巧克力回家！', '好。那我先睡一下，你摘好叫我。'],
       ['dino', 'moodeng', '我要躲進水果籃！', '那我坐在籃子上面，沒人會發現。'],
+      ['piggy', 'platy', '六排樹我都走完了。你走到哪裡？', '我在第一排旁邊的小溪。……一直都在。'],
     ]},
   egmcastle: {name: '薯餅城堡', short: '薯餅城堡', country: '蛋蛋島', city: '第 4 站', fav: ['sloth', 'snoopy'],
     stamp: '<path d="M7 21V10h10v11z" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M6 10.500L12 4l6 6.500z" fill="currentColor"/><rect x="11.300" y="1" width="1.400" height="4" fill="currentColor"/><path d="M12.700 1l4 1.400-4 1.400z" fill="currentColor"/><path d="M10 21v-3.500a2 2 0 0 1 4 0V21" fill="none" stroke="currentColor" stroke-width="1.400"/>',
@@ -274,6 +277,7 @@ const EGM_EARLY_TRIP = {
       ['sloth', 'snoopy', '這是我的城堡，我帶你參觀。……門在哪裡。', '沒關係，會迷路的城堡最適合寫成故事。'],
       ['dog', 'egg', '門口的漩渦糖我們一起清掉吧！', '你清。我幫你加油。'],
       ['piggy', 'nyanko', '城堡的地圖我畫好了。', '廚房在哪裡。先標那裡。'],
+      ['sloth', 'platy', '我的城堡房間很多，你挑一間睡。', '我挑有浴缸的那間。……薯餅也不知道在哪裡。'],
     ]},
 };
 
