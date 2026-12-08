@@ -668,7 +668,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 .bk-s>img,.bk-s>svg{width:100%;height:100%;object-fit:contain}
 .bk-it .bk-s.stk-s{width:88px;height:88px;border:0;border-radius:0;background:none;box-shadow:none;padding:0;transform:none}
 /* 貼圖（js/stickers.js）：裡面的字、圓角、陰影都是貼圖寬度的百分比（cqw），外面給多寬都一樣比例 */
-.stk{position:relative;display:block;flex:none;width:100%;aspect-ratio:1/1;container-type:inline-size;transform:rotate(var(--rot,0deg));pointer-events:none}
+/* 1203-60 貼圖用的 --dl、--dr 等變數跟外面撞名（js/room.js 的 deskFit 在 .screen 設 --dl、--dr 讓房間置中，會一路繼承進來，電腦和平板橫放時娃娃被推到貼圖外面裁掉）。這裡先把貼圖自己的變數全部重設成預設值，外面設什麼都進不來；每一張自己的設定寫在 .stk 和 .stk-d 的 style，照樣蓋過這裡。 */
+.stk{--dl:50%;--dt:44%;--dw:58%;--dr:0deg;--sx:1;--lr:-2deg;--lp:5.8cqw;--fs:13cqw;--lbg:#fbf6ea;--lc:#23264a;--rot:0deg;position:relative;display:block;flex:none;width:100%;aspect-ratio:1/1;container-type:inline-size;transform:rotate(var(--rot,0deg));pointer-events:none}
 .stk-c{position:absolute;inset:0;border-radius:9cqw;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 70%,transparent)),url("../img/paper/fiber.png"),var(--bg);box-shadow:0 1.8cqw 0 color-mix(in srgb,var(--bg) 72%,#23264a),0 4.5cqw 5cqw rgba(35,38,74,.26)}
 .stk .stk-p{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .9cqw 0 rgba(35,38,74,.22))}
 .stk .stk-p.up{z-index:2}
