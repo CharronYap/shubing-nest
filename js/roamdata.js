@@ -96,7 +96,7 @@ const SAME_TALK = {
 };
 const FIGHT_LINE = {sloth: '……我有一點難過。', egg: '不想講話。', dog: '嗚……不跟你玩了。', moodeng: '哼！！不理你！！', nyanko: '哼。隨便你。', dino: '又不是我的錯。', snoopy: '這一章不寫你了。', piggy: '我不想吐槽你了。', platy: '……我是不是說錯話了。'};
 const MAKEUP_LINE = {sloth: '沒事了。坐我旁邊吧。', egg: '算了，吵架好累。', dog: '汪！我們和好！', moodeng: '好啦！！這次原諒你！！', nyanko: '……下不為例。', dino: '對不起嘛。來玩？', snoopy: '好吧，把你寫回來。', piggy: '行，我大人有大量。', platy: '對不起，我們和好好嗎。'};
-const SEAT_LINE = {sloth: '那我坐旁邊。', egg: '唉。', dog: '汪？被坐走了。', moodeng: '那是我的！！', nyanko: '哼，先讓你。', dino: '我本來就不想坐。', snoopy: '這個位置下次再演。', piggy: '我記住了。', platy: '啊，那我坐旁邊就好。'};
+const SEAT_LINE = {sloth: '那我坐旁邊。', egg: '唉。', dog: '汪？被坐走了。', moodeng: '那是我的！！', nyanko: '哼，先讓你。', dino: '我本來就不想坐。', snoopy: '這個位置下次再演。', piggy: '我記住了。', platy: '沒關係，我去浴缸那邊坐。'};
 
 /* 晚上找地方睡（js/roam.js 用，2026-11-28）：睡著的時候，在這一間挑一個最適合睡的空位。
    ROAM_SLEEP_SPOT：每一種可以坐的家具適不適合睡，分數越高越想睡那裡；0 是不睡那裡（凳子、木箱這種，寧可在原地睡）。
