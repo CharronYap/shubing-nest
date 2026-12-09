@@ -1,11 +1,9 @@
 /* 開市那天的小劇場（1203-78）
    企劃：聖誕市集企劃_1209.md 第十節（12/10 使用者陸續加的，後面的蓋過前面的）；示意預覽：小劇場預覽_1210/開市小劇場預覽.html 的 SC。
    - 只有 12/12 排，那天一定排進去（不佔每天 3～5 段的名額，js/skit.js 的 skitPlan 照舊抽），錯過不補；相簿看過的可以重看，第一次看完 1 枚幣。
-   - 「！」冒在薯餅頭上（薯餅在哪一間都可以）。家裡有薯餅以外的娃娃：演 A〈市集開市了〉，演員是在家的每一隻（最多九隻），
-     不在這一間的從門口一隻一隻跳進來（間隔不一樣）。只有薯餅一隻：演 B〈出發去市集〉。演過一段，另一段那天就不出來。
-   - 每隻的台詞只在有那隻時才演。沒有皮蛋：皮蛋叫大家出發、跑去問薯餅的那幾句給下一隻有的娃娃說（拿掉「汪！」），
-     也不問「要怎麼去市集」，直接大家一起走。蛋黃哥和龍龍都在：蛋黃哥塞進龍龍裡（照片跟 js/duo.js 的 egg-dino 一樣），
-     之後一路合體到市集；少一隻就不合體，蛋黃哥說「要走路喔……好吧。」。
+   - 「！」冒在薯餅頭上（薯餅在哪一間都可以）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
+     玩家還沒有的娃娃這一段也會來（從門口跳進來的「假娃娃」），台詞、蛋黃哥塞進龍龍、「皮蛋揹薯餅」都照九隻都在的版本。
+     演完不會多一隻娃娃，也不會留在房間；只有家裡真的有的娃娃之間加好感。原本只有薯餅一隻時演的 B〈出發去市集〉不做了。
    - 新的步驟：enter（從門口進來）、tuck a b（a 塞進 b 裡）、r a b（a 坐到 b 背上，之後 b 走、跳都帶著 a）、
      fade day|night（畫面暗下來約 1 秒，亮起來在市集的大聖誕樹前面；接在後面的 p 會在暗的時候先站好）、p 誰 x y（在市集站哪裡）。
    - 演的時候每隻照個性自己動（彈跳豬一直跳、皮蛋龍龍跑來跑去、薯餅很慢、蛋黃哥幾乎不動），講話那隻身體彈一彈。
@@ -17,10 +15,6 @@ const XSK_ORDER = ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy',
 const XSK_DATE = '12-12';
 // 個性：[多常自己動, 怎麼動]
 const XSK_MOOD = {sloth: [.22, 'slow'], egg: [.05, 'lazy'], dog: [.8, 'run'], moodeng: [.85, 'jump'], nyanko: [.4, 'walk'], dino: [.6, 'run'], snoopy: [.4, 'walk'], piggy: [.35, 'walk'], platy: [.45, 'walk']};
-// 沒有皮蛋時，皮蛋那幾句給誰說（照順序找第一隻有的）
-const XSK_DOG_SUB = ['moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy', 'egg'];
-const XSK_DOG_LINES = new Set(['a dog jump', 's dog 汪！市集開了！快走！', 'm dog sloth', 's dog 薯餅，你怎麼還在這裡？', 's dog 汪！我們陪你走！']);
-const XSK_DUO_ONLY = new Set(['s egg 龍龍，我來了。', 'tuck egg dino', 's dino 欸？好、好啊。', 's dino 坐穩了喔！', 's egg 這樣就不用走路了。']);
 const XSK_MKT_A1 = ['p dino 21 87', 'p nyanko 62 90', 'p snoopy 82 85', 'p moodeng 12 97', 'p dog 35 95', 'p sloth 51 99', 'p platy 74 97', 'p piggy 88 99', 'p egg 28 89'];
 const XSK_MKT_A2 = ['p dino 17 88', 'p nyanko 60 89', 'p snoopy 83 85', 'p moodeng 31 97', 'p dog 47 99', 'p platy 70 96', 'p piggy 88 98', 'p egg 25 90'];
 const XSK_MKT_LINES = ['n 聖誕市集到了', 's moodeng 熱可可！！在哪裡！！', 's platy 熱可可，我可以喝兩杯嗎？', 's nyanko 薑餅人歸本大爺。', 's dino 吼～樹好大！', 's egg 這樣就不用走路了。',
@@ -35,59 +29,34 @@ SKITS.push({id: 'xm-open', xm: 'A', title: '市集開市了', cast: XSK_ORDER.sl
       '開市那天，大家陪薯餅慢慢走去市集。'],
     ['皮蛋揹薯餅', ['m dog sloth', 'r sloth dog', 'a dog jump', 's sloth 哇，好快呀，', 'm dog l', 's sloth 風都吹到臉上了。', 's moodeng 等等我！！', 'm moodeng dog',
       'fade day', ...XSK_MKT_A2, ...XSK_MKT_LINES], '開市那天，皮蛋揹著薯餅跑去市集，大家跟在後面。']]}]});
-SKITS.push({id: 'xm-go', xm: 'B', title: '出發去市集', cast: ['sloth'], need: {date: XSK_DATE}, steps: [
-  'n 今天是聖誕市集開市的日子', 'enter all', 'm sloth c', 's sloth 市集今天開了耶，', 's sloth 我前天就出發了喔，', 'a sloth look', 's sloth 咦，怎麼還在家裡呀？', 'w',
-  's sloth 沒關係，現在出發，', 's sloth 下午應該走得到吧。', 'fade night', 'p sloth 50 93', 'n （到了晚上）', 's sloth 到了耶，', 's sloth 天都黑了，燈好漂亮喔。'],
-  end: '開市那天，薯餅發現自己還在家裡，走到市集的時候天都黑了。'});
 
 const xskToday = () => todayStr().slice(5) === XSK_DATE;
-const xskSc = v => skitById(v === 'A' ? 'xm-open' : 'xm-go');
-// 現在在家的娃娃（出門、旅行中的不在任何一間）
-const xskHome = () => XSK_ORDER.filter(d => DOLL_N[d] && skitRoomOf(d));
-// 這一段的演員和劇本（照有哪幾隻改）
-function xskSteps(sc, cast){
-  const has = d => cast.includes(d), duo = has('egg') && has('dino');
-  const sub = has('dog') ? 'dog' : XSK_DOG_SUB.find(d => has(d) && !(duo && d === 'egg'));
-  const one = s => {
-    if (typeof s !== 'string') return s;
-    if (XSK_DUO_ONLY.has(s)) return duo ? s : null;
-    if (s === 's egg 要走路喔……' && !duo) return has('egg') ? 's egg 要走路喔……好吧。' : null;
-    if (!has('dog') && XSK_DOG_LINES.has(s)) return sub ? s.replace(' dog ', ` ${sub} `).replace('汪！', '') : null;
-    const p = s.split(' ');
-    if (['s', 'a', 'm', 'p', 'r', 'tuck'].includes(p[0]) && !has(p[1])) return null;
-    if (p[0] === 'p' && duo && p[1] === 'egg') return null;   // 在龍龍裡面，跟著龍龍
-    return s;
-  };
-  const walk = L => L.map(s => {
-    if (typeof s === 'string') return one(s);
-    const o = has('dog') ? s.o : s.o.slice(0, 1);   // 沒有皮蛋：不出「皮蛋揹薯餅」
-    const q = {q: s.q, o: o.map(x => [x[0], walk(x[1]), x[2]])};
-    if (o.length === 1) q.auto = 0;   // 只剩一個：不問，直接演
-    return q;
-  }).filter(Boolean);
+// 劇本：九隻都在，不用照有哪幾隻改（p egg 在龍龍裡面，跟著龍龍走）
+const xskSteps = sc => {
+  const walk = L => L.map(x => typeof x === 'string' ? (/^p egg /.test(x) ? null : x) : {q: x.q, o: x.o.map(o => [o[0], walk(o[1]), o[2]])}).filter(Boolean);
   return walk(sc.steps);
-}
+};
 
 /* ---------- 排進今天、冒「！」 ---------- */
-{ const prev = skitCan; skitCan = function(sc, t){ return sc.xm ? false : prev(sc, t); }; }   // 一般的抽法不抽這兩段
+{ const prev = skitCan; skitCan = function(sc, t){ return sc.xm ? false : prev(sc, t); }; }   // 一般的抽法不抽這一段
 { const prev = skitPlan; skitPlan = function(){
     prev();
     if (!xskToday()) return;
     const a = skitData(); let ch = 0;
-    ['xm-open', 'xm-go'].forEach(id => { if (!a.q.includes(id)){ a.q.push(id); ch = 1; } });
+    if (!a.q.includes('xm-open')){ a.q.push('xm-open'); ch = 1; }
     if (ch) save();
   }; }
-// 今天這一段（A 還是 B）可以演了嗎：薯餅在這一間
+// 今天這一段可以演了嗎：薯餅在這一間
 function xskReady(){
   if (VISIT || skitOn || !xskToday()) return null;
   const a = skitData();
-  if (!a.q.includes('xm-open') || a.done.includes('xm-open') || a.done.includes('xm-go')) return null;
+  if (!a.q.includes('xm-open') || a.done.includes('xm-open')) return null;
   if (!roamDolls().some(i => i.id === 'sloth' && !i.guest)) return null;
-  return xskSc(xskHome().length > 1 ? 'A' : 'B');
+  return skitById('xm-open');
 }
 { const prev = skitScan; skitScan = function(){
     const a = skitData(), keep = a.q;
-    a.q = keep.filter(id => !/^xm-/.test(id));   // 原本的掃法不看這兩段
+    a.q = keep.filter(id => !/^xm-/.test(id));   // 原本的掃法不看這一段
     try { prev(); } finally { a.q = keep; }
     const sc = xskReady(); if (!sc) return;
     skitReady.sloth = sc;
@@ -358,11 +327,8 @@ async function xskRun(run, steps){
     }
   }
 }
-function xskCast(sc, replay){
-  const home = xskHome();
-  if (sc.xm === 'B') return home.includes('sloth') || replay ? ['sloth'] : [];
-  return home.includes('sloth') ? home : ['sloth', ...home];
-}
+// 九隻都出場（還沒有的、出門的也來；不在這一間的從門口跳進來）
+const xskCast = () => XSK_ORDER.slice();
 async function xskPlay(sc, replay){
   if (skitOn || VISIT) return;
   const cast = xskCast(sc, replay); if (!cast.length) return;
@@ -387,7 +353,7 @@ async function xskPlay(sc, replay){
   try { await skitClear(run, cast.filter(d => here.has(d))); } catch (e) { console.info('[xskit]', e); }
   if (skitOn !== run) return;
   run.idleT = setTimeout(() => xskIdle(run), 900);
-  await xskRun(run, xskSteps(sc, cast));
+  await xskRun(run, xskSteps(sc));
   if (skitOn !== run) return;
   await xskWait(run, 700);
   // 演完：暗下來、大家回原位，再看要去市集還是留在房間
@@ -396,7 +362,7 @@ async function xskPlay(sc, replay){
   blk.style.opacity = '1'; await skitSleep(run.skip ? 450 : 1000);
   if (skitOn !== run) return;
   xskClean(run);
-  run.sc = Object.assign({}, sc, {cast});
+  run.sc = Object.assign({}, sc, {cast: cast.filter(d => DOLL_N[d] > 0)});   // 好感、回家只算家裡真的有的
   const go = XSK_AFTER === 'market' && typeof streetOpen === 'function' && typeof xmState !== 'undefined' && xmState;
   if (go){ try { streetOpen('xtree', {jump: true}); if (typeof stwEnter === 'function') stwEnter('xtree'); } catch (e) { console.info('[xskit]', e); } }
   skitEnd(run);
