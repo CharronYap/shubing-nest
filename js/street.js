@@ -782,6 +782,9 @@ function stwSayEl(el, text){
   const b = document.createElement('span'); b.className = 'stw-say'; b.textContent = text;
   b.style.left = el.style.left; b.style.top = (el.offsetTop - el.offsetHeight - 4) + 'px';   // 頭頂上面（店裡的高度照房間，用娃娃自己的高算）
   el.parentNode.appendChild(b);
+  { const box = el.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 6;   // 1203-77：娃娃站在邊邊時泡泡不要超出畫面
+    const dx = Math.max(0, box.left + pad - r.left) - Math.max(0, r.right - (box.right - pad));
+    if (dx) b.style.left = `calc(${el.style.left} + ${dx}px)`; }
   clearTimeout(stwSay); stwSay = setTimeout(() => b.remove(), 3200);
 }
 const STW_SIP = ['喝了一口，眼睛瞇起來', '捧著杯子，慢慢吹涼', '喝到嘴邊沾了一圈', '喝完了，還在看菜單'];

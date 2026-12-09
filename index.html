@@ -10,9 +10,9 @@
 <!-- 新風格（紙雕立體）是預設；網址加 ?look=old 回到原本的樣子，js/paper.js 看同一個參數。
      放這麼前面：第一眼（封面）就要是對的顏色，不然會先閃一下粉紅。晚上先掛 pp-n0 用晚上的底色，等 js/paper.js 載好再照實際的天色換。 -->
 <script>(function(){var old=false,d=document,r=d.documentElement;try{old=new URLSearchParams(location.search).get('look')==='old'}catch(e){}
-var f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/gensen/gensen-00.woff2?h=280a8428';d.head.appendChild(f);
-f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/huninn/huninn-00.woff2?h=2e4eb46e';d.head.appendChild(f);   // 內文的粉圓：封面停留時就先下載，進房間時已經有了
-f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/lxgw/lxgw-00.woff2?h=4f4b3e02';d.head.appendChild(f);   // 娃娃說話的文楷：只有這一個檔
+var f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/gensen/gensen-00.woff2?h=1e1fc6d2';d.head.appendChild(f);
+f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/huninn/huninn-00.woff2?h=942e211f';d.head.appendChild(f);   // 內文的粉圓：封面停留時就先下載，進房間時已經有了
+f=d.createElement('link');f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';f.href='fonts/lxgw/lxgw-00.woff2?h=7afed275';d.head.appendChild(f);   // 娃娃說話的文楷：只有這一個檔
 if(old){var m=d.querySelector('meta[name=theme-color]');if(m)m.content='#ffe3ef';return}
 r.classList.add('look-paper');var h=new Date().getHours();if(h>=19||h<5)r.classList.add('pp-n0')})();</script>
 <!-- 加到手機主畫面時像 app 一樣全螢幕開（沒有離線快取，每次都是抓最新版） -->

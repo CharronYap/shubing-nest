@@ -77,7 +77,15 @@ function xwWear(d, k){
   if (!l.hat && !l.outfit) delete S.look[d];
   save(); if (typeof redressRoom === 'function') redressRoom(d);
   stwInPaint();
-  if (!off) setTimeout(() => stwSays(d, dressLine(d, k)), 250);
+  if (!off) setTimeout(() => xwSay(d, dressLine(d, k)), 250);
+}
+// 清單開著的時候，娃娃頭上的泡泡會蓋到清單，改放在清單裡「○○在這裡」下面（1203-77，1209 回報）
+function xwSay(d, text){
+  const card = $('#stw .stw-card'), who = card && !card.hidden && card.querySelector('.stw-who');
+  if (!who) return stwSays(d, text);
+  card.querySelectorAll('.xw-say').forEach(x => x.remove());
+  const b = document.createElement('p'); b.className = 'xw-say'; b.textContent = `${DOLL_NAME[d]}：「${text}」`;
+  who.after(b); clearTimeout(xwSay.t); xwSay.t = setTimeout(() => b.remove(), 3600);
 }
 { const prev = xmClick; xmClick = function(el){
     if (el.dataset.xm === 'xwwear') return xwWear(el.dataset.d, el.dataset.k);
