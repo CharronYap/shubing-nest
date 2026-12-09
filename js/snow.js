@@ -15,14 +15,23 @@ const snPaw = (x, y, c, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a
 const snMitten = (x, y, c, d) => `<ellipse cx="${x + 2}" cy="${y + 13}" rx="3.600" ry="5.400" fill="${c}" ${st(d, 1.600)}/><rect x="${x + 3}" y="${y + 4}" width="15" height="21" rx="7.500" fill="${c}" ${st(d, 1.800)}/><rect x="${x + 2}" y="${y}" width="17" height="7" rx="3" fill="#fff" ${st('#b8cde0', 1.600)}/>`;
 Object.assign(FURN, {
   snowegg:{room:'living',name:'雪蛋人',price:20,ser:'snowland',vb:[50,82],w:13,svg:()=>`
-    <ellipse cx="25" cy="76" rx="21" ry="5" fill="#e2e2e2" ${st('#b8b8b8',2)}/>
-    <circle cx="25" cy="57" r="18.500" fill="#e2e2e2"/><circle cx="24" cy="56" r="16" fill="#fff"/>
-    <ellipse cx="25" cy="28" rx="12.500" ry="15" fill="#e2e2e2"/><ellipse cx="24.400" cy="27.400" rx="10.600" ry="13" fill="#fff"/>
-    <circle cx="21" cy="26" r="1.700" fill="#6b2d4a"/><circle cx="29" cy="26" r="1.700" fill="#6b2d4a"/>
-    <path d="M25 30l7 1.600-7 1.600z" fill="#ff9e4a" ${st('#d9673f',1)}/>
-    <path d="M13 40q12 6 24 0v6q-12 6-24 0z" fill="#ff6b8a" ${st('#d94a6a',1.800)}/>
-    <rect x="29" y="44" width="7" height="15" rx="2.500" fill="#ff6b8a" ${st('#d94a6a',1.600)}/>
-    <circle cx="25" cy="55" r="2" fill="#8fd3ef"/><circle cx="25" cy="64" r="2" fill="#8fd3ef"/>`},
+    <ellipse cx="25" cy="77.500" rx="19" ry="3.600" fill="#dfe8f1"/>
+    <ellipse cx="25" cy="58" rx="21" ry="18.500" fill="#fff" stroke="#c5d3e0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M7.500 63c4 8 10.500 11.500 17.500 11.500S38.500 71 42.500 63c-3 11-10 14.500-17.500 14.500S10.500 74 7.500 63z" fill="#e8f0f8"/>
+    <ellipse cx="25" cy="30" rx="15" ry="14.500" fill="#fff" stroke="#c5d3e0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M12.600 21.500q.4-14.500 12.400-15 12 .5 12.400 15z" fill="#ff6b8a" stroke="#d94a6a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M18.500 9.500q-1.600 5-1.300 11M25 6.800v14M31.500 9.500q1.600 5 1.300 11" fill="none" stroke="#e8557a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/>
+    <rect x="11" y="18.500" width="28" height="6" rx="3" fill="#fff" stroke="#c5d3e0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="25" cy="5.600" r="3.800" fill="#fff" stroke="#c5d3e0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="20" cy="30" r="2.100" fill="#6b2d4a"/><circle cx="30" cy="30" r="2.100" fill="#6b2d4a"/>
+    <circle cx="20.700" cy="29.300" r=".700" fill="#fff"/><circle cx="30.700" cy="29.300" r=".700" fill="#fff"/>
+    <ellipse cx="15.800" cy="34.500" rx="2.600" ry="1.600" fill="#ffb7c6"/><ellipse cx="34.200" cy="34.500" rx="2.600" ry="1.600" fill="#ffb7c6"/>
+    <path d="M24 32.800c3 .2 5.400.8 6.600 1.700-1.200.9-3.600 1.500-6.600 1.700-1-.6-1-2.800 0-3.400z" fill="#ff9e4a" stroke="#d9673f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M22.600 38.200q2.400 1.800 4.800 0" fill="none" stroke="#6b2d4a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M11 43.500q14 7.500 28 0 2.400 3.200.3 6.600-14.300 7.400-28.600 0-2.100-3.400.3-6.600z" fill="#ff6b8a" stroke="#d94a6a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="29.500" y="47.500" width="8" height="15" rx="4" fill="#ff6b8a" stroke="#d94a6a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-10 33.5 55)"/>
+    <path d="M30.800 59.500h5.600" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity=".7" transform="rotate(-10 33.5 55)"/>
+    <circle cx="25" cy="60" r="2.300" fill="#8fd3ef" stroke="#5fb6dc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="68" r="2.300" fill="#8fd3ef" stroke="#5fb6dc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>`},
   sledseat:{room:'living',name:'雪橇椅',price:25,ser:'snowland',vb:[100,58],w:28,seats:[[.46,.4]],svg:()=>`
     <rect x="18" y="30" width="6" height="16" rx="2.400" fill="#9a6431"/><rect x="68" y="30" width="6" height="16" rx="2.400" fill="#9a6431"/>
     <path d="M4 44h78c5 0 8-4 8-10h6c0 9-5 16-14 16H4z" fill="#ff6b8a" ${st('#d94a6a',1.800)}/>

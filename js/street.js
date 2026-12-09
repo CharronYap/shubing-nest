@@ -1,6 +1,6 @@
 /* ================= 出門逛街第一期（2026-12-05，「小窩最新更新」轉來使用者要的） =================
    小窩外面多一條往左右滑的街，像蛋蛋島的地圖一站接一站：咖啡店、麵包店、火腿的小店、車站。
-   - 怎麼去：客廳左邊的大門（以前那一邊沒有門口）；小屋地圖下面的「出門逛街」；火腿的小店那顆鈕照舊在，按了走到小店門口、走進店裡。
+   - 怎麼去：客廳左邊的大門（以前那一邊沒有門口）；左邊那排的「地圖」按鈕打開出門地圖（1203-73 起；以前是小屋地圖下面的「出門逛街」）；火腿的小店那顆鈕照舊在，按了走到小店門口、走進店裡。
    - 1203-46：街和店裡跟房間一樣大（同一個框）；店裡平常只看到店和娃娃，點黑板菜單、麵包櫃或價目表、售票窗口才升起品項和價錢的小卡；
      火腿的小店有了店裡（櫃台、火腿站在後面、牆上掛的家具、放票和鑰匙的小櫃子、櫥窗），點櫃台或火腿打開原本的小店清單（js/shop.js 不動）。
    - 街景：天色、星星、太陽月亮、下雨跟著 ydC()（花園那一套，紙雕色調），晚上路燈和店裡的燈會亮。
@@ -917,7 +917,7 @@ function stwAsk(d){
     } catch (e) { console.info('[street] 帶牠出門的小按鈕沒冒出來', e); }
   }; }
 
-/* ---------- 客廳左邊的大門、小屋地圖、去擺家具時先回家 ---------- */
+/* ---------- 客廳左邊的大門、去擺家具時先回家 ---------- */
 if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){
   fp.apply(this, arguments);
   if (roomId !== 'living' || VISIT) return;
@@ -927,15 +927,7 @@ if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){
   el.addEventListener('click', () => streetOpen());
   room.appendChild(el);
 }; }
-{ const prev = mapOpen; mapOpen = function(){
-    prev.apply(this, arguments);
-    const box = $('#sheet .hm-out'); if (!box || VISIT) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'hm-c hm-st'; b.setAttribute('aria-label', '出門逛街，咖啡店、麵包店、火腿的小店、車站');
-    b.innerHTML = `<span class="hm-pic">${stwArt(stwC()).replace(`class="stw-art" viewBox="0 0 ${STW_W} 100" preserveAspectRatio="none"`, 'class="hm-art" viewBox="0 14 430 74" preserveAspectRatio="xMidYMid slice"')}</span><span class="hm-nm">${STW_ICON}出門逛街</span>`;
-    b.onclick = () => { if (typeof omOpen === 'function') omOpen(); else { $('#sheet').hidden = true; streetOpen(); } };   // 1203-72：改成打開出門地圖（js/outmap.js）
-    box.appendChild(b);
-  }; }
+// 小屋地圖最下面的「出門逛街」卡：1203-73 拿掉（使用者 12/10），改成左邊那排的「地圖」按鈕打開出門地圖（js/outmap.js）
 { const prev = furnGo; furnGo = function(){ stwClose(true); return prev.apply(this, arguments); }; }
 
 /* ---------- 娃娃機的店員視窗：多一排「去哪裡上班」（1203-48） ---------- */

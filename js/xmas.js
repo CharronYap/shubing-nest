@@ -176,18 +176,28 @@ const XM_SLOT_UV = [[.21, [-.1, .1]], [.33, [-.26, 0, .26]], [.5, [-.36, -.12, .
 // 樹的四層：[從哪裡開始, 到哪裡, 下緣半寬]
 const XM_TIER = [[0, .34, .42], [.2, .56, .62], [.42, .78, .82], [.64, 1, 1]];
 // 一棵樹（cx 中間、top 樹頂、base 樹腳、hw 最下面的半寬）：回傳 svg 和每個位置的座標
+// 樹的一層（1203-73）：尖頂、兩側內凹往外撇、底下一排往下垂的圓瓣（兩端微微翹起）。pts 是圓瓣之間的點
+function xmTierD(cx, ty, by, hw, n, lr){
+  const f = v => +v.toFixed(2), pts = [];
+  for (let j = 0; j <= n; j++){ const t = j / n, e = Math.abs(t - .5) * 2; pts.push([cx + hw - 2 * hw * t, by - lr * .4 - e * e * lr * 1.3 + (j % 2 ? lr * .2 : 0)]); }
+  let d = `M${f(cx)} ${f(ty)}Q${f(cx + hw * .3)} ${f(ty + (by - ty) * .72)} ${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let j = 1; j <= n; j++){ const [x0] = pts[j - 1], [x1, y1] = pts[j], r = Math.abs(x1 - x0) / 2 * 1.02; d += `A${f(r)} ${f(r * 1.05)} 0 0 1 ${f(x1)} ${f(y1)}`; }
+  return {d: d + `Q${f(cx - hw * .3)} ${f(ty + (by - ty) * .72)} ${f(cx)} ${f(ty)}z`, pts};
+}
+// 一層畫出來：底下錯開一點的深綠、本體、圓瓣上淡淡的白色亮光（隔一瓣一條）
+function xmTierSVG(cx, ty, by, hw, n, lr, col, dark){
+  const f = v => +v.toFixed(2), t = xmTierD(cx, ty, by, hw, n, lr);
+  let s = `<path d="${t.d}" fill="${dark}" transform="translate(0 ${f(lr * .35)})"/><path d="${t.d}" fill="${col}"/>`;
+  for (let j = 1; j <= n; j += 2){ const [x0, y0] = t.pts[j - 1], [x1, y1] = t.pts[j], w = Math.abs(x1 - x0) * .22, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + Math.abs(x1 - x0) * .42;
+    s += `<path d="M${f(mx - w)} ${f(my - w * .35)}q${f(w)} ${f(w * .55)} ${f(w * 2)} 0" fill="none" stroke="#fff" stroke-width="${f(lr * .28)}" stroke-linecap="round" opacity=".3"/>`; }
+  return s;
+}
 function xmTree(c, cx, top, base, hw, x, opt = {}){
   const h = base - top, lit = opt.lit, r = opt.r || hw * .075;
-  const green = [c.dk('#4fa35a'), c.dk('#5bb565'), c.dk('#4fa35a'), c.dk('#5bb565')], edge = c.dk('#2f7a3e');
-  const pot = `<path d="M${cx - hw * .26} ${base - h * .01}h${hw * .52}l${-hw * .06} ${h * .1}h${-hw * .4}z" fill="${c.dk('#e8564a')}" stroke="${c.dk('#b83a33')}" stroke-width="${hw * .03}"/>`
-    + `<rect x="${cx - hw * .29}" y="${base - h * .025}" width="${hw * .58}" height="${h * .03}" rx="${h * .012}" fill="${c.dk('#ffd75e')}"/>`;
-  const trunk = `<rect x="${cx - hw * .07}" y="${base - h * .06}" width="${hw * .14}" height="${h * .06}" fill="${c.dk('#8a5a3c')}"/>`;
-  const tiers = XM_TIER.map(([a, b, bw], i) => {
-    const ay = top + h * a, by = top + h * b, w = hw * bw, n = 3 + i;
-    let d = `M${cx} ${ay}L${cx + w} ${by}`;
-    for (let j = 0; j < n; j++){ const x0 = cx + w - j * 2 * w / n, x1 = x0 - 2 * w / n; d += `Q${(x0 + x1) / 2} ${by + h * .035} ${x1} ${by}`; }
-    return `<path d="${d}z" fill="${green[i]}" stroke="${edge}" stroke-width="${hw * .025}" stroke-linejoin="round"/>`;
-  }).join('');
+    // 1203-73 重畫（使用者 12/10）：四層往下垂的波浪層、每層底下一條深綠，由下往上畫（上面那層蓋在下面那層前面）；花盆拿掉，換成咖啡色樹幹
+  const lr = h * .035, dark = c.dk('#2c6e1e');
+  const trunk = `<rect x="${(cx - hw * .1).toFixed(2)}" y="${(base - h * .06).toFixed(2)}" width="${(hw * .2).toFixed(2)}" height="${(h * .13).toFixed(2)}" rx="${(hw * .02).toFixed(2)}" fill="${c.dk('#7a5038')}"/>`;
+  const tiers = XM_TIER.map(([a, b, bw], i) => xmTierSVG(cx, top + h * a, top + h * b, hw * bw, 4 + i, lr, c.dk(i % 2 ? '#46a833' : '#3d9a2a'), dark)).reverse().join('');
   // 燈串：三條斜斜的，每條上面一排小燈泡
   const cols = ['#ff5a5a', '#ffd75e', '#8fc6ff', '#ff8fbf', '#9be07a'];
   let lights = '';
@@ -204,7 +214,7 @@ function xmTree(c, cx, top, base, hw, x, opt = {}){
   const full = x && x.full && xmHung(x) >= XM_SLOTS, sr = hw * .13;
   const star = (full ? `<circle cx="${cx}" cy="${top}" r="${sr * 2.4}" fill="#ffd75e" opacity=".3"/><circle cx="${cx}" cy="${top}" r="${sr * 1.5}" fill="#fff3b0" opacity=".45"/>` : '')
     + `<path d="${xmStarD(cx, top, sr)}" fill="${full ? '#ffd75e' : c.dk('#f3ead2')}" stroke="${full ? '#d99a00' : c.dk('#c9b48a')}" stroke-width="${sr * .14}" stroke-linejoin="round"/>`;
-  return {svg: `<g class="xm-tree">${trunk}${pot}${tiers}<g class="xm-lights${opt.blink ? ' blink' : ''}">${lights}</g>${orn}${star}</g>`, pos, r};
+  return {svg: `<g class="xm-tree">${trunk}${tiers}<g class="xm-lights${opt.blink ? ' blink' : ''}">${lights}</g>${orn}${star}</g>`, pos, r};
 }
 // 樹在某個高度（0～1）的半寬（樹最下面是 1）
 function xmHalf(v){ return XM_TIER.reduce((m, [a, b, bw]) => (v >= a && v <= b ? Math.max(m, bw * (v - a) / (b - a)) : m), 0); }

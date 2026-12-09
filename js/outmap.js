@@ -116,3 +116,14 @@ $('#sheet').addEventListener('click', e => {
   if (stwOpenNow() && stwIn) stwLeave();
   streetOpen(k);   // 從上次停的地方（或現在的位置）滑過去
 });
+
+/* ---------- 左邊那排的「地圖」按鈕（1203-73，使用者 12/10）：放在相簿、本子那一組，點了打開出門地圖 ----------
+   那一組在娃娃機那一頁、去朋友家時本來就藏起來（css 的 .pg-claw .hud-a、.visiting .hud-a），這顆跟著藏 */
+(function(){
+  const box = document.querySelector('.hud-a'); if (!box || document.getElementById('omBtn')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'omBtn'; b.className = 'ib w sm'; b.setAttribute('aria-label', '出門地圖');
+  b.innerHTML = STW_MAP_IC.replace(/stroke-width="2"/g, 'stroke-width="2.4"').replace('stroke-linejoin="round"/>', 'stroke-linejoin="round" stroke-linecap="round"/>');
+  b.addEventListener('click', () => omOpen());
+  box.appendChild(b);
+})();

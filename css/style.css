@@ -2013,10 +2013,6 @@ span.yd-kind{cursor:default}
 .stw-who{margin:0 0 6px;font-weight:900;color:#6b2d4a}
 .stw-trip{margin:4px 0 8px;padding-left:18px;font-size:13px;line-height:1.5}
 .stw-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.hm-st{margin-top:8px}
-.hm-st .hm-pic{aspect-ratio:430/74;background:var(--p-sky,#a9c8ea)}
-.hm-adv{margin-top:8px}   /* 出門冒險（js/advdoor.js），冒險自己的樣式在 css/adv.css，點進去才載入 */
-.hm-adv .hm-pic{aspect-ratio:430/74;background:#d9efff}
 @media (prefers-reduced-motion: reduce){.stw-rain,.stw-tapic,.stw-wig,.stw-card.up,.stw-tip{animation:none}}
 /* 1203-44 iPhone 的 Safari 聚焦字小於 16px 的輸入框會自己放大，放大了就卡住。手機上打字的格子一律 16px，
    想看起來小一點請改留白或框的大小，不要把字調到 16px 以下 */
@@ -2162,6 +2158,7 @@ span.yd-kind{cursor:default}
 .kc-note{margin:4px 2px 8px;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1.5px dashed #e8c79a;font-size:13px;line-height:1.6;color:#7a5a3a}
 @media (prefers-reduced-motion:reduce){.it.doll .fed-heart{animation:none;opacity:0}}
 /* ---------- 出門地圖（1203-72，js/outmap.js）：紙雕的小鎮，點哪裡就到哪裡 ---------- */
+#omBtn svg{width:24px;height:24px}   /* 1203-73 左邊那排的地圖按鈕 */
 .om{position:relative;width:100%;aspect-ratio:320/240;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #e8d3c0,0 3px 10px rgba(70,40,60,.12)}
 .om-art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .om-p{position:absolute;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:12px;-webkit-tap-highlight-color:transparent}
