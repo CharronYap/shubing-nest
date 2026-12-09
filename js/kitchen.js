@@ -44,6 +44,7 @@ const KC_EAT_FAV = {
   sloth: {toast: '吐司軟軟的，像雲一樣。'}, egg: {pudding: '布丁不用咬。最棒了。'}, dog: {dumpling: '汪！一口一個！還要！'},
   moodeng: {jelly: '彈彈的！！跟我一樣！！'}, nyanko: {bun: '哼，是饅頭。這個好。'}, dino: {potato: '嘿嘿，我最會剝皮了。'},
   snoopy: {pancake: '一層一層，像章節。'}, piggy: {friedrice: '剩飯變好吃，很省。'},
+  platy: {soup: '湯湯的，好喝！再一碗。'},   // 鴨比（2026-12-09，吃喝的效果企劃）：愛玩水，最喜歡湯湯水水的
 };
 const kcFav = (d, dish) => !!(KC_EAT_FAV[d] && KC_EAT_FAV[d][dish]);
 const KC_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h16v2a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z"/><rect x="2" y="9" width="20" height="2.400" rx="1.200"/><path d="M9 7c-1-1.400 1-2 0-3.600M15 7c-1-1.400 1-2 0-3.600" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
@@ -147,7 +148,7 @@ function kcFridge(){
     }
   }
   openSheet(`<div class="hd">${KC_ICON}<span>冰箱</span></div>
-    <div class="er-box"><p class="er-hi">裡面有 ${k.f.length}／${KC_MAX} 份。不會壞，放著也沒關係。</p>${body}</div>`);
+    <div class="er-box"><p class="er-hi">裡面有 ${k.f.length}／${KC_MAX} 份。不會壞，放著也沒關係。</p>${typeof fedNote === 'function' && fedNote() ? `<p class="kc-note">${fedNote()}</p>` : ''}${body}</div>`);
   evOpen = false; alOpen = false;
 }
 function kcEat(who){
@@ -155,15 +156,23 @@ function kcEat(who){
   if (i < 0 || i >= k.f.length){ kcFridge(); return; }
   const f = kcFood(k.f[i]), d = KC_DISH[f.dish];
   if (who === 'me'){
-    k.f.splice(i, 1); kcPick = -1; save(); $('#sheet').hidden = true;
+    k.f.splice(i, 1); kcPick = -1;
+    // 你吃了誰煮的：那一隻被誇獎，也吃飽飽（js/food.js），在這一間的話跳一下問「好吃嗎？」
+    if (f.by && typeof fedSet === 'function') fedSet(f.by, 'k.' + f.dish, f.by, kcFav(f.by, f.dish) ? 2 : 1);
+    save(); $('#sheet').hidden = true;
     toast(f.by ? `你吃了${DOLL_NAME[f.by]}煮的${d.n}` : `你吃了${d.n}`);
+    const cook = f.by && roamDolls().find(x => x.id === f.by && items.includes(x) && !x.guest);
+    if (cook) setTimeout(() => { if (!REDUCE) roamIdle(cook, 'jump'); roamSay(cook, '好吃嗎？'); }, 700);
     return;
   }
   const it = kcDolls().find(x => x.id === who);
   if (!it){ kcFridge(); return; }
   k.f.splice(i, 1); kcPick = -1;
-  if (f.by && f.by !== who && typeof palBump === 'function') palBump(f.by, who, 2);   // 吃別隻煮的：兩隻交情多一點
+  const pal = f.by && f.by !== who && typeof palBump === 'function';
+  if (pal) palBump(f.by, who, 2);   // 吃別隻煮的：兩隻交情多一點
+  if (typeof fedSet === 'function') fedSet(who, 'k.' + f.dish, f.by, kcFav(who, f.dish) ? 2 : 1);   // 吃飽飽（js/food.js）
   save(); $('#sheet').hidden = true;
+  if (pal && typeof fedHeart === 'function'){ fedHeart(it); setTimeout(() => toast(`${DOLL_NAME[f.by]}和${DOLL_NAME[who]}更好了`), 1800); }   // 交情加了看得到
   if (!REDUCE) roamIdle(it, 'jump');
   roamSay(it, (KC_EAT_FAV[who] && KC_EAT_FAV[who][f.dish]) || KC_EAT[who] || '好吃。');
   toast(f.by && f.by !== who ? `${DOLL_NAME[who]}吃了${DOLL_NAME[f.by]}煮的${d.n}` : `${DOLL_NAME[who]}吃了${d.n}`);

@@ -354,8 +354,8 @@ function xmPanel(s, ds){
       <div class="ml-ft"><button type="button" class="btn" data-xm="go" data-s="xtree">去大聖誕樹</button></div>`;
   }
   if (s === 'xgin'){
-    const nb = typeof tvHaveN === 'function' ? tvHaveN('ginger') : 0;
-    return `${who}<ul class="stw-menu"><li>${TV_GOODS.ginger.ic}<span class="stw-bt"><b>薑餅人</b><small>放進背包，出門帶著吃（去近的地方）・有 ${nb} 個</small></span>${nb >= TV_INV_MAX ? '<small class="stw-full">放不下了</small>' : buy('ginger', XM_GIN_P, '買薑餅人')}</li></ul>
+    const nb = typeof tvHaveN === 'function' ? tvHaveN('ginger') : 0, w = typeof fedSet === 'function' ? stwWith()[0] : '';   // 帶娃娃來：可以讓牠在這裡吃（吃飽飽，js/food.js）
+    return `${who}<ul class="stw-menu"><li>${TV_GOODS.ginger.ic}<span class="stw-bt"><b>薑餅人</b><small>放進背包，出門帶著吃（去近的地方）・有 ${nb} 個</small></span>${nb >= TV_INV_MAX ? '<small class="stw-full">放不下了</small>' : buy('ginger', XM_GIN_P, '買薑餅人')}</li>${w ? `<li>${TV_GOODS.ginger.ic}<span class="stw-bt"><b>在這裡吃</b><small>${DOLL_NAME[w]}當場吃一個</small></span>${buy('gman', XM_GIN_P, DOLL_NAME[w] + '在這裡吃一個薑餅人')}</li>` : ''}</ul>
       <p class="bk-note">剛烤好的，還有一點溫溫的。</p>`;
   }
   return `${who}<ul class="stw-menu">${XM_HOT.map(o => `<li>${o.id === 'xcocoa' ? stwCupIc('#8a5a45') : XM_MALLOW_IC}<b>${o.name}</b>${buy(o.id, o.p, (o.id === 'xcocoa' ? '點一杯' : '點一串') + o.name)}</li>`).join('')}</ul>
@@ -391,6 +391,12 @@ function xmBuy(id){
     return;
   }
   if (s === 'xgin'){
+    if (id === 'gman'){   // 帶來的娃娃當場吃一個：吃飽飽，速度升一階（js/food.js）
+      const w = stwWith()[0]; if (!w || typeof fedSet !== 'function' || !xmCanBuy(XM_GIN_P)) return;
+      S.coins -= XM_GIN_P; st.dk++; fedSet(w, 'x.gman', '', 1);
+      save(); stwAfterBuy(); stwSays(w, '薑餅人在對我笑'); toast(`${DOLL_NAME[w]}吃了一個薑餅人`);
+      return;
+    }
     if (id !== 'ginger') return;
     const t = tvData(); if (tvHaveN('ginger') >= TV_INV_MAX){ toast('背包放不下了'); return; }
     if (!xmCanBuy(XM_GIN_P)) return;
@@ -404,6 +410,7 @@ function xmBuy(id){
     S.coins -= o.p; st.dk++;
     save(); stwAfterBuy();
     const d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
+    if (d && typeof fedSet === 'function'){ fedSet(d, 'x.' + o.id, '', 1); save(); }   // 吃飽飽（js/food.js）
     if (d){ stwSays(d, o.say[Math.floor(Math.random() * o.say.length)]); toast(`${DOLL_NAME[d]}${o.did}`); }
     else toast(o.me);
   }

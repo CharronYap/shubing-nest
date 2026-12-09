@@ -8,7 +8,7 @@ const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳�
 const DOLL_LATER = [];
 // 名字接成一句：兩個寫「A和B」，三個以上寫「A、B和C」（2026-11-28）
 const andJoin = a => a.length > 1 ? a.slice(0, -1).join('、') + '和' + a[a.length - 1] : (a[0] || '');
-const DOLL_TRAIT = {sloth:['愛發呆','好脾氣'],egg:['懶','厭世'],dog:['黏人','愛藏東西'],moodeng:['脾氣大','愛鬧'],nyanko:['貪吃','嘴硬心軟'],dino:['調皮','活潑'],snoopy:['愛幻想','愛演'],piggy:['愛吐槽','萬事通'],platy:['愛玩水','慢半拍']};
+const DOLL_TRAIT = {sloth:['愛發呆','好脾氣'],egg:['懶','厭世'],dog:['黏人','愛藏東西'],moodeng:['脾氣大','愛鬧'],nyanko:['貪吃','嘴硬心軟'],dino:['調皮','活潑'],snoopy:['愛幻想','愛演'],piggy:['愛吐槽','萬事通'],platy:['愛玩水','慢半拍','貪吃']};
 
 /* 點一下娃娃會說的話（照個性寫） */
 const LINES = {

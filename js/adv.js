@@ -676,6 +676,7 @@ function advBattle(foe, o){
   advRun(async () => {
     await advSay(o.boss ? '枕頭山怪站起來了！' : ADV_SP[foe.s].rare ? `是很少見的${advName(foe)}！` : `野生的${advName(foe)}跳出來了！`);
     await advSay(`去吧，${advName(advBt.me.m)}！`);
+    if (typeof fedAdv === 'function') await fedAdv(advBt.me);   // 吃飽飽的娃娃（js/food.js）：開場升一階
   });
 }
 function advBox(side, me){
@@ -784,6 +785,7 @@ async function advTurn(act){
     B.me = advSide(act.u); B.part.add(act.u.u);
     await advEnter('me', B.me.m);
     await advSay(`去吧，${advName(B.me.m)}！`);
+    if (typeof fedAdv === 'function') await fedAdv(B.me);
   } else if (act.k === 'item'){
     const t = advUseItem(act.id, act.m); save(); advPaint(false);
     await advSay(t);
@@ -959,6 +961,7 @@ async function advFaintCheck(){
     B.me = advSide(n); B.part.add(n.u);
     await advEnter('me', B.me.m);
     await advSay(`去吧，${advName(B.me.m)}！`);
+    if (typeof fedAdv === 'function') await fedAdv(B.me);
     return true;
   }
   return false;

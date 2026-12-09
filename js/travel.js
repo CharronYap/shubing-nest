@@ -164,7 +164,7 @@ function tvPlan(now){
   // 全家：在家的全部一起去（不看誰剛回來、蛋黃哥也去）。沒放野餐籃也有很小的機會自己發生
   const fam = famD.length >= 2 && (wantFam || (outN === 0 && famD.length >= 3 && Math.random() < TV_FAM));
   if (!fam && !can.length) return null;
-  const a = fam ? famD[0] : tvPickW(can, d => (TV_LOVE[d] || 1) * (P.fav.includes(d) ? 2.2 : 1));
+  const a = fam ? famD[0] : tvPickW(can, d => (TV_LOVE[d] || 1) * (P.fav.includes(d) ? 2.2 : 1) * (typeof fedOf === 'function' && fedOf(d) ? 1.5 : 1));   // 吃飽飽（js/food.js）的比較想出門
   const ds = fam ? famD.slice() : [a];
   // 兩隻結伴：越要好的越常一起；正在吵架的平常不會，偶爾被湊在一起（回來就和好）
   if (!fam && outN + 2 <= TV_MAX_OUT && can.length >= 2 && Math.random() < (charm === 'meet' ? TV_PAIR_MEET : TV_PAIR)){
@@ -206,6 +206,7 @@ function tvPlan(now){
     let di = Math.floor(Math.random() * (skip ? dl - 1 : dl));
     if (skip && di >= avoid) di++;
     o.di[d] = di;
+    { const fe = typeof fedTrip === 'function' ? fedTrip(d) : ''; if (fe) (o.fe = o.fe || {})[d] = fe; }   // 出門前吃了什麼（js/food.js），回家日記多一句
     if (!ride && !food && Math.random() >= .4) return;
     const fresh = P.sv.filter(k => !t.sv[k] && !taken.includes(k)), left = P.sv.filter(k => !taken.includes(k)), pool = fresh.length ? fresh : left.length ? left : P.sv;   // 全家去的時候人比土產多，會重複（重複的回家換成幣）
     const k = pool[Math.floor(Math.random() * pool.length)]; if (k){ o.sv[d] = k; taken.push(k); }
@@ -297,7 +298,7 @@ function tvReturn(o, late){
       have = t.sv[k] = (t.sv[k] || 0) + 1;
     }
     // o：這一趟的 id（歡迎回家照這個把同一趟併成一張卡、找合照）；fam：全家出門（2026-11-27）
-    t.wel.push(Object.assign({d, p: o.p, sv: k, c: have, di: o.di[d] | 0, w: other, b: bg, n, o: o.id || ''}, o.fam ? {fam: 1} : {}, TV_GOODS[o.rf] ? {rf: o.rf} : {}));
+    t.wel.push(Object.assign({d, p: o.p, sv: k, c: have, di: o.di[d] | 0, w: other, b: bg, n, o: o.id || ''}, o.fam ? {fam: 1} : {}, TV_GOODS[o.rf] ? {rf: o.rf} : {}, o.fe && typeof o.fe[d] === 'string' ? {fe: o.fe[d]} : {}));
   });
   // 紀念合照：背景是那個地方的其中一張（這一趟寄過的優先），進信箱、也收進旅行相簿
   const pc0 = o.pcs.length ? o.pcs[Math.floor(Math.random() * o.pcs.length)].c : Math.floor(Math.random() * 3), who = o.ds.slice(0, 8);
@@ -385,6 +386,7 @@ function tvLive(why){
   let chance;
   if (packed) chance = why === 'open' ? .85 : why === 'pack' ? .6 : why === 'force' ? 1 : .35;
   else { if (t.free === todayStr() && why !== 'force') return null; chance = why === 'open' ? .3 : why === 'force' ? 1 : .08; }
+  if (typeof fedAny === 'function' && fedAny(tvHomeDolls())) chance = Math.min(1, chance * 1.25);   // 有吃飽飽的在家：出門的機率稍微高一點（js/food.js）
   if (Math.random() >= chance) return null;
   const o = tvPlan(tvNow()); if (!o) return null;
   if (!packed) t.free = todayStr();
@@ -866,7 +868,7 @@ function tvWelcome(){
   const t = tvData(); if (!t.wel.length || VISIT) return;
   // 封面還在、或別的面板開著：等一下再說
   if (($('#cover') && !$('#cover').hidden) || !$('#sheet').hidden){ tvWelT = setTimeout(tvWelcome, 2500); return; }
-  const diary = w => { const l = tvDiaryOf(w.p, w.d); return (l[w.di] || l[0] || '').replace(/\{p\}/g, (TV_PLACES[w.p] || TV_PLACES.park).name); };
+  const diary = w => { const l = tvDiaryOf(w.p, w.d); return (l[w.di] || l[0] || '').replace(/\{p\}/g, (TV_PLACES[w.p] || TV_PLACES.park).name) + (typeof w.fe === 'string' ? w.fe : ''); };
   const unitOf = s => (s.unit || '一個').replace(/^一/, '');
   // 舊的（沒有 o 的）一筆一張，照原本的畫法
   const oldCard = w => {

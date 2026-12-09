@@ -301,7 +301,8 @@ function roamSleepAll(){
 // 照那個值實測客廳薯餅＋火腿白天 83 秒跳 16～17 次，超過研究對話的驗收範圍 8～14 次（move 一半是兩段跳、還有 meet 和回家），
 // 所以全部拉長 1.5 倍，快慢的順序不變。以驗收次數為準。
 const ROAM_EVERY = {sloth: [12, 21], egg: [15, 24], dog: [3, 6], moodeng: [4.5, 7.5], nyanko: [6, 10.5], dino: [4.5, 9], snoopy: [6, 10.5], piggy: [6, 10.5], platy: [7, 12]};
-const roamEveryOf = id => ROAM_EVERY[id] || ROAM_P[id].every.map(v => v / 3);
+// 吃飽飽（js/food.js）：吃完一小時內走路比較輕快，多久動一次乘 0.75
+const roamEveryOf = id => { const v = ROAM_EVERY[id] || ROAM_P[id].every.map(v => v / 3); return typeof fedNow === 'function' && fedNow(id) ? v.map(x => x * .75) : v; };
 function roamTick(){
   if (roamPaused()) return;
   const now = Date.now(), dolls = roamDolls();

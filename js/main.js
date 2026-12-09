@@ -198,6 +198,7 @@ function sayFit(b, it, h){
 const lastLine = {};
 function onDollTap(it){
   if (typeof awayWake === 'function' && awayWake(it)) return;   // 晚上睡著的不吵醒，看牠的夢
+  if (typeof fedTapTag === 'function') fedTapTag(it);   // 吃飽飽（js/food.js）：提示吃了什麼
   const ev = doable().find(e => e.d[0] === it.id) || doable().find(e => e.d.includes(it.id));
   if (ev && ev.tap){
     const r = doEvent(ev.id);
@@ -205,6 +206,8 @@ function onDollTap(it){
     return;
   }
   if (ev){ openEvents(ev.id); return; }
+  const full = !it.guest && typeof fedNow === 'function' && fedNow(it.id) && FED_LINE[it.id] && Math.random() < .4;   // 剛吃飽飽（js/food.js）：一小時內有時候講吃飽的話
+  if (full){ const L = FED_LINE[it.id]; say(it, L[Math.floor(Math.random() * L.length)]); return; }
   const wet = typeof skyLine === 'function' ? skyLine(it.id) : '';   // 下雨天偶爾說一句跟雨有關的
   if (wet){ say(it, wet); return; }
   const lines = LINES[it.id];

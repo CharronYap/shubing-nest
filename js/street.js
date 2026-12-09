@@ -385,6 +385,7 @@ function stwEl(){
     const a = ev.target.closest('[data-stwarr]'); if (a){ stwStep(+a.dataset.stwarr); return; }
     const b = ev.target.closest('[data-stw]'); if (b){ stwEnter(b.dataset.stw); return; }
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
+    const k2 = ev.target.closest('[data-stwto]'); if (k2){ if (typeof fedTakeaway === 'function') fedTakeaway(k2.dataset.stwto); return; }
     const xm = ev.target.closest('[data-xm]'); if (xm){ if (typeof xmClick === 'function') xmClick(xm); return; }   // 聖誕市集（js/xmas.js）
     if (ev.target.closest('.stw-back')){ stwLeave(); return; }
     if (ev.target.closest('[data-stwmenu]')){ stwMenuOpen(); return; }
@@ -719,9 +720,10 @@ function stwPanel(s, ds, trip){
   const buy = (id, p, label) => `<button type="button" class="btn y sm" data-stwbuy="${id}" aria-label="${label}，${p} 枚幣">${COIN}${p}</button>`;
   if (s === 'cafe'){
     const r = stwToday();
-    return `${who}<div class="stw-rec">${stwCupIc(r.c)}<span><small>今日推薦</small><b>${r.name}</b></span>${buy(r.id, r.p, '點一杯' + r.name)}</div>
-      <ul class="stw-menu g2">${STW_DRINKS.filter(x => x.id !== r.id).map(x => `<li>${stwCupIc(x.c)}<b>${x.name}</b>${buy(x.id, x.p, '點一杯' + x.name)}</li>`).join('')}</ul>
-      <p class="bk-note">點一杯在這裡喝。帶娃娃來，就是牠喝。</p>`;
+    const to = (id, n) => (typeof fedToBtn === 'function' ? fedToBtn(id, n) : '');   // 外帶（js/food.js）：熱可可、檸檬氣泡水放進出門冒險的背包
+    return `${who}<div class="stw-rec">${stwCupIc(r.c)}<span><small>今日推薦</small><b>${r.name}</b></span>${to(r.id, r.name)}${buy(r.id, r.p, '點一杯' + r.name)}</div>
+      <ul class="stw-menu g2">${STW_DRINKS.filter(x => x.id !== r.id).map(x => `<li${typeof FED_TO !== 'undefined' && FED_TO[x.id] ? ' class="to"' : ''}>${stwCupIc(x.c)}<b>${x.name}</b>${to(x.id, x.name)}${buy(x.id, x.p, '點一杯' + x.name)}</li>`).join('')}</ul>
+      <p class="bk-note">點一杯在這裡喝。帶娃娃來，就是牠喝。熱可可、檸檬氣泡水可以外帶，放進出門冒險的背包。</p>`;
   }
   if (s === 'bakery'){
     const t = typeof tvData === 'function' ? tvData() : null, nb = t && typeof tvHaveN === 'function' ? tvHaveN('bun') : 0, nr = stwData().bread;
@@ -756,6 +758,7 @@ function stwBuy(id){
     st.dk++;
     const d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
     save(); stwAfterBuy();
+    if (d && typeof fedSet === 'function'){ fedSet(d, 'c.' + x.id, '', x.id === stwToday().id ? 2 : 1); save(); }   // 吃飽飽（js/food.js）：今日推薦升兩階
     if (d){ stwSays(d, STW_SIP_D[d] && Math.random() < .5 ? STW_SIP_D[d] : STW_SIP[Math.floor(Math.random() * STW_SIP.length)]); toast(`${DOLL_NAME[d]}喝了一杯${x.name}`); }
     else toast(`點了一杯${x.name}，坐在窗邊慢慢喝完了`);
     return;
