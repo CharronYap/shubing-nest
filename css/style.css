@@ -2102,14 +2102,29 @@ span.yd-kind{cursor:default}
 /* 1203-50 電腦上走街：滑鼠拖的游標、兩側箭頭 */
 @media (pointer:fine){.stw-sc{cursor:grab}.stw-sc .stw-door{cursor:pointer}}
 .stw-sc.drag,.stw-sc.drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
-.stw-arr{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:34px;height:52px;display:grid;place-items:center;padding:0;border:0;border-radius:14px;background:rgba(255,250,240,.62);color:#6b2d4a;box-shadow:0 2px 6px rgba(70,40,60,.16);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.stw-arr{position:absolute;z-index:3;top:calc(100% - min(100cqh,135cqw,640px) * .5);transform:translateY(-50%);width:46px;height:64px;display:grid;place-items:center;padding:0;border:3px solid #fff;border-radius:16px;background:#ff8fb8;color:#fff;box-shadow:0 3px 0 #c95f86,0 4px 10px rgba(70,40,60,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .stw-arr[hidden]{display:none}
-.stw-arr svg{width:20px;height:20px}
+.stw-arr svg{width:26px;height:26px}
 .stw-arr.l{left:6px}.stw-arr.l svg{transform:scaleX(-1)}
 .stw-arr.r{right:6px}
-.stw-arr:hover{background:rgba(255,250,240,.9)}
-.stw-arr:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px}
-@media (max-width:520px),(max-height:520px){.stw-arr{width:28px;height:44px;border-radius:12px}.stw-arr svg{width:16px;height:16px}}
+.stw-arr:hover{background:#ff7aa8}
+.stw-arr:active{transform:translateY(calc(-50% + 2px));box-shadow:0 1px 0 #c95f86}
+.stw-arr:focus-visible{outline:3px solid #6b2d4a;outline-offset:2px}
+/* 1203-72：使用者說箭頭半透明很小、看不到。改成粉紅實心、大一點，放在街的中間高度（不是整個畫面的中間：手機上那是天空） */
+@media (max-width:520px),(max-height:520px){.stw-arr{width:40px;height:56px;border-radius:14px}.stw-arr svg{width:22px;height:22px}}
+/* 站牌（js/street.js 的 stwStopsUpd）：街下面一排，現在在的那一站是紅色；下面放不下（.in）就放在街裡面的上方 */
+.stw-stops{display:flex;justify-content:center;gap:6px;flex-wrap:nowrap;margin:8px auto 4px;padding:0 8px;box-sizing:border-box;z-index:4}
+.stw.fit .stw-stops{position:absolute;margin:0}
+.stw-stops.in{z-index:4}
+.stw.inside .stw-stops{display:none}
+.stw.stops-in:not(.inside) .stw-tip{top:56px}
+.stw-stop{flex:0 1 auto;min-width:0;padding:6px 12px;border:2px solid #f3c6d8;border-radius:999px;background:#fffaf2;color:#6b2d4a;font:inherit;font-size:13px;font-weight:900;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 #e8b4c8;-webkit-tap-highlight-color:transparent}
+.stw-stop.on{background:#e8564a;border-color:#e8564a;color:#fff;box-shadow:0 2px 0 #b83a33}
+.stw-stop:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px}
+@media (max-width:400px){.stw-stops{gap:4px;padding:0 4px}.stw-stop{padding:6px 9px;font-size:12px}}
+.stw-top .stw-map{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.stw-top .stw-map svg{width:16px;height:16px}
+.stw.inside .stw-map{display:none}
 /* 1203-51 電腦、平板橫放：房間那一格在視窗置中（js/room.js 的 deskFit 算 --dl、--dr）；手機橫放（高度 520 以下）照 FIX-10 */
 @media (orientation:landscape) and (min-width:560px) and (min-height:521px){
   .screen{padding-left:calc(env(safe-area-inset-left,0px) + var(--dl,0px));padding-right:calc(env(safe-area-inset-right,0px) + var(--dr,0px))}
@@ -2146,3 +2161,26 @@ span.yd-kind{cursor:default}
 .btn.stw-to{background:#fff;box-shadow:0 0 0 1.5px #e8c79a inset;color:#a8622a;white-space:nowrap}
 .kc-note{margin:4px 2px 8px;padding:8px 10px;border-radius:10px;background:#fffbe8;border:1.5px dashed #e8c79a;font-size:13px;line-height:1.6;color:#7a5a3a}
 @media (prefers-reduced-motion:reduce){.it.doll .fed-heart{animation:none;opacity:0}}
+/* ---------- 出門地圖（1203-72，js/outmap.js）：紙雕的小鎮，點哪裡就到哪裡 ---------- */
+.om{position:relative;width:100%;aspect-ratio:320/240;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #e8d3c0,0 3px 10px rgba(70,40,60,.12)}
+.om-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.om-p{position:absolute;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.om-p:hover .om-nm{background:#fff;box-shadow:0 0 0 2px #ff8fb8}
+.om-p:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px}
+.om-nm{transform:translateY(55%);padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.94);color:#6b2d4a;font-size:12px;font-weight:900;line-height:1.35;white-space:nowrap;box-shadow:0 1px 0 rgba(70,40,60,.18);pointer-events:none}
+.om-p.here .om-nm{background:#e8564a;color:#fff}
+.om-you{position:absolute;left:50%;top:-2px;transform:translate(-50%,-60%);padding:1px 7px;border-radius:999px;background:#fff3b0;color:#8a5a22;font-style:normal;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 1px 0 #e0c060;pointer-events:none}
+.om-ds{position:absolute;right:-4px;top:2px;display:flex;pointer-events:none}
+.om-ds img{width:20px;height:20px;margin-left:-6px;border-radius:50%;background:#fffaf2;border:2px solid #fff;object-fit:contain;box-shadow:0 1px 2px rgba(70,40,60,.25)}
+.om-ds i{align-self:center;margin-left:2px;padding:0 4px;border-radius:999px;background:#fff;color:#6b2d4a;font-style:normal;font-size:10px;font-weight:900}
+.om-note{margin-top:10px}
+@media (min-width:700px){.om-nm{font-size:13px}.om-ds img{width:24px;height:24px}}
+/* ---------- 家裡的聖誕變化（1203-72，js/xhome.js） ---------- */
+.xh-sill{pointer-events:none;z-index:6}
+.xh-sill .xh-it{pointer-events:auto;cursor:pointer}
+.xh-sill .xh-it:focus-visible{outline:2px solid #ff6fb0}
+.xh-socks{pointer-events:none}
+.win .xh-lights.lit ellipse{animation:xhTw 2.4s ease-in-out infinite}
+.win .xh-lights.lit ellipse:nth-of-type(2n){animation-delay:-1.2s}
+@keyframes xhTw{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.win .xh-lights.lit ellipse{animation:none}}

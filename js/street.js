@@ -373,16 +373,20 @@ function stwEl(){
   e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '出門逛街');
   // 1203-46：上面一排（回家、回到街上、店名、幣）放在房間上面那一條；街和店裡放在房間那一格（stwFit）
   e.innerHTML = `<div class="stw-top"><button type="button" class="ib w stw-home" aria-label="回家">${STW_HOME}</button><button type="button" class="btn sm stw-back" hidden>回到街上</button><b class="stw-ttl">${STW_ICON}<span>出門逛街</span></b>
+      <button type="button" class="btn sm stw-map" aria-label="出門地圖">${STW_MAP_IC}地圖</button>
       <span class="coin stw-coin" role="button" tabindex="0" aria-label="幣，點一下看怎麼賺">${COIN}<span class="stw-n">0</span></span></div>
     <div class="stw-view"><div class="stw-sky"></div><div class="stw-sc"><div class="stw-strip"></div></div><div class="stw-rain" aria-hidden="true"></div>
       <button type="button" class="stw-arr l" data-stwarr="-1" aria-label="往左走一間店" hidden>${STW_ARR}</button><button type="button" class="stw-arr r" data-stwarr="1" aria-label="往右走一間店" hidden>${STW_ARR}</button>
-      <p class="stw-tip">往左右滑，點店門進去</p><div class="stw-in" hidden></div></div>`;
+      <p class="stw-tip">往左右滑，點店門進去</p><div class="stw-in" hidden></div></div>
+    <nav class="stw-stops" aria-label="站牌"></nav>`;
   screen.appendChild(e);
   e.querySelector('.stw-home').onclick = () => stwClose();
+  e.querySelector('.stw-map').onclick = () => { if (typeof omOpen === 'function') omOpen(); };
   e.querySelector('.stw-coin').onclick = () => { if (typeof earnOpen === 'function') earnOpen(false); };
   stwMove(e.querySelector('.stw-sc'));
   e.addEventListener('click', ev => {
     const a = ev.target.closest('[data-stwarr]'); if (a){ stwStep(+a.dataset.stwarr); return; }
+    const sp = ev.target.closest('[data-stwstop]'); if (sp){ stwGlide = 0; stwScroll(sp.dataset.stwstop, true); return; }
     const b = ev.target.closest('[data-stw]'); if (b){ stwEnter(b.dataset.stw); return; }
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
     const k2 = ev.target.closest('[data-stwto]'); if (k2){ if (typeof fedTakeaway === 'function') fedTakeaway(k2.dataset.stwto); return; }
@@ -401,7 +405,7 @@ function stwEl(){
 function stwFit(){
   const e = stwEl(), v = e.querySelector('.stw-view'), top = e.querySelector('.stw-top');
   const rm = $('#room'), r = rm ? rm.getBoundingClientRect() : {width: 0}, s = e.getBoundingClientRect();
-  if (!r.width || !r.height || !s.width){ e.classList.remove('fit'); v.removeAttribute('style'); top.removeAttribute('style'); return; }
+  if (!r.width || !r.height || !s.width){ e.classList.remove('fit'); v.removeAttribute('style'); top.removeAttribute('style'); const n0 = e.querySelector('.stw-stops'); if (n0){ n0.removeAttribute('style'); n0.classList.remove('in'); } return; }
   const pt = parseFloat(getComputedStyle(e).paddingTop) || 0, y = r.top - s.top;
   e.classList.add('fit');
   v.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;top:${y.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
@@ -409,6 +413,9 @@ function stwFit(){
   const desk = typeof DESK_MQ !== 'undefined' && DESK_MQ.matches;
   top.style.cssText = `top:${pt}px;height:${Math.max(34, y - pt).toFixed(1)}px` + (desk ? `;left:${(r.left - s.left).toFixed(1)}px;right:auto;width:${r.width.toFixed(1)}px;padding-left:0;padding-right:0` : '');
   e.classList.toggle('tight', y - pt < 48);
+  const nav = e.querySelector('.stw-stops'), below = s.height - (y + r.height);
+  if (nav){ const inV = below < 46; nav.classList.toggle('in', inV); e.classList.toggle('stops-in', inV);
+    nav.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;width:${r.width.toFixed(1)}px;top:${(inV ? y + 8 : y + r.height + Math.min(12, (below - 36) / 2)).toFixed(1)}px`; }
 }
 const stwKeyNow = () => { const c = ydC(); return [c.dark, c.wet, typeof skyPhase === 'function' ? skyPhase() : ''].join(); };
 // 街上：哪一間店的窗戶裡有誰
@@ -452,6 +459,10 @@ function stwArrUpd(){
   const m = stwMax(sc), x = sc.scrollLeft;
   e.querySelector('.stw-arr.l').hidden = !(m > 2 && x > 2);
   e.querySelector('.stw-arr.r').hidden = !(m > 2 && x < m - 2);
+  // 箭頭放在街的中間高度（量街那一條實際的位置：電腦上下面有捲軸，街會往上一點）
+  const st = e.querySelector('.stw-strip'), v = e.querySelector('.stw-view');
+  if (st && v){ const a = st.getBoundingClientRect(), b = v.getBoundingClientRect(); if (a.height && b.height){ const y = ((a.top + a.bottom) / 2 - b.top).toFixed(1) + 'px'; e.querySelectorAll('.stw-arr').forEach(x => { if (x.style.top !== y) x.style.top = y; }); } }
+  stwStopsUpd();
 }
 // 往左（-1）或往右（1）走一間：找下一間店的正中間，捲到那裡；後面沒有店了就捲到最旁邊
 function stwStep(dir){
@@ -461,6 +472,32 @@ function stwStep(dir){
   const xs = STW_ORDER.map(s => Math.max(0, Math.min(m, st.offsetWidth * STW_SHOPS[s].cx / STW_W - sc.clientWidth / 2)));
   const cur = sc.scrollLeft, nx = dir > 0 ? xs.find(x => x > cur + 4) : [...xs].reverse().find(x => x < cur - 4);
   sc.scrollTo({left: nx === undefined ? (dir > 0 ? m : 0) : nx, behavior: REDUCE ? 'auto' : 'smooth'});
+}
+/* ---------- 站牌、記住上次停在哪裡（1203-72，使用者 12/10：「我目前很難移動過去這個介面」） ----------
+   街下面一排站牌：咖啡店、麵包店、小店、車站，市集期間多「市集」（點了到大聖誕樹前面）。點了滑過去，現在在的那一站是紅色。
+   離開街的時候記下停在哪一間（記在這台裝置，不進存檔），下次從客廳大門出去就停在那裡；那一間收掉了（市集收攤）就回到咖啡店。 */
+const STW_MAP_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l5.5-2.5 7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 4v13.5M15.5 6.5V20" stroke="currentColor" stroke-width="2"/></svg>';
+const STW_STOP_NM = {cafe: '咖啡店', bakery: '麵包店', ham: '小店', station: '車站', xtree: '市集'};
+const stwStops = () => STW_ORDER.filter(s => STW_STOP_NM[s]);
+const STW_LAST_K = 'shubing-stw-at';
+const stwLast = () => { let s = ''; try { s = localStorage.getItem(STW_LAST_K) || ''; } catch (e) {} return STW_ORDER.includes(s) ? s : 'cafe'; };
+// 現在畫面正中間最靠近哪一間店（市集的攤位算「市集」那一站）
+function stwNear(){
+  const sc = $('#stw .stw-sc'), st = $('#stw .stw-strip'); if (!sc || !st || !st.offsetWidth) return '';
+  const mid = (sc.scrollLeft + sc.clientWidth / 2) / st.offsetWidth * STW_W;
+  let best = '', bd = 1e9;
+  STW_ORDER.forEach(s => { const d = Math.abs(STW_SHOPS[s].cx - mid); if (d < bd){ bd = d; best = s; } });
+  return best;
+}
+function stwRemember(){ const s = stwIn || stwNear(); if (s) try { localStorage.setItem(STW_LAST_K, s); } catch (e) {} }
+addEventListener('pagehide', () => { if (stwOpenNow()) stwRemember(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && stwOpenNow()) stwRemember(); });
+function stwStopsUpd(){
+  const nav = $('#stw .stw-stops'); if (!nav) return;
+  const L = stwStops(), key = L.join();
+  if (nav.dataset.k !== key){ nav.dataset.k = key; nav.innerHTML = L.map(s => `<button type="button" class="stw-stop" data-stwstop="${s}">${STW_STOP_NM[s]}</button>`).join(''); }
+  const n = stwNear(), cur = STW_SHOPS[n] && STW_SHOPS[n].xm ? 'xtree' : n;
+  nav.querySelectorAll('.stw-stop').forEach(b => { const on = b.dataset.stwstop === cur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); });
 }
 let stwGlide = 0, stwDragged = 0;
 function stwMove(sc){
@@ -519,12 +556,13 @@ function streetOpen(s, opt){
   e.hidden = false; stwIn = ''; stwMenu = 0;
   e.querySelector('.stw-in').hidden = true; stwBar();
   stwPaint();
-  if (!was) stwScroll(o.walk || !s ? 'cafe' : s, false);   // walk：從街頭走過去（火腿的小店那顆鈕）
+  if (!was) stwScroll(o.walk ? 'cafe' : o.jump && s ? s : stwLast(), false);   // walk：從街頭走過去（火腿的小店那顆鈕）；jump：直接站在那間門口；其他從上次停的地方開始
   requestAnimationFrame(stwArrUpd);
   if (s){ stwScroll(s, true); if (o.enter) setTimeout(() => { if (stwOpenNow()) stwEnter(s); }, REDUCE ? 60 : o.walk ? 900 : 300); }
 }
 function stwClose(quiet){
   const e = $('#stw'); if (!e || e.hidden) return;
+  stwRemember();
   e.hidden = true; stwIn = '';
   const w = stwWith();
   w.forEach(d => stwBack(d));
@@ -865,7 +903,7 @@ function stwAsk(d){
   openSheet(`<div class="hd">${STW_ICON}<span>帶${DOLL_NAME[d]}出門</span></div>
     <p class="st-hi">要去哪裡？回家的時候一起回來。</p>
     <div class="stw-pick">${STW_ORDER.filter(s => !STW_SHOPS[s].xm || s === 'xtree').map(s => `<button type="button" class="btn" data-stwgo="${s}">${STW_SHOPS[s].name}</button>`).join('')}</div>`);
-  $('#sheet').querySelectorAll('[data-stwgo]').forEach(b => { b.onclick = () => { const s = b.dataset.stwgo; $('#sheet').hidden = true; if (stwTake(d, s, 1)) streetOpen(s, {enter: 1}); }; });
+  $('#sheet').querySelectorAll('[data-stwgo]').forEach(b => { b.onclick = () => { const s = b.dataset.stwgo; $('#sheet').hidden = true; if (stwTake(d, s, 1)) streetOpen(s, {enter: 1, jump: 1}); }; });
   evOpen = false; alOpen = false;
 }
 { const prev = onDollTap; onDollTap = function(it){
@@ -895,7 +933,7 @@ if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'hm-c hm-st'; b.setAttribute('aria-label', '出門逛街，咖啡店、麵包店、火腿的小店、車站');
     b.innerHTML = `<span class="hm-pic">${stwArt(stwC()).replace(`class="stw-art" viewBox="0 0 ${STW_W} 100" preserveAspectRatio="none"`, 'class="hm-art" viewBox="0 14 430 74" preserveAspectRatio="xMidYMid slice"')}</span><span class="hm-nm">${STW_ICON}出門逛街</span>`;
-    b.onclick = () => { $('#sheet').hidden = true; streetOpen(); };
+    b.onclick = () => { if (typeof omOpen === 'function') omOpen(); else { $('#sheet').hidden = true; streetOpen(); } };   // 1203-72：改成打開出門地圖（js/outmap.js）
     box.appendChild(b);
   }; }
 { const prev = furnGo; furnGo = function(){ stwClose(true); return prev.apply(this, arguments); }; }

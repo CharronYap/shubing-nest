@@ -47,7 +47,7 @@ function cardSnap(){
   r.items.forEach(i => { if (i.kind === 'doll' && S.look && S.look[i.id]) look[i.id] = S.look[i.id]; });
   // 照畫面上看得到的：這一間出門去別間串門子的不放（js/roam2.js 的 rvOut）
   const its = r.items.filter(i => !(i.kind === 'doll' && typeof rvOut === 'function' && rvOut(i)));
-  const snap = JSON.parse(JSON.stringify({rid: roomId, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight()}));
+  const snap = JSON.parse(JSON.stringify({rid: roomId, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight(), ...(typeof xhSnap === 'function' ? xhSnap() : {})}));   // xhSnap：拍的時候有沒有聖誕裝飾（js/xhome.js）
   // 在外面晃的娃娃照牠現在的位置記（1203-52；跟 js/pic.js 的 picSnap 一樣），不然寄出去的是牠的家、跟畫面上不一樣
   if (!VISIT && typeof RS !== 'undefined' && typeof roamAway === 'function') snap.room.items.forEach(o => {
     const i = o.kind === 'doll' && r.items.find(x => x.uid === o.uid && x.kind === 'doll'), st = i && RS[i.uid];
@@ -192,7 +192,7 @@ function cardShow(c, old){
   const v = visitClean({home: Object.fromEntries([...new Set([...RIDS, rid])].map(r => [r, s.room])), look: s.look});
   if (!v.home[rid]) v.home[rid] = (v.more && v.more[rid]) || v.home.living;   // 自己還沒開的那一間：visitClean 收在 more，這裡放回來
   visitBack = roomId;
-  VISIT = {name: c.w, uid: '', home: v.home, look: v.look, card: true, night: !!s.night};
+  VISIT = {name: c.w, uid: '', home: v.home, look: v.look, card: true, night: !!s.night, xm: s.xm | 0, xk: s.xk | 0};
   cardView = c;
   screen.classList.add('visiting', 'incard');
   setPage('room');
@@ -297,7 +297,7 @@ function cardMiniDraw(snap){
     window.PIC_LOCK = true;   // layout() 不要跟著量房間大小
     if (hasRS) Object.keys(RS).forEach(k => delete RS[k]);   // 晃到哪裡記在 RS（照 uid）：快照的東西 uid 可能一樣，先拿開
     if (hasDuo) duoT = null;
-    VISIT = {name: '', uid: '', home: Object.fromEntries([...new Set([...RIDS, rid])].map(r => [r, clean])), look: one.look, card: true, night: !!snap.night};
+    VISIT = {name: '', uid: '', home: Object.fromEntries([...new Set([...RIDS, rid])].map(r => [r, clean])), look: one.look, card: true, night: !!snap.night, xm: snap.xm | 0, xk: snap.xk | 0};
     roomId = rid; items = clean.items; RATIO = .75; WALL = .52; quiet = true;
     room.style.setProperty('--wh', '52%');
     paintRoom(); render();

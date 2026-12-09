@@ -51,7 +51,7 @@ function picSnap(){
     });
   }
   if (here && typeof duoSnapMark === 'function') duoSnapMark(its);   // 朋友家的蛋黃哥正塞在龍龍裡：照片重畫也要是那個樣子（js/duo.js，1203-52）
-  return JSON.parse(JSON.stringify({rid, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight()}));
+  return JSON.parse(JSON.stringify({rid, room: {wall: r.wall, floor: r.floor, items: its, ...(r.light === false ? {light: false} : {})}, look, night: isNight(), ...(typeof xhSnap === 'function' ? xhSnap() : {})}));
 }
 
 // 火腿那句要兩邊一樣：照文件名字算
@@ -82,7 +82,7 @@ async function photoScene(sc){
   const cover = document.createElement('div'); cover.className = 'pic-cover'; screen.appendChild(cover);
   window.PIC_LOCK = true;
   try {
-    VISIT = {name: owner, uid: '', home: homeS, look: one.look, card: true, night: !!sn.night};
+    VISIT = {name: owner, uid: '', home: homeS, look: one.look, card: true, night: !!sn.night, xm: sn.xm | 0, xk: sn.xk | 0};
     if (yd) VISIT.yard = {bed: yd.bed, done: null, pic: yd};
     roomId = rid; roamHold = Date.now() + 3600e3;
     stage.style.width = '600px'; stage.style.height = '800px'; room.style.setProperty('--wh', '52%'); RATIO = .75; WALL = .52;
