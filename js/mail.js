@@ -477,6 +477,7 @@ const MAIL_NEWS = [
   // 2026-12-05 出門冒險初版（js/advdoor.js、js/adv.js）
   {id:'adv1', t:'2026-12-05', b:'我跟你說喔，小窩後面那條小路，草叢裡住著好多小怪。\n小屋地圖最下面，多了「出門冒險」。\n第一次去，要選一隻帶出門：皮蛋、火腿，還是史努比。\n遇到小怪就跟牠比賽，比到牠快沒力氣，送牠小餅乾，牠可能就會變成朋友，可以一起上場。\n累了就回小窩後門休息。輸了也沒關係，什麼都不會少。\n小路最上面住著枕頭山怪，我一看到牠就好想睡。'},
   {id:'platy1', t:'2026-12-08', b:'新朋友來了！我今天跑得比平常快喔。\n牠叫鴨比，是一隻鴨嘴獸，嘴巴扁扁的，摸起來軟軟的。\n鴨比好喜歡水，家裡有浴缸的話，牠會在浴缸裡睡覺。\n牠有點害羞，又常常潛在水裡，叫牠要等一下才會回答。沒關係，我也很慢呀。\n鴨比要去娃娃機夾，夾到了，相簿就多一隻了。\n我要去門口接鴨比，一路跑過去，現在跑到沙發旁邊了。'},
+  {id:'xmas0', t:'2026-12-10', win:['12-10', '12-11'], pv2:1, b:'小燈亮呀亮，一顆又一顆，我慢慢走，市集會等我～\n這是我自己編的歌喔。街上要開聖誕市集了！12 月 12 日開始。\n出門逛街一直往右走，走過車站，後面那塊空地就是市集。\n那裡會有三個小木屋，還有一棵好大好大的聖誕樹，樹上現在空空的，等大家去掛吊飾。\n開市那天我會再寫一封信，跟你說怎麼逛喔。\n我已經先出發去車站了，這樣 12 號應該走得到吧？'},   // 聖誕市集預告（開頭是薯餅自己編的歌）：pv2 = 信箱列表的預覽排兩行，唱歌那行才放得完整。只在開市前兩天（12/10、12/11）寄，12/12 以後才打開的人直接收開市信，不補寄；使用者看過全文才定稿
   {id:'xmas1', t:'2026-12-12', win:['12-12', '01-01'], b:'街上變得亮亮的了喔，每間店都掛了小燈。\n出門逛街一直往右走，走過車站，後面多了一個聖誕市集。\n市集有三個小木屋，一個賣吊飾，一個賣薑餅人，一個賣熱可可和烤棉花糖，都是 1 枚幣。\n中間有一棵好大好大的聖誕樹，買了吊飾，點樹上空空的位置，就可以掛上去。\n大家自己去逛的時候也會幫忙掛，24 個位置都掛滿，樹頂的星星就會亮起來耶。\n咖啡店多了薑餅拿鐵，麵包店多了聖誕麵包，市集開到 1 月 1 日。\n我也想去掛一顆星星，可是我走到那邊的時候，樹應該已經掛滿了吧。'},   // 聖誕市集開市（js/xmas.js）：只在 12/12～1/1 寄，使用者看過全文才定稿
   // 歡迎信：不在下面的迴圈裡寄，mailCheck 最後才寄，這樣會排在信箱最上面
   {id:'hi', hi:1, title:'歡迎來小窩', a:'coin-30', b:'你好喔，我是薯餅。\n這裡是小窩，我跟大家一起住在這裡。\n我講話比較慢，走路也比較慢，你慢慢聽就好囉。\n信裡面有 30 枚幣，是送你的。\n娃娃機夾一次要 2 枚，每天第一次不用錢喔。\n幣不夠的話，點上面那個幣，它會跟你說可以做什麼。\n下面還有好幾封信，在講小窩有什麼好玩的，不用急，慢慢看。\n我想跟你揮揮手，等我一下喔，手快舉起來了。'},
@@ -597,6 +598,8 @@ function mailDedupe(m){
 
 /* ---------- 什麼時候寫信 ---------- */
 // 打開時（atOpen）和過了午夜各看一次。娃娃的信一天最多一封：週年 > 你不在的時候 > 一起做了幾件 > 自我介紹
+// 月-日（'12-10'）在不在 [開始, 結束] 裡；開始比結束大就是跨年的一段（12-12～01-01）
+function mailInWin(md, w){ return w[0] <= w[1] ? md >= w[0] && md <= w[1] : md >= w[0] || md <= w[1]; }
 function mailCheck(atOpen){
   if (typeof VISIT !== 'undefined' && VISIT) return;
   const m = mailInit(), t = todayStr(), y = +t.slice(0, 4);
@@ -608,7 +611,7 @@ function mailCheck(atOpen){
   const old = first < MAIL_HI_FROM;   // 歡迎信做好以前就在玩的人
   MAIL_NEWS.forEach(n => {
     if (n.hi || n.mig || m.s['news-' + n.id]) return;
-    if (n.win && !(t.slice(5) >= n.win[0] || t.slice(5) <= n.win[1])) return;   // 只在這段日子寄（跨年的一段，例如聖誕市集 12-12～01-01）；沒碰到就等明年，不補
+    if (n.win && !mailInWin(t.slice(5), n.win)) return;   // 只在這段日子寄（例如預告信 12-10～12-11、聖誕市集 12-12～01-01）；沒碰到就等明年，不補
     if (n.id === 'yard2n' && m.s['news-yard2']) return;   // 收過附幣的那一封就不用再收這封
     if (n.id === 'coin1' && (!old || m.s['news-hi'])) return;   // 新玩家的 30 枚在歡迎信裡，不重複給
     m.s['news-' + n.id] = t;
@@ -676,8 +679,8 @@ function mailFill(s, p){
 function mailText(k, o){   // o：信箱裡那一筆（朋友的回信找原信用，js/letter.js 的 letterReNote）
   const {d, type, i, p} = mailParse(k);
   let title = mailFill(MAIL_TITLE[type] || '', p), body;
-  let zz = type !== 'news';   // 薯餅寫到一半睡著的結尾：牠自己的信都有，更新信只有標了 zz 的那幾封
-  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.b; if (n.title) title = n.title; zz = !!n.zz; }
+  let zz = type !== 'news', pv2 = false;   // 薯餅寫到一半睡著的結尾：牠自己的信都有，更新信只有標了 zz 的那幾封
+  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.b; if (n.title) title = n.title; zz = !!n.zz; pv2 = !!n.pv2; }
   else if (type === 'pc' && typeof tvMailText === 'function'){
     // 旅行寄回來的明信片（js/travel.js）
     const r = tvMailText(d, p);
@@ -699,7 +702,7 @@ function mailText(k, o){   // o：信箱裡那一筆（朋友的回信找原信�
       body += '\n' + (SNOOPY_NOVEL[c - 1] || SNOOPY_REST[(c - 1) % SNOOPY_REST.length]);
     }
   }
-  return {d: type === 'news' ? 'sloth' : d, type, title, body, zz};
+  return {d: type === 'news' ? 'sloth' : d, type, title, body, zz, pv2};
 }
 function mailBodyHTML(x){
   const lines = x.body.split('\n');
@@ -742,7 +745,7 @@ function mailCard(o, j, open, tag, old){
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
-    <button class="ml-hd" data-ml${old ? 'x' : ''}="${j}" aria-expanded="${open}"><img src="${SPR[x.d]}" alt=""><span><b>${x.title}</b><small>${tag ? MAIL_CAT_NAME[mailCatOf(o)] + '・' : ''}${from}・${mailWhenOf(o)}${o.a && !o.g ? '・有附件' : ''}</small>${open ? '' : `<i>${mailSnip(x)}</i>`}</span></button>
+    <button class="ml-hd" data-ml${old ? 'x' : ''}="${j}" aria-expanded="${open}"><img src="${SPR[x.d]}" alt=""><span><b>${x.title}</b><small>${tag ? MAIL_CAT_NAME[mailCatOf(o)] + '・' : ''}${from}・${mailWhenOf(o)}${o.a && !o.g ? '・有附件' : ''}</small>${open ? '' : `<i${x.pv2 ? ' class="w2"' : ''}>${mailSnip(x)}</i>`}</span></button>
     ${open ? `<div class="ml-bd">${inner}</div>` : ''}</div>`;
 }
 let mlOpenIx = -1, mlOpenX = -1, mlOpenPc = '';   // 打開著的是第幾封：主存檔的、舊的那邊的；mlOpenPc：打開著的那張朋友分的旅行明信片（編號）

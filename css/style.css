@@ -524,6 +524,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 .ml-hd b{font-size:14px;font-weight:900}
 .ml-hd small{font-size:11px;color:var(--soft);font-weight:700}
 .ml-hd i{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-hd i.w2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}   /* 預覽排兩行（MAIL_NEWS 的 pv2，例如預告信開頭的歌） */
 .ml.unread .ml-hd b::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:middle}
 .ml-bd{padding:0 14px 12px}
 .ml-tx p{margin:0 0 4px;font-size:14px;line-height:1.7}
