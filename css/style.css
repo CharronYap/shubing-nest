@@ -1012,8 +1012,8 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .hud-g .mailb svg{width:22px;height:22px}
 /* 一組裡沒有東西看得到時，整個底也不要留著 */
 .hud-g:not(:has(> :not([hidden]))){display:none}
-.visiting .hud-l,.visiting .hud-a,.visiting #homeBtn{display:none!important}
-.pg-claw #shopBtn,.pg-claw #mailBtn,.pg-claw #bookBtn,.pg-claw .hud-a{display:none!important}
+.visiting .hud-l,.visiting .hud-a,.visiting .hud-o,.visiting #homeBtn{display:none!important}
+.pg-claw #shopBtn,.pg-claw #mailBtn,.pg-claw #bookBtn,.pg-claw .hud-a,.pg-claw .hud-o{display:none!important}
 .pg-claw #camBtn{visibility:hidden}   /* 位置留著，幣才不會跟著移 */
 .pg-claw .rsign{display:none}
 .hud-r,.hud-m{margin-left:auto}   /* 左邊那組不在時，右邊這組還是靠右 */

@@ -117,13 +117,16 @@ $('#sheet').addEventListener('click', e => {
   streetOpen(k);   // 從上次停的地方（或現在的位置）滑過去
 });
 
-/* ---------- 左邊那排的「地圖」按鈕（1203-73，使用者 12/10）：放在相簿、本子那一組，點了打開出門地圖 ----------
-   那一組在娃娃機那一頁、去朋友家時本來就藏起來（css 的 .pg-claw .hud-a、.visiting .hud-a），這顆跟著藏 */
+/* ---------- 左邊的「地圖」按鈕（1203-73 放進相簿、本子那一組；1203-75 使用者 12/10：「地圖的標誌放在左邊第三排」）----------
+   自己一排、自己一個底（.hud-o），在娃娃機、小店那排和相簿、本子那排的下面；橫的畫面排在左邊那一欄最下面。
+   娃娃機那一頁、去朋友家時藏起來，跟相簿、本子一樣（css 的 .pg-claw .hud-o、.visiting .hud-o） */
 (function(){
-  const box = document.querySelector('.hud-a'); if (!box || document.getElementById('omBtn')) return;
+  const hud = document.getElementById('hud'); if (!hud || document.getElementById('omBtn')) return;
+  const row = document.createElement('div'); row.className = 'hud-row';
+  const box = document.createElement('div'); box.className = 'hud-g hud-o';
   const b = document.createElement('button');
   b.type = 'button'; b.id = 'omBtn'; b.className = 'ib w sm'; b.setAttribute('aria-label', '出門地圖');
   b.innerHTML = STW_MAP_IC.replace(/stroke-width="2"/g, 'stroke-width="2.4"').replace('stroke-linejoin="round"/>', 'stroke-linejoin="round" stroke-linecap="round"/>');
   b.addEventListener('click', () => omOpen());
-  box.appendChild(b);
+  box.appendChild(b); row.appendChild(box); hud.appendChild(row);
 })();
