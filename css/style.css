@@ -2114,3 +2114,23 @@ span.yd-kind{cursor:default}
   .screen{padding-left:calc(env(safe-area-inset-left,0px) + var(--dl,0px));padding-right:calc(env(safe-area-inset-right,0px) + var(--dr,0px))}
   .toast{left:50%}
 }
+/* 1203-68 聖誕市集（js/xmas.js）：來逛的娃娃站在大樹前面、大聖誕樹的位置和手上的吊飾、平安夜的燈一閃一閃 */
+.xm-vis{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.xm-vis img,.xm-vis .dz{display:block;width:100%}
+.xm-slot{position:absolute;z-index:2;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xm-slot.empty{border:2px dashed rgba(255,255,255,.95);background:rgba(255,255,255,.22);box-shadow:0 0 0 1px rgba(47,122,62,.35)}
+.xm-slot.empty::after{content:'';position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.75);animation:xmDot 1.8s ease-in-out infinite}
+.xm-slot:focus-visible{outline:3px solid #ff6fb0;outline-offset:1px}
+@keyframes xmDot{0%,100%{opacity:.35}50%{opacity:1}}
+.xm-bar{position:absolute;z-index:6;left:8px;right:8px;bottom:8px;max-width:420px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(80,40,70,.18);color:#6b2d4a;font-size:13px;font-weight:800}
+.xm-n{white-space:nowrap}
+.xm-tip{font-size:12px;color:#a2637f;white-space:nowrap}
+.xm-hand{display:flex;gap:4px}
+.xm-hk{position:relative;width:38px;height:38px;padding:2px;border:2px solid #f3d6e2;border-radius:10px;background:#fff;cursor:pointer}
+.xm-hk.on{border-color:#ff6fb0;background:#fff1f7}
+.xm-hk svg{display:block;width:100%;height:100%}
+.xm-hk small{position:absolute;right:-4px;top:-6px;min-width:16px;padding:0 3px;border-radius:999px;background:#ff6fb0;color:#fff;font-size:10px;line-height:16px}
+@container stw (max-height: 440px){.xm-bar{left:4px;right:4px;bottom:4px;padding:4px 8px;gap:2px 8px}.xm-hk{width:32px;height:32px}}
+@keyframes xmBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.xm-lights.blink,.xm-deco.blink .xm-b{animation:xmBlink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.xm-lights.blink,.xm-deco.blink .xm-b,.xm-slot.empty::after{animation:none}}

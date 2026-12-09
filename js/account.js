@@ -425,7 +425,8 @@ function mergeSave(remote, guest) {
   // 出門逛街（js/street.js 的 S.album.street）：點過幾杯、買過幾個麵包、花園的小餐包取大的；出門中的娃娃跟著帳號裡的房間，不從這台搬過去
   if (ga.street && typeof ga.street === 'object' && !Array.isArray(ga.street)) {
     const st = ma.street && typeof ma.street === 'object' && !Array.isArray(ma.street) ? ma.street : (ma.street = {});
-    for (const k of ['dk', 'bk', 'bread']) if (Number.isInteger(ga.street[k]) && ga.street[k] >= 0 && !(st[k] >= ga.street[k])) st[k] = ga.street[k];
+    for (const k of ['dk', 'bk', 'bread', 'xb']) if (Number.isInteger(ga.street[k]) && ga.street[k] >= 0 && !(st[k] >= ga.street[k])) st[k] = ga.street[k];
+    if (typeof xmMerge === 'function') xmMerge(st, ga.street);   // 聖誕市集的大聖誕樹（js/xmas.js）
   }
   // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
   if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {

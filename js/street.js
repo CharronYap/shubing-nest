@@ -15,7 +15,7 @@
    - 存檔：只加 S.album.street（不加最上層的欄位；album 雲端規則本來就收）。
      {dk: 點過幾杯, bk: 買過幾個麵包, bread: 花園的小餐包還有幾個, out: {娃娃: {s: 哪間店, t0, t1, w: 1 = 跟你一起, r, x, y, sit, seat}}}
      出門的娃娃跟旅行一樣先從房間拿走、記下原位（r、x、y、sit、seat），回來用 tvPutBack 放回去；漫遊、小劇場、拍照都不會抓到不在家的。 */
-const STW_W = 430;
+let STW_W = 430;   // 街多長：聖誕市集（js/xmas.js）開市的時候，車站後面多一段，會改成比較長
 const STW_SHOPS = {
   cafe:    {name: '咖啡店', cx: 65, w: 62, win: [49, 64]},   // win：街上那扇窗戶（看得到店裡的娃娃）
   bakery:  {name: '麵包店', cx: 159, w: 62, win: [143, 66]},
@@ -385,6 +385,7 @@ function stwEl(){
     const a = ev.target.closest('[data-stwarr]'); if (a){ stwStep(+a.dataset.stwarr); return; }
     const b = ev.target.closest('[data-stw]'); if (b){ stwEnter(b.dataset.stw); return; }
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
+    const xm = ev.target.closest('[data-xm]'); if (xm){ if (typeof xmClick === 'function') xmClick(xm); return; }   // 聖誕市集（js/xmas.js）
     if (ev.target.closest('.stw-back')){ stwLeave(); return; }
     if (ev.target.closest('[data-stwmenu]')){ stwMenuOpen(); return; }
     if (ev.target.closest('[data-stwx]')){ stwMenuClose(); return; }
@@ -420,10 +421,12 @@ function stwPaint(){
   const sk = e.querySelector('.stw-sky'); const vw = e.querySelector('.stw-view'), skH = Math.min(vw.clientHeight * .55, vw.clientWidth * .6) || 1; sk.innerHTML = stwSkySVG(c, vw.clientWidth / skH * 50); sk.style.background = `linear-gradient(${c.sky}, ${ydMix(c.sky, c.paper, c.dark ? .12 : .35)})`;
   const win = s => { const ds = stwHere(s).slice(0, 2), [x, y] = STW_SHOPS[s].win; return ds.map((d, i) => `<span class="stw-wd" style="${stwPx(x + i * 9, y)}">${dollPic(d)}</span>`).join(''); };
   const trip = typeof tvData === 'function' ? [...new Set(tvData().out.flatMap(o => o.ds || []))].filter(d => DOLL_NAME[d]).slice(0, 4) : [];
-  e.querySelector('.stw-strip').innerHTML = stwArt(c)
+  const strip = e.querySelector('.stw-strip'); strip.style.aspectRatio = STW_W + ' / 100';
+  strip.innerHTML = stwArt(c)
     + STW_ORDER.map(s => { const o = STW_SHOPS[s]; return `<button type="button" class="stw-door" data-stw="${s}" style="left:${((o.cx - o.w / 2) / STW_W * 100).toFixed(2)}%;width:${(o.w / STW_W * 100).toFixed(2)}%" aria-label="進去${o.name}${stwHere(s).length ? '，' + andJoin(stwHere(s).map(d => DOLL_NAME[d])) + '在裡面' : ''}"></button>`
-      + `<span class="stw-nm" style="left:${(o.cx / STW_W * 100).toFixed(2)}%">${o.name}</span>`; }).join('')
-    + STW_ORDER.filter(s => s !== 'station').map(win).join('')
+      + `<span class="stw-nm" style="left:${(o.cx / STW_W * 100).toFixed(2)}%">${o.lab || o.name}</span>`; }).join('')
+    + STW_ORDER.filter(s => s !== 'station' && STW_SHOPS[s].win).map(win).join('')
+    + (typeof xmStreetHTML === 'function' ? xmStreetHTML() : '')
     + trip.map((d, i) => `<span class="stw-wd tr" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)}">${dollPic(d)}</span>`).join('')
     + (stwPigAt() === 'ham' && !stwShut() ? `<span class="stw-ham" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)}"><img src="${SPR.piggy}" alt=""></span>` : '');
   $('#stw .stw-n').textContent = S.coins;
@@ -552,7 +555,7 @@ function stwEnter(s){
 function stwLeave(){ stwIn = ''; stwMenu = 0; const i = $('#stw .stw-in'); if (i) i.hidden = true; stwBar(); stwPaint(); }
 // 店裡現在有誰：自己來的＋跟你一起來的（車站另外加旅行中的，坐在火車上）
 const stwInDolls = s => [...stwWith(), ...stwHere(s)].filter((d, i, a) => a.indexOf(d) === i);
-const stwToday = () => { const t = todayStr(); let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return STW_DRINKS[h % STW_DRINKS.length]; };
+const stwToday = () => { const x = typeof xmToday === 'function' && xmToday(); if (x) return x; const t = todayStr(); let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return STW_DRINKS[h % STW_DRINKS.length]; };
 const stwPz = (inner, k) => (window.PAPER && typeof window.PAPER.paperize === 'function' ? window.PAPER.paperize(inner, k) : inner);
 const stwPut = (id, x, y, w) => { const f = STW_CAFE[id] || STW_HAM[id]; return `<svg x="${x}" y="${y}" width="${w}" height="${w * f.vb[1] / f.vb[0]}" viewBox="0 0 ${f.vb[0]} ${f.vb[1]}">${stwPz(f.svg(), 'stw-' + id)}</svg>`; };
 // 店裡的窗戶：天色、下雨跟著外面
@@ -690,7 +693,7 @@ function stwInPaint(){
   const lit = shut && sc.light ? ` shut" style="--lx:${sc.light[0]}%;--ly:${(sc.light[1] / H * 100).toFixed(1)}%;` : '" style="';
   const svg = (cls, inner) => `<svg class="${cls}" viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
   const t = STW_MENU_T[s];
-  box.innerHTML = `<div class="stw-scene${lit}left:${((vw - sw) / 2).toFixed(1)}px;top:${((vh - sh) / 2).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px">${svg('stw-bg', sc.bg)}${win}${pig}${clerk}${sc.fg ? svg('stw-fg', sc.fg) : ''}${hot}${ds.map(doll).join('')}${note}</div>`
+  box.innerHTML = `<div class="stw-scene${lit}left:${((vw - sw) / 2).toFixed(1)}px;top:${((vh - sh) / 2).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px">${svg('stw-bg', sc.bg)}${win}${pig}${clerk}${sc.fg ? svg('stw-fg', sc.fg) : ''}${hot}${ds.map(doll).join('')}${note}${sc.html || ''}</div>${sc.bar || ''}`
     + (t ? `<div class="stw-cardbg" data-stwx="1"${stwMenu ? '' : ' hidden'}></div><div class="stw-card" role="dialog" aria-label="${o.name}的${t}"${stwMenu ? '' : ' hidden'}>
       <div class="stw-chd"><b>${t}</b><button type="button" class="stw-x" data-stwx="1" aria-label="關掉">${STW_X}</button></div><div class="stw-panel">${ck ? `<p class="stw-ck">店員是${DOLL_NAME[ck]}<button type="button" class="btn sm" data-clerkopen="${ck}">換地方上班</button></p>` : ''}${shut ? '<p class="stw-ck">晚上沒人顧店，自己拿，錢投在櫃台上。</p>' : ''}${stwPanel(s, ds, trip)}</div></div>` : '');
   box.classList.toggle('menu', !!stwMenu); box.classList.toggle('seen', stwHintOff);
@@ -832,7 +835,7 @@ setInterval(() => { try { stwTick(); if (stwOpenNow() && stwKeyNow() !== stwKey)
     const out = stwOut();
     Object.keys(out).forEach(d => {
       const o = out[d]; if (o.w || o.r !== roomId || !DOLL_NAME[d] || !STW_SHOPS[o.s]) return;
-      const nm = STW_SHOPS[o.s].name;
+      const nm = o.xh ? '市集掛吊飾' : STW_SHOPS[o.s].name;   // o.xh：去聖誕市集幫忙掛吊飾（js/xmas.js）
       l.push({t: `${DOLL_NAME[d]}<br>去${nm}了`, line: `${DOLL_NAME[d]}去${nm}了，大概${tvWhen(o.t1)}回來`, go: () => streetOpen(o.s, {enter: 1})});
     });
     return l;
@@ -858,7 +861,7 @@ function stwAsk(d){
   if (!stwCanGo(d)){ toast(typeof asleep === 'function' && asleep(d) ? `${DOLL_NAME[d]}在睡覺` : `${DOLL_NAME[d]}現在走不開`); return; }
   openSheet(`<div class="hd">${STW_ICON}<span>帶${DOLL_NAME[d]}出門</span></div>
     <p class="st-hi">要去哪裡？回家的時候一起回來。</p>
-    <div class="stw-pick">${STW_ORDER.map(s => `<button type="button" class="btn" data-stwgo="${s}">${STW_SHOPS[s].name}</button>`).join('')}</div>`);
+    <div class="stw-pick">${STW_ORDER.filter(s => !STW_SHOPS[s].xm || s === 'xtree').map(s => `<button type="button" class="btn" data-stwgo="${s}">${STW_SHOPS[s].name}</button>`).join('')}</div>`);
   $('#sheet').querySelectorAll('[data-stwgo]').forEach(b => { b.onclick = () => { const s = b.dataset.stwgo; $('#sheet').hidden = true; if (stwTake(d, s, 1)) streetOpen(s, {enter: 1}); }; });
   evOpen = false; alOpen = false;
 }
@@ -888,7 +891,7 @@ if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){
     const box = $('#sheet .hm-out'); if (!box || VISIT) return;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'hm-c hm-st'; b.setAttribute('aria-label', '出門逛街，咖啡店、麵包店、火腿的小店、車站');
-    b.innerHTML = `<span class="hm-pic">${stwArt(stwC()).replace('class="stw-art" viewBox="0 0 430 100" preserveAspectRatio="none"', 'class="hm-art" viewBox="0 14 430 74" preserveAspectRatio="xMidYMid slice"')}</span><span class="hm-nm">${STW_ICON}出門逛街</span>`;
+    b.innerHTML = `<span class="hm-pic">${stwArt(stwC()).replace(`class="stw-art" viewBox="0 0 ${STW_W} 100" preserveAspectRatio="none"`, 'class="hm-art" viewBox="0 14 430 74" preserveAspectRatio="xMidYMid slice"')}</span><span class="hm-nm">${STW_ICON}出門逛街</span>`;
     b.onclick = () => { $('#sheet').hidden = true; streetOpen(); };
     box.appendChild(b);
   }; }
