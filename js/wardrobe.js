@@ -159,7 +159,7 @@ function wdPage(){
     const it = LOOK_ITEMS[k], own = hasLook(k);
     const on = (l[it.kind] || 'none') === it.id;
     return `<button class="tile wd-it ${own ? '' : 'lock'} ${on ? 'cur' : ''} ${wdTry === k ? 'try' : ''} ${cant && it.id !== 'none' ? 'dim' : ''}" data-wk="${k}" aria-label="${it.name}${own ? '' : `，${it.price} 枚幣`}" aria-pressed="${on}">
-      ${lookIcon(k, d)}${it.xm ? '<span class="xl">聖誕限定</span>' : ''}${own || it.xm ? '' : `<span class="pr">${it.price}</span>`}</button>`;
+      ${lookIcon(k, d)}${it.xm ? '<span class="xl">聖誕限定</span>' : it.st ? '<span class="xl">集章禮物</span>' : ''}${own || it.xm ? '' : `<span class="pr">${it.price}</span>`}</button>`;
   }).join('');
   let bar = '';
   if (wdTry){
