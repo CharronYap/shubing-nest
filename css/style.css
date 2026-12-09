@@ -2205,3 +2205,18 @@ span.yd-kind{cursor:default}
 .xw-dress{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:52px}
 .xw-dress .btn{padding:5px 10px;font-size:12px}
 .xw-dress .btn.on{background:#fff0f6;color:var(--pink);box-shadow:0 0 0 1.5px #ffc6dc}
+
+/* ---------- 開市那天的小劇場（js/xskit.js，1203-78） ---------- */
+.it.xsk-x{pointer-events:none}
+.doll.xsk-talk{animation:xskTalk .44s ease-in-out infinite}
+@keyframes xskTalk{0%,100%{translate:0 0}50%{translate:0 -3.5%}}
+.doll .body>.it.xsk-rider{position:absolute;pointer-events:none}
+.xsk-bg{position:absolute;inset:0;z-index:190;pointer-events:none}
+.xsk-bg svg{display:block;width:100%;height:100%}
+#room.xsk-mkt>:not(.doll):not(.xsk-bg):not(.say):not(.skit-bar):not(.skit-q):not(.xsk-blk){visibility:hidden}
+#room.xsk-mkt>.doll:not(.xsk-cast){visibility:hidden}
+#room.xsk-mkt .skit-bang,#room.xsk-mkt .doll .zz{display:none}
+.xsk-blk{position:absolute;inset:0;z-index:465;background:#16111f;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.skit-bar{transition:opacity .4s ease}
+.skit-on .hud-o{visibility:hidden}   /* 1203-75 的地圖那一排會蓋到小劇場上面那一條的標題 */
+@media (prefers-reduced-motion:reduce){.doll.xsk-talk{animation:none}.xsk-blk{transition-duration:.3s}}
