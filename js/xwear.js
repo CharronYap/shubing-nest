@@ -58,7 +58,7 @@ function xwPanel(ds){
     <p class="bk-note">買了就一直是你的，衣櫃裡換得到。${ds.length ? '' : '帶娃娃來，可以直接幫牠穿上。'}</p>`;
 }
 function xwBuy(k){
-  const it = LOOK_ITEMS[k]; if (!it || !it.xm || stwIn !== 'xwear') return;
+  const it = LOOK_ITEMS[k]; if (!it || !it.xm || stwIn !== 'xwear' || !xmState) return;   // 沒開市（12/12 以前、1/2 以後）一律買不到
   if (hasLook(k)){ toast(`${it.name}已經有了`); return; }
   if (!xmCanBuy(it.price)) return;
   S.coins -= it.price; lookGet(k);

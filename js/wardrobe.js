@@ -35,7 +35,7 @@ const DRESS_LINE = {
 };
 // 穿聖誕限定的那 3 件講的（1203-77，使用者還沒看過；薯餅照新語氣）
 const XW_LINE = {
-  sloth:'暖暖的，好像變成聖誕節的一部分了', egg:'……其實還滿暖的', dog:'我是聖誕節的狗狗！', moodeng:'跳起來會叮叮響嗎',
+  sloth:'好溫暖啊，感覺自己是聖誕樹上的一員', egg:'……其實還滿暖的', dog:'我是聖誕節的狗狗！', moodeng:'跳起來會叮叮響嗎',
   nyanko:'哼，聖誕節就給你這個面子', dino:'吼～聖誕龍來了', snoopy:'這套適合寫聖誕故事', piggy:'這件，勉強算有品味', platy:'聖誕節……要穿這樣對吧？',
 };
 const dressLine = (d, k) => (k && LOOK_ITEMS[k] && LOOK_ITEMS[k].xm && XW_LINE[d]) || DRESS_LINE[d];
