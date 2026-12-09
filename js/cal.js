@@ -218,8 +218,8 @@ MAIL_TITLE.cal = '{id}';
 function calLetter(p){
   const y = p.y || '', all = andJoin(DOLLS.filter(d => DOLL_N[d]).map(d => DOLL_NAME[d]));
   switch (p.id){
-    case 'ny': return {d: 'sloth', title: '新年快樂', body: `我跟你說喔……今天是 ${y} 年的第一天。\n早上窗外有日出，我是被叫起來看的。\n今年也請多多指教。小窩會在這裡，你有空就回來看看。`};
-    case 'home': return {d: 'sloth', title: '小窩生日快樂', body: `我跟你說喔……今天是小窩的生日。\n算一算，小窩已經 ${p.n || 1} 歲了。\n謝謝你一直回來。大家今天都很開心，雖然有一半在睡覺。`};
+    case 'ny': return {d: 'sloth', title: '新年快樂', body: `我跟你說喔，今天是 ${y} 年的第一天。\n早上窗外有日出，我是被叫起來看的。\n今年也請多多指教。小窩會一直在這裡，你有空就回來看看喔。`};
+    case 'home': return {d: 'sloth', title: '小窩生日快樂', body: `我跟你說喔，今天是小窩的生日。\n算一算，小窩已經 ${p.n || 1} 歲了。\n謝謝你一直回來。大家今天都很開心，雖然有一半在睡覺。`};
     case 'mom': return {d: 'sloth', title: '母親節的卡片', body: `這是大家一起寫的卡片。\n謝謝你照顧我們，每天幫我們準備點心、陪我們玩。\n母親節快樂。\n${all}`};
     case 'dad': return {d: 'sloth', title: '父親節的卡片', body: `這是大家一起寫的卡片。\n謝謝你幫我們蓋了這個小窩，還一直把它變得更好。\n父親節快樂。\n${all}`};
     case 'bd': { const n = DOLL_NAME[p.d] || '娃娃'; return {d: DOLL_NAME[p.d] ? p.d : 'sloth', title: `${n}的生日日記`, body: `今天是我的生日。\n大家唱了生日歌，我一口氣把蠟燭吹熄了。\n今天穿了生日派對那套，明天要還回去。\n謝謝你記得。`}; }

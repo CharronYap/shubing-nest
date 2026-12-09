@@ -26,7 +26,7 @@ const OUTFIT_OK = d => !!LOOKS.OUTFIT_FIT[d];
 
 // 換好之後講一句，照個性
 const DRESS_LINE = {
-  sloth:'……嗯，這樣好像可以', egg:'好麻煩……不過可以', dog:'好看嗎！好看嗎！', moodeng:'穿這樣跳起來會不會掉',
+  sloth:'嗯，這樣穿好像可以耶', egg:'好麻煩……不過可以', dog:'好看嗎！好看嗎！', moodeng:'穿這樣跳起來會不會掉',
   nyanko:'哼，勉強可以見人', dino:'吼～我變帥了', snoopy:'這套適合寫小說', piggy:'你的品味我不予置評', platy:'這樣穿……好看嗎？',
 };
 

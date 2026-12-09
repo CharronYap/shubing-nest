@@ -15,9 +15,9 @@ const SKIT_SERIAL = {snack: '點心櫃失竊案', evil: '邪惡豬排博士', be
 function SK(id, title, cast, need, steps, end, extra){ SKITS.push(Object.assign({id, title, cast, need: need || {}, steps, end}, extra || {})); }
 
 /* ---------- 每隻自己的（16 段） ---------- */
-SK('sloth-cloud', '看雲', ['sloth'], {}, ['s sloth 那朵雲長得像沙發。', 'w', 's sloth ……現在像蛋黃哥。', 'a sloth yawn', 's sloth 我剛剛要做什麼。'], '薯餅看雲看到忘記要做什麼。');
-SK('sloth-slow', '慢動作', ['sloth'], {}, ['m sloth c', 's sloth 我要去那邊拿東西。', 'n （三分鐘後）', 's sloth 到了。要拿什麼呢。',
-  {q: '要提醒牠嗎？', o: [['跟牠說是遙控器', ['s sloth 喔。謝謝。', 's sloth 那先坐一下再拿。'], '薯餅走到了，然後決定先坐一下。'], ['讓牠自己想', ['w', 's sloth 想起來了。是坐下。'], '薯餅自己想起來了：牠是要去坐下。']]}], '');
+SK('sloth-cloud', '看雲', ['sloth'], {}, ['s sloth 那朵雲長得好像沙發喔。', 'w', 's sloth 欸，現在變成蛋黃哥了。', 'a sloth yawn', 's sloth 我剛剛要做什麼呀？'], '薯餅看雲看到忘記要做什麼。');
+SK('sloth-slow', '慢動作', ['sloth'], {}, ['m sloth c', 's sloth 我要去那邊拿東西。', 'n （三分鐘後）', 's sloth 到了耶，我要拿什麼呢？',
+  {q: '要提醒牠嗎？', o: [['跟牠說是遙控器', ['s sloth 喔，謝謝你。', 's sloth 那我先坐一下再拿好了。'], '薯餅走到了，然後決定先坐一下。'], ['讓牠自己想', ['w', 's sloth 想起來了，是要坐下。'], '薯餅自己想起來了：牠是要去坐下。']]}], '');
 SK('egg-turn', '今天的大事', ['egg'], {}, ['s egg 今天要完成一件大事。', 's egg 翻身。', 'a egg yawn', 's egg 完成了。收工。'], '蛋黃哥完成了今天的大事：翻身。');
 SK('egg-shell', '蛋殼裡', ['egg'], {}, ['s egg 蛋殼裡最安全。',
   {q: '要叫牠出來嗎？', o: [['拿點心哄牠', ['s egg ……點心放門口就好。'], '蛋黃哥沒出來，但點心被拿進去了。'], ['不吵牠', ['s egg 你人真好。晚安。'], '你沒有吵蛋黃哥，牠說你人真好。']]}], '');
@@ -38,16 +38,16 @@ SK('piggy-count', '數錢', ['piggy'], {}, ['s piggy 一枚、兩枚、三枚。
 SK('piggy-review', '擺設講評', ['piggy'], {}, ['m piggy c', 's piggy 今天的擺設，我講評一下。', 's piggy 沙發，可以。地板，普通。', 's piggy 我，滿分。散會。'], '火腿講評房間的擺設，只有牠自己滿分。');
 
 /* ---------- 兩隻一組（16 段） ---------- */
-SK('p-leafhat', '頭上的葉子', ['dino', 'sloth'], {}, ['m dino sloth', 'n （龍龍把葉子放上去）', 's sloth ……頭上是不是有東西。', 's dino 沒有喔。', 's sloth 好。那就是帽子。'], '龍龍在薯餅頭上放葉子，薯餅把它當帽子。');
+SK('p-leafhat', '頭上的葉子', ['dino', 'sloth'], {}, ['m dino sloth', 'n （龍龍把葉子放上去）', 's sloth 我頭上是不是有東西呀？', 's dino 沒有喔。', 's sloth 好吧，那就當帽子囉。'], '龍龍在薯餅頭上放葉子，薯餅把它當帽子。');
 SK('p-script', '講稿', ['piggy', 'dino'], {}, ['n 龍龍把火腿的講稿換成了白紙', 'm piggy c', 's piggy 各位，今天我要講的是——', 's piggy ……怎麼是白的。',
   {q: '要怎麼做？', o: [['告訴火腿', ['s piggy 龍龍！', 's dino 被發現了，快跑。', 'm dino l'], '你告訴火腿講稿是龍龍換的，龍龍跑掉了。'], ['幫龍龍保密', ['s piggy 沒關係，我用背的。', 's dino 嘿嘿。'], '你幫龍龍保密，火腿靠背的講完了。'], ['假裝沒看到', ['s piggy 那今天改成即興演出。', 'a dino jump'], '你假裝沒看到，火腿改成即興演出。']]}], '');
 SK('p-mess', '誰比較亂', ['dino', 'moodeng'], {}, ['m dino moodeng', 's dino 比賽誰弄得比較亂。', 's moodeng 我一定贏！！', 'a moodeng jump', 'a dino jump', 's dino 平手。那誰收？', 's moodeng 不是我！！'], '龍龍和彈跳豬比誰弄得亂，沒有人要收。');
 SK('p-ignore', '九千公尺', ['dog', 'snoopy'], {}, ['m dog snoopy', 's dog 下來玩嘛。', 's snoopy 我在九千公尺的高空。', 's dog 你明明在地上。', 's snoopy ……等我降落再說。'], '皮蛋找史努比玩，史努比說牠還在天上。');
 SK('p-roast', '互相吐槽', ['piggy', 'nyanko'], {}, ['m piggy nyanko', 's piggy 你今天吃第幾份了。', 's nyanko 關你這顆撲滿什麼事。', 's piggy 我是關心你的腰。', 's nyanko 我沒有腰。我是圓的。'], '火腿和貓咪老師一見面就互相吐槽。');
-SK('p-still', '一動也不動', ['sloth', 'egg'], {}, ['m sloth egg', 's sloth 我坐你旁邊喔。', 's egg 嗯。', 'n （過了很久）', 's sloth 我們今天有做什麼嗎。', 's egg 有。我們坐著。'], '薯餅和蛋黃哥坐了一整天，這就是今天做的事。');
-SK('p-walk', '散步', ['dog', 'sloth'], {}, ['m dog sloth', 's dog 我們去散步！', 's sloth 好。', 'm dog l', 's dog 你怎麼還在原地！', 's sloth 我出發了。在心裡。'], '皮蛋找薯餅散步，薯餅在心裡出發了。');
+SK('p-still', '一動也不動', ['sloth', 'egg'], {}, ['m sloth egg', 's sloth 我坐你旁邊喔。', 's egg 嗯。', 'n （過了很久）', 's sloth 我們今天有做什麼嗎？', 's egg 有。我們坐著。'], '薯餅和蛋黃哥坐了一整天，這就是今天做的事。');
+SK('p-walk', '散步', ['dog', 'sloth'], {}, ['m dog sloth', 's dog 我們去散步！', 's sloth 好啊。', 'm dog l', 's dog 你怎麼還在原地！', 's sloth 我出發了喔，在心裡。'], '皮蛋找薯餅散步，薯餅在心裡出發了。');
 SK('p-stomp', '踩到計畫', ['piggy', 'moodeng'], {}, ['s piggy 這是我的秘密計畫，別碰。', 'm moodeng piggy', 'a moodeng jump', 's piggy ……你踩在上面。', 's moodeng 這是紙嗎！！滑滑的！！'], '火腿的秘密計畫被彈跳豬踩在腳下。');
-SK('p-sun', '那塊太陽', ['nyanko', 'sloth'], {}, ['m nyanko sloth', 's nyanko 這塊太陽是我的。', 's sloth 好。我曬旁邊那塊。', 's nyanko ……過來一點也可以。'], '貓咪老師佔了太陽，又叫薯餅靠過來一點。');
+SK('p-sun', '那塊太陽', ['nyanko', 'sloth'], {}, ['m nyanko sloth', 's nyanko 這塊太陽是我的。', 's sloth 好，那我曬旁邊那塊。', 's nyanko ……過來一點也可以。'], '貓咪老師佔了太陽，又叫薯餅靠過來一點。');
 SK('p-spot', '起不來', ['nyanko', 'egg'], {}, ['m nyanko egg', 's nyanko 喂，這是我的位置。', 's egg 我起不來。', 's nyanko 哼。那我躺你旁邊。', 's egg 好擠。可是好暖。'], '蛋黃哥佔了位置起不來，貓咪老師躺在牠旁邊。');
 SK('p-chase', '換你追我', ['dog', 'moodeng'], {}, ['s dog 來追我！', 'm dog r', 'm moodeng dog', 's moodeng 抓到了！！', 'm moodeng l', 'm dog moodeng', 's dog 汪！換你追我！'], '皮蛋和彈跳豬追來追去，誰也不想停。');
 SK('p-enemy', '敵機', ['snoopy', 'moodeng'], {}, ['s snoopy 發現敵機，準備迎戰。', 's moodeng 我不是敵機！！', 'a moodeng jump', 's snoopy 敵機會跳。記錄下來。'], '史努比把彈跳豬當成敵機，還做了紀錄。');
@@ -59,12 +59,12 @@ SK('p-wake', '最認真的姿勢', ['moodeng', 'egg'], {}, ['m moodeng egg', 's 
 
 /* ---------- 三隻以上（4 段） ---------- */
 SK('g-clean', '大掃除', ['piggy', 'dino', 'moodeng'], {}, ['s piggy 今天大掃除，聽我指揮。', 'a dino jump', 'a moodeng jump', 's piggy 不是叫你們弄更亂。', 's dino 我們在暖身。', 's moodeng 掃完了！！（沒有）'], '火腿指揮大掃除，房間比掃之前更亂。');
-SK('g-nap', '午睡大會', ['nyanko', 'sloth', 'egg'], {}, ['s nyanko 午睡時間，都不准吵。', 's sloth 好。', 's egg 我已經開始了。', 'n （三隻都睡著了）', 's nyanko ……點心……別跑……'], '午睡大會開始，貓咪老師在說夢話。');
+SK('g-nap', '午睡大會', ['nyanko', 'sloth', 'egg'], {}, ['s nyanko 午睡時間，都不准吵。', 's sloth 好喔。', 's egg 我已經開始了。', 'n （三隻都睡著了）', 's nyanko ……點心……別跑……'], '午睡大會開始，貓咪老師在說夢話。');
 SK('g-explore', '探險隊', ['snoopy', 'dog', 'dino'], {}, ['s snoopy 探險隊，出發。', 'm dog l', 'm dino r', 's dog 汪！這邊有餅乾屑！', 's dino 這邊有另一隻拖鞋！', 's snoopy 重大發現。寫進日誌。'], '探險隊在房間裡找到餅乾屑和一隻拖鞋。');
 SK('g-smart', '誰最聰明', ['piggy', 'nyanko', 'sloth'], {}, ['s piggy 我最聰明，沒意見吧。', 's nyanko 活了幾百年的是我。', 's sloth 我覺得你們都很厲害。', 's piggy ……牠這樣講，吵不下去。'], '火腿和貓咪老師比誰聰明，被薯餅一句話講到吵不下去。');
 
 /* ---------- 跟家具、房間有關（4 段） ---------- */
-SK('f-tv', '看電視', ['sloth'], {furn: 'tv'}, ['m sloth tv', 's sloth 這一台在演雲。', 's sloth 好看。', 'n （電視其實沒有開）'], '薯餅看電視看得很開心，電視其實沒有開。');
+SK('f-tv', '看電視', ['sloth'], {furn: 'tv'}, ['m sloth tv', 's sloth 這一台在演雲耶。', 's sloth 好好看喔。', 'n （電視其實沒有開）'], '薯餅看電視看得很開心，電視其實沒有開。');
 SK('f-tub', '我的浴缸', ['moodeng'], {furn: 'tub'}, ['m moodeng tub', 's moodeng 水！！我的！！', 'a moodeng jump', 's moodeng 誰都不准進來！！', 's moodeng ……要一起也可以！！'], '彈跳豬佔了浴缸，後來說要一起也可以。');
 SK('f-shelf', '高的地方', ['snoopy'], {furn: 'shelf'}, ['m snoopy shelf', 's snoopy 這個高度，適合思考。', 's snoopy 思考結果：肚子餓了。'], '史努比到高的地方思考，結論是肚子餓了。');
 SK('f-sofa', '沙發是誰的', ['nyanko', 'dog'], {furn: 'sofa'}, ['m nyanko sofa', 's nyanko 這張沙發歸我。', 'm dog sofa', 's dog 汪！我也要坐！', 's nyanko ……只能坐邊邊。', 's dog 邊邊最好！'], '貓咪老師說沙發歸牠，還是讓皮蛋坐了邊邊。');
@@ -84,11 +84,11 @@ SK('ep-evil-4', '邪惡豬排博士（四）', ['piggy', 'moodeng'], {}, ['s pig
   {q: '要怎麼辦？', o: [['請博士再演一次', ['s piggy 既然觀眾要求……', 's piggy 邪惡豬排博士，回來了。', 'a moodeng jump'], '在大家的要求下，邪惡豬排博士復出了。'], ['讓博士休息', ['s piggy 那我改當顧問。', 's moodeng 顧問也可以踩嗎！！'], '博士退休改當顧問，彈跳豬問顧問能不能踩。']]}], '', {serial: 'evil', ep: 4});
 
 /* ---------- 連續劇：薯餅找床 ---------- */
-SK('ep-bed-1', '薯餅找床（一）沙發', ['sloth'], {furn: 'sofa'}, ['m sloth sofa', 's sloth 沙發。軟。', 's sloth 可是會滑下去。', 's sloth 明天試別的。'], '薯餅試了沙發：很軟，可是會滑下去。', {serial: 'bed', ep: 1});
-SK('ep-bed-2', '薯餅找床（二）床', ['sloth'], {furn: 'bed'}, ['m sloth bed', 's sloth 床。很大。', 's sloth 大到找不到邊。', 's sloth 有一點寂寞。'], '薯餅試了床：太大了，有一點寂寞。', {serial: 'bed', ep: 2});
-SK('ep-bed-3', '薯餅找床（三）浴缸', ['sloth'], {furn: 'tub'}, ['m sloth tub', 's sloth 浴缸。涼涼的。', 's sloth 轉身會滑。扣分。'], '薯餅試了浴缸：涼涼的，轉身會滑。', {serial: 'bed', ep: 3});
+SK('ep-bed-1', '薯餅找床（一）沙發', ['sloth'], {furn: 'sofa'}, ['m sloth sofa', 's sloth 沙發軟軟的。', 's sloth 可是會一直滑下去。', 's sloth 明天再試別的好了。'], '薯餅試了沙發：很軟，可是會滑下去。', {serial: 'bed', ep: 1});
+SK('ep-bed-2', '薯餅找床（二）床', ['sloth'], {furn: 'bed'}, ['m sloth bed', 's sloth 床好大喔。', 's sloth 大到我找不到邊耶。', 's sloth 一個人睡，有一點寂寞。'], '薯餅試了床：太大了，有一點寂寞。', {serial: 'bed', ep: 2});
+SK('ep-bed-3', '薯餅找床（三）浴缸', ['sloth'], {furn: 'tub'}, ['m sloth tub', 's sloth 浴缸涼涼的。', 's sloth 可是轉身會滑，扣一分。'], '薯餅試了浴缸：涼涼的，轉身會滑。', {serial: 'bed', ep: 3});
 SK('ep-bed-4', '薯餅找床（四）', ['sloth'], {}, ['m sloth c', 's sloth 我都試過了。', 's sloth 最好睡的地方是——',
-  {q: '是哪裡？', o: [['你旁邊', ['s sloth 對。就是這裡。', 'a sloth yawn', 's sloth 晚安。'], '薯餅找到全家最好睡的地方：你旁邊。'], ['哪裡都可以', ['s sloth 你怎麼知道。', 'a sloth yawn', 's sloth 晚安。'], '薯餅發現牠哪裡都睡得著。']]}], '', {serial: 'bed', ep: 4});
+  {q: '是哪裡？', o: [['你旁邊', ['s sloth 對，就是這裡。', 'a sloth yawn', 's sloth 晚安喔。'], '薯餅找到全家最好睡的地方：你旁邊。'], ['哪裡都可以', ['s sloth 你怎麼知道？', 'a sloth yawn', 's sloth 晚安囉。'], '薯餅發現牠哪裡都睡得著。']]}], '', {serial: 'bed', ep: 4});
 
 /* ================= 第二批（2026-11-26，40 段） =================
    方向：新玩家一開始娃娃不多，所以以「一隻就能演」的為主（每隻 3 段，其中 1 段會問你）；
@@ -97,9 +97,9 @@ SK('ep-bed-4', '薯餅找床（四）', ['sloth'], {}, ['m sloth c', 's sloth �
 
 /* ---------- 一隻就能演（24 段，每隻 3 段） ---------- */
 SK('sloth-count', '數到三', ['sloth'], {}, ['s sloth 我數到三就起來。', 's sloth 一。', 'w', 's sloth 二。', 'n （過了很久）', 's sloth 三是明天的事。'], '薯餅數到二就停了，三是明天的事。');
-SK('sloth-wave', '打招呼', ['sloth'], {}, ['s sloth 你剛剛跟我揮手嗎。', 's sloth 我現在揮回去。', 'a sloth look',
-  {q: '要揮回去嗎？', o: [['也揮回去', ['s sloth 嗯。我們打過招呼了。', 's sloth 下次我會快一點。'], '薯餅慢了半天才揮手，你們還是打到招呼了。'], ['等牠揮完', ['w', 's sloth 揮完了。手有點酸。'], '薯餅認真把手揮完，說手有點酸。']]}], '');
-SK('sloth-race', '比誰慢', ['sloth'], {}, ['s sloth 跟你比誰比較慢。', 's sloth 預備。開始。', 'w', 'n （誰都沒有動）', 's sloth 你很強。平手。'], '薯餅跟你比誰比較慢，最後平手。');
+SK('sloth-wave', '打招呼', ['sloth'], {}, ['s sloth 你剛剛是不是跟我揮手？', 's sloth 我現在揮回去喔。', 'a sloth look',
+  {q: '要揮回去嗎？', o: [['也揮回去', ['s sloth 嗯，我們打過招呼了。', 's sloth 下次我會快一點。'], '薯餅慢了半天才揮手，你們還是打到招呼了。'], ['等牠揮完', ['w', 's sloth 揮完了，手有一點酸。'], '薯餅認真把手揮完，說手有點酸。']]}], '');
+SK('sloth-race', '比誰慢', ['sloth'], {}, ['s sloth 我們來比誰比較慢。', 's sloth 預備……開始。', 'w', 'n （誰都沒有動）', 's sloth 你好厲害喔，平手。'], '薯餅跟你比誰比較慢，最後平手。');
 SK('egg-blanket', '棉被', ['egg'], {}, ['s egg 這條棉被黏住我了。', 's egg 不是我不起來。', 'a egg yawn', 's egg 是它不讓我走。'], '蛋黃哥說不是牠不起來，是棉被黏住牠。');
 SK('egg-plan', '明天的行程', ['egg'], {}, ['s egg 我在排明天的行程。', 's egg 早上躺著。下午也是。',
   {q: '晚上呢？', o: [['晚上也躺著', ['s egg 你懂我。', 's egg 行程排滿了。好累。'], '蛋黃哥明天的行程排滿了：全部都是躺著。'], ['晚上陪你玩', ['s egg ……好麻煩。', 's egg 躺著玩可以嗎。'], '蛋黃哥答應晚上陪你玩，條件是躺著玩。']]}], '');
@@ -130,24 +130,24 @@ SK('piggy-heavy', '變重了', ['piggy'], {}, ['s piggy 我今天變重了。', 
 SK('piggy-motto', '今日一句', ['piggy'], {}, ['m piggy c', 's piggy 今天送大家一句話。', 's piggy 早睡早起身體好。', 's piggy 我自己做不到。', 's piggy 所以送給你們。'], '火腿送大家一句話：早睡早起，牠自己做不到。');
 
 /* ---------- 下雨天（2 段） ---------- */
-SK('w-rain-sloth', '聽雨', ['sloth'], {rain: true}, ['s sloth 外面在下雨。', 's sloth 雨也是慢慢掉下來的。', 'a sloth yawn', 's sloth 我們是同一國的。'], '下雨天，薯餅說雨跟牠是同一國的。');
+SK('w-rain-sloth', '聽雨', ['sloth'], {rain: true}, ['s sloth 外面在下雨耶。', 's sloth 雨也是慢慢掉下來的。', 'a sloth yawn', 's sloth 我們是同一國的喔。'], '下雨天，薯餅說雨跟牠是同一國的。');
 SK('w-rain-fly', '室內飛行', ['dog', 'snoopy'], {rain: true}, ['m dog snoopy', 's dog 下雨了！不能出去玩！', 's snoopy 本日停飛。原因：下雨。', 's dog 那我們在家裡飛！', 'a dog jump', 's snoopy 批准。室內飛行。'], '下雨天不能出去，皮蛋和史努比改在家裡飛。');
 
 /* ---------- 晚上（3 段） ---------- */
 SK('n-egg', '天黑了', ['egg'], {night: true}, ['s egg 天黑了。', 's egg 終於可以光明正大躺著。', 's egg 白天躺會被唸。', 's egg 晚上躺叫做睡覺。'], '天黑了，蛋黃哥說晚上躺著叫做睡覺。');
 SK('n-piggy', '燈不要關', ['piggy'], {night: true}, ['s piggy 我才不怕黑。', 's piggy 只是燈不要關比較好。',
   {q: '要陪牠嗎？', o: [['陪牠一下', ['s piggy 我沒有叫你陪。', 's piggy ……但是不准走。'], '火腿說牠不怕黑，但是不准你走。'], ['幫牠留一盞燈', ['s piggy 很好。這樣比較省事。', 's piggy ……謝了。'], '你幫火腿留了一盞燈，牠小聲說了謝謝。']]}], '');
-SK('n-brew', '醞釀睡意', ['dog', 'sloth'], {night: true}, ['m dog sloth', 's dog 你怎麼還沒睡！', 's sloth 我在醞釀。', 's dog 那我陪你醞釀！', 'n （皮蛋先睡著了）', 's sloth ……晚安。'], '皮蛋陪薯餅醞釀睡意，自己先睡著了。');
+SK('n-brew', '醞釀睡意', ['dog', 'sloth'], {night: true}, ['m dog sloth', 's dog 你怎麼還沒睡！', 's sloth 我在醞釀睡意啦。', 's dog 那我陪你醞釀！', 'n （皮蛋先睡著了）', 's sloth 晚安喔。'], '皮蛋陪薯餅醞釀睡意，自己先睡著了。');
 
 /* ---------- 廚房（2 段）、閣樓（2 段）：那隻娃娃要擺在那一間 ---------- */
 SK('k-nyanko', '好料', ['nyanko'], {room: 'kitchen'}, ['m nyanko c', 's nyanko 廚房是本大爺的地盤。', 's nyanko 聞到了。今天有好料。', 'a nyanko look', 's nyanko ……只有聞到。在哪裡。'], '貓咪老師在廚房聞到好料，找不到在哪裡。');
 SK('k-egg', '平底鍋', ['egg'], {room: 'kitchen'}, ['s egg 這裡是廚房。', 's egg 我覺得有點危險。', 's egg 那個平底鍋在看我。',
   {q: '要怎麼辦？', o: [['擋在牠前面', ['s egg 謝謝。我躲你後面躺。'], '蛋黃哥覺得平底鍋在看牠，躲到你後面躺。'], ['說平底鍋是空的', ['s egg 空的才可怕。', 's egg 它在等。'], '你說平底鍋是空的，蛋黃哥說空的才可怕。']]}], '');
 SK('t-snoopy', '觀測站', ['snoopy'], {room: 'attic'}, ['m snoopy c', 's snoopy 這裡是高空觀測站。', 's snoopy 目前高度：兩層樓。', 's snoopy 視野良好。看到屋頂了。'], '史努比把閣樓當高空觀測站，看到了屋頂。');
-SK('t-sloth', '等流星', ['sloth'], {room: 'attic'}, ['s sloth 聽說這裡看得到流星。', 's sloth 我要許願。', 'w', 's sloth 願望還沒想好。', 's sloth 流星可以等我嗎。'], '薯餅在閣樓等流星，願望還沒想好。');
+SK('t-sloth', '等流星', ['sloth'], {room: 'attic'}, ['s sloth 聽說這裡看得到流星。', 's sloth 我要來許願。', 'w', 's sloth 可是願望還沒想好耶。', 's sloth 流星可以等我一下嗎？'], '薯餅在閣樓等流星，願望還沒想好。');
 
 /* ---------- 專屬家具（3 段） ---------- */
-SK('f-hammock', '吊床', ['sloth'], {furn: 'hammock'}, ['m sloth hammock', 's sloth 吊床會自己搖。', 's sloth 我不用動。它幫我動。', 'a sloth yawn', 's sloth 這是我見過最好的發明。'], '薯餅說吊床是最好的發明：牠不用動。');
+SK('f-hammock', '吊床', ['sloth'], {furn: 'hammock'}, ['m sloth hammock', 's sloth 吊床會自己搖。', 's sloth 我不用動，它會幫我動。', 'a sloth yawn', 's sloth 這是我見過最好的發明。'], '薯餅說吊床是最好的發明：牠不用動。');
 SK('f-trampoline', '彈簧床', ['moodeng'], {furn: 'trampoline'}, ['m moodeng trampoline', 's moodeng 這個會把我彈回來！！', 'a moodeng jump', 's moodeng 再高一點！！', 'a moodeng jump', 's moodeng 剛剛那下有摸到雲！！'], '彈跳豬在彈簧床上跳，說牠摸到雲了。');
 SK('f-snackcab', '看守點心櫃', ['nyanko'], {furn: 'snackcab'}, ['m nyanko snackcab', 's nyanko 本大爺負責看守這裡。', 's nyanko 誰都不准開。',
   {q: '要開嗎？', o: [['請牠開一下', ['s nyanko 密碼是摸我的頭。', 's nyanko ……好了。只能拿一個。'], '點心櫃的密碼是摸貓咪老師的頭。'], ['不開', ['s nyanko 很好。你通過考驗了。', 's nyanko 獎品是一塊點心。'], '你沒有開點心櫃，貓咪老師說你通過考驗。']]}], '');
@@ -155,7 +155,7 @@ SK('f-snackcab', '看守點心櫃', ['nyanko'], {furn: 'snackcab'}, ['m nyanko s
 /* ---------- 三隻以上（4 段，第一批沒同台過的組合） ---------- */
 SK('g-photo', '大合照', ['dog', 'egg', 'moodeng'], {}, ['s dog 來拍大合照！', 'm dog c', 'm moodeng dog', 's moodeng 我要站中間！！', 's egg 我躺前面就好。', 's dog 一、二、三！', 'a moodeng jump', 's egg 牠跳出去了。重拍。'], '拍大合照的時候彈跳豬跳出去了，要重拍。');
 SK('g-class', '第一課', ['nyanko', 'dino', 'dog'], {}, ['s nyanko 今天本大爺教你們。', 's nyanko 第一課：怎麼要點心。', 's dog 汪！我會！坐下！', 's dino 我會！直接拿走！', 's nyanko ……你們都不及格。', 's nyanko 正確答案是裝可憐。'], '貓咪老師教大家怎麼要點心：裝可憐。');
-SK('g-story', '念小說', ['snoopy', 'sloth', 'egg'], {}, ['s snoopy 我來念我的小說。', 's snoopy 第一章。', 'n （念了很久）', 's snoopy 完。有什麼感想。', 's sloth 第一句很好。', 's egg 後面我睡著了。'], '史努比念小說給大家聽，蛋黃哥睡著了。');
+SK('g-story', '念小說', ['snoopy', 'sloth', 'egg'], {}, ['s snoopy 我來念我的小說。', 's snoopy 第一章。', 'n （念了很久）', 's snoopy 完。有什麼感想。', 's sloth 第一句寫得很好喔。', 's egg 後面我睡著了。'], '史努比念小說給大家聽，蛋黃哥睡著了。');
 SK('g-vote', '晚餐表決', ['piggy', 'dog', 'egg'], {}, ['s piggy 現在表決晚餐吃什麼。', 's dog 汪！都可以！', 's egg 不用嚼的。', 's piggy 這樣沒辦法統計。',
   {q: '你投哪一個？', o: [['都可以', ['s dog 汪！我們一樣！', 's piggy 兩票。通過。吃都可以。'], '晚餐表決的結果是：都可以。'], ['不用嚼的', ['s egg 有品味。', 's piggy 兩票。通過。喝湯。'], '晚餐表決的結果是不用嚼的，喝湯。']]}], '');
 
@@ -170,13 +170,13 @@ SK('f-pudding', '會抖的桌子', ['dog', 'egg'], {furn: 'puddingtable'}, ['m d
 SK('f-cakecab', '用看的吃', ['nyanko', 'piggy'], {furn: 'cakecab'}, ['m nyanko cakecab', 's nyanko 這塊蛋糕在叫本大爺。', 'm piggy cakecab', 's piggy 那是擺好看的。', 's nyanko 擺著不吃，太浪費了。', 's piggy 蓋子打不開啦。', 'a nyanko look', 's nyanko ……那本大爺用看的吃。'], '貓咪老師打不開蛋糕櫃，改用看的吃蛋糕。');
 
 /* ---------- 森林露營系列（2 段） ---------- */
-SK('f-campfire', '烤棉花糖', ['dog', 'sloth'], {furn: 'campfire'}, ['m dog campfire', 's dog 我們來烤棉花糖！', 'm sloth campfire', 's sloth 這是燈耶。', 's dog 用想像的烤！汪！', 's sloth 好。我在烤了。', 'w', 's dog 我的好了！你的呢？', 's sloth ……焦了。我想太久。'], '薯餅在營火燈前烤想像的棉花糖，想太久烤焦了。');
+SK('f-campfire', '烤棉花糖', ['dog', 'sloth'], {furn: 'campfire'}, ['m dog campfire', 's dog 我們來烤棉花糖！', 'm sloth campfire', 's sloth 這是燈耶。', 's dog 用想像的烤！汪！', 's sloth 好，我在烤了喔。', 'w', 's dog 我的好了！你的呢？', 's sloth 啊，焦了，我想太久了。'], '薯餅在營火燈前烤想像的棉花糖，想太久烤焦了。');
 SK('f-minitent', '通關密語', ['dino', 'dog'], {furn: 'minitent'}, ['m dino minitent', 's dino 這裡是秘密基地。', 'm dog minitent', 's dog 汪！我也要進去！', 's dino 要說通關密語喔。',
   {q: '要幫皮蛋猜嗎？', o: [['猜「拖鞋」', ['s dog 拖鞋！', 's dino 怎麼猜到的！進來！'], '皮蛋猜中秘密基地的密語：拖鞋。'], ['猜「葉子」', ['s dog 葉子！', 's dino 差一點。算你對！'], '皮蛋猜葉子，龍龍說差一點也算對。'], ['不幫牠猜', ['s dog 那我在門口等！', 'w', 's dino ……好啦，快進來。'], '皮蛋在帳篷門口等，龍龍還是讓牠進去了。']]}], '');
 
 /* ---------- 海邊系列（2 段） ---------- */
 SK('f-parasol', '在家度假', ['snoopy', 'piggy'], {furn: 'parasol'}, ['m snoopy parasol', 's snoopy 作家來海邊度假了。', 's snoopy 陽光，海浪，好舒服。', 'm piggy parasol', 's piggy 這裡是室內耶。', 's snoopy 噓。不要吵我度假。', 's piggy ……好啦。傘下分我一半。'], '史努比在遮陽傘下假裝度假，火腿也分到一半的位子。');
-SK('f-boatbed', '會漂走嗎', ['sloth', 'piggy'], {furn: 'boatbed'}, ['m sloth boatbed', 's sloth 這張床是一艘船耶。', 's sloth 睡著會漂走嗎。', 'm piggy boatbed', 's piggy 不會。地板沒有水。', 's sloth 那漂到夢裡呢。', 's piggy ……那我坐船頭看路。'], '薯餅怕小船床漂走，火腿說牠坐船頭幫忙看路。');
+SK('f-boatbed', '會漂走嗎', ['sloth', 'piggy'], {furn: 'boatbed'}, ['m sloth boatbed', 's sloth 這張床是一艘船耶。', 's sloth 睡著的話會漂走嗎？', 'm piggy boatbed', 's piggy 不會。地板沒有水。', 's sloth 那會漂到夢裡嗎？', 's piggy ……那我坐船頭看路。'], '薯餅怕小船床漂走，火腿說牠坐船頭幫忙看路。');
 
 /* ---------- 太空系列（2 段） ---------- */
 SK('f-telescope', '新星球', ['snoopy'], {furn: 'telescope'}, ['m snoopy telescope', 's snoopy 天文學家上工了。', 'a snoopy look', 's snoopy 發現一顆新星球！', 'n （望遠鏡對著天花板）', 's snoopy 要幫它取個名字。',
@@ -210,8 +210,8 @@ SK('p3-train', '誤點的小火車', ['snoopy', 'egg'], {furn: 'traincab'}, ['m 
 /* ---------- 廚房（2 段） ---------- */
 SK('k3-stove', '秘密的料', ['dino', 'piggy'], {furn: 'stove'}, ['m dino stove', 's dino 我要加一點秘密的料。', 'm piggy stove', 's piggy 等一下，你要加什麼？', 's dino 一片葉子。嘿嘿。',
   {q: '要讓龍龍加嗎？', o: [['讓牠加一點點', ['s dino 好了！變成葉子湯！', 's piggy ……聞起來還不錯。'], '龍龍在鍋子裡加了葉子，火腿說聞起來還不錯。'], ['請火腿先試味道', ['s piggy 我先試一口。', 's piggy 嗯，是葉子的味道。', 's dino 對吧！很好喝吧！'], '火腿試了一口龍龍的湯，是葉子的味道。']]}], '');
-SK('k3-fridge', '冰箱的燈', ['sloth', 'piggy'], {furn: 'fridge'}, ['m sloth fridge', 's sloth 冰箱裡面有一個燈。', 's sloth 門關起來，燈還亮嗎。', 'm piggy fridge', 's piggy 這個我知道。會關掉。', 's sloth 你看過嗎。', 's piggy ……沒看過。',
-  {q: '要怎麼知道？', o: [['打開一點點看', ['s sloth 亮的。', 's piggy 因為你打開了啊。', 's sloth 喔。對耶。'], '薯餅偷看冰箱的燈，打開的時候當然是亮的。'], ['不要知道也可以', ['s piggy 嗯，有些事不用知道。', 's sloth 好。那我去睡。'], '薯餅決定不知道冰箱的燈也沒關係，先去睡了。']]}], '');
+SK('k3-fridge', '冰箱的燈', ['sloth', 'piggy'], {furn: 'fridge'}, ['m sloth fridge', 's sloth 冰箱裡面有一個燈。', 's sloth 門關起來，燈還會亮嗎？', 'm piggy fridge', 's piggy 這個我知道。會關掉。', 's sloth 你看過嗎？', 's piggy ……沒看過。',
+  {q: '要怎麼知道？', o: [['打開一點點看', ['s sloth 是亮的耶。', 's piggy 因為你打開了啊。', 's sloth 喔，對耶。'], '薯餅偷看冰箱的燈，打開的時候當然是亮的。'], ['不要知道也可以', ['s piggy 嗯，有些事不用知道。', 's sloth 好，那我去睡囉。'], '薯餅決定不知道冰箱的燈也沒關係，先去睡了。']]}], '');
 
 /* ---------- 閣樓（2 段） ---------- */
 SK('t3-trunk', '舊皮箱裡的線索', ['dino', 'snoopy'], {furn: 'trunk'}, ['m dino trunk', 's dino 這個箱子好舊喔。', 'm snoopy trunk', 's snoopy 裡面一定有藏寶圖。', 's dino 我來打開！', 'a dino jump', 'n 箱子裡只有一條舊毛巾。', 's snoopy 毛巾……也是線索。', 's dino 線索說要去洗澡嗎？'], '史努比和龍龍打開舊皮箱，裡面只有一條舊毛巾。');
@@ -221,7 +221,7 @@ SK('t3-floorpad', '幾分', ['egg', 'piggy'], {furn: 'floorpad'}, ['m egg floorp
 /* ---------- 節日家具（2 段，家具在 js/season.js） ---------- */
 SK('x3-pine', '最上面的星星', ['moodeng', 'nyanko'], {furn: 'pine'}, ['m moodeng pine', 's moodeng 這棵樹要變漂亮！！', 's moodeng 星星要放最上面！！', 'a moodeng jump', 's moodeng 差一點點！！', 'm nyanko pine', 's nyanko 真是的，本大爺來。', 's nyanko ……本大爺也搆不到。',
   {q: '要幫牠們嗎？', o: [['幫忙放到最上面', ['s moodeng 好漂亮！！', 's nyanko 哼，是本大爺指揮得好。'], '你幫忙把星星放到小松樹最上面，貓咪老師說是牠指揮得好。'], ['放低一點就好', ['s moodeng 低的也很漂亮！！', 's nyanko 這樣大家都看得到。'], '小松樹的星星放在低低的地方，大家都看得到。']]}], '');
-SK('x3-pumpkin', '南瓜怪', ['dino', 'sloth'], {furn: 'pumpkin'}, ['m dino pumpkin', 's dino 嘿嘿，我躲在南瓜後面。', 'n 薯餅慢慢走過來了。', 'm sloth pumpkin', 's dino 吼～我是南瓜怪！', 'w', 's sloth ……嗯？南瓜會講話。', 's dino 你怎麼沒有嚇到！', 's sloth 有啊。剛剛才嚇到。'], '龍龍扮南瓜怪嚇薯餅，薯餅過了好久才嚇到。');
+SK('x3-pumpkin', '南瓜怪', ['dino', 'sloth'], {furn: 'pumpkin'}, ['m dino pumpkin', 's dino 嘿嘿，我躲在南瓜後面。', 'n 薯餅慢慢走過來了。', 'm sloth pumpkin', 's dino 吼～我是南瓜怪！', 'w', 's sloth 咦？南瓜會講話耶。', 's dino 你怎麼沒有嚇到！', 's sloth 有啊，我剛剛才嚇到。'], '龍龍扮南瓜怪嚇薯餅，薯餅過了好久才嚇到。');
 
 /* ---------- 三隻一起：下雨天、晚上（各 1 段） ---------- */
 SK('g3-rain', '跟雨打招呼', ['moodeng', 'piggy', 'sloth'], {rain: true}, ['s moodeng 窗戶在響！！誰在敲！！', 's piggy 是雨。沒有人。', 's sloth 雨在跟我們打招呼。', 's moodeng 那我也要敲回去！！', 'a moodeng jump',
@@ -229,7 +229,7 @@ SK('g3-rain', '跟雨打招呼', ['moodeng', 'piggy', 'sloth'], {rain: true}, ['
 SK('g3-night', '夜間巡邏隊', ['nyanko', 'dino', 'moodeng'], {night: true}, ['s nyanko 夜間巡邏隊，集合。', 'm dino nyanko', 'm moodeng nyanko', 's dino 報到！要巡哪裡？', 's nyanko 點心櫃。很重要。', 's moodeng 那是你自己想吃！！', 's nyanko ……巡邏順便吃。', 's dino 嘿嘿，我也要順便。'], '晚上的巡邏隊出發，貓咪老師說巡邏順便吃點心。');
 
 /* ---------- 還沒同台過的兩隻（2 段） ---------- */
-SK('f3-jump', '比跳高', ['moodeng', 'sloth'], {}, ['m moodeng sloth', 's moodeng 跟我比跳高！！', 's sloth 好。我先準備一下。', 'a moodeng jump', 'a moodeng jump', 's moodeng 你怎麼還沒跳！！', 's sloth 準備好了。跳。', 'n 薯餅的腳離開地面一點點。', 's moodeng ……好啦你也有跳！！'], '彈跳豬找薯餅比跳高，薯餅準備好久，跳了一點點。');
+SK('f3-jump', '比跳高', ['moodeng', 'sloth'], {}, ['m moodeng sloth', 's moodeng 跟我比跳高！！', 's sloth 好，我先準備一下喔。', 'a moodeng jump', 'a moodeng jump', 's moodeng 你怎麼還沒跳！！', 's sloth 準備好了，我要跳囉。', 'n 薯餅的腳離開地面一點點。', 's moodeng ……好啦你也有跳！！'], '彈跳豬找薯餅比跳高，薯餅準備好久，跳了一點點。');
 SK('f3-leafbed', '葉子被子', ['dino', 'egg'], {}, ['m dino egg', 's dino 你在睡覺嗎？', 's egg 我在躺。不一樣。', 's dino 那我幫你蓋葉子被子。', 'n 龍龍一片一片放上葉子。', 's egg ……有一點癢。',
   {q: '要怎麼辦？', o: [['幫蛋黃哥拿掉', ['s egg 謝謝。好累。', 's dino 那我蓋我自己。'], '你幫蛋黃哥拿掉葉子，龍龍改蓋自己。'], ['再多蓋一點', ['s dino 嘿嘿，變成葉子山了！', 's egg 山不用動。很好。'], '蛋黃哥被蓋成一座葉子山，牠說山不用動很好。']]}], '');
 
@@ -247,7 +247,7 @@ SK('r5-umbrella', '等下雨', ['moodeng', 'egg'], {furn: 'umbrellalamp'}, ['m m
 
 /* ---------- 冬天（3 段） ---------- */
 SK('x4-snowflake', '不會化掉的雪', ['sloth', 'snoopy'], {furn: 'snowflake'}, ['m sloth snowflake', 's sloth 窗戶上有一片雪花。', 's sloth 它一直都不會化掉耶。', 'm snoopy sloth', 's snoopy 作家調查過了。', 's snoopy 這片雪是紙做的。', 's sloth 那它可以一直留下來。',
-  {q: '要怎麼陪這片雪花？', o: [['一起數它有幾個角', ['s sloth 一……二……三……', 'w', 's sloth 六。數完了耶。', 's snoopy 史上最慢的計算。精彩。'], '薯餅慢慢數完了，雪花窗貼一共有六個角。'], ['請史努比寫成故事', ['s snoopy 書名叫不會化掉的雪。', 's sloth 我可以當那片雪嗎。', 's snoopy 可以。主角很少動。'], '史努比把雪花窗貼寫成故事，薯餅演那片不會化掉的雪。']]}], '');
+  {q: '要怎麼陪這片雪花？', o: [['一起數它有幾個角', ['s sloth 一……二……三……', 'w', 's sloth 六，數完了耶。', 's snoopy 史上最慢的計算。精彩。'], '薯餅慢慢數完了，雪花窗貼一共有六個角。'], ['請史努比寫成故事', ['s snoopy 書名叫不會化掉的雪。', 's sloth 我可以當那片雪嗎？', 's snoopy 可以。主角很少動。'], '史努比把雪花窗貼寫成故事，薯餅演那片不會化掉的雪。']]}], '');
 SK('x4-pinegift', '樹下的禮物', ['egg', 'dog'], {furn: 'pine'}, ['m egg pine', 's egg 樹下面，好躺。', 'm dog egg', 's dog 汪！樹下有一個禮物！', 's egg 不是禮物。是我。', 's dog 那你是要送給誰的！', 's egg ……送給想睡的人。',
   {q: '要打開這個禮物嗎？', o: [['輕輕打開看看', ['a dog jump', 's dog 打開了！是蛋黃哥！', 's egg 驚喜吧。我可以睡了嗎。'], '皮蛋打開小松樹下的禮物，裡面是蛋黃哥。'], ['讓禮物再睡一下', ['s dog 好！那我幫你顧著！', 's egg 嗯。顧小聲一點。'], '蛋黃哥在小松樹下當禮物睡著了，皮蛋在旁邊小聲顧著。']]}], '');
 SK('x4-hibernate', '報名冬眠', ['snoopy', 'egg'], {night: true, furn: 'pine'}, ['m snoopy pine', 's snoopy 晚上的小松樹，好安靜。', 'm egg snoopy', 's egg 樹在睡覺吧。', 's snoopy 聽說有的動物會冬眠。', 's snoopy 一口氣睡到春天。', 's egg ……要去哪裡報名。', 's snoopy 作家不行，還要交稿。', 's egg 我沒有稿。我去了。', 'a egg yawn', 'n 蛋黃哥在小松樹下開始冬眠。', 's snoopy 報告，冬眠第一天。'], '晚上蛋黃哥在小松樹下報名冬眠，史努比要交稿不能去。');
@@ -255,7 +255,7 @@ SK('x4-hibernate', '報名冬眠', ['snoopy', 'egg'], {night: true, furn: 'pine'
 /* ---------- 農曆新年（2 段） ---------- */
 SK('x4-lantern', '燈籠裡面', ['nyanko', 'dino'], {furn: 'lantern'}, ['m nyanko lantern', 's nyanko 那顆紅紅圓圓的……', 's nyanko 是不是一顆大饅頭。', 'm dino nyanko', 's dino 那是燈籠啦！', 's dino 過年掛的，看起來好熱鬧。', 's nyanko 哼。裡面裝什麼。',
   {q: '燈籠裡面裝什麼？', o: [['什麼都沒有', ['s dino 空的耶！那我可以躲進去！', 's nyanko 太小了。你的尾巴會露出來。'], '紅燈籠裡是空的，龍龍想躲進去，貓咪老師說牠的尾巴會露出來。'], ['裝著新年的好運', ['s nyanko 好運可以吃嗎。', 's dino 不行啦！要大家分！', 's nyanko 哼。那本大爺先分一份。'], '貓咪老師聽說紅燈籠裡裝著好運，說要先分一份。']]}], '');
-SK('x4-couplet', '春到了', ['piggy', 'sloth'], {furn: 'couplet'}, ['m piggy couplet', 's piggy 這個春字，我來講解。', 's piggy 有人會把它倒過來貼。', 's piggy 意思是，春到了。', 'm sloth piggy', 's sloth 倒過來就會到喔。', 'a sloth look', 's sloth 那我倒過來，薯餅就到了。', 's piggy ……你本來就在這裡。', 's sloth 喔。那我已經到了。'], '火腿講解倒過來貼的春字，薯餅說牠倒過來就是薯餅到了。');
+SK('x4-couplet', '春到了', ['piggy', 'sloth'], {furn: 'couplet'}, ['m piggy couplet', 's piggy 這個春字，我來講解。', 's piggy 有人會把它倒過來貼。', 's piggy 意思是，春到了。', 'm sloth piggy', 's sloth 倒過來就會到喔。', 'a sloth look', 's sloth 那我倒過來，薯餅就到了。', 's piggy ……你本來就在這裡。', 's sloth 喔，那我已經到了耶。'], '火腿講解倒過來貼的春字，薯餅說牠倒過來就是薯餅到了。');
 
 /* ---------- 中秋（2 段） ---------- */
 SK('x4-moonlamp', '月亮掉進來了', ['moodeng', 'snoopy'], {furn: 'moonlamp'}, ['m moodeng moonlamp', 's moodeng 月亮掉進房間了！！', 's moodeng 我先看到的！！是我的！！', 'm snoopy moodeng', 's snoopy 慢著，太空人到了。', 's snoopy 我要在上面插一面旗子。', 's moodeng 不准插！！月亮會痛！！', 's snoopy ……有道理。改成拍照。', 'a moodeng jump', 's moodeng 拍我！！跟月亮一起！！'], '彈跳豬不准史努比在月亮燈上插旗子，最後跟月亮拍了一張照。');
@@ -271,7 +271,7 @@ SK('x4-melon', '頭上長西瓜', ['dino', 'egg'], {furn: 'melon'}, ['m egg melo
 SK('n4-raindrop', '數雨滴', ['nyanko', 'dog', 'dino'], {rain: true, night: true}, ['s nyanko 下雨的晚上，最好睡。', 'm dog nyanko', 's dog 我睡不著！雨好吵！', 'm dino c', 's dino 我也是！我們來玩！', 's nyanko 不准玩。數雨滴。', 's dog 一滴！兩滴！三滴！', 's dino 九十九滴！嘿嘿。', 's dog 你跳太多了啦！', 'n 數著數著，有人打呼了。', 's dino 是貓咪老師先睡著的。', 's nyanko ……本大爺在閉眼數。'], '下雨的晚上，貓咪老師叫大家數雨滴，結果自己先睡著了。');
 
 /* ---------- 陽台（2026-12-03，js/balcony.js）：薯餅和貓咪老師喜歡待的地方（2 段） ---------- */
-SK('bl-stars', '數星星', ['sloth', 'nyanko'], {room: 'balcony', night: true}, ['s sloth 一顆、兩顆……', 's nyanko 你數到哪了。', 'w', 's sloth 我忘了。重來。', 'a nyanko look', 's nyanko 本大爺來數。一、二……很多。'], '薯餅和貓咪老師在陽台數星星，最後的答案是「很多」。');
+SK('bl-stars', '數星星', ['sloth', 'nyanko'], {room: 'balcony', night: true}, ['s sloth 一顆、兩顆……', 's nyanko 你數到哪了。', 'w', 's sloth 我忘了，重來一次。', 'a nyanko look', 's nyanko 本大爺來數。一、二……很多。'], '薯餅和貓咪老師在陽台數星星，最後的答案是「很多」。');
 SK('bl-rain', '聽雨', ['nyanko'], {room: 'balcony', rain: true}, ['m nyanko c', 's nyanko 下雨了。本大爺不喜歡淋濕。', 'w', 's nyanko ……不過這個聲音還不錯。', 'a nyanko yawn'], '貓咪老師躲在陽台角落，聽了一下午的雨。');
 
 /* ---------- 書房（2026-12-03，js/study.js）：史努比寫小說的地方（2 段） ---------- */

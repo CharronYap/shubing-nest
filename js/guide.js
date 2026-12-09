@@ -122,9 +122,9 @@ if (typeof mapOpen === 'function'){
 
 /* ---------- 第一次進遊戲：薯餅帶三步 ---------- */
 const TOUR_STEPS = [
-  {t: '我是薯餅。帶你走三步，很快。第一步：按住一隻娃娃，拖到你想放的地方。', page: 'room'},
+  {t: '我是薯餅喔，帶你走三步，很快的。第一步：按住一隻娃娃，拖到你想放的地方。', page: 'room'},
   {t: '第二步：去娃娃機夾一次。每天第一次不用幣。', page: 'claw'},
-  {t: '第三步：打開信箱。裡面有我寫給你的信。', page: 'room'},
+  {t: '第三步：打開信箱，裡面有我寫給你的信喔。', page: 'room'},
 ];
 let tour = null;   // {i, snap, el, timer}
 const tourSeen = () => !!(S.album && S.album.tour);

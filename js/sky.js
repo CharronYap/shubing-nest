@@ -62,7 +62,7 @@ EVENTS.push(
   {id:'rain-sloth', d:['sloth'], when:'rain', t:'薯餅聽著雨聲發呆，眼睛快閉起來了。', end:'幫牠蓋了一條小毯子，牠聽著雨睡著了。'},
   {id:'rain-nyanko', d:['nyanko'], when:'rain', need:'snack', t:'貓咪老師說下雨天不想動，要有人把點心拿到牠面前。', end:'點心送到了。貓咪老師說下雨天就是要這樣。'},
 );
-const SKY_LINES = {dog:'外面在下雨耶。', moodeng:'下雨了！！可以踩水嗎！！', sloth:'雨聲……好好睡……', egg:'下雨天最適合不動了。', nyanko:'下雨就不用出門，很好。', dino:'雨停了我要去踩水坑。', snoopy:'那是一個下著雨的晚上。', piggy:'天氣預報我早就說過了。'};
+const SKY_LINES = {dog:'外面在下雨耶。', moodeng:'下雨了！！可以踩水嗎！！', sloth:'雨聲好好聽，好想睡喔。', egg:'下雨天最適合不動了。', nyanko:'下雨就不用出門，很好。', dino:'雨停了我要去踩水坑。', snoopy:'那是一個下著雨的晚上。', piggy:'天氣預報我早就說過了。'};
 function skyEvents(t){
   if (skyWeather(t) !== 'rain') return [];
   const pool = EVENTS.filter(e => e.when === 'rain' && e.d.every(d => DOLL_N[d]));

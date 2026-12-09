@@ -18,7 +18,7 @@ const STK = [
   {id: 's-sloth-slow', d: 'sloth', t: '慢慢來', bg: '#f6ecd6', r: -1.5,
     a: '<circle cx="13" cy="50" r="2.6" fill="#b9bde0"/><circle cx="21" cy="47" r="3.2" fill="#b9bde0"/><circle cx="30" cy="45" r="3.8" fill="#b9bde0"/>' + STK_LEAF(79, 16, 0, 1) + '<path d="M70 30c5 0 8 3 8 8-5 0-8-3-8-8z" fill="#7dbb96"/>',
     o: {dr: -4, lbg: '#3f9aa5', lc: '#fbf6ea'}},
-  {id: 's-sloth-hmm', d: 'sloth', t: '好……', bg: '#e6e3f5', r: 1.5,
+  {id: 's-sloth-hmm', d: 'sloth', t: '好喔', bg: '#e6e3f5', r: 1.5,
     a: '<path d="M69 9h20a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H78l-7 6 1.5-6H69a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5z" fill="#fbf6ea"/><g fill="#3f9aa5"><circle cx="72.5" cy="18.5" r="2.2"/><circle cx="79" cy="18.5" r="2.2"/><circle cx="85.5" cy="18.5" r="2.2"/></g><circle cx="16" cy="30" r="2.4" fill="#b9bde0"/><circle cx="22" cy="24" r="1.7" fill="#b9bde0"/>',
     o: {dr: 10, dl: '46%', lr: -1}},
   {id: 's-sloth-night', d: 'sloth', t: '晚安', bg: '#39406a', r: 1.5,
