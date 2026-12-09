@@ -146,7 +146,8 @@ const ACCESSORY_TUNING = {
              tophat: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 },
              flowers: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 0 },
              eggshell: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 0 },
-             santa: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 0 } },   // 使用者取景（11/25 工作單32）；bow、clip、beret、heartglasses 使用者在對齊台調（工作單33）
+             santa: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 0 },
+             holly: { offsetX: -0.12, offsetY: 0.07, scale: 0.85, rot: 0 } },   // 冬青髮夾（1203-77）往下夾在右耳旁邊。使用者取景（11/25 工作單32）；bow、clip、beret、heartglasses 使用者在對齊台調（工作單33）
   moodeng: { crown: { offsetX: 0.025, offsetY: -0.106, scale: 0.72, rot: 0 },
              chef: { offsetX: 0.031, offsetY: -0.115, scale: 0.68, rot: 0 },
              halo: { offsetX: 0, offsetY: 0, scale: 0.9, rot: 0 },
@@ -172,7 +173,7 @@ const ACCESSORY_TUNING = {
              santa: { offsetX: 0.007, offsetY: 0.087, scale: 0.92, rot: 0 } },
 };
 // 新配件沒有自己的微調時，照戴法最像的舊配件微調（例如貝雷帽跟皇冠一樣戴在頭頂）
-const TUNE_LIKE = { clip: 'bow', heartglasses: 'shades', bunny: 'crown', beret: 'crown', tophat: 'crown', flowers: 'crown', eggshell: 'chef', santa: 'chef' };
+const TUNE_LIKE = { antler: 'crown', holly: 'clip', clip: 'bow', heartglasses: 'shades', bunny: 'crown', beret: 'crown', tophat: 'crown', flowers: 'crown', eggshell: 'chef', santa: 'chef' };
 function accTune(toy, name) {
   const t = ACCESSORY_TUNING[toy] || {};
   return Object.assign({ offsetX: 0, offsetY: 0, scale: 1, rot: 0 }, t[name] || t[TUNE_LIKE[name]]);
@@ -196,6 +197,27 @@ const ACCESSORY_SVG = {
   eggshell: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 70">${GRAD}${S('M8 62 C8 22 32 4 55 4 C78 4 102 22 102 62 L92 51 L82 62 L72 51 L62 62 L55 53 L48 62 L38 51 L28 62 L18 51 Z', 'url(#gC)', '#b39a6a', 4)}${C(70, 22, 4, '#f1dfb6')}${C(82, 36, 3, '#f1dfb6')}${C(40, 18, 2.6, '#f1dfb6')}${L('M22 34 Q26 18 40 11', '#fff', 5, 0.9)}</svg>`,
   santa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 100">${GRAD}${S('M14 72 C20 42 46 12 76 10 C92 9 101 20 98 34 C88 30 82 42 80 72 Z', 'url(#gR)', '#8f1d1d', 4.5)}${L('M36 34 Q50 18 68 14', '#fff', 4, 0.55)}<rect x="6" y="64" width="98" height="22" rx="11" fill="url(#gW)" stroke="${WS}" stroke-width="4"/>${C(98, 37, 10, 'url(#gW)', WS, 4)}${L('M18 70 Q30 67 40 69', '#fff', 3, 0.9)}</svg>`,
 };
+
+// 聖誕限定的兩件頭飾（1203-77）：照草圖畫，線條加粗成跟上面的配件一樣。紅色毛毛耳罩使用者 12/10 看了說「拿掉耳罩 好醜」，拿掉
+const ST = (c, w) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const ANT = 'M31 62Q27 43 29 26M28.5 43Q22 39 18.5 30.5M29.1 49.4Q35 44 36.5 35M69 62Q73 43 71 26M71.5 43Q78 39 81.5 30.5M70.9 49.4Q65 44 63.5 35';
+Object.assign(ACCESSORY_SVG, {
+  // 麋鹿角髮箍：咖啡色鹿角，髮箍中間一顆紅莓、兩片葉子
+  antler: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="11 19 78 56"><path d="${ANT}" fill="none" ${ST('#6e4124', 9)}/><path d="${ANT}" fill="none" ${ST('#c08a56', 5)}/>`
+    + `<path d="M24 31Q22.5 33 23 35M66.5 38Q67 40 66 41.5" fill="none" ${ST('#e8c39a', 1.6)} opacity=".8"/>`
+    + `<path d="M20 70Q50 45 80 70" fill="none" ${ST('#4f2e18', 9)}/><path d="M20 70Q50 45 80 70" fill="none" ${ST('#8a5a3c', 5.2)}/>`
+    + `<path d="M44 57q-6.5-5.5-11.5-.5 5 5.5 11.5.8M56 57q6.5-5.5 11.5-.5-5 5.5-11.5.8" fill="#4fa35a" ${ST('#2b6e37', 2.2)}/>`
+    + `<circle cx="50" cy="56.5" r="5.6" fill="#e2483d" ${ST('#a82a24', 2.4)}/><circle cx="48.3" cy="54.8" r="1.6" fill="#fff"/></svg>`,
+  // 冬青髮夾：兩片冬青葉、三顆紅果，夾在頭的一邊
+  holly: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 37 76 27"><path d="M50 52C38 40 22 42 15 50 23.5 50 23.5 58 30 60.5 32 54.5 40 56.5 50 52z" fill="#4fa35a" ${ST('#2b6e37', 2.6)}/>`
+    + `<path d="M50 52C62 40 78 42 85 50 76.5 50 76.5 58 70 60.5 68 54.5 60 56.5 50 52z" fill="#5bb565" ${ST('#2b6e37', 2.6)}/>`
+    + `<path d="M20 51Q34 48 47 52M80 51Q66 48 53 52" fill="none" ${ST('#2b6e37', 1.5)}/>`
+    + [[46, 54.5], [55, 53.5], [50.5, 46.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.6" fill="#e2483d" ${ST('#a82a24', 2.2)}/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="1.5" fill="#fff"/>`).join('') + '</svg>',
+});
+Object.assign(ACCESSORY_PLACE, {
+  antler: { anchor: 'top', size: 1.15, ay: 0.7, dx: 0 },    // 髮箍中間那段貼著頭頂，鹿角往上
+  holly:  { anchor: 'top', size: 0.75, ay: 0.5, dx: 0.3 },  // 跟星星髮夾一樣夾在一邊
+});
 
 // ---------- 玩偶造型（畫在地圖左下角頭像、衣櫃預覽、陪玩）----------
 // 座標：0–100 對齊薯餅照片的方框；back 畫在薯餅後面（披風），front 畫在前面。SVG 的 viewBox 是 -6 -6 112 112，比方框大一點，裝飾可以稍微超出去
@@ -226,6 +248,22 @@ const OUTFITS = {
   dino: { back: '', front: S('M35 10 L37 0.5 L43 6 Z', 'url(#gY)', '#9a5200', 1.2) + S('M45 5 L50 -4 L55 5 Z', 'url(#gY)', '#9a5200', 1.2) + S('M57 6 L63 0.5 L65 10 Z', 'url(#gY)', '#9a5200', 1.2) + S('M27 26 Q26 4 50 4 Q74 4 73 26 Q50 20 27 26 Z', 'url(#gG)', '#1f6a1f') + C(41, 11, 1.6, '#1f6a1f') + C(59, 11, 1.6, '#1f6a1f') + L('M33 14 Q36 8 42 7', '#fff', 1.5, 0.7) + [33, 39, 45, 55, 61, 67].map(x => S(`M${x - 2.4} ${x < 50 ? 23.6 + (50 - x) * 0.04 : 23.6 + (x - 50) * 0.04} L${x} 28 L${x + 2.4} ${x < 50 ? 23.2 + (50 - x) * 0.04 : 23.2 + (x - 50) * 0.04} Z`, '#fff', '#1f6a1f', 0.9)).join('') },
   painter: { back: '', front: L('M50 6 L51 1.5', '#8f1d1d', 2.6) + S('M28 20 Q24 8 46 6 Q70 5 74 15 Q74 22 62 22 Q45 25 28 20 Z', 'url(#gR)', '#8f1d1d') + L('M33 13 Q38 8 46 8', '#fff', 1.5, 0.75) + S('M4 64 Q3 55 13.5 55 Q24 55 24 63 Q24 68 19 67 Q15 66 15 70 Q15 74 10 73 Q4 71 4 64 Z', '#f3d9b5', '#7a4a1f', 1.4) + C(8.5, 61, 1.9, '#ff5a5a') + C(13.5, 58.5, 1.9, '#ffd23c') + C(19, 60, 1.9, '#5b8ef0') + C(9.5, 67, 1.9, '#63c94f') + L('M22 76 L31.5 61', '#7a4a1f', 2.2) + S('M30.6 62.4 L33.8 56.5 L34.6 60.6 Z', '#ff86bd', '#b8155a', 0.9) },
 };
+// ---------- 聖誕限定（1203-77，12/10；企劃 聖誕限定服裝企劃_1210.md，草圖 聖誕服裝_1210/草圖_4件.png）----------
+// 聖誕小斗篷：照國王披風的做法，紅斗篷畫在娃娃後面（肩膀 y 44 到下襬 y 90，下緣圓圓的波浪、下襬三顆白色菱形），
+// 白毛毛領和胸前兩顆毛球畫在前面。只有領子以下，沒有帽子：穿斗篷還可以戴帽子（js/wardrobe.js 的 hatHiddenBy）
+{
+  const fur = (pts, r) => pts.map(([x, y]) => C(x, y, r, '#fff', '#c9bfb2', 1.1)).join('') + pts.map(([x, y]) => C(x, y, r - 1.1, '#fff')).join('');
+  const dia = (x, y, k) => `<path d="M${x} ${y - k}L${x + k * .7} ${y}L${x} ${y + k}L${x - k * .7} ${y}Z" fill="#fff" opacity=".95"/>`;
+  const rd = v => Math.round(v * 100) / 100, q = t => [rd((1 - t) * (1 - t) * 29 + 2 * t * (1 - t) * 50 + t * t * 71), rd((1 - t) * (1 - t) * 47.5 + 2 * t * (1 - t) * 58 + t * t * 47.5)];
+  OUTFITS.xcape = {
+    back: S('M26 44 Q50 37 74 44 L88 84 Q90 90 83 90 Q78 95 71 90.5 Q64 95.5 57 91 Q50 96 43 91 Q36 95.5 29 90.5 Q22 95 17 90 Q10 90 12 84 Z', 'url(#gR)', '#8f1d1d', 1.8)
+      + S('M33 50 Q50 46 67 50 L75 82 Q50 88 25 82 Z', '#b8282a', 'none', 0).replace('<path', '<path opacity=".28"')
+      + L('M30 52 L19 82', '#fff', 1.5, 0.35) + dia(22, 82.5, 3.4) + dia(50, 86.5, 3) + dia(78, 82.5, 3.4),
+    front: fur([0, .17, .33, .5, .67, .83, 1].map(q), 4.3)
+      + L('M46.5 56 Q46 58.5 44.5 60.5 M53.5 56 Q54 58.5 55.5 60.5', '#c9bfb2', 1.6) + L('M46.5 56 Q46 58.5 44.5 60.5 M53.5 56 Q54 58.5 55.5 60.5', '#fff', 1)
+      + fur([[44, 62], [56, 62]], 3.2),
+  };
+}
 // ---------- 角色對位表：別隻玩偶穿薯餅的造型 ----------
 // 造型是照薯餅畫的。穿在玩偶身上時，y < split 的部分（帽子）和下面的部分（領子、披風、道具）各自位移縮放，
 // 對到那隻玩偶的頭頂和身體。head、body 可以是 transform 字串，或 { x, y, s, r, w }（造型對齊台存下來的數值）：
@@ -248,6 +286,7 @@ const OUTFIT_FIT = {
       pumpkin: { head: { x: 2, y: -4.5, s: 1, r: -10 }, body: { x: 7, y: -1, s: 1, r: -5 } },
       wizard: { head: { x: 1.5, y: -7, s: 0.9, r: -10 }, body: { x: 3, y: 4, s: 1, r: 0 } },
       king: { head: { x: 0, y: -4.5, s: 1, r: -10 }, body: { x: 7.5, y: -1, s: 1, r: -5 } },
+      xcape: { body: { x: 7.5, y: -1, s: 1, r: -5 } },   // 聖誕小斗篷：照國王披風
       dino: { head: { x: 3, y: 0, s: 1, r: -10 } },   // 恐龍下半身沒有圖，衣服的值不套
       painter: { head: { x: 2, y: 3, s: 1, r: -10 } },
     },
@@ -269,6 +308,7 @@ const OUTFIT_FIT = {
       pumpkin: { head: { x: 7.5, y: -17, s: 0.55, r: 0 }, body: { x: 7, y: 1.5, s: 1, r: 0 } },
       wizard: { head: { x: 7, y: -18, s: 0.5, r: 0 } },
       king: { head: { x: 6.5, y: -17, s: 0.55, r: 0 }, body: { x: 6, y: 1, s: 1, r: 0 } },
+      xcape: { body: { x: 6, y: 1, s: 1, r: 0 } },
       dino: { head: { x: 29, y: -13.5, s: 0.5, r: 39 } },   // 恐龍下半身沒有圖，衣服的值不套
       painter: { head: { x: 7, y: -15.5, s: 0.5, r: 0 } },
     },
@@ -348,7 +388,7 @@ ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot:
 // neck 寫 chin: true 的是沒有脖子、只有頭的娃娃：x、y 對在下巴最下面，原本往下垂的水手領、圍巾、太空面板、廚師圍裙不適合，
 // 改穿 NEST_ALT 重畫的短款（一圈貼著下巴、從後面露出來，結打在前面）。alt 列出哪幾套要換成重畫的。per 裡可以對某一套個別改。
 const NEST_REF = { hat: [50, 24, 42], neck: [50, 52, 40], prop: [50, 60, 80], cape: [50, 46, 84, 53] };   // 原圖的對齊點 x、y，寬（披風再加長）
-const NEST_LOW = { sailor: 'neck', snow: 'neck', party: 'neck', pumpkin: 'neck', king: 'neck', space: 'neck', chef: 'apron', detective: 'prop', wizard: 'prop', painter: 'prop' };
+const NEST_LOW = { sailor: 'neck', snow: 'neck', party: 'neck', pumpkin: 'neck', king: 'neck', xcape: 'neck', space: 'neck', chef: 'apron', detective: 'prop', wizard: 'prop', painter: 'prop' };
 // 重畫的短款：(50, 52) 是下巴最下面的中間。back 是圍在後面的那一圈（娃娃擋住上半，只露出下巴下面），front 是打在前面的結
 const NEST_ALT = {
   // 水手領：左右攤開的藍色大領子 + 前面紅色領巾結

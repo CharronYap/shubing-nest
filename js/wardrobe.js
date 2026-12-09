@@ -10,16 +10,20 @@ const HATS = [
   ['crown', '迷你金皇冠', 16], ['tophat', '小禮帽', 16], ['chef', '小廚師帽', 16], ['flowers', '小花圈', 16],
   ['halo', '發光天使光環', 20], ['eggshell', '蛋殼帽', 20], ['santa', '聖誕帽', 20],
   ['scarf', '紅圍巾', null],   // 不賣，十二月送（js/season.js）
+  // 聖誕限定（1203-77）：只在聖誕市集的冬衣攤賣（js/xwear.js，12/12～1/1），衣櫃裡看得到、試穿得到，但不在這裡買；扭蛋開不到
+  ['antler', '麋鹿角髮箍', 16, 1], ['holly', '冬青髮夾', 8, 1],   // 紅色毛毛耳罩：使用者 12/10「拿掉耳罩 好醜」
 ];
 const OUTFIT_LIST = [
   ['none', '原本的樣子', 0], ['sailor', '碼頭水手', 0], ['night', '晚安睡帽', 12], ['party', '生日派對', 20],
   ['berry', '草莓帽', 24], ['snow', '雪地毛帽', 24], ['painter', '小畫家', 24], ['detective', '小偵探', 28],
   ['chef', '甜點師傅', 28], ['pumpkin', '南瓜帽', 28], ['dino', '小恐龍', 30], ['wizard', '小魔法師', 30],
   ['king', '國王披風', 36], ['space', '太空頭盔', 36],
+  ['xcape', '聖誕小斗篷', 30, 1],   // 聖誕限定，同上
 ];
 const LOOK_ITEMS = {};
-HATS.forEach(([id, name, price]) => LOOK_ITEMS['hat.' + id] = {kind:'hat', id, name, price});
-OUTFIT_LIST.forEach(([id, name, price]) => LOOK_ITEMS['outfit.' + id] = {kind:'outfit', id, name, price});
+HATS.forEach(([id, name, price, xm]) => LOOK_ITEMS['hat.' + id] = {kind:'hat', id, name, price, xm:!!xm});
+OUTFIT_LIST.forEach(([id, name, price, xm]) => LOOK_ITEMS['outfit.' + id] = {kind:'outfit', id, name, price, xm:!!xm});
+const XW_KEYS = Object.keys(LOOK_ITEMS).filter(k => LOOK_ITEMS[k].xm);   // 聖誕限定那 3 件
 const CLOSET_START = ['hat.none', 'outfit.none', 'outfit.sailor'];
 // 衣服：薯餅、蛋黃哥用蛋蛋島的對位，其他六隻是小窩自己對的（2026-11-28，js/looks.js 的 OUT_NEST）。沒寫對位的才顯示「這套還在做」
 const OUTFIT_OK = d => !!LOOKS.OUTFIT_FIT[d];
@@ -29,6 +33,12 @@ const DRESS_LINE = {
   sloth:'嗯，這樣穿好像可以耶', egg:'好麻煩……不過可以', dog:'好看嗎！好看嗎！', moodeng:'穿這樣跳起來會不會掉',
   nyanko:'哼，勉強可以見人', dino:'吼～我變帥了', snoopy:'這套適合寫小說', piggy:'你的品味我不予置評', platy:'這樣穿……好看嗎？',
 };
+// 穿聖誕限定的那 3 件講的（1203-77，使用者還沒看過；薯餅照新語氣）
+const XW_LINE = {
+  sloth:'暖暖的，好像變成聖誕節的一部分了', egg:'……其實還滿暖的', dog:'我是聖誕節的狗狗！', moodeng:'跳起來會叮叮響嗎',
+  nyanko:'哼，聖誕節就給你這個面子', dino:'吼～聖誕龍來了', snoopy:'這套適合寫聖誕故事', piggy:'這件，勉強算有品味', platy:'聖誕節……要穿這樣對吧？',
+};
+const dressLine = (d, k) => (k && LOOK_ITEMS[k] && LOOK_ITEMS[k].xm && XW_LINE[d]) || DRESS_LINE[d];
 
 /* ---------- 舊存檔補上衣櫃 ---------- */
 S.look = S.look || {};
@@ -64,6 +74,7 @@ function hatHiddenBy(outfit, hat){
   outfit = String(outfit || 'none').replace(/^outfit\./, '');
   if (outfit === 'none' || !hat || hat === 'none') return false;
   if (outfit === 'space') return true;
+  if (outfit === 'xcape') return false;   // 聖誕小斗篷只有領子以下，帽子照戴
   return ((LOOKS.ACCESSORY_PLACE[hat] && LOOKS.ACCESSORY_PLACE[hat].anchor) || 'top') === 'top';
 }
 // 帽子的位置：照蛋蛋島 js/main.js avatarHat() 的算法，外框換成小窩的圖
@@ -113,7 +124,7 @@ function redressRoom(d){
 // 還能開到的衣服帽子；不賣的（圍巾）平常開不到，十二月才會在扭蛋裡
 function lookLeft(){
   const dec = todayStr().slice(5, 7) === '12';
-  return Object.keys(LOOK_ITEMS).filter(k => !hasLook(k) && (LOOK_ITEMS[k].price != null || dec));
+  return Object.keys(LOOK_ITEMS).filter(k => !hasLook(k) && !LOOK_ITEMS[k].xm && (LOOK_ITEMS[k].price != null || dec));   // 聖誕限定只在冬衣攤賣
 }
 function lookRoll(){
   const left = lookLeft();
@@ -131,6 +142,12 @@ function lookIcon(k, d){
 const NONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#d9c9d3" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>';
 const HANGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V11"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg>';
 
+// 聖誕限定還沒買的：哪裡買得到。市集開著寫冬衣攤；12/12 前寫哪天開始；收攤以後寫 12 月再來（不寫「明年」：1～11 月時下一次是今年 12 月）
+function xwWhere(){
+  if (typeof xmOn === 'function' && xmOn()) return '聖誕市集的冬衣攤有賣';
+  return todayStr().slice(5, 7) === '12' ? '12 月 12 日起，聖誕市集的冬衣攤有賣' : '12 月聖誕市集開了再來';
+}
+
 /* ---------- 衣櫃 ---------- */
 let wdDoll = 'sloth', wdTab = 'hat', wdTry = null;   // wdTry：還沒買、先試穿的那件
 function wdPage(){
@@ -142,12 +159,13 @@ function wdPage(){
     const it = LOOK_ITEMS[k], own = hasLook(k);
     const on = (l[it.kind] || 'none') === it.id;
     return `<button class="tile wd-it ${own ? '' : 'lock'} ${on ? 'cur' : ''} ${wdTry === k ? 'try' : ''} ${cant && it.id !== 'none' ? 'dim' : ''}" data-wk="${k}" aria-label="${it.name}${own ? '' : `，${it.price} 枚幣`}" aria-pressed="${on}">
-      ${lookIcon(k, d)}${own ? '' : `<span class="pr">${it.price}</span>`}</button>`;
+      ${lookIcon(k, d)}${it.xm ? '<span class="xl">聖誕限定</span>' : ''}${own || it.xm ? '' : `<span class="pr">${it.price}</span>`}</button>`;
   }).join('');
   let bar = '';
   if (wdTry){
     const it = LOOK_ITEMS[wdTry], short = it.price - S.coins;
-    bar = `<div class="wd-buy"><span><b>${it.name}</b>　${it.price} 枚幣</span>
+    if (it.xm) bar = `<div class="wd-buy xw"><span><b>${it.name}</b>　<small>聖誕限定</small></span><span class="wd-xw">${xwWhere()}</span></div>`;
+    else bar = `<div class="wd-buy"><span><b>${it.name}</b>　${it.price} 枚幣</span>
       <button class="btn y" data-wbuy="${wdTry}" ${short > 0 ? 'disabled' : ''}>${short > 0 ? `還差 ${short} 枚` : '買下來'}</button></div>`;
   }
   return `<div class="wd-top"><span class="wd-ph">${dollPic(d, tryLook)}</span>
@@ -176,7 +194,7 @@ function wear(k){
   if (!l.hat && !l.outfit) delete S.look[d];
   save(); redressRoom(d);
   const here = items.find(i => i.kind === 'doll' && i.id === d);
-  if (here) say(here, DRESS_LINE[d]); else toast(`${DOLL_NAME[d]}：「${DRESS_LINE[d]}」`);
+  if (here) say(here, dressLine(d, k)); else toast(`${DOLL_NAME[d]}：「${dressLine(d, k)}」`);
 }
 document.querySelector('#sheet').addEventListener('click', e => {
   const t = e.target;
@@ -192,6 +210,7 @@ document.querySelector('#sheet').addEventListener('click', e => {
   } else if (buy){
     const k = buy.dataset.wbuy, it = LOOK_ITEMS[k];
     if (S.coins < it.price) return;
+    if (it.xm) return;   // 聖誕限定只在冬衣攤買
     S.coins -= it.price; lookGet(k); wdTry = null;
     if (typeof renderHud === 'function') renderHud();
     wear(k);

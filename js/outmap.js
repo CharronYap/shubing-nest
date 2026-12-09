@@ -65,10 +65,11 @@ function omArt(c){
     + `<path d="${road}" fill="none" stroke="${c.paper}" stroke-opacity="${c.dark ? .3 : .6}" stroke-width="1" stroke-dasharray="5 5"/>`;
   // 路邊的小樹
   s += [[70, 214], [124, 190], [176, 162], [230, 136], [128, 222], [236, 176], [290, 140], [300, 108]].map(([x, y]) => omPut(stwTree(0, c), 0, x, y, .5)).join('');
-  // 市集（只在市集期間）：兩個小木屋夾著大聖誕樹
+  // 市集（只在市集期間）：兩個小木屋夾著大聖誕樹，冬衣攤在左後方
   if (on){
     const [tx, ty] = OM_AT.xtree;
-    s += omPut(xmHut(0, '#3f8f3c', 'xgin', c, lit), 0, tx - 24, ty, .42) + omPut(xmHut(0, '#e8564a', 'xorn', c, lit), 0, tx + 22, ty, .42);
+    s += (typeof XW_ROOF !== 'undefined' ? omPut(xmHut(0, XW_ROOF, 'xwear', c, lit), 0, tx - 42, ty - 9, .36) : '')   // 冬衣攤（1203-77），在後面小一點
+      + omPut(xmHut(0, '#3f8f3c', 'xgin', c, lit), 0, tx - 24, ty, .42) + omPut(xmHut(0, '#e8564a', 'xorn', c, lit), 0, tx + 22, ty, .42);
     const x = typeof xmData === 'function' ? xmData() : null;
     s += xmTree(c, tx, ty - 44, ty, 14, x, {lit, r: 1.2}).svg;
   }
@@ -103,7 +104,7 @@ function omOpen(){
   };
   openSheet(`<div class="hd">${STW_MAP_IC}<span>出門地圖</span></div>
     <div class="om${c.dark ? ' dk' : ''}">${omArt(c)}${places.map(btn).join('')}</div>
-    <p class="bk-note om-note">點一個地方就直接走過去。小圓圈是現在在那裡的娃娃。${on ? '車站後面是聖誕市集，開到 1 月 1 日。' : ''}</p>`);
+    <p class="bk-note om-note">點一個地方就直接走過去。小圓圈是現在在那裡的娃娃。${on ? '車站後面是聖誕市集（有冬衣攤），開到 1 月 1 日。' : ''}</p>`);
   evOpen = false; alOpen = false;
 }
 $('#sheet').addEventListener('click', e => {
