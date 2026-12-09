@@ -135,3 +135,11 @@ document.addEventListener('click', e => {
 document.addEventListener('pointerdown', e => { if (e.target.closest && !e.target.closest('#booksPop,#booksBtn')) bksShut(); }, true);
 bksSync();
 renderNav();
+/* 相簿按鈕換成薯餅（1203-75，使用者 12/10：「這個 icon 換成薯餅」）
+   原本是一本書加愛心（index.html 的 svg），換成房間裡那張薯餅去背照片（img/sloth.png，本來就有白邊），按鈕底色、陰影、位置不動。
+   兩種樣子：alb-full 整隻、alb-face 頭部特寫（照片縮小看不清楚臉時用），class 掛在按鈕上 */
+(function(){
+  const b = $('#albBtn'); if (!b) return;
+  b.classList.add('alb-pic', 'alb-full');
+  b.innerHTML = `<span class="alb-ph"><img src="${SPR.sloth}" alt="" draggable="false"></span>`;
+})();

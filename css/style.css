@@ -2181,3 +2181,11 @@ span.yd-kind{cursor:default}
 .win .xh-lights.lit ellipse:nth-of-type(2n){animation-delay:-1.2s}
 @keyframes xhTw{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){.win .xh-lights.lit ellipse{animation:none}}
+/* 相簿按鈕：薯餅照片（js/hud.js）。整隻：照片本身有白邊，直接放；頭部特寫：圓形小窗裁到臉，外面一圈白邊 */
+#albBtn.alb-pic{overflow:hidden}
+#albBtn .alb-ph{display:block;position:relative;pointer-events:none}
+#albBtn .alb-ph img{display:block;-webkit-user-drag:none;user-select:none}
+#albBtn.alb-full .alb-ph{width:32px;height:32px;margin-top:1px}
+#albBtn.alb-full .alb-ph img{width:100%;height:100%}
+#albBtn.alb-face .alb-ph{width:26px;height:26px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(120,80,60,.25);background:#f3e6d8}
+#albBtn.alb-face .alb-ph img{position:absolute;width:61px;height:61px;left:-16px;top:-9px;max-width:none}
