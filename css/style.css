@@ -2378,21 +2378,32 @@ span.yd-kind{cursor:default}
 .xgp-msg.on{animation:xgMsg 1.1s forwards}
 @media (prefers-reduced-motion:reduce){.xgp-svg .xgp-fl,.xgp-prop{animation:none}}
 
-/* 卡片攤（1203-88，js/xcard.js）：攤位的清單兩欄、每張一個 3:2 的小圖；寫卡片那一頁上面放大的卡；信箱裡點一下翻面的聖誕卡 */
+/* 卡片攤（1203-88，js/xcard.js）：攤位的清單兩欄、每張一個 3:2 的小圖；寫卡片那一頁上面放大的卡（會動）、配娃娃和信封；信箱裡先是信封，打開以後翻面的聖誕卡 */
 .xc-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 .xc-menu li.xc-li{flex-direction:column;align-items:stretch;gap:4px}
 .xc-th{display:block}
 .xc-th .tvpc,.xc-pv .tvpc{border-width:3px}
 .xc-pc>.xc-art{display:block;width:100%;height:100%}
 .xc-nm{display:flex;align-items:center;gap:6px}
-.xc-nm>b{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xc-pv{width:min(76%,260px);margin:2px auto 8px}
+.xc-nn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.xc-nn>b,.xc-nn>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xc-nn>b{font-size:13px}
+.xc-nn>small{font-size:11px;color:#8a8ca4}
+.xc-pv{width:min(80%,280px);margin:2px auto 8px}
+.xc-how{margin:6px 0 0;text-align:center}
 .xc-box{align-content:start}
 .xc-box .al-sec{margin-top:8px}
 .xc-nt{margin:4px 2px 0}
 .xc-dc{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 6px}
 .xc-dc>img{width:22px;height:22px;object-fit:contain}
-.xc-flip{display:block;width:100%;max-width:340px;margin:2px auto 0;padding:0;border:0;background:none;perspective:900px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.xc-dc:disabled{opacity:.45}
+.xc-envrow{display:flex;align-items:center;gap:10px}
+.xc-env{flex:none;width:104px;height:auto;display:block;overflow:visible}
+.xc-env .xe-fo{display:none}
+.xc-envc{flex:1;min-width:0}
+.xc-sw{display:inline-flex;align-items:center;gap:5px}
+.xc-sw>i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block}
+.xc-flip{display:block;width:100%;perspective:900px}
 .xc-in{position:relative;display:block;aspect-ratio:3/2;transition:transform .55s ease;transform-style:preserve-3d}
 .xc-flip.back .xc-in{transform:rotateY(180deg)}
 .xc-f,.xc-b{position:absolute;inset:0;display:block;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:5px solid #fff;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 3px 0 rgba(35,38,74,.2),0 8px 14px rgba(35,38,74,.16)}
@@ -2401,5 +2412,92 @@ span.yd-kind{cursor:default}
 .xc-msg{flex:1;min-height:0;overflow:auto;font-size:15px;line-height:28px;color:#23264a;white-space:pre-wrap;overflow-wrap:anywhere}
 .xc-sg{font-weight:800;color:#5a5c78;text-align:right;font-size:14px}
 .xc-dt{color:#8a8ca4;text-align:right;font-size:12px}
-.xc-flip:focus-visible .xc-in{outline:3px solid var(--pink);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.xc-in{transition:none}}
+/* 信封：後面（裡面、打開的蓋子）→ 卡片 → 前面（口袋、關著的蓋子、封蠟）。點封蠟：封蠟縮掉、蓋子翻上去、卡片滑出來，信封再往下淡掉 */
+.xe{position:relative;aspect-ratio:3/2;width:100%;max-width:340px;margin:10px auto 0}
+.xe>.xe-bk,.xe>.xe-fr{position:absolute;inset:0;width:100%;height:100%}
+.xe>.xe-bk{overflow:visible;z-index:0}
+.xe-fr{z-index:2;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xe-fr>svg{display:block;width:100%;height:100%;overflow:visible}
+.xe-fr:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+.xe-card{position:absolute;inset:0;z-index:1;transform:translateY(12%) scale(.72)}
+.xe .xe-fo,.xe .xe-fc,.xe .xe-sl{transform-box:fill-box}
+.xe .xe-fo{transform-origin:50% 100%;transform:scaleY(0)}
+.xe .xe-fc{transform-origin:50% 0}
+.xe .xe-sl{transform-origin:50% 50%}
+.xe.op .xe-sl{transform:scale(0);transition:transform .22s ease-in}
+.xe.op .xe-fc{transform:scaleY(0);transition:transform .28s ease-in .16s}
+.xe.op .xe-fo{transform:none;transition:transform .26s ease-out .44s}
+.xe.op .xe-card{transform:translateY(-18%) scale(.72);transition:transform .6s cubic-bezier(.3,.8,.4,1) .62s}
+.xe.out .xe-card{z-index:3;transform:none;transition:transform .55s cubic-bezier(.3,.9,.4,1)}
+.xe.out>.xe-bk,.xe.out>.xe-fr{opacity:0;transform:translateY(14%);visibility:hidden;pointer-events:none;transition:opacity .4s,transform .5s,visibility 0s .5s}
+/* 會動的卡片：svg 畫的是動完的樣子；一開始的樣子（.xi、:not(.go)）和動畫只在沒開「減少動態」時用，開了就直接是動完的樣子 */
+.xa{position:absolute;inset:0;display:block;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.xa>svg{display:block;width:100%;height:100%}
+.xa[role=button]{cursor:pointer}
+.xa[role=button]:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
+.xa .xt{transform-box:fill-box;transform-origin:50% 50%}
+.xa .xi{display:none}
+.xa-k4 .xa-gb{transform-origin:50% 100%}
+.xa-k5 .xa-scl,.xa-k5 .xa-sor{transform-origin:0 50%}
+.xa-k5 .xa-scr,.xa-k5 .xa-sol{transform-origin:100% 50%}
+.xa-k5 .xa-fi{transform-origin:50% 100%}
+.xa-k6 .xa-cv{transform-origin:0 50%}
+.xa-k6 .xa-pl{transform-origin:100% 50%}
+.xa-k6 .xa-p1,.xa-k6 .xa-p2,.xa-k6 .xa-p3{transform-origin:50% 100%}
+.xa-k9 .xa-sl{transform-box:view-box;transform-origin:174.5px 133.6px}
+.xa-k9 .xa-tr path{stroke-dasharray:100 100}
+@media (prefers-reduced-motion:no-preference){
+  .xa .xi{display:inline}
+  .xa-k4 .xa-sn circle{opacity:0}
+  .xa-k4.go .xa-sn circle{animation:xaSnow var(--d) var(--dl) both}
+  .xa-k4.go .xa-gb{animation:xaWob .9s ease-out}
+  .xa-k5:not(.go) .xa-sol,.xa-k5:not(.go) .xa-sor{transform:scaleX(0)}
+  .xa-k5:not(.go) .xa-gl{opacity:0}
+  .xa-k5.go .xa-scl,.xa-k5.go .xa-scr{animation:xaShut .45s ease-in both}
+  .xa-k5.go .xa-sol,.xa-k5.go .xa-sor{animation:xaOpen .4s ease-out .36s both}
+  .xa-k5.go .xa-gl{animation:xaFade .7s ease .5s both}
+  .xa-k5 .xa-fi{animation:xaFire 1.1s ease-in-out infinite alternate}
+  .xa-k6:not(.go) .xa-pl{transform:scaleX(0)}
+  .xa-k6:not(.go) .xa-p1,.xa-k6:not(.go) .xa-p2,.xa-k6:not(.go) .xa-p3{transform:scaleY(0)}
+  .xa-k6.go .xa-cv{animation:xaShut .42s ease-in both}
+  .xa-k6.go .xa-pl{animation:xaOpen .42s ease-out .4s both}
+  .xa-k6.go .xa-p1{animation:xaPopY .5s cubic-bezier(.3,1.6,.6,1) .78s both}
+  .xa-k6.go .xa-p2{animation:xaPopY .5s cubic-bezier(.3,1.6,.6,1) .92s both}
+  .xa-k6.go .xa-p3{animation:xaPopY .55s cubic-bezier(.3,1.6,.6,1) 1.06s both}
+  .xa-k7:not(.go) .xa-r{opacity:.22}
+  .xa-k7:not(.go) .xa-r .hl{opacity:0}
+  .xa-k7:not(.go) .xa-st{opacity:.45}
+  .xa-k7.go .xa-st{animation:xaStar .55s ease-out both}
+  .xa-k7.go .xa-r{animation:xaOn .32s ease-out calc(.45s + var(--i) * .3s) both}
+  .xa-k7.go .xa-r .hl{animation:xaHalo .32s ease-out calc(.45s + var(--i) * .3s) both,xaTw 1.4s ease-in-out calc(2.4s + var(--i) * .2s) infinite alternate}
+  .xa-k8:not(.go) .xa-pm{opacity:0}
+  .xa-k8:not(.go) .xa-pk{transform:translate(3px,2.5px)}
+  .xa-k8.go .xa-sp{animation:xaPress .4s ease-out calc(var(--i) * .12s)}
+  .xa-k8.go .xa-pk{animation:xaMis .7s ease-out .25s both}
+  .xa-k8.go .xa-pm{animation:xaStamp .55s cubic-bezier(.3,.9,.4,1.2) .55s both}
+  .xa-k9:not(.go) .xa-sl{transform:translate(-114.8px,-24.3px) rotate(-3.1deg)}
+  .xa-k9:not(.go) .xa-tr path{stroke-dashoffset:100}
+  .xa-k9.go .xa-tb{animation:xaPull .5s ease both}
+  .xa-k9.go .xa-sl{animation:xaSled 1.7s cubic-bezier(.5,0,.8,.95) .3s both}
+  .xa-k9.go .xa-tr path{animation:xaTrail 1.7s cubic-bezier(.5,0,.8,.95) .3s both}
+}
+@keyframes xaSnow{0%{opacity:0;transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.8,.4,1)}10%{opacity:1}28%{transform:translate(calc(var(--dx) * .4),calc(var(--dy) * -1));animation-timing-function:cubic-bezier(.4,0,.6,1)}85%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-2px)}}
+@keyframes xaWob{20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+@keyframes xaShut{to{transform:scaleX(0)}}
+@keyframes xaOpen{from{transform:scaleX(0)}to{transform:none}}
+@keyframes xaFade{from{opacity:0}to{opacity:1}}
+@keyframes xaFire{from{transform:scaleY(.9)}to{transform:scaleY(1.08)}}
+@keyframes xaPopY{from{transform:scaleY(0)}to{transform:none}}
+@keyframes xaStar{0%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
+@keyframes xaOn{from{opacity:.22}to{opacity:1}}
+@keyframes xaHalo{from{opacity:0}to{opacity:.35}}
+@keyframes xaTw{from{opacity:.35}to{opacity:.12}}
+@keyframes xaPress{50%{transform:scale(.97)}}
+@keyframes xaMis{from{transform:translate(3px,2.5px)}to{transform:none}}
+@keyframes xaStamp{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:none}}
+@keyframes xaPull{40%{transform:translateY(12px)}}
+@keyframes xaSled{from{transform:translate(-114.8px,-24.3px) rotate(-3.1deg)}to{transform:none}}
+@keyframes xaTrail{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.xc-in,.xe,.xe *{transition:none!important}}
+.xc-ml .tv-caprow .btn{white-space:nowrap;flex:none}
+.xc-ml .xc-tip{flex:1;min-width:0;text-align:right}

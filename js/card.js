@@ -11,7 +11,7 @@
      一樣走這裡選朋友、寫一句話、共用一天 3 張。寄的不是房間，是 tv = {p:地方, c:第幾張, ds:'娃娃+娃娃', k:'pc' 或 'pic'（合照）}，
      snap、tv 二選一（firestore.rules 的 okCardFace）。收的人放在信箱「明信片」和「朋友家」，打開就在信箱裡展開（js/mail.js 的 mailTvRow），
      正面照這份自己畫，背面只有寄的人寫的話。
-   聖誕卡（1203-88，js/xcard.js）：市集的卡片攤寄的，xc = 圖案 0～3，snap、tv、xc 三選一（firestore.rules 的 okCardFace，12/11 發布）。信箱裡點開、翻面（xcMailRow）。
+   聖誕卡（1203-88，js/xcard.js）：市集的卡片攤寄的，xc = 一個整數 0～299999（種類、卡片上的娃娃、信封、封蠟，js/xcard.js 的 xcDec；12/11 改版），snap、tv、xc 三選一（firestore.rules 的 okCardFace，12/11 發布）。信箱裡點開、翻面（xcMailRow）。
    存檔（都放在 S.mail 裡）：pc = [{id, w:名字, t:'日期', msg, snap 或 tv, r:看過}]（最多 CARD_KEEP 張，而且全部加起來不超過 CARD_BYTES，見 cardTrim）、pcd = [抄過的編號]（最多 40 個）、pcn = {d:'日期', n:今天寄了幾張} */
 const CARD_DAY = 3, CARD_KEEP = 30, CARD_LEN = 80;   // CARD_KEEP：2026-11-27 從 10 提到 30（跟 js/account.js 合併那邊一樣），「全部都留」做好之前先這樣
 const CARD_BYTES = 250000;   // 收到的明信片全部序列化後最多這麼大（整份存檔上限 1 MiB，明信片帶房間快照，不能讓它佔太多）
@@ -144,8 +144,9 @@ const cardTvBase = t => ({p: t.p, c: t.c, ds: t.ds, k: t.k});
 const CARD_Q_RE = /^[a-z0-9=;.-]{1,120}$/;
 const cardTvOf = t => Object.assign(cardTvBase(t), Number.isInteger(t.pz) && t.pz >= 1 && t.pz <= 99999 ? {pz: t.pz} : {},
   typeof t.q === 'string' && CARD_Q_RE.test(t.q) ? {q: t.q} : {}, Number.isInteger(t.at) && t.at > 0 ? {at: t.at} : {});
+const cardXc = n => (Number.isInteger(n) && n >= 0 && n <= 299999 ? n : 0);   // 聖誕卡的格式之外的值：平面卡 0（大聖誕樹）
 function cardOk(c){
-  if (c && c.xc !== undefined) return !c.snap && !c.tv && Number.isInteger(c.xc) && c.xc >= 0 && c.xc <= 3;   // 聖誕卡（1203-88，js/xcard.js）：只有圖案的編號
+  if (c && c.xc !== undefined && c.xc !== null && !c.snap && !c.tv) return true;   // 聖誕卡（js/xcard.js）：一個整數記種類、娃娃、信封、封蠟（xcDec）。不合格的值不刪，抄的時候當平面卡 0（企劃 12/11）
   if (c && c.tv) return !c.snap && cardTvOk(c.tv);
   const s = c && c.snap;
   return !!(s && typeof s === 'object' && s.room && typeof s.room === 'object' && Array.isArray(s.room.items) && s.room.items.length <= 300);
@@ -161,7 +162,7 @@ async function cardRefresh(redraw){
     if (!m.pcd.includes(c.id) && cardOk(c)){
       // h：收到的時間，用朋友寄出的那一刻（js/mail.js 的 mailWhen 畫成「11月27日 20:58」，2026-11-27 以前的沒有）
       // FIX-03（2026-12-03）：ws 寄出、wr 收到，UTC 毫秒（js/when.js）。只放主存檔；搬去舊明信片時 js/keep.js 的 keepCard 不帶（規則的白名單沒有這兩格），那邊照舊用 t、h
-      m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), ...(whenOk(c.t) ? {ws: c.t} : {}), wr: whenNow(), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : Number.isInteger(c.xc) ? {xc: c.xc} : {snap: c.snap}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
+      m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), ...(whenOk(c.t) ? {ws: c.t} : {}), wr: whenNow(), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : c.snap ? {snap: c.snap} : {xc: cardXc(c.xc)}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
       m.pcd.push(c.id); if (m.pcd.length > 40) m.pcd.splice(0, m.pcd.length - 40);
       changed = true;
     }

@@ -460,7 +460,7 @@ export function createCloud(config, { emulator = false } = {}) {
       await F.deleteDoc(F.doc(db, 'nestStays', uid));
     },
     // ---------- 明信片（nestCards/{自動編號}） ----------
-    // snap（房間）、tv（旅行明信片）、xc（聖誕卡的圖案 0～3，1203-88）只寫一個，規則（okCardFace）兩個以上、都沒有都擋
+    // snap（房間）、tv（旅行明信片）、xc（聖誕卡，一個整數 0～299999，1203-88，見 js/xcard.js 的 xcDec）只寫一個，規則（okCardFace）兩個以上、都沒有都擋
     async cardSend({ to, snap, tv, xc, msg, fromName }) {
       await ready;
       if (!user) throw new Error('not signed in');
