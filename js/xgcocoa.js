@@ -48,33 +48,41 @@ function xgcOrders(L){
   if (ni >= 0 && T.includes('m') && !tops[ni].includes('m')){ const j = tops.findIndex(t => t.includes('m')); if (j >= 0) [tops[ni], tops[j]] = [tops[j], tops[ni]]; else tops[ni] = srt(tops[ni] + 'm'); }
   return q.map((d, i) => ({d, cups: d === 'platy' && T.includes('c') ? 2 : 1, tops: tops[i]}));
 }
-// 攤子的聖誕背景：牆上松枝花圈和彩燈、紅色攤台（前板也有一串燈）、台上遊戲裡的小松樹；排隊的娃娃就站在台上。
-// 寬 640、高 300，畫面只看得到中間 310～340 左右
+// 攤子的聖誕背景：站在熱可可攤裡面往外看。上面是攤子的紅白條紋雨棚（頂上積雪、下緣掛一串燈），
+// 中間是外面晚上的聖誕市集（深藍天空、遠處攤子的剪影和暖色光點、飄雪），下面是木頭櫃台，前緣垂一條松枝、掛燈、中間綁紅色蝴蝶結。
+// 排隊的娃娃站在櫃台上。寬 640、高 300，畫面只看得到中間 310～340 左右。
 function xgcBg(){
-  const f = v => +v.toFixed(1), C = ['#e2483d', '#f2b632', '#4a9bd9', '#5bb36a', '#e86fa0'];
-  let g = '';
-  // 牆：淡奶油色，細細的直條紋、小星星
-  g += '<rect width="640" height="300" fill="#f7e6cc"/>';
-  for (let x = 6; x < 640; x += 36) g += `<rect x="${x}" width="14" height="186" fill="#f1dabb"/>`;
-  for (let k = 0; k < 18; k++){ const x = 20 + (k * 137) % 600, y = 40 + (k * 59) % 130; g += `<path d="M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="${k % 2 ? '#e9c48c' : '#f0b9b0'}"/>`; }
-  // 上面一條松枝花圈，垂成四段，掛彩燈，接點綁紅色蝴蝶結
-  const pins = [0, 160, 320, 480, 640], sag = 18;
-  for (let p = 0; p < 4; p++) for (let t = 0; t <= 1.0001; t += 1 / 13){
-    const x = pins[p] + 160 * t, y = 6 + sag * Math.sin(Math.PI * t);
-    g += `<circle cx="${f(x)}" cy="${f(y)}" r="8" fill="#3f7d58"/><circle cx="${f(x + 3)}" cy="${f(y - 3)}" r="4.5" fill="#5a9a6a"/>`;
+  const f = v => +v.toFixed(1), C = ['#ffd36b', '#ff8a7a', '#9fd3ff', '#a8e6a1', '#ffb3d1'];
+  const R = (a => () => (a = (a * 9301 + 49297) % 233280) / 233280)(7);
+  let g = '<defs><linearGradient id="xgcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b52"/><stop offset="1" stop-color="#3a4f86"/></linearGradient>'
+    + '<clipPath id="xgcOut"><rect y="30" width="640" height="152"/></clipPath></defs>';
+  // 外面：夜空、遠處的光點、攤子的剪影（屋頂有雪、窗透出暖光）
+  g += '<rect width="640" height="300" fill="url(#xgcSky)"/><g clip-path="url(#xgcOut)">';
+  for (let k = 0; k < 22; k++) g += `<circle cx="${f(R() * 640)}" cy="${f(112 + R() * 52)}" r="${f(3 + R() * 6)}" fill="${C[k % 2 ? 0 : k % 5]}" opacity="${f(.35 + R() * .3)}"/>`;
+  for (let x = -20, k = 0; x < 660; x += 74 + (k % 3) * 10, k++){
+    const w = 52 + (k % 2) * 14, h = 26 + (k % 3) * 8, y = 182 - h;
+    g += `<path d="M${x} ${y}l${w / 2} -16l${w / 2} 16v${h}h-${w}z" fill="#27365f"/><path d="M${x - 2} ${y + 1}l${w / 2 + 2} -17l${w / 2 + 2} 17" fill="none" stroke="#eef3fb" stroke-width="3" stroke-linejoin="round" opacity=".8"/>`
+      + `<rect x="${x + w * .3}" y="${y + 7}" width="${f(w * .4)}" height="9" rx="2" fill="#ffcf7a" opacity=".75"/>`;
   }
-  for (let p = 0; p < 4; p++) for (let j = 1; j < 6; j++){
-    const t = j / 6, x = pins[p] + 160 * t, y = 6 + sag * Math.sin(Math.PI * t) + 9;
-    g += `<ellipse class="xgc-b${j % 2}" cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="4.6" fill="${C[(p * 5 + j) % 5]}"/>`;
+  for (let k = 0; k < 30; k++){
+    const r = k % 4 ? 1.3 : 2;
+    g += `<circle class="xgc-fl" cx="${f(R() * 640)}" cy="${f(40 + R() * 120)}" r="${r}" fill="#fff" opacity="${k % 3 ? .75 : .95}" style="--t:${f(9 + R() * 7)}s;--d:-${f(R() * 14)}s;--x:${f(R() * 30 - 15)}px"/>`;
   }
-  pins.forEach(x => g += `<g transform="translate(${x} 8)"><path d="M0 0l-11-6v12zM0 0l11-6v12z" fill="#d43c45"/><path d="M0 0l-5 14M0 0l5 14" stroke="#d43c45" stroke-width="3" stroke-linecap="round"/><circle r="3.4" fill="#b92f38"/></g>`);
-  // 攤台：木頭檯面、紅色前板（直木條）、前板上一串彩燈
-  g += '<rect y="180" width="640" height="14" fill="#b97a4e"/><rect y="180" width="640" height="4" fill="#d39a6b"/><rect y="194" width="640" height="106" fill="#c0444f"/>';
-  for (let x = 0; x < 640; x += 32) g += `<rect x="${x}" y="194" width="2" height="106" fill="#a83842"/>`;
-  g += '<path d="M0 206q20 9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#3f5a3a" stroke-width="1.6"/>';
-  for (let x = 20, j = 0; x < 640; x += 40, j++) g += `<ellipse class="xgc-b${j % 2}" cx="${x}" cy="${213}" rx="3" ry="4.2" fill="${C[j % 5]}"/>`;
-  // 台上右邊：遊戲裡的小松樹
-  if (typeof FURN !== 'undefined' && FURN.pine && FURN.pine.svg) g += `<g transform="translate(424 116) scale(.82)">${FURN.pine.svg()}</g>`;
+  g += '</g>';
+  // 上面：雨棚（紅白直條、下緣一個個半圓、頂上一層雪），下面垂一串燈
+  for (let x = 0, k = 0; x < 640; x += 32, k++){
+    const c = k % 2 ? '#fff4e6' : '#d9454f';
+    g += `<path d="M${x} 0h32v28a16 9 0 0 1 -32 0z" fill="${c}"/>`;
+  }
+  g += '<path d="M0 0h640v7q-20 6-40 1t-40 2-40-1-40 3-40-2-40 2-40-1-40 3-40-2-40 1-40 2-40-1-40 3-40-2-40 1-40 1z" fill="#fff"/>';
+  g += '<path d="M0 34q40 18 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0" fill="none" stroke="#3b3b3b" stroke-width="1.3" opacity=".6"/>';
+  for (let x = 20, j = 0; x < 640; x += 40, j++){ const y = 34 + 9 * Math.sin(Math.PI * ((x % 80) / 80)) + 4; g += `<ellipse class="xgc-b${j % 2}" cx="${x}" cy="${f(y)}" rx="3.2" ry="4.4" fill="${C[j % 5]}"/>`; }
+  // 下面：木頭櫃台（檯面、前板橫木條），前緣垂一條松枝，掛燈，中間綁蝴蝶結
+  g += '<rect y="180" width="640" height="120" fill="#a8693f"/><rect y="180" width="640" height="13" fill="#7f4c2c"/><rect y="180" width="640" height="4" fill="#9c6640"/>';
+  for (let y = 214; y < 300; y += 22) g += `<rect y="${y}" width="640" height="2" fill="#93592f"/>`;
+  for (let x = 0; x <= 640; x += 7){ const y = 196 + 9 * Math.sin(Math.PI * ((x % 160) / 160)); g += `<circle cx="${x}" cy="${f(y)}" r="7" fill="${x % 14 ? '#3f7d58' : '#4f9166'}"/>`; }
+  for (let x = 20, j = 0; x < 640; x += 40, j++){ const y = 196 + 9 * Math.sin(Math.PI * ((x % 160) / 160)) + 3; g += `<circle class="xgc-b${j % 2}" cx="${x}" cy="${f(y)}" r="3" fill="${C[(j + 2) % 5]}"/>`; }
+  [160, 320, 480].forEach(x => g += `<g transform="translate(${x} 196)"><path d="M0 0l-11-6v12zM0 0l11-6v12z" fill="#d43c45"/><path d="M0 0l-5 14M0 0l5 14" stroke="#d43c45" stroke-width="3" stroke-linecap="round"/><circle r="3.4" fill="#b92f38"/></g>`);
   return `<svg class="xgc-bg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
 }
 function xgcPlay(k, done){
