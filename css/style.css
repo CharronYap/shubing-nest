@@ -2313,7 +2313,10 @@ span.yd-kind{cursor:default}
 @media (prefers-reduced-motion:reduce){.cover .cvx-b0,.cover .cvx-b1,.cover .cvx-fl{animation:none}}
 
 /* 1203-83 聖誕小遊戲：熱可可攤（js/xgcocoa.js） */
-.xgc-field{container-type:inline-size;position:relative;height:300px;border-radius:14px;background:linear-gradient(#f6e3c8,#f1d6b4 62%,#c99a6b 62%,#b8875a);overflow:hidden;border:3px solid #f0d9a8}
+.xgc-field{container-type:inline-size;position:relative;height:300px;border-radius:14px;background:#f7e6cc;overflow:hidden;border:3px solid #f0d9a8}
+.xgc-bg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.xgc-bg .xgc-b0,.xgc-bg .xgc-b1{animation:cvxBlink 2.8s ease-in-out infinite}
+.xgc-bg .xgc-b1{animation-delay:-1.4s}
 .xgc-q{position:absolute;left:10px;top:138px;display:flex;gap:2px;opacity:.85}
 .xgc-q img{width:30px;height:30px;object-fit:contain}
 .xgc-who{position:absolute;left:10px;top:30px;width:116px}
@@ -2336,4 +2339,4 @@ span.yd-kind{cursor:default}
 .xgc-pour.on,.look-paper .xgc-pour.on{background:#7a4a2a;color:#fff}
 .xgc-t.on,.look-paper .xgc-t.on{background:#ffd3de;color:#c0392b;box-shadow:0 3px 0 #e98aa1,inset 0 0 0 2px #e98aa1}
 @keyframes xgcIn{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.xgc-who.in img,.xgc-who.hop img{animation:none}}
+@media (prefers-reduced-motion:reduce){.xgc-who.in img,.xgc-who.hop img,.xgc-bg .xgc-b0,.xgc-bg .xgc-b1{animation:none}}

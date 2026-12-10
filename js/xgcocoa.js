@@ -48,9 +48,38 @@ function xgcOrders(L){
   if (ni >= 0 && T.includes('m') && !tops[ni].includes('m')){ const j = tops.findIndex(t => t.includes('m')); if (j >= 0) [tops[ni], tops[j]] = [tops[j], tops[ni]]; else tops[ni] = srt(tops[ni] + 'm'); }
   return q.map((d, i) => ({d, cups: d === 'platy' && T.includes('c') ? 2 : 1, tops: tops[i]}));
 }
+// 攤子的聖誕背景：牆上松枝花圈和彩燈、紅色攤台（前板也有一串燈）、台上遊戲裡的小松樹；排隊的娃娃就站在台上。
+// 寬 640、高 300，畫面只看得到中間 310～340 左右
+function xgcBg(){
+  const f = v => +v.toFixed(1), C = ['#e2483d', '#f2b632', '#4a9bd9', '#5bb36a', '#e86fa0'];
+  let g = '';
+  // 牆：淡奶油色，細細的直條紋、小星星
+  g += '<rect width="640" height="300" fill="#f7e6cc"/>';
+  for (let x = 6; x < 640; x += 36) g += `<rect x="${x}" width="14" height="186" fill="#f1dabb"/>`;
+  for (let k = 0; k < 18; k++){ const x = 20 + (k * 137) % 600, y = 40 + (k * 59) % 130; g += `<path d="M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="${k % 2 ? '#e9c48c' : '#f0b9b0'}"/>`; }
+  // 上面一條松枝花圈，垂成四段，掛彩燈，接點綁紅色蝴蝶結
+  const pins = [0, 160, 320, 480, 640], sag = 18;
+  for (let p = 0; p < 4; p++) for (let t = 0; t <= 1.0001; t += 1 / 13){
+    const x = pins[p] + 160 * t, y = 6 + sag * Math.sin(Math.PI * t);
+    g += `<circle cx="${f(x)}" cy="${f(y)}" r="8" fill="#3f7d58"/><circle cx="${f(x + 3)}" cy="${f(y - 3)}" r="4.5" fill="#5a9a6a"/>`;
+  }
+  for (let p = 0; p < 4; p++) for (let j = 1; j < 6; j++){
+    const t = j / 6, x = pins[p] + 160 * t, y = 6 + sag * Math.sin(Math.PI * t) + 9;
+    g += `<ellipse class="xgc-b${j % 2}" cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="4.6" fill="${C[(p * 5 + j) % 5]}"/>`;
+  }
+  pins.forEach(x => g += `<g transform="translate(${x} 8)"><path d="M0 0l-11-6v12zM0 0l11-6v12z" fill="#d43c45"/><path d="M0 0l-5 14M0 0l5 14" stroke="#d43c45" stroke-width="3" stroke-linecap="round"/><circle r="3.4" fill="#b92f38"/></g>`);
+  // 攤台：木頭檯面、紅色前板（直木條）、前板上一串彩燈
+  g += '<rect y="180" width="640" height="14" fill="#b97a4e"/><rect y="180" width="640" height="4" fill="#d39a6b"/><rect y="194" width="640" height="106" fill="#c0444f"/>';
+  for (let x = 0; x < 640; x += 32) g += `<rect x="${x}" y="194" width="2" height="106" fill="#a83842"/>`;
+  g += '<path d="M0 206q20 9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#3f5a3a" stroke-width="1.6"/>';
+  for (let x = 20, j = 0; x < 640; x += 40, j++) g += `<ellipse class="xgc-b${j % 2}" cx="${x}" cy="${213}" rx="3" ry="4.2" fill="${C[j % 5]}"/>`;
+  // 台上右邊：遊戲裡的小松樹
+  if (typeof FURN !== 'undefined' && FURN.pine && FURN.pine.svg) g += `<g transform="translate(424 116) scale(.82)">${FURN.pine.svg()}</g>`;
+  return `<svg class="xgc-bg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+}
 function xgcPlay(k, done){
   const L = XGC_LV[k], orders = xgcOrders(L), tops = L.tops.split('').filter(Boolean);
-  const o = gameShell(`熱可可攤・第 ${k + 1} 關`, `<div class="gm-body"><div class="xgc-field">
+  const o = gameShell(`熱可可攤・第 ${k + 1} 關`, `<div class="gm-body"><div class="xgc-field">${xgcBg()}
       <div class="xgc-q" aria-hidden="true"></div>
       <div class="xgc-who"><img alt=""><p class="xgc-ord" aria-live="polite"></p><i class="xgc-say"></i></div>
       <div class="xgc-bar"><div class="xgc-cup"></div><div class="xgc-done" aria-label="做好的杯子"></div></div>
