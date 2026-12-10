@@ -13,7 +13,7 @@ const XGC_LV = [
 ];
 // 做對了那隻說的（使用者還沒看過）
 const XGC_YES = {sloth: '暖暖的，謝謝你。', egg: '好喝。可以躺著喝嗎。', dog: '汪！好好喝！', moodeng: '熱可可！還要一杯！', nyanko: '哼，棉花糖放得不錯。',
-  dino: '吼～好甜！', snoopy: '這杯適合配小說。', piggy: '這杯值兩枚，我記下了。', platy: '兩杯都是我的嗎？謝謝你。'};
+  dino: '吼～好甜！', snoopy: '這杯適合配小說。', piggy: '這杯，值得兩枚。', platy: '兩杯都是我的嗎？謝謝你。'};
 const XGC_OK = '這樣也不錯。';
 const XGC_LO = .62, XGC_HI = .9;   // 倒到杯子的幾成算剛好
 // 一杯熱可可（從側面看）：fill 0～1，tops 加了哪些配料
