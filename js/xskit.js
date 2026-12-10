@@ -11,6 +11,11 @@
    - 演完：畫面暗下來，大家回原位；XSK_AFTER 決定接著到市集的大聖誕樹前面，還是回房間（使用者選了市集）。
      蛋黃哥（12/11 使用者）：家裡這一間真的同時有蛋黃哥和龍龍時，演完不出來，照 js/duo.js 平常合體的規則在龍龍裡待一陣子（1 分半～3 分半，
      從回到房間看得到的時候才開始算）再自己擠出來；有一隻是借來演的、減少動態、娃娃不亂跑的時候，跟以前一樣直接出來。
+   平安夜小劇場〈平安夜點燈〉（1203-91，企劃第十三節 C、劇本照第十五節）：12/24、12/25 兩天都排，看過就不再冒「！」（錯過不補，相簿可以重看）。
+     劇裡一直是晚上；九隻都出場、蛋黃哥塞在龍龍裡（照開市那一套）。到大聖誕樹前面，樹上的燈先暗著（吊飾照樹上掛的），
+     倒數完燈從樹底一圈一圈亮到樹頂，最後星星亮；接著畫面切回家裡（窗戶的小燈亮著、小松樹一起閃；這一間沒有小松樹就在窗邊畫一棵小的），
+     再回到樹前面講完。新的步驟：sky night（天色換晚上）、all 字（大家一起講，每隻頭上一個泡泡）、light（點燈）、home（切回家裡一下）。
+     看過以後 12/24、12/25 晚上，市集的大聖誕樹燈一直亮著（js/xmas.js 的 xmEveLit）。
    跟一般小劇場一樣：走到哪裡不存檔；從別間跳進來的是畫面上的「假娃娃」，不進 items、不存檔。 */
 const XSK_AFTER = 'market';   // 'market'：演完直接到大聖誕樹前面（可以掛吊飾）；'room'：回房間
 const XSK_ORDER = ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy'];
@@ -32,10 +37,27 @@ SKITS.push({id: 'xm-open', xm: 'A', title: '市集開市了', cast: XSK_ORDER.sl
     ['皮蛋揹薯餅', ['m dog sloth', 'r sloth dog', 'a dog jump', 's sloth 哇，好快呀，', 'm dog l', 's sloth 風都吹到臉上了。', 's moodeng 等等我！！', 'm moodeng dog',
       'fade day', ...XSK_MKT_A2, ...XSK_MKT_LINES], '開市那天，皮蛋揹著薯餅跑去市集，大家跟在後面。']]}]});
 
-const xskToday = () => todayStr().slice(5) === XSK_DATE;
+// 平安夜（1203-91）：劇本照企劃第十五節，一字不改。薯餅最後一句看樹上有沒有你自己掛的吊飾（{hung} 那一句是有掛的版本）
+const XSK_EVE_HUNG = ['你看，樹上有你掛的吊飾耶，亮起來好漂亮喔！', '燈都亮起來了耶，好漂亮喔！'];
+const XSK_EVE_P = ['p dino 22 88', 'p nyanko 62 90', 'p snoopy 80 86', 'p moodeng 12 96', 'p dog 36 95', 'p sloth 50 99', 'p platy 89 92', 'p piggy 72 98'];
+SKITS.push({id: 'xm-eve', xm: 'C', eve: 1, title: '平安夜點燈', cast: XSK_ORDER.slice(), need: {date: '12-24'}, end: '平安夜，大家在大聖誕樹前面一起倒數，燈從樹底一圈一圈亮到星星。', steps: [
+  'sky night', 'n 平安夜', 'enter all', 'tuck egg dino', 'fade night', ...XSK_EVE_P,
+  's dog 天黑了！樹要點燈了嗎？', 's piggy 還沒。大家到齊了才點，這是規矩。', 's nyanko 哼，誰定的規矩？', 's piggy 我。',
+  's platy 大家都要站到樹旁邊嗎……我可以站後面一點嗎？', 's sloth 站哪裡都可以啦，看得到燈就好了呀。', 's snoopy 我來倒數。這一段要寫進小說。',
+  's moodeng 我也要數！我要數最大聲！', 's dino 吼～蛋黃哥，要醒著喔。', 's egg 好麻煩……燈亮了再叫我。',
+  's snoopy 三！', 'all 二！', 'all 一！', 'light', 'home',
+  's moodeng 亮了亮了！', 's platy 好漂亮……', 's egg ……好亮。可以關小一點嗎。', 's piggy 燈泡我數過了，一共兩百一十二顆，不用謝。',
+  's sloth ' + XSK_EVE_HUNG[0], 's sloth 聖誕快樂喔，明年也一起來看燈吧。']});
+// 哪一段排在哪幾天（月-日）
+const XSK_DAYS = {'xm-open': [XSK_DATE], 'xm-eve': ['12-24', '12-25']};
+const xskTodayIds = () => { const md = todayStr().slice(5); return Object.keys(XSK_DAYS).filter(id => XSK_DAYS[id].includes(md)); };
+const xskToday = () => xskTodayIds().length > 0;
+// 你自己在大樹上掛過吊飾嗎（娃娃幫忙掛的不算）
+const xskHung = () => { const x = typeof xmData === 'function' ? xmData() : null; return !!x && Object.keys(x.o || {}).some(i => !(x.b || {})[i]); };
 // 劇本：九隻都在，不用照有哪幾隻改（p egg 在龍龍裡面，跟著龍龍走）
 const xskSteps = sc => {
-  const walk = L => L.map(x => typeof x === 'string' ? (/^p egg /.test(x) ? null : x) : {q: x.q, o: x.o.map(o => [o[0], walk(o[1]), o[2]])}).filter(Boolean);
+  const hung = sc.eve ? xskHung() : true;
+  const walk = L => L.map(x => typeof x === 'string' ? (/^p egg /.test(x) ? null : !hung && x === 's sloth ' + XSK_EVE_HUNG[0] ? 's sloth ' + XSK_EVE_HUNG[1] : x) : {q: x.q, o: x.o.map(o => [o[0], walk(o[1]), o[2]])}).filter(Boolean);
   return walk(sc.steps);
 };
 
@@ -45,16 +67,16 @@ const xskSteps = sc => {
     prev();
     if (!xskToday()) return;
     const a = skitData(); let ch = 0;
-    if (!a.q.includes('xm-open')){ a.q.push('xm-open'); ch = 1; }
+    xskTodayIds().forEach(id => { if (!a.q.includes(id)){ a.q.push(id); ch = 1; } });
     if (ch) save();
   }; }
 // 今天這一段可以演了嗎：薯餅在這一間
 function xskReady(){
   if (VISIT || skitOn || !xskToday()) return null;
-  const a = skitData();
-  if (!a.q.includes('xm-open') || a.done.includes('xm-open')) return null;
+  const a = skitData(), id = xskTodayIds().find(k => a.q.includes(k) && !a.done.includes(k));
+  if (!id) return null;
   if (!roamDolls().some(i => i.id === 'sloth' && !i.guest)) return null;
-  return skitById('xm-open');
+  return skitById(id);
 }
 { const prev = skitScan; skitScan = function(){
     const a = skitData(), keep = a.q;
@@ -72,6 +94,10 @@ function xskReady(){
 { const prev = skitReplay; skitReplay = function(id){
     const sc = skitById(id);
     if (sc && sc.xm && !VISIT && page === 'room' && !(typeof yardOn !== 'undefined' && yardOn)){ $('#sheet').hidden = true; if (typeof alOpen !== 'undefined') alOpen = false; xskPlay(sc, true); return; }
+    if (sc && sc.eve){   // 列台詞：「大家一起講」寫成「大家：二！」，薯餅最後那句照樹上有沒有你掛的
+      const keep = sc.steps; sc.steps = xskSteps(sc).map(x => typeof x === 'string' && /^all /.test(x) ? 'n 大家：' + x.slice(4) : x);
+      try { return prev(id); } finally { sc.steps = keep; }
+    }
     return prev(id);
   }; }
 // 換房間、跳到一半：收乾淨
@@ -202,16 +228,20 @@ function xskMarket(run, night){
   const R = room.getBoundingClientRect(), H = 100 * R.height / (R.width || 1), wy = H * WALL;
   // 市集是白天（A）或晚上（B），跟現在幾點無關：整個畫面的天色（js/paper.js 的色票）一起換，演完 xskSky(run, null) 換回來
   xskSky(run, night);
-  const sc = xmScene('xtree', stwC(), H, wy);
+  let sc;
+  if (run.sc && run.sc.eve){ const L0 = xmLit; xmLit = () => true; try { sc = xmScene('xtree', stwC(), H, wy); } finally { xmLit = L0; } }
+  else sc = xmScene('xtree', stwC(), H, wy);
   let bg = room.querySelector('.xsk-bg'); if (!bg){ bg = document.createElement('div'); bg.className = 'xsk-bg'; room.appendChild(bg); }
   bg.innerHTML = `<svg viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${sc.bg}</svg>`;
   room.classList.add('xsk-mkt');
+  if (run.sc && run.sc.eve) xskEvePrep(bg);
   const tb = (wy + (H - wy) * .42) / H * 100;   // 樹底在畫面的哪裡（%）
   run.mkt = {tb, night};
   run.box = {x0: 10, x1: 90, y0: roomV(Math.min(92, tb + 10)), y1: roomV(98)};
 }
 function xskSky(run, night){
-  if (night === null){ if (!run.sky) return; isNight = run.sky[0]; skyPhase = run.sky[1]; run.sky = null; }
+  if (night === null){ if (!run.sky) return; isNight = run.sky[0]; skyPhase = run.sky[1]; run.sky = null;
+    if (run.win){ run.win = 0; const w = $('#win'); if (w) try { w.innerHTML = winSVG(isNight()); } catch (e) {} } }
   else { if (!run.sky) run.sky = [isNight, skyPhase]; isNight = () => night; skyPhase = () => night ? 'night' : 'day'; }
   try { if (window.PAPER) PAPER.retone(); } catch (e) { console.info('[xskit]', e); }
 }
@@ -231,6 +261,93 @@ async function xskFade(run, night, ps){
   if (run.ride) xskPut(xskAct(run, run.ride.b), ...roamPos(xskAct(run, run.ride.b)).slice(0, 2));
   await skitSleep(450);
   blk.style.opacity = '0'; await skitSleep(900);
+  if (bar) bar.style.opacity = '';
+}
+/* ---------- 平安夜：點燈、大家一起講、切回家裡 ---------- */
+// 樹上的燈：畫成亮的，再一顆一顆調暗、記是哪一圈（最下面那條是第 0 圈）；樹頂的星星多一圈光（點完才看得到）
+function xskEvePrep(bg){
+  bg.classList.add('xsk-eve');
+  const L = bg.querySelector('.xm-lights'); if (!L) return;
+  L.classList.remove('blink');
+  const n = L.querySelectorAll('path').length; let li = -1;
+  [...L.children].forEach(e => {
+    if (e.tagName === 'path'){ li++; return; }
+    e.dataset.r = n - 1 - li;
+    if (e.getAttribute('opacity')) e.classList.add('xg'); else { e.dataset.c = e.getAttribute('fill'); e.style.fill = ydMix(e.dataset.c, '#2a2438', .62); e.classList.add('xb'); }
+  });
+  const tree = bg.querySelector('.xm-tree'), star = tree && tree.lastElementChild;
+  if (star && star.tagName === 'path'){
+    const m = /M\s*([\d.]+)[ ,]([\d.]+)/.exec(star.getAttribute('d') || ''), bb = star.getBBox ? star.getBBox() : null;
+    const cx = bb ? bb.x + bb.width / 2 : 50, cy = bb ? bb.y + bb.height * .55 : (m ? +m[2] : 9), r = bb ? bb.width * .5 : 3;
+    star.insertAdjacentHTML('beforebegin', `<g class="xsk-sg"><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(r * 2.4).toFixed(2)}" fill="#ffd75e" opacity=".3"/><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(r * 1.5).toFixed(2)}" fill="#fff3b0" opacity=".45"/></g>`);
+    star.dataset.f = star.getAttribute('fill'); star.dataset.s = star.getAttribute('stroke'); star.classList.add('xsk-st');
+  }
+}
+async function xskLight(run){
+  const bg = room.querySelector('.xsk-bg'), L = bg && bg.querySelector('.xm-lights'); if (!L) return;
+  const n = L.querySelectorAll('path').length;
+  for (let r = 0; r < n; r++){
+    if (skitOn !== run) return;
+    L.querySelectorAll(`[data-r="${r}"]`).forEach(e => { e.classList.add('on'); if (e.dataset.c) e.style.fill = ''; });
+    await xskWait(run, REDUCE ? 0 : 750);
+  }
+  const g = bg.querySelector('.xsk-sg'), st = bg.querySelector('.xsk-st');
+  if (g) g.classList.add('on');
+  if (st){ st.setAttribute('fill', '#ffd75e'); st.setAttribute('stroke', '#d99a00'); }
+  if (!REDUCE) L.classList.add('blink');
+  await xskWait(run, 1300);
+}
+// 大家一起講：每隻頭上一個泡泡（say() 一次只留一個，這裡自己放）
+function xskSayAll(run, text){
+  room.querySelectorAll('.say').forEach(e => e.remove());
+  run.cast.forEach(d => {
+    const it = xskAct(run, d); if (!it) return;
+    let o;
+    if (run.tuck && d === run.tuck.a){
+      const b = xskAct(run, run.tuck.b), bEl = xskEl(b), pic = bEl && bEl.querySelector('.duo-pic'), R = room.getBoundingClientRect(); if (!pic || !R.width) return;
+      const c = DUO_TUCK[0], pr = pic.getBoundingClientRect(), fx = bEl.classList.contains('flipx') ? 1 - c.head[0] : c.head[0];
+      const hx = (pr.left + pr.width * fx - R.left) / R.width * 100, top = (pr.top + pr.height * c.head[1] - R.top) / R.height * 100;
+      o = {kind: 'doll', id: d, x: hx, y: xskClamp(roomV(top + sizeOf({kind: 'doll', id: d, x: hx, y: roamPos(b)[1], sit: null})[1]), 40, 99), sit: null};
+    } else {
+      if (run.hide.has(d)) return;
+      const [x, y] = roamPos(it); o = {kind: 'doll', id: d, x, y, sit: null};
+    }
+    const h = sizeOf(o)[1], b = document.createElement('div'); b.className = 'say xsk-all'; b.textContent = text;
+    b.style.left = xskClamp(o.x, 5, 95) + '%'; b.style.top = Math.max(6, roomY(o.y) - h - 2) + '%';
+    room.appendChild(b);
+    try { if (window.fontFix) fontFix(b); sayFit(b, o, h); } catch (e) {}
+    setTimeout(() => b.classList.add('out'), 1250); setTimeout(() => b.remove(), 1600);
+  });
+}
+// 切回家裡一下：市集的背景收起來、大家先不見（都在市集），窗戶的小燈亮著，小松樹一起閃；沒有小松樹就在窗邊畫一棵小的
+async function xskHome(run){
+  const bar = $('#skitBar'), blk = xskBlk(), bg = room.querySelector('.xsk-bg');
+  if (bar) bar.style.opacity = '0';
+  blk.style.opacity = '1'; await skitSleep(REDUCE ? 300 : 1000);
+  if (skitOn !== run) return;
+  room.querySelectorAll('.say').forEach(e => e.remove());
+  const dolls = run.cast.map(d => xskEl(xskAct(run, d))).filter(Boolean);
+  dolls.forEach(e => { e.style.visibility = 'hidden'; });
+  if (bg) bg.style.display = 'none';
+  room.classList.remove('xsk-mkt'); room.classList.add('xsk-home');
+  const pines = items.filter(i => i.kind === 'furn' && i.id === 'pine').map(i => elFor(i)).filter(Boolean);
+  pines.forEach(e => e.classList.add('cal-blink'));
+  const win = $('#win');
+  if (win && !pines.length){
+    const svg = win.querySelector('svg'), dots = [[66, 40, '#ff5a5a'], [61.6, 45.6, '#ffd75e'], [70.4, 45, '#8fc6ff'], [64, 49.6, '#9be07a'], [69, 50.4, '#ff8fbf']];
+    if (svg) svg.insertAdjacentHTML('beforeend', `<g class="xsk-pine"><rect x="64.6" y="51.6" width="2.8" height="3.4" fill="#7a5038"/><path d="M66 35.6l4.4 6.4h-2.2l4 5.8h-2.4l4.2 4.6H58l4.2-4.6h-2.4l4-5.8h-2.2z" fill="#3d9a2a" stroke="#2c6e1e" stroke-width=".5" stroke-linejoin="round"/>`
+      + dots.map(([x, y, c], i) => `<circle class="xsk-pb" style="animation-delay:${-i * .4}s" cx="${x}" cy="${y}" r=".9" fill="${c}"/>`).join('') + `<path d="${xmStarD(66, 35.4, 1.5)}" fill="#ffd75e"/></g>`);
+  }
+  blk.style.opacity = '0'; await skitSleep(REDUCE ? 1800 : 3200);
+  if (skitOn !== run) return;
+  blk.style.opacity = '1'; await skitSleep(REDUCE ? 300 : 1000);
+  room.querySelectorAll('.xsk-pine').forEach(e => e.remove());
+  pines.forEach(e => e.classList.remove('cal-blink')); if (typeof calEveSync === 'function') try { calEveSync(); } catch (e) {}
+  room.classList.remove('xsk-home');
+  if (bg) bg.style.display = ''; room.classList.add('xsk-mkt');
+  dolls.forEach(e => { e.style.visibility = ''; });
+  await skitSleep(300);
+  blk.style.opacity = '0'; await skitSleep(800);
   if (bar) bar.style.opacity = '';
 }
 function xskBlk(){
@@ -310,6 +427,10 @@ async function xskRun(run, steps){
     }
     if (t === 'p'){ const it = xskAct(run, who); if (it && run.mkt) xskPut(it, xskClamp(+p[2], 10, 90), xskMktV(run, +p[3])); continue; }
     if (t === 'tuck'){ await xskTuck(run, who, p[2]); continue; }
+    if (t === 'sky'){ xskSky(run, who === 'night'); const w = $('#win'); if (w){ try { w.innerHTML = winSVG(who === 'night'); run.win = 1; } catch (e) {} } continue; }
+    if (t === 'all'){ xskSayAll(run, p.slice(1).join(' ')); await xskWait(run, 1500); continue; }
+    if (t === 'light'){ await xskLight(run); continue; }
+    if (t === 'home'){ if (!run.skip) await xskHome(run); continue; }
     if (t === 'r'){ await xskRide(run, who, p[2]); continue; }
     const it = xskAct(run, who); if (!it) continue;
     if (t === 's'){
@@ -404,6 +525,8 @@ function xskClean(run, keep){
   room.querySelectorAll('.xsk-bg').forEach(e => e.remove());
   room.querySelectorAll('.xsk-talk').forEach(e => e.classList.remove('xsk-talk'));
   room.querySelectorAll('.xsk-cast').forEach(e => e.classList.remove('xsk-cast'));
-  room.classList.remove('xsk-mkt');
+  room.classList.remove('xsk-mkt', 'xsk-home');
+  room.querySelectorAll('.xsk-pine').forEach(e => e.remove());
+  run.cast.forEach(d => { const e = xskEl(xskAct(run, d)); if (e) e.style.visibility = ''; });
   xskSky(run, null);
 }

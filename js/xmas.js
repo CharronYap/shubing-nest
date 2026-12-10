@@ -60,6 +60,8 @@ function xmLit(c){
 }
 // 平安夜晚上：跟家裡的小松樹同一個條件（js/cal.js 的 calEveSync）
 const xmBlink = () => typeof calIs === 'function' && calIs('eve') && typeof isNight === 'function' && isNight() && !REDUCE;
+// 看過平安夜小劇場（js/xskit.js 的 xm-eve）以後：12/24、12/25 晚上大聖誕樹的燈一直亮著（23 點以後也亮）
+const xmEveLit = c => !!(c && c.dark) && ['12-24', '12-25'].includes(todayStr().slice(5)) && typeof skitData === 'function' && skitData().done.includes('xm-eve');
 
 /* ---------- 市集那一段的店 ---------- */
 Object.assign(STW_SHOPS, {
@@ -278,7 +280,7 @@ function xmFront(c){
   const lit = xmLit(c), x = xmData();
   const ticks = Array.from({length: Math.ceil(XM_W / 10)}, (_, i) => `<path d="M${430 + i * 10 + 5} 82v4.4" stroke="${ydMix(c.walk, c.ink, .15)}" stroke-width=".5"/>`).join('')
     + Array.from({length: Math.ceil(XM_W / 20)}, (_, i) => `<rect x="${444 + i * 20}" y="93.4" width="9" height="1.2" rx=".6" fill="${c.paper}" opacity="${c.dark ? .3 : .55}"/>`).join('');
-  const T = STW_SHOPS.xtree.cx, tree = xmTree(c, T, 22.5, 77, 21, x, {lit, blink: xmBlink(), r: 1.35});
+  const T = STW_SHOPS.xtree.cx, tree = xmTree(c, T, 22.5, 77, 21, x, {lit: lit || xmEveLit(c), blink: xmBlink(), r: 1.35});
   return `<g class="xm-mkt">${ticks}`
     + xmHut(STW_SHOPS.xorn.cx, '#e8564a', 'xorn', c, lit) + xmHut(STW_SHOPS.xgin.cx, '#4fa35a', 'xgin', c, lit) + xmHut(STW_SHOPS.xhot.cx, '#5b7fc4', 'xhot', c, lit) + xmHut(STW_SHOPS.xwear.cx, XW_ROOF, 'xwear', c, lit) + xmHut(STW_SHOPS.xcard.cx, XC_ROOF, 'xcard', c, lit)
     + tree.svg + '</g>';
@@ -310,7 +312,7 @@ function xmScene(s, c, H, wy){
   const top = xmGarland(-2, 4, 102, 4, 4, 18, c, lit);
   if (s === 'xtree'){
     const x = xmData(), base = fy(.42), ttop = 9, hw = Math.min(42, (base - ttop) * .4);
-    const t = xmTree(c, 50, ttop, base, hw, x, {lit: lit || xmBlink(), blink: xmBlink()});
+    const t = xmTree(c, 50, ttop, base, hw, x, {lit: lit || xmBlink() || xmEveLit(c), blink: xmBlink()});
     const hand = x.p, pick = xmPickK(x);
     const P = (px, py) => `left:${px.toFixed(2)}%;top:${(py / H * 100).toFixed(2)}%`, sz = (t.r * 3.4).toFixed(2);
     const html = t.pos.map(([px, py], i) => {

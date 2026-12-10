@@ -2216,6 +2216,15 @@ span.yd-kind{cursor:default}
 #room.xsk-mkt>:not(.doll):not(.xsk-bg):not(.say):not(.skit-bar):not(.skit-q):not(.xsk-blk){visibility:hidden}
 #room.xsk-mkt>.doll:not(.xsk-cast){visibility:hidden}
 #room.xsk-mkt .skit-bang,#room.xsk-mkt .doll .zz{display:none}
+/* 平安夜小劇場（1203-91）：點燈前燈泡暗著、光暈不畫；一圈一圈 .on；窗邊臨時的小松樹 */
+.xsk-eve .xm-lights .xb{transition:fill .5s ease}
+.xsk-eve .xm-lights .xg{opacity:0;transition:opacity .6s ease}
+.xsk-eve .xm-lights .xg.on{opacity:.35}
+.xsk-eve .xsk-sg{opacity:0;transition:opacity .8s ease}
+.xsk-eve .xsk-sg.on{opacity:1}
+.xsk-eve .xsk-st{transition:fill .6s ease}
+.xsk-pine .xsk-pb{animation:xmBlink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.xsk-pine .xsk-pb{animation:none}.xsk-eve .xm-lights .xb,.xsk-eve .xm-lights .xg,.xsk-eve .xsk-sg{transition:none}}
 .xsk-blk{position:absolute;inset:0;z-index:465;background:#16111f;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .skit-bar{transition:opacity .4s ease}
 .skit-on .hud-o{visibility:hidden}   /* 1203-75 的地圖那一排會蓋到小劇場上面那一條的標題 */
