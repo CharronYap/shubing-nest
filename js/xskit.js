@@ -8,7 +8,9 @@
      fade day|night（畫面暗下來約 1 秒，亮起來在市集的大聖誕樹前面；接在後面的 p 會在暗的時候先站好）、p 誰 x y（在市集站哪裡）。
    - 演的時候每隻照個性自己動（彈跳豬一直跳、皮蛋龍龍跑來跑去、薯餅很慢、蛋黃哥幾乎不動），講話那隻身體彈一彈。
      3D 的七隻走動時轉向（js/spin.js 本來就會），史努比、彈跳豬左右翻。
-   - 演完：畫面暗下來，大家回原位，蛋黃哥直接從龍龍裡出來；XSK_AFTER 決定接著到市集的大聖誕樹前面，還是回房間（等使用者選）。
+   - 演完：畫面暗下來，大家回原位；XSK_AFTER 決定接著到市集的大聖誕樹前面，還是回房間（使用者選了市集）。
+     蛋黃哥（12/11 使用者）：家裡這一間真的同時有蛋黃哥和龍龍時，演完不出來，照 js/duo.js 平常合體的規則在龍龍裡待一陣子（1 分半～3 分半，
+     從回到房間看得到的時候才開始算）再自己擠出來；有一隻是借來演的、減少動態、娃娃不亂跑的時候，跟以前一樣直接出來。
    跟一般小劇場一樣：走到哪裡不存檔；從別間跳進來的是畫面上的「假娃娃」，不進 items、不存檔。 */
 const XSK_AFTER = 'market';   // 'market'：演完直接到大聖誕樹前面（可以掛吊飾）；'room'：回房間
 const XSK_ORDER = ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy'];
@@ -156,7 +158,7 @@ async function xskTuck(run, a, b){
     await skitSleep(720);
   }
   if (aEl) aEl.style.display = 'none';
-  run.hide.add(a); run.tuck = {a, b};
+  run.hide.add(a); run.tuck = {a, b, side};
   duoCombo(bEl, true, DUO_TUCK[0]);
   const sb = duoSps(bEl); if (sb){ sb.hold = true; sb.turn = null; sb.f = sb.t = 0; spinLive.delete(bEl); try { spinDraw(bEl, sb); } catch (e) {} }
   duoFx(B, 'duo-squish', 600);
@@ -361,17 +363,42 @@ async function xskPlay(sc, replay){
   if (bar) bar.style.opacity = '0';
   blk.style.opacity = '1'; await skitSleep(run.skip ? 450 : 1000);
   if (skitOn !== run) return;
-  xskClean(run);
+  const keep = xskKeepOk(run);
+  xskClean(run, keep);
   run.sc = Object.assign({}, sc, {cast: cast.filter(d => DOLL_N[d] > 0)});   // 好感、回家只算家裡真的有的
   const go = XSK_AFTER === 'market' && typeof streetOpen === 'function' && typeof xmState !== 'undefined' && xmState;
   if (go){ try { streetOpen('xtree', {jump: true}); if (typeof stwEnter === 'function') stwEnter('xtree'); } catch (e) { console.info('[xskit]', e); } }
   skitEnd(run);
+  if (keep) xskKeepTuck(run, keep);
   blk.style.opacity = '0'; setTimeout(() => blk.remove(), 1000);
 }
+// 演完蛋黃哥要不要留在龍龍裡：兩隻都是這一間真的娃娃（不是借來演的）、duo.js 平常會塞的情況（娃娃會亂跑、沒有減少動態、不是在朋友家）
+function xskKeepOk(run){
+  const t = run.tuck; if (!t || typeof DUO_TUCK === 'undefined' || typeof duoT === 'undefined' || duoT) return null;
+  if (!roamOn || REDUCE || VISIT || run.extra.includes(t.a) || run.extra.includes(t.b)) return null;
+  const c = DUO_TUCK.find(x => x.a === t.a && x.b === t.b), a = xskAct(run, t.a), b = xskAct(run, t.b);
+  if (!c || !a || !b || !items.includes(a) || !items.includes(b) || !(DOLL_N[t.a] > 0) || !(DOLL_N[t.b] > 0)) return null;
+  return {c, a, b, side: t.side || 1};
+}
+// 交給 duo.js：跟平常塞好（duoSettle 之後）一樣的狀態；待多久從回到房間看得到的時候才開始算（duoStep 的 late）
+function xskKeepTuck(run, k){
+  if (duoT || !items.includes(k.a) || !items.includes(k.b)) return;
+  const now = Date.now(), stay = rnd(k.c.stay[0], k.c.stay[1]) * 1000, aEl = xskEl(k.a), sa = roamSt(k.a);
+  clearTimeout(sa.timer); sa.busy = true;
+  if (aEl) aEl.style.display = 'none';
+  duoT = {c: k.c, a: k.a, b: k.b, ph: 'on', t0: now, side: k.side, until: now + stay, late: stay, talk: now + rnd(16, 26) * 1000};
+  duoCombo(xskEl(k.b), true);
+  roamSt(k.b).next = now + rnd(5, 9) * 1000;
+  run.tuck = null;
+  duoLoop();
+}
 // 收乾淨：合體分開、背上的下來、假娃娃拿掉、市集的背景拿掉（真的娃娃由 skitEnd 送回家）
-function xskClean(run){
+function xskClean(run, keep){
   clearTimeout(run.idleT);
-  try { xskUntuck(run); } catch (e) { console.info('[xskit]', e); }
+  if (keep){   // 蛋黃哥留在龍龍裡：身體的樣子收回來，人先藏著，演完交給 duo.js
+    const aEl = xskEl(keep.a), bd = aEl && aEl.querySelector('.body');
+    if (bd){ bd.style.transition = ''; bd.style.rotate = bd.style.scale = bd.style.translate = bd.style.opacity = ''; }
+  } else try { xskUntuck(run); } catch (e) { console.info('[xskit]', e); }
   try { xskUnride(run); } catch (e) { console.info('[xskit]', e); }
   run.extra.forEach(d => { const it = run.act[d], el = xskEl(it); if (el) el.remove(); if (it) delete RS[it.uid]; });
   room.querySelectorAll('.xsk-bg').forEach(e => e.remove());
