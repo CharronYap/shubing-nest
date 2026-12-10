@@ -14,6 +14,7 @@
      相簿記「一共塞了幾次、第一次是哪天」（S.album.duo，跟著下一次存檔寫；第一次那天馬上存一次）。每塞一次交情加 3。
    - 拍照照畫面拍：拍到的是照片那張；蛋黃哥也算有入鏡（相簿的「一起拍了照」）。
    - 去朋友家時朋友的蛋黃哥和龍龍也會塞，只是畫面效果，不寫任何資料。來過夜的客人不塞。「減少動態效果」時不塞。
+   開市小劇場（js/xskit.js）演完也會接過來：蛋黃哥留在龍龍裡，duoT 多一個 late（毫秒），回到房間看得到之前 until 一直往後推。
    要加新的一組：DUO_TUCK 多一筆（a 塞進 b 裡），照片、大小、台詞都在那一筆裡。 */
 const DUO_TUCK = [{
   id: 'egg-dino', a: 'egg', b: 'dino', name: '蛋黃哥會側著塞進龍龍裡',
@@ -223,6 +224,7 @@ function duoStep(){
   // 玩家抓 a（還沒塞好之前）：還沒拖動先不動它；拖動了就不塞了
   if (drag && drag.it === a){ if (drag.moved) duoDrop(true); return; }
   if (duoT.ph === 'go'){ if (now - duoT.t0 > 9000 || !duoCan()) duoDrop(); return; }
+  if (duoT.late){ const st = $('#stw'); if (roamPaused() || (st && !st.hidden)) duoT.until = now + duoT.late; else duoT.late = 0; }   // 小劇場演完接過來的：看不到房間的時候（在街上、開著面板）不算時間
   const g = duoGeo(); if (!g) return;
   const sb = RS[b.uid], bSit = (sb && sb.sit !== null) || (!(sb && roamAway(sb)) && !!b.sit) || bEl.classList.contains('hiding');
   if (!duoCan() || bEl.style.display === 'none'){ duoDrop(); return; }

@@ -261,7 +261,7 @@ const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 
 // 聖誕市集期間（12/12～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
 const advXm = () => { try { return typeof xmOn === 'function' && xmOn(); } catch (e) { return false; } };
 // 第一次遇到滾滾雪球，隊伍第一隻說一句（從花園換上來的小怪不說）
-const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '這顆雪球，看起來不便宜。', snoopy: '冬天的小路，有新的訪客。'};
+const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。'};
 const advRain = () => { try { return typeof ydC === 'function' && !!ydC().wet; } catch (e) { return false; } };
 const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const advTile = (x, y) => (ADV_MAP[y] || '')[x] || 'T';
