@@ -1,6 +1,7 @@
 /* 聖誕小遊戲：堆雪蛋人（1203-84，12/14 解鎖；關卡、蓋章、給幣的規矩在 js/xgame.js）
    雪地上已經有一顆最大的雪球（雪蛋人的身體），上面一顆雪球左右晃，點一下（或按空白鍵）掉下來疊上去。
-   疊歪了那顆只會滾下來，再放一顆就好。不扣東西、不計時、不倒數。最上面那顆一直是雪蛋人的臉，疊越高臉就越高；疊高了畫面跟著往上。
+   疊歪了那顆只會滾下來，再放一顆就好。不扣東西、不計時、不倒數。一開始只有雪地上那顆大雪球（沒有臉、沒有圍巾）；
+   疊上第一顆，臉和圍巾才冒出來，畫在最上面那顆，疊越高臉就越高；疊高了畫面跟著往上。（疊上去的雪球不會掉，滾下來的只有放歪的那顆）
    疊到那一關的顆數就過關，雪蛋人戴上帽子。給幣（3～5）看用了幾顆雪球。
    - 第一關：疊 3 顆，晃得慢
    - 第二關：疊 5 顆，晃得快一點
@@ -91,7 +92,7 @@ function xgsPlay(k, done){
   const windEl = o.querySelector('.xgs-wind'), ask = o.querySelector('.xgs-ask'), st = o.querySelector('.gm-st');
   // 雪球一顆一顆：{x, y（世界座標）, r}；第一顆是雪地上的身體
   const stack = [{x: 50, y: XGS_G - 14.2, r: 14.6}];
-  let drops = 0, ups = 0, over = false, phase = 'ball', cam = 0, camTo = 0, hatOn = false, arms = false, sayT = 0, msgT = 0;
+  let drops = 0, ups = 0, faceNew = false, over = false, phase = 'ball', cam = 0, camTo = 0, hatOn = false, arms = false, sayT = 0, msgT = 0;
   let wind = L.wind ? (Math.random() < .5 ? -1 : 1) * L.wind : 0, windT = 5;
   const sizes = () => L.rs[0] === L.rs[1] ? L.rs[0] : L.rs[drops % 2];
   let mv = {x: 18, v: L.v, r: sizes(), wait: 0}, fall = null, rolls = [];
@@ -101,7 +102,7 @@ function xgsPlay(k, done){
   const paint = () => {
     const t = top(), b = stack[0];
     stackG.innerHTML = stack.map(s => xgsBall(s.x, s.y, s.r)).join('') + (stack.length > 1 ? xgsBtn(b.x, b.y, b.r) : '')
-      + xgsFace(t.x, t.y, t.r, stack.length > 1) + (hatOn ? `<g class="xgs-pop">${xgsHat(t.x, t.y, t.r)}</g>` : '');
+      + (stack.length > 1 ? `<g class="${stack.length === 2 && faceNew ? 'xgs-pop' : ''}">${xgsFace(t.x, t.y, t.r, true)}</g>` : '') + (hatOn ? `<g class="xgs-pop">${xgsHat(t.x, t.y, t.r)}</g>` : '');
     const a = stack[stack.length - 2];
     armsG.innerHTML = arms && a ? `<g class="xgs-pop">${xgsArms(a.x, a.y - a.r * .15, a.r)}</g>` : '';
     camTo = Math.max(0, 62 - (t.y - t.r));
@@ -130,7 +131,7 @@ function xgsPlay(k, done){
   const land = f => {
     if (f.hat){ hatOn = true; paint(); if (L.hat){ phase = 'ask'; ask.hidden = false; talk('戴上帽子了！', 'yes'); ask.querySelector('[data-arms="1"]').focus({preventScroll: true}); } else win(); return; }
     const t = top(), dx = (f.x - t.x) * .5;   // 疊上去的時候往中間靠一點
-    stack.push({x: t.x + dx, y: t.y - (t.r + f.r) * XGS_K, r: f.r}); ups++; paint();
+    stack.push({x: t.x + dx, y: t.y - (t.r + f.r) * XGS_K, r: f.r}); ups++; faceNew = ups === 1; paint(); faceNew = false;
     if (ups >= N){
       if (L.hat){ phase = 'hat'; mv = {x: 18, v: L.v * .8, r: 0, wait: .5}; msg('最後放帽子！'); talk(line.up); }
       else { hatOn = true; paint(); win(); }
