@@ -13,10 +13,11 @@
    不懲罰、不催人：沒掛滿也沒關係，不提醒、不會少什麼；錯過不補。
    存檔：只加 S.album.street.xmas（album 的雲端規則本來就收，不用改規則）和 S.album.street.xb（手上的聖誕麵包）
      xmas = {y: 哪一年的市集, o: {位置: 吊飾}, b: {位置: 哪一隻娃娃掛的}, p: [手上還沒掛的吊飾], full: 1 掛滿過, dd: 日子, dn: 那天娃娃掛了幾顆}
-   第二批（卡片攤、冬天小怪、平安夜小劇場）和吃喝的效果（吃喝的效果企劃_1209.md）還沒做。
-   1203-77（12/10）：熱飲攤右邊多一間冬衣攤，賣聖誕限定的 3 件衣服帽子（js/xwear.js），市集那一段 170 → 210。 */
+   第二批：冬天小怪（1203-87，js/adv.js）、卡片攤（1203-88，js/xcard.js）做好了；平安夜小劇場還沒做。吃喝的效果見吃喝的效果企劃_1209.md。
+   1203-77（12/10）：熱飲攤右邊多一間冬衣攤，賣聖誕限定的 3 件衣服帽子（js/xwear.js），市集那一段 170 → 210。
+   1203-88（12/11）：冬衣攤右邊多一間卡片攤，賣聖誕卡寄給朋友或送給家裡的娃娃（js/xcard.js），市集那一段 210 → 250。 */
 
-const XM_W = 210;   // 市集那一段多長（街原本 430）。1203-77 多一間冬衣攤，170 → 210
+const XM_W = 250;   // 市集那一段多長（街原本 430）。1203-77 多一間冬衣攤，170 → 210；1203-88 多一間卡片攤，210 → 250
 const XM_SLOTS = 24;
 const XM_DOLL_DAY = 2;   // 娃娃一天最多幫忙掛幾顆
 const XM_ORN = [
@@ -67,10 +68,12 @@ Object.assign(STW_SHOPS, {
   xgin: {name: '薑餅攤', cx: 541, w: 32, xm: 1},
   xhot: {name: '熱飲攤', cx: 580, w: 32, xm: 1},
   xwear: {name: '冬衣攤', cx: 620, w: 32, xm: 1},   // 1203-77：聖誕限定的衣服帽子（js/xwear.js）
+  xcard: {name: '卡片攤', cx: 660, w: 32, xm: 1},   // 1203-88：聖誕卡（js/xcard.js）
 });
-const XM_KEYS = ['xorn', 'xtree', 'xgin', 'xhot', 'xwear'], XM_STALLS = ['xorn', 'xgin', 'xhot', 'xwear'];
-Object.assign(STW_JOB_NM, {xorn: '吊飾攤', xgin: '薑餅攤', xhot: '熱飲攤', xwear: '冬衣攤'});
-Object.assign(STW_MENU_T, {xorn: '吊飾', xgin: '薑餅人', xhot: '熱飲', xwear: '冬天的衣服'});
+const XM_KEYS = ['xorn', 'xtree', 'xgin', 'xhot', 'xwear', 'xcard'], XM_STALLS = ['xorn', 'xgin', 'xhot', 'xwear', 'xcard'];
+Object.assign(STW_JOB_NM, {xorn: '吊飾攤', xgin: '薑餅攤', xhot: '熱飲攤', xwear: '冬衣攤', xcard: '卡片攤'});
+Object.assign(STW_MENU_T, {xorn: '吊飾', xgin: '薑餅人', xhot: '熱飲', xwear: '冬天的衣服', xcard: '聖誕卡片'});
+const XC_ROOF = '#d9a23a';   // 卡片攤的屋頂（1203-88）
 Object.assign(STW_HI, {xorn: ['歡迎光臨，吊飾一枚一個', '挑一個，掛到大樹上吧'], xgin: ['薑餅人剛烤好的', '歡迎光臨，帶一個出門吧'], xhot: ['外面冷，喝一杯熱的吧', '歡迎光臨，棉花糖現烤的'], xwear: ['歡迎光臨，冬天的衣服在這裡', '試試看，穿起來暖暖的']});
 const xmIs = s => !!(STW_SHOPS[s] && STW_SHOPS[s].xm);
 
@@ -250,7 +253,7 @@ function xmDeco(c){
 // 小木屋攤位：roof 屋頂顏色、kind 招牌上畫什麼
 function xmHut(cx, roof, kind, c, lit){
   const L = cx - 14, wood = c.dk('#c98f56'), dk = c.dk('#9a6431');
-  const xw = kind === 'xwear' && typeof xwHut === 'function' ? xwHut(cx, L, c) : null;
+  const xw = kind === 'xwear' && typeof xwHut === 'function' ? xwHut(cx, L, c) : kind === 'xcard' && typeof xcHut === 'function' ? xcHut(cx, L, c) : null;
   const sign = xw ? xw.sign : kind === 'xorn' ? xmOrn('ball', cx, 44.6, 2) : kind === 'xgin' ? xmGinger(cx, 44.6, .55, c) : stwCup(cx, 45.6, .9, c.dk('#8a5a45'), c);
   const goods = xw ? xw.goods : kind === 'xorn' ? ['star', 'ball', 'sock', 'bell'].map((k, i) => `<path d="M${L + 7 + i * 5} 58.6v2" stroke="${dk}" stroke-width=".3"/>` + xmOrn(k, L + 7 + i * 5, 62.4, 1.2)).join('')
     : kind === 'xgin' ? [0, 1, 2].map(i => xmGinger(L + 9 + i * 5.4, 65.4, .5, c)).join('')
@@ -267,8 +270,8 @@ function xmHut(cx, roof, kind, c, lit){
 const xmGinger = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cy="-5.6" r="2.500" fill="${c.dk('#c9853f')}"/><path d="M-1.8-3.4h3.6l3.2 1.1a.9.9 0 0 1-.4 1.8L2-.9v2.300l2 3.400a.9.9 0 0 1-1.500 1L0 2.700l-2.500 4.100a.9.9 0 0 1-1.500-1l2-3.400V-.9l-2.400.400a.9.9 0 0 1-.4-1.800z" fill="${c.dk('#c9853f')}"/><circle cx="-.8" cy="-5.9" r=".35" fill="#fff"/><circle cx=".8" cy="-5.9" r=".35" fill="#fff"/><path d="M-1-4.8q1 .7 2 0" stroke="#fff" stroke-width=".35" fill="none"/><circle cx="0" cy="-1.8" r=".4" fill="#e8564a"/><circle cx="0" cy="-.2" r=".4" fill="#6cc36a"/></g>`;
 // 市集那一段（x 430～600）：後面的山、地上的格子、三個攤位、大聖誕樹
 function xmBack(c){
-  return ydSh(`<path d="M428 64c24-10 50-12 76-5 28-9 58-9 98-2 16-3 28-3 40 0v39H428z"/>`, ydMix(c.hill2, c.sky, .45), 1, .12)
-    + ydSh(`<path d="M428 72c30-8 64-8 92-1 28-6 56-6 82 0 14-3 26-3 40 0v28H428z"/>`, ydMix(c.hill, c.sky, .4), 1, .12)
+  return ydSh(`<path d="M428 64c24-10 50-12 76-5 28-9 58-9 98-2 16-3 28-3 40 0 16-3 28-3 40 0v39H428z"/>`, ydMix(c.hill2, c.sky, .45), 1, .12)
+    + ydSh(`<path d="M428 72c30-8 64-8 92-1 28-6 56-6 82 0 14-3 26-3 40 0 14-3 26-3 40 0v28H428z"/>`, ydMix(c.hill, c.sky, .4), 1, .12)
     + stwBldg(560, 20, 42, '#6a5aa0', c, 19);
 }
 function xmFront(c){
@@ -277,7 +280,7 @@ function xmFront(c){
     + Array.from({length: Math.ceil(XM_W / 20)}, (_, i) => `<rect x="${444 + i * 20}" y="93.4" width="9" height="1.2" rx=".6" fill="${c.paper}" opacity="${c.dark ? .3 : .55}"/>`).join('');
   const T = STW_SHOPS.xtree.cx, tree = xmTree(c, T, 22.5, 77, 21, x, {lit, blink: xmBlink(), r: 1.35});
   return `<g class="xm-mkt">${ticks}`
-    + xmHut(STW_SHOPS.xorn.cx, '#e8564a', 'xorn', c, lit) + xmHut(STW_SHOPS.xgin.cx, '#4fa35a', 'xgin', c, lit) + xmHut(STW_SHOPS.xhot.cx, '#5b7fc4', 'xhot', c, lit) + xmHut(STW_SHOPS.xwear.cx, XW_ROOF, 'xwear', c, lit)
+    + xmHut(STW_SHOPS.xorn.cx, '#e8564a', 'xorn', c, lit) + xmHut(STW_SHOPS.xgin.cx, '#4fa35a', 'xgin', c, lit) + xmHut(STW_SHOPS.xhot.cx, '#5b7fc4', 'xhot', c, lit) + xmHut(STW_SHOPS.xwear.cx, XW_ROOF, 'xwear', c, lit) + xmHut(STW_SHOPS.xcard.cx, XC_ROOF, 'xcard', c, lit)
     + tree.svg + '</g>';
 }
 { const prev = stwArt; stwArt = function(c){
@@ -323,7 +326,7 @@ function xmScene(s, c, H, wy){
     return {bg: xmPlaza(c, H, wy) + top + t.svg, hot: [], html, bar, spot: spot([[14, .62], [86, .62], [24, .9], [76, .9]]), light: [50, ttop]};
   }
   // 三個攤位：同一個小木屋，裡面擺的不一樣
-  const roof = {xorn: '#e8564a', xgin: '#4fa35a', xhot: '#5b7fc4', xwear: XW_ROOF}[s], wood = c.dk('#c98f56'), dk = c.dk('#9a6431');
+  const roof = {xorn: '#e8564a', xgin: '#4fa35a', xhot: '#5b7fc4', xwear: XW_ROOF, xcard: XC_ROOF}[s], wood = c.dk('#c98f56'), dk = c.dk('#9a6431');
   const ry = wy - 66, cT = wy + 6;
   let bg = xmPlaza(c, H, wy) + top
     // 後面遠遠的大聖誕樹
@@ -333,12 +336,13 @@ function xmScene(s, c, H, wy){
     + stwR(12, ry + 10, 4.4, wy - ry + 2, 1, wood) + stwR(83.6, ry + 10, 4.4, wy - ry + 2, 1, wood)
     + stwP(`M6 ${ry + 16}L50 ${ry - 2}L94 ${ry + 16}z`, c.dk(roof)) + Array.from({length: 12}, (_, i) => `<circle cx="${(8 + i * 7.6).toFixed(2)}" cy="${ry + 16.4}" r="2.2" fill="${c.dk(c.paper)}"/>`).join('')
     + xmGarland(8, ry + 17, 92, ry + 17, 2, 14, c, lit)
-    + stwO(50, ry + 7, 5.4, c.dk(c.paper), .6) + (s === 'xwear' ? xwCape(50, ry + 7.4, 1.6, c) : s === 'xorn' ? xmOrn('ball', 50, ry + 7.6, 3) : s === 'xgin' ? xmGinger(50, ry + 8.6, .8, c) : stwCup(50, ry + 9, 1.3, c.dk('#8a5a45'), c));
+    + stwO(50, ry + 7, 5.4, c.dk(c.paper), .6) + (s === 'xwear' ? xwCape(50, ry + 7.4, 1.6, c) : s === 'xcard' ? xcEnv(50, ry + 7.4, 1.5, c) : s === 'xorn' ? xmOrn('ball', 50, ry + 7.6, 3) : s === 'xgin' ? xmGinger(50, ry + 8.6, .8, c) : stwCup(50, ry + 9, 1.3, c.dk('#8a5a45'), c));
   let goods = '';
   if (s === 'xorn') goods = XM_ORN.map((o, i) => `<path d="M${22 + i * 11.2} ${ry + 19}v${8 + (i % 2) * 6}" stroke="${dk}" stroke-width=".4"/>` + xmOrn(o.id, 22 + i * 11.2, ry + 30 + (i % 2) * 6, 3.4)).join('')
     + stwR(20, wy - 22, 60, 2.4, 1, c.dk('#e0a85a')) + XM_ORN.map((o, i) => xmOrn(o.id, 25 + i * 10, wy - 26, 2.4)).join('');
   else if (s === 'xgin') goods = [0, 1].map(r => stwR(20, ry + 34 + r * 17, 60, 2.4, 1, c.dk('#e0a85a')) + Array.from({length: 5}, (_, i) => xmGinger(26 + i * 12, ry + 30.4 + r * 17, 1.1, c)).join('')).join('');
   else if (s === 'xwear') goods = xwRack(ry, wy, c);
+  else if (s === 'xcard') goods = xcRack(ry, wy, c);
   else goods = stwR(26, ry + 22, 48, 22, 2, c.dk('#3a3d42')) + `<path d="M31 ${ry + 29}h18M31 ${ry + 34}h14M31 ${ry + 39}h16" stroke="#fff" stroke-width=".8" stroke-linecap="round"/>`
     + stwCup(62, ry + 33, 1.4, c.dk('#f3dcc0'), c) + `<path d="M60 ${ry + 27}c-.8-2 .8-3 0-5M64 ${ry + 27}c-.8-2 .8-3 0-5" stroke="#fff" stroke-width=".6" fill="none"/>`;
   bg += stwWig(goods);
@@ -349,7 +353,7 @@ function xmScene(s, c, H, wy){
     + (s === 'xhot' ? stwR(13, cT - 11, 13, 9, 3, c.dk('#5a6a8a')) + `<path d="M16 ${cT - 12}c-1-2.4 1-3.4 0-5.8M20 ${cT - 12}c-1-2.4 1-3.4 0-5.8M24 ${cT - 12}c-1-2.4 1-3.4 0-5.8" stroke="${c.dk(c.paper)}" stroke-width=".7" fill="none" opacity=".8"/>`
       + `<path d="M76 ${cT - 2.4}l1.6-9M80 ${cT - 2.4}l-.4-10" stroke="${c.dk('#c98f56')}" stroke-width=".6"/><circle cx="77.8" cy="${cT - 12}" r="1.6" fill="#fff"/><circle cx="79.5" cy="${cT - 13.5}" r="1.6" fill="${c.dk('#f3dcc0')}"/>` : '')
     + (shut ? stwPut('coinbox', 60, cT - 7.6, 8) : '');
-  const hot = [{x: 18, y: ry + 16, w: 64, h: wy - ry - 18, label: {xorn: '看今天的吊飾', xgin: '看薑餅人', xhot: '看熱飲的菜單', xwear: '看冬天的衣服'}[s]}];
+  const hot = [{x: 18, y: ry + 16, w: 64, h: wy - ry - 18, label: {xorn: '看今天的吊飾', xgin: '看薑餅人', xhot: '看熱飲的菜單', xwear: '看冬天的衣服', xcard: '看聖誕卡片'}[s]}];
   return {bg, fg, hot, spot: spot([[12, .66], [88, .66], [24, .94], [76, .94]]), clerk: [50, cT + 8], box: shut ? [64, cT - 9] : null, light: [50, ry + 20]};
 }
 // 手上現在拿哪一個
@@ -361,6 +365,7 @@ const xmPickK = x => (x.p.includes(xmPick) ? xmPick : x.p[0] || '');
 const xmCanBuy = p => { if (S.coins < p){ toast(`還差 ${p - S.coins} 枚幣`); return false; } return true; };
 function xmPanel(s, ds){
   if (s === 'xwear') return xwPanel(ds);
+  if (s === 'xcard') return xcPanel(ds);
   const who = ds.length ? `<p class="stw-who">${andJoin(ds.map(d => DOLL_NAME[d]))}在這裡</p>` : '';
   const buy = (id, p, label) => `<button type="button" class="btn y sm" data-stwbuy="${id}" aria-label="${label}，${p} 枚幣">${COIN}${p}</button>`;
   if (s === 'xorn'){
@@ -391,6 +396,7 @@ const XM_XB_IC = '<svg viewBox="8 0 24 18" aria-hidden="true">' + ydSnackSVG('xb
 function xmBuy(id){
   const s = stwIn, st = stwData(), ds = stwInDolls(s);
   if (s === 'xwear') return xwBuy(id);
+  if (s === 'xcard') return xcBuy(id);
   if (s === 'bakery' && id === 'xbread'){
     const n = st.xb || 0; if (n >= XM_XB_MAX){ toast('花園的聖誕麵包放不下了'); return; }
     if (!xmCanBuy(XM_XB_P)) return;

@@ -28,7 +28,7 @@
 //   cloud.waterAdd(uid, day, {fromName, plot}) / cloud.waterMine(uid, day) / cloud.waters() / cloud.waterDel(id)             幫朋友澆水
 //   cloud.foundAdd(uid, day, {fromName, ok, n}) / cloud.foundMine(uid, day) / cloud.founds() / cloud.foundDel(id)            躲貓貓找的結果（js/hide.js）
 //   cloud.stayGo({to, doll, look, day, x, y, fromName}) / cloud.stayMine() / cloud.stayGuests() / cloud.staySet(uid, patch) / cloud.stayEnd(uid)   過夜
-//   cloud.cardSend({to, snap 或 tv, msg, fromName}) / cloud.cardsTo() / cloud.cardDel(id)                                    明信片（tv：旅行明信片，js/card.js）
+//   cloud.cardSend({to, snap 或 tv 或 xc, msg, fromName}) / cloud.cardsTo() / cloud.cardDel(id)                                    明信片（tv：旅行明信片，js/card.js）
 //   cloud.letterSend({to, msg, re, d, rc, fromName}) / cloud.lettersTo() / cloud.letterDel(id)                                    回信（js/letter.js）
 //   cloud.picAdd(uid, day, {fromName, doll, look, x, y, snap}) / cloud.picMine(uid, day) / cloud.pics(since) / cloud.pic(uid, id)   去朋友家拍合照（js/pic.js）
 //     doll 是 'none' 的是沒帶娃娃、拍朋友家現況的照片（2026-11-28 合照改法之後都是這種），look 是 {}，x、y 沒有意義（寫 50、86）
@@ -460,12 +460,12 @@ export function createCloud(config, { emulator = false } = {}) {
       await F.deleteDoc(F.doc(db, 'nestStays', uid));
     },
     // ---------- 明信片（nestCards/{自動編號}） ----------
-    // snap（房間）、tv（旅行明信片）只寫一個，規則（okCardFace）兩個都有、都沒有都擋
-    async cardSend({ to, snap, tv, msg, fromName }) {
+    // snap（房間）、tv（旅行明信片）、xc（聖誕卡的圖案 0～3，1203-88）只寫一個，規則（okCardFace）兩個以上、都沒有都擋
+    async cardSend({ to, snap, tv, xc, msg, fromName }) {
       await ready;
       if (!user) throw new Error('not signed in');
       const r = await F.addDoc(F.collection(db, 'nestCards'), {
-        from: user.uid, fromName: String(fromName || user.name).slice(0, 24), to, ...(tv ? { tv } : { snap }), msg: String(msg || '').slice(0, 80), t: Date.now(),
+        from: user.uid, fromName: String(fromName || user.name).slice(0, 24), to, ...(tv ? { tv } : Number.isInteger(xc) ? { xc } : { snap }), msg: String(msg || '').slice(0, 80), t: Date.now(),
       });
       return r.id;
     },

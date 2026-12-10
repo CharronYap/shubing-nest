@@ -688,6 +688,8 @@ function mailText(k, o){   // o：信箱裡那一筆（朋友的回信找原信�
     // 旅行寄回來的明信片（js/travel.js）
     const r = tvMailText(d, p);
     return {d, type, title: r.title, body: r.body, from: r.from, pic: r.pic, sv: r.sv};
+  } else if (type === 'xcard' && typeof xcMailText === 'function'){
+    return xcMailText(d, p);   // 送聖誕卡給娃娃，隔天的回信（js/xcard.js）：一句話，不接小說、薯餅不睡著
   } else if (type === 're'){
     // 朋友寫的信（js/letter.js）：只有他打的字，走 txSlot。最下面一行小字寫是回哪一封
     return {d, type: 're', title: p.rt ? `${p.w || '朋友'}回信了` : `${p.w || '朋友'}寫給你的信`, body: txSlot(mailDec(p.x)), from: p.w || '朋友', note: typeof letterReNote === 'function' ? letterReNote(p, o) : '', zz: false};
@@ -755,6 +757,7 @@ let mlOpenIx = -1, mlOpenX = -1, mlOpenPc = '';   // 打開著的是第幾封：
 // 朋友寄來的明信片（S.mail.pc）在信箱裡的一列：一張一列，點了開那一張（js/card.js 的 cardOpen）
 function mailPcRow(c, i, tag, old){
   if (c.tv) return mailTvRow(c, i, tag, old);
+  if (Number.isInteger(c.xc) && typeof xcMailRow === 'function') return xcMailRow(c, i, tag, old);   // 聖誕卡（js/xcard.js）
   return `<div class="ml pc ${c.r ? '' : 'unread'}"><button class="ml-hd" data-mpc${old ? 'x' : ''}="${i}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${tag ? MAIL_CAT_NAME.pc + '・' : ''}${cardWhenOf(c)}</small><i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i></span></button></div>`;
 }
 /* 朋友分你一份的旅行明信片（2026-11-28 第二批 04a，js/card.js 的 tv）：跟信一樣在信箱裡點開、收起來，不用另開一頁。
@@ -807,7 +810,7 @@ function mailOpenTv(c, old){
   const card = $('#sheet .ml.open'); if (card) card.scrollIntoView({block: 'nearest'});
 }
 // 朋友的明信片放在哪幾類：房間的在「明信片」；旅行明信片「明信片」「朋友家」都有。兩樣都沒有的壞資料不列
-const mailPcIn = (c, cat) => !!c && (c.snap || c.tv) && (cat === 'all' || cat === 'pc' || (cat === 'pal' && !!c.tv));
+const mailPcIn = (c, cat) => !!c && (c.snap || c.tv || (Number.isInteger(c.xc) && typeof xcMailRow === 'function')) && (cat === 'all' || cat === 'pc' || (cat === 'pal' && !!c.tv));
 const mailPcs = () => (S.mail && Array.isArray(S.mail.pc) ? S.mail.pc : []);
 // 這一類裡有哪些：信（l 裡的第幾封）和朋友的明信片（pc 裡的第幾張），照日期新的在前
 function mailRowsOf(cat){

@@ -66,7 +66,7 @@ function thItems(rc){
   } else if (rc[0] !== '~'){
     // 你寄的：寄出時記了這張的雲端編號（c）。~ 的串是猜的，不拿那一筆當明信片
     const e = thW().find(e => e && e.k === 'pc' && e.c === rc);
-    if (e){ uid = e.u; root = {me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || '', root: true, tv: e.tv || null, s: typeof e.s === 'string' ? e.s : '', c: e.c || ''}; }
+    if (e){ uid = e.u; root = {me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || '', root: true, tv: e.tv || null, ...(Number.isInteger(e.xc) ? {xc: e.xc} : {}), s: typeof e.s === 'string' ? e.s : '', c: e.c || ''}; }
   }
   thLetters().forEach(o => {
     if (thLetterRc(o) !== rc) return;
@@ -256,19 +256,22 @@ function thFace(x, key){
     const c = r.card;
     who = `${txSlot(c.w || x.name)}寄給你`;
     if (c.tv){ pic = thTv(c.tv); place = pic ? pic.place : ''; }
+    else if (Number.isInteger(c.xc)){ pic = typeof xcThumb === 'function' ? xcThumb(c.xc) : null; place = pic ? pic.place : ''; }   // 聖誕卡（js/xcard.js）
     else if (c.snap && c.snap.room){ const s = thPack(c.snap); if (s) pic = {img: thMini(s), big: thMini(s, true)}; place = thRoomName(c.snap.rid); }
     open = {c, old: !((S.mail && S.mail.pc) || []).includes(c)};
   } else {
     who = `你寄給${nm}`;
     if (r.tv){ pic = thTv(r.tv); place = pic ? pic.place : ''; }
+    else if (Number.isInteger(r.xc)){ pic = typeof xcThumb === 'function' ? xcThumb(r.xc) : null; place = pic ? pic.place : ''; }
     else if (r.s){ const u = thUnpack(r.s); pic = u ? {img: thMini(r.s), big: thMini(r.s, true)} : null; place = u ? thRoomName(u.rid) : ''; }
   }
   const when = r.when || WHEN_UNKNOWN;
   const cap = `<b>${who}</b><small>${place ? place + '・' : ''}${when}</small>`;
   if (m) m.z = pic ? {big: pic.big, cap, open} : null;
   // 自己寄的房間明信片、1203-25 以前寄的：那時候沒有留房間的樣子
-  const img = pic ? `<button class="th-pcimg${r.tv || (r.card && r.card.tv) ? ' tv' : ''}" data-thz="${key}" aria-label="放大看這張明信片">${pic.img}</button>`
-    : `<span class="th-pcimg none">${r.tv || (r.card && r.card.tv) ? '這張這台看不到，要更新遊戲' : '寄出時沒有留下房間的樣子'}</span>`;
+  const wide = r.tv || Number.isInteger(r.xc) || (r.card && (r.card.tv || Number.isInteger(r.card.xc)));   // 旅行明信片、聖誕卡是 3:2
+  const img = pic ? `<button class="th-pcimg${wide ? ' tv' : ''}" data-thz="${key}" aria-label="放大看這張明信片">${pic.img}</button>`
+    : `<span class="th-pcimg none">${wide ? '這張這台看不到，要更新遊戲' : '寄出時沒有留下房間的樣子'}</span>`;
   return `<div class="th-pc">${img}<div class="th-pcin">${cap}${pic ? '<small class="th-pctap">點圖片放大</small>' : ''}</div></div>`;
 }
 // 放大：蓋在整個畫面上，點旁邊或「關掉」收起來；朋友寄的多一顆「打開這張明信片」（跟信箱、紀念冊點開的同一頁）

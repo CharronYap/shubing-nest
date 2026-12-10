@@ -77,6 +77,7 @@ function letterWrote(k, uid, msg, x){
   const m = mailInit(), l = m.wr = Array.isArray(m.wr) ? m.wr : [];
   const e = {u: uid, k, ts: Date.now(), m: sText(msg, LT_LEN)};
   if (x && typeof x.c === 'string' && /^~?[A-Za-z0-9]{1,64}$/.test(x.c)) e.c = x.c;
+  if (x && Number.isInteger(x.xc) && x.xc >= 0 && x.xc <= 3) e.xc = x.xc;   // 聖誕卡的圖案（js/xcard.js）
   if (x && x.tv && typeof x.tv === 'object') e.tv = {p: String(x.tv.p).slice(0, 20), c: x.tv.c | 0, ds: String(x.tv.ds).slice(0, 120), k: x.tv.k === 'pic' ? 'pic' : 'pc', ...(Number.isInteger(x.tv.pz) && x.tv.pz > 0 && x.tv.pz <= 99999 ? {pz: x.tv.pz} : {})};
   // s：寄出的房間明信片縮小的擺法（js/thread.js 的 thPack，一串字），留言串最上面畫那一張。只留最近 LT_SN 張、合起來 LT_SB 字以內，舊的拿掉 s
   if (x && typeof x.s === 'string' && x.s && x.s.length <= LT_S1) e.s = x.s;
