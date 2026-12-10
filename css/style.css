@@ -2311,3 +2311,29 @@ span.yd-kind{cursor:default}
 @keyframes cvxBlink{0%,100%{opacity:1}50%{opacity:.4}}
 @keyframes cvxFall{from{transform:translate(0,-240px)}to{transform:translate(var(--x),240px)}}
 @media (prefers-reduced-motion:reduce){.cover .cvx-b0,.cover .cvx-b1,.cover .cvx-fl{animation:none}}
+
+/* 1203-83 聖誕小遊戲：熱可可攤（js/xgcocoa.js） */
+.xgc-field{container-type:inline-size;position:relative;height:300px;border-radius:14px;background:linear-gradient(#f6e3c8,#f1d6b4 62%,#c99a6b 62%,#b8875a);overflow:hidden;border:3px solid #f0d9a8}
+.xgc-q{position:absolute;left:10px;top:138px;display:flex;gap:2px;opacity:.85}
+.xgc-q img{width:30px;height:30px;object-fit:contain}
+.xgc-who{position:absolute;left:10px;top:30px;width:116px}
+.xgc-who img{display:block;width:96px;height:96px;object-fit:contain;margin:0 auto}
+.xgc-who.in img{animation:xgcIn .45s ease-out both}
+.xgc-who.hop img{animation:xgHop .5s ease-in-out 2}
+.xgc-ord{position:absolute;left:112px;top:-14px;width:min(200px,calc(100cqw - 150px));margin:0;padding:7px 9px;border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(90,60,30,.15);font-size:13px;line-height:1.4;color:#5a3a26}
+.xgc-ord b{color:#c0392b}
+.xgc-ic{display:flex;gap:2px;margin-top:2px}
+.xgc-ic svg{width:40px;height:40px}
+.xgc-say{position:absolute;left:4px;top:-28px;white-space:nowrap;padding:4px 9px;border-radius:10px;background:#fff7d6;color:#7a4a2a;font-size:13px;font-style:normal;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.xgc-say.on{opacity:1;transform:none}
+.xgc-say.yes{background:#ffe3ea;color:#c0392b}
+.xgc-bar{position:absolute;left:0;right:0;bottom:8px;display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.xgc-cup svg{display:block;width:150px;height:150px}
+.xgc-done{display:flex;gap:2px}
+.xgc-done svg{width:52px;height:52px}
+.xgc-ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.xgc-pour{touch-action:none;user-select:none;-webkit-user-select:none;min-width:120px}
+.xgc-pour.on,.look-paper .xgc-pour.on{background:#7a4a2a;color:#fff}
+.xgc-t.on,.look-paper .xgc-t.on{background:#ffd3de;color:#c0392b;box-shadow:0 3px 0 #e98aa1,inset 0 0 0 2px #e98aa1}
+@keyframes xgcIn{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.xgc-who.in img,.xgc-who.hop img{animation:none}}
