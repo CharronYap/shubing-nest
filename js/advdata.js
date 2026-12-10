@@ -121,6 +121,8 @@ const ADV_MOVES = {
   plush:    {n: '軟綿綿身體', t: 'soft', c: 'x', ac: 0, pp: 20, ss: {def: 1, spd: 1}, d: '耐打、定力各升一階。'},
   sleeptalk:{n: '夢話', t: 'dream', c: 's', pw: 60, ac: 100, pp: 20, cf: 20, d: '20% 讓對方分心。'},
   pillowwar:{n: '枕頭大戰', t: 'soft', c: 'p', pw: 90, ac: 100, pp: 10, d: '枕頭滿天飛。'},
+  // 滾滾雪球（1203-87，聖誕市集期間才出現）
+  snowball: {n: '丟雪球', t: 'water', c: 'p', pw: 40, ac: 100, pp: 30, cf: 10, d: '10% 讓對方分心。'},
   // 招式次數全部用完的時候（沒有屬性）
   flail:    {n: '亂揮一通', t: '', c: 'p', pw: 40, ac: 0, pp: 1, d: '招式都用完了，只好亂揮。'},
 };
@@ -166,6 +168,10 @@ const ADV_SP = {
   pillow: {n: '枕頭山怪', no: 9, t: ['soft', 'dream'], b: [110, 80, 90, 70, 90, 40], ex: 140, rate: 3, boss: 1,
            d: '小路最上面那一座軟綿綿的山。睡醒的時候會跟人比賽，比完就變好朋友。',
            ls: [[1, 'pillow'], [1, 'plush'], [8, 'nightlight'], [12, 'sleeptalk'], [20, 'pillowwar']]},
+  // 聖誕市集期間（12/12～1/1，js/xmas.js 的 xmOn）三段草叢都會遇到；收攤以後不再出現，交到的朋友留著
+  snow:   {n: '滾滾雪球', no: 10, t: ['soft', 'water'], b: [50, 50, 50, 45, 40, 45], ex: 55, rate: 120, winter: 1,
+           d: '只有冬天才出現。滾過的地方會留下一條白白的路，滾得太快會自己停不下來。',
+           ls: [[1, 'roll'], [1, 'snowball'], [6, 'curl'], [10, 'soak'], [14, 'fluff'], [19, 'tailslap'], [24, 'bigball']]},
 };
 const ADV_STARTERS = ['dog', 'piggy', 'snoopy'];
 const ADV_DEX = Object.keys(ADV_SP).filter(k => ADV_SP[k].no).sort((a, b) => ADV_SP[a].no - ADV_SP[b].no);
@@ -203,10 +209,11 @@ const ADV_MAP = [
 ];
 const ADV_START = [5, 13];
 // 草叢分三段：越上面小怪越強
+// xmas：聖誕市集期間多出來的（js/adv.js 的 advXm）
 const ADV_ZONES = [
-  {rows: [9, 14], lv: [2, 4], mons: {dust: 40, sock: 25, sugar: 20, button: 15}},
-  {rows: [5, 8],  lv: [4, 7], mons: {sock: 20, button: 20, sugar: 15, hog: 25, drop: 20}},
-  {rows: [0, 4],  lv: [7, 10], mons: {hog: 25, plane: 35, drop: 15, dust: 15}, night: {shroom: 10}},
+  {rows: [9, 14], lv: [2, 4], mons: {dust: 40, sock: 25, sugar: 20, button: 15}, xmas: {snow: 20}},
+  {rows: [5, 8],  lv: [4, 7], mons: {sock: 20, button: 20, sugar: 15, hog: 25, drop: 20}, xmas: {snow: 20}},
+  {rows: [0, 4],  lv: [7, 10], mons: {hog: 25, plane: 35, drop: 15, dust: 15}, night: {shroom: 10}, xmas: {snow: 20}},
 ];
 const ADV_BOSS_LV = 13;
 const ADV_WIN_COINS = 2, ADV_WIN_COIN_TOP = 5, ADV_BOSS_COINS = 20;

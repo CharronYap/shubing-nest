@@ -41,6 +41,9 @@
 .adv-bg .am-trs{fill:color-mix(in srgb,var(--a-leafd) 70%,var(--a-ink))}
 .adv-bg .am-tr{fill:color-mix(in srgb,var(--a-leaf) 80%,var(--a-leafd))}.adv-bg .am-tr.b{fill:var(--a-leafd)}
 .adv-bg .am-trl{fill:var(--a-leafl);opacity:.55}
+/* 1203-87 聖誕市集期間：樹頂和草叢上的雪（js/adv.js 的 advXm） */
+.adv-bg .am-sn{fill:#f8fbff}.adv.night .adv-bg .am-sn{fill:#d6e0f0}
+.adv-dx.un.w b{font-size:11px;color:var(--a-ink);opacity:.6}
 .adv-bg .am-we{fill:color-mix(in srgb,var(--a-sea) 55%,var(--a-ink))}
 .adv-bg .am-wt{fill:color-mix(in srgb,var(--a-sea) 70%,var(--a-paper))}
 .adv-bg .am-wv{fill:none;stroke:color-mix(in srgb,var(--a-sea) 25%,var(--a-paper));stroke-width:.7;stroke-linecap:round}

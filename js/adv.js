@@ -188,6 +188,22 @@ const ADV_ART = {
   ]) + `${advLine('M30 53q6 4.8 12 0M58 53q6 4.8 12 0', ADV_INK, 2.6)}${advBlush(28, 72, 62, 5)}
     <ellipse cx="50" cy="65" rx="4.8" ry="5.8" fill="${ADV_INK}"/><ellipse cx="50" cy="68" rx="3.2" ry="2.2" fill="#ff8fb4"/>
     ${advLine('M4 10h6l-6 7h6M3 0h4l-4 4.6h4', '#9d8fe0', 2)}`,
+
+  // 滾滾雪球（1203-87）：圓耳朵的小動物滾成一顆雪球，頭上戴一隻紅色毛線手套，後面拖著一條白白的路
+  snow: () => advGround(30) + advPaper([
+    {d: 'M2 90Q10 84 18 88Q26 92 34 86Q37 84 40 85L40 92Q34 96 26 95Q14 93 2 95Z', c: '#f4f8ff', sh: 1, clip: [{d: advEll(14, 94, 14, 3), c: '#dbe9f6'}]},
+    {d: advEll(38, 32, 8, 8) + advEll(72, 32, 8, 8), c: '#f4f8ff', sh: 1, clip: [{d: advEll(38.6, 33.6, 4.4, 4.4) + advEll(71.4, 33.6, 4.4, 4.4), c: '#ffc4d8'}]},
+    {d: advEll(45, 89, 6.6, 3.8) + advEll(66, 89, 6.6, 3.8), c: '#dbe9f6'},
+    {d: advBlob(55, 61, 28, 16, 2), c: '#f4f8ff', sh: 1, hl: [40, 46, 8, 5, -25],
+      clip: [{d: advEll(55, 84, 30, 13), c: '#dbe9f6'}, {d: advEll(31, 66, 3, 2.2) + advEll(79, 70, 2.6, 2) + advEll(70, 45, 2.2, 1.6), c: '#e6eff9'}]},
+    {d: 'M40 33Q42 17 57 15Q72 14 75 27Q76 33 70 34Q55 30 40 33Z', c: '#e2504f', sh: 1,
+      clip: [{d: 'M38 24H80V27H38Z M38 18H80V20.6H38Z', c: '#c43c43'}]},
+    {d: advEll(77, 20, 4.2, 7, 35), c: '#e2504f', sh: 1, clip: [{d: 'M70 18H86V20.4H70Z', c: '#c43c43'}]},
+    {d: 'M38 34Q55 28 73 33L73 38Q55 33.6 38 39Z', c: '#fff4e6', sh: 1, clip: [{d: 'M36 35H76V36.4H36Z', c: '#ff8fb4'}]},
+  ]) + `${advEye(46, 58, 4.4, 5.4, '#6cb8e6')}${advEye(64, 58, 4.4, 5.4, '#6cb8e6')}${advBlush(37, 73, 66, 4.2)}
+    <ellipse cx="55" cy="64" rx="1.8" ry="1.3" fill="#f08cb4"/>${advLine('M51 66.6q2 2.4 4 0q2 2.4 4 0')}
+    <g stroke="#9cc8ec" stroke-width="1.3" stroke-linecap="round"><path d="M10 40v10M5 45h10M6.5 41.5l7 7M13.5 41.5l-7 7"/><path d="M90 52v6M87 55h6M88 53l4 4M92 53l-4 4"/></g>
+    <g fill="#fff"><circle cx="22" cy="60" r="1.6"/><circle cx="92" cy="74" r="1.3"/><circle cx="16" cy="76" r="1.1"/></g>`,
 };
 const advSvg = (s, cls = '') => `<svg class="adv-svg ${cls}" viewBox="0 0 100 100" aria-hidden="true">${ADV_ART[s]()}</svg>`;
 // 娃娃用小窩的圖（SPR），小怪用上面的圖
@@ -242,6 +258,10 @@ const advEff = (mt, ts) => ts.reduce((k, t) => k * ((ADV_CHART[mt] || {})[t] || 
 const advNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
 // 畫面暗不暗跟著小窩的天色（js/sky.js，傍晚也算暗）；哪些小怪出來還是看 advNight
 const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 'dusk'].includes(skyPhase()) : advNight(); } catch (e) { return advNight(); } };
+// 聖誕市集期間（12/12～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
+const advXm = () => { try { return typeof xmOn === 'function' && xmOn(); } catch (e) { return false; } };
+// 第一次遇到滾滾雪球，隊伍第一隻說一句（從花園換上來的小怪不說）
+const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '這顆雪球，看起來不便宜。', snoopy: '冬天的小路，有新的訪客。'};
 const advRain = () => { try { return typeof ydC === 'function' && !!ydC().wet; } catch (e) { return false; } };
 const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const advTile = (x, y) => (ADV_MAP[y] || '')[x] || 'T';
@@ -320,6 +340,7 @@ function advOpen(){
   const sh = document.getElementById('sheet'); if (sh) sh.hidden = true;
   e.hidden = false;
   e.classList.toggle('night', advDark());
+  e.classList.toggle('xm', advXm());
   advCoins(); advFit(); advDraw();
   if (!a.p.length) advStarter();
   else if (!a.p.some(m => m.h > 0)){ advHealAll(); save(); }
@@ -392,12 +413,23 @@ function advDraw(){
   }));
   // 樹：上面的先畫，下面的疊在前面；每一叢下面一塊影子、左上一塊亮的
   trees.sort((p, q) => p.y - q.y);
-  const tr = trees.map(t => `<circle class="am-trs" cx="${t.x + .3}" cy="${t.y + 1.5}" r="${t.r}"/><circle class="am-tr${t.h % 3 ? '' : ' b'}" cx="${t.x}" cy="${t.y}" r="${t.r}"/><circle class="am-trl" cx="${t.x - t.r * .32}" cy="${t.y - t.r * .34}" r="${t.r * .42}"/>`).join('');
+  const xm = advXm();
+  // 聖誕市集期間：樹頂蓋一層雪（上半圓的雪帽，邊緣一高一低）
+  const cap = t => { const r = t.r, x = t.x, y = t.y, k = (t.h >> 2) % 3 * .3;
+    return `<path class="am-sn" d="M${(x - r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}A${r} ${r} 0 0 1 ${(x + r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}Q${(x + r * .55).toFixed(2)} ${(y - r * .05 + k).toFixed(2)} ${(x + r * .22).toFixed(2)} ${(y - r * .28).toFixed(2)}Q${(x - r * .1).toFixed(2)} ${(y + r * .02).toFixed(2)} ${(x - r * .42).toFixed(2)} ${(y - r * .24 - k).toFixed(2)}Q${(x - r * .7).toFixed(2)} ${(y - r * .1).toFixed(2)} ${(x - r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}Z"/>`; };
+  const tr = trees.map(t => `<circle class="am-trs" cx="${t.x + .3}" cy="${t.y + 1.5}" r="${t.r}"/><circle class="am-tr${t.h % 3 ? '' : ' b'}" cx="${t.x}" cy="${t.y}" r="${t.r}"/>${xm ? cap(t) : `<circle class="am-trl" cx="${t.x - t.r * .32}" cy="${t.y - t.r * .34}" r="${t.r * .42}"/>`}`).join('');
+  // 草叢上的雪：每格一兩小片
+  let snow = '';
+  if (xm) ADV_MAP.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== 'g') return; const h = advHash(x, y), X = x * 10, Y = y * 10;
+    snow += `<ellipse class="am-sn" cx="${(X + 2.4 + (h >> 3) % 5).toFixed(1)}" cy="${(Y + 2 + (h >> 6) % 3).toFixed(1)}" rx="1.9" ry=".9"/>`;
+    if (h % 3) snow += `<ellipse class="am-sn" cx="${(X + 5.4 + (h >> 9) % 3).toFixed(1)}" cy="${(Y + 7.4 + (h >> 11) % 2).toFixed(1)}" rx="1.3" ry=".7"/>`;
+  }));
   const [bx, by] = [ADV_MAP[0].indexOf('B'), 0];
   const boss = a.boss ? `<g transform="translate(${bx * 10} ${by * 10})"><rect class="am-sh" x="1.2" y="4.2" width="7.6" height="4.4" rx=".8"/><rect class="am-w2" x="4.4" y="7" width="1.2" height="3"/><rect class="am-w1" x="1" y="3.4" width="7.6" height="4.4" rx=".8"/><text class="am-tx" x="4.8" y="6.6" font-size="2.6" text-anchor="middle">還沒開</text></g>`
     : `<g transform="translate(${bx * 10 - 4} ${by * 10 - 3}) scale(.18)">${ADV_ART.pillow()}</g>`;
   bg.innerHTML = `<svg viewBox="0 0 110 160" preserveAspectRatio="none" aria-hidden="true">
-    <rect class="am-gr" width="110" height="160"/>${water}<g class="am-gps">${gpS}</g><g class="am-gp">${gp}</g><g class="am-ts">${tuftS}</g><g class="am-t">${tuft}</g>${deco}${tr}${boss}</svg>`;
+    <rect class="am-gr" width="110" height="160"/>${water}<g class="am-gps">${gpS}</g><g class="am-gp">${gp}</g><g class="am-ts">${tuftS}</g><g class="am-t">${tuft}</g>${snow}${deco}${tr}${boss}</svg>`;
   advMe(true);
 }
 function advMe(instant){
@@ -618,14 +650,14 @@ function advDex(){
   const a = advData();
   const seen = ADV_DEX.filter(s => a.dex[s]).length, got = ADV_DEX.filter(s => a.dex[s] === 2).length;
   const cell = s => { const k = a.dex[s] || 0, sp = ADV_SP[s];
-    return `<button type="button" class="adv-dx ${k ? '' : 'un'}" data-dx="${s}" ${k ? '' : 'disabled'}><small>${String(sp.no).padStart(3, '0')}</small>${advSvg(s, k ? '' : 'sil')}<b>${k ? sp.n : '？？？'}</b>${k === 2 ? '<i class="adv-got">朋友</i>' : ''}</button>`; };
+    return `<button type="button" class="adv-dx ${k ? '' : 'un'}${sp.winter ? ' w' : ''}" data-dx="${s}" ${k ? '' : 'disabled'}><small>${String(sp.no).padStart(3, '0')}</small>${advSvg(s, k ? '' : 'sil')}<b>${k ? sp.n : sp.winter ? '冬天才會出現' : '？？？'}</b>${k === 2 ? '<i class="adv-got">朋友</i>' : ''}</button>`; };
   const chart = Object.keys(ADV_TYPES).map(t => `<div class="adv-chr">${advChip(t)}<span>打 ${Object.keys(ADV_CHART[t]).filter(d => ADV_CHART[t][d] === 2).map(d => `${advChip(d)}<small>${ADV_WHY[t + '>' + d]}</small>`).join('')}</span></div>`).join('');
   const s = advSheet(`<h3>小怪圖鑑 <small>見過 ${seen}・朋友 ${got} / ${ADV_DEX.length}</small></h3><div class="adv-dexg">${ADV_DEX.map(cell).join('')}</div>
     <h3>屬性相剋 <small>很有效 ×2</small></h3><div class="adv-chart">${chart}</div>`);
   s.onclick = ev => {
     const b = ev.target.closest('[data-dx]'); if (!b) return;
     const sp = ADV_SP[b.dataset.dx], k = a.dex[b.dataset.dx];
-    const where = sp.boss ? '小路最上面' : ADV_ZONES.filter(z => (z.mons[b.dataset.dx] || (z.night || {})[b.dataset.dx])).map(z => ['小路下面的草叢', '小路中間的草叢', '小路上面的草叢'][ADV_ZONES.indexOf(z)]).join('、') + (sp.rare ? '（只有晚上）' : b.dataset.dx === 'drop' ? '（下雨天很多）' : '');
+    const where = sp.boss ? '小路最上面' : ADV_ZONES.filter(z => (z.mons[b.dataset.dx] || (z.night || {})[b.dataset.dx] || (z.xmas || {})[b.dataset.dx])).map(z => ['小路下面的草叢', '小路中間的草叢', '小路上面的草叢'][ADV_ZONES.indexOf(z)]).join('、') + (sp.rare ? '（只有晚上）' : sp.winter ? '（只有冬天，聖誕市集的時候）' : b.dataset.dx === 'drop' ? '（下雨天很多）' : '');
     const s2 = advSheet(`<div class="adv-sum"><span class="adv-big">${advSvg(b.dataset.dx)}</span><div><h3>${sp.n}</h3>${sp.t.map(advChip).join('')}${k === 2 ? ' <i class="adv-got">朋友</i>' : ''}<p class="adv-note">在哪裡：${where}</p></div></div>
       <p class="adv-say">${sp.d}</p><button type="button" class="btn" data-back="1">回圖鑑</button>`);
     s2.onclick = e2 => { if (e2.target.closest('[data-back]')){ s2.onclick = null; advDex(); } };
@@ -635,7 +667,7 @@ function advDex(){
 /* ---------- 遇到小怪 ---------- */
 function advWild(row){
   const z = ADV_ZONES.find(z => row >= z.rows[0] && row <= z.rows[1]); if (!z) return;
-  const t = Object.assign({}, z.mons, advNight() ? z.night || {} : {});
+  const t = Object.assign({}, z.mons, advNight() ? z.night || {} : {}, advXm() ? z.xmas || {} : {});
   if (advRain() && t.drop) t.drop *= 3;
   let r = Math.random() * Object.values(t).reduce((x, y) => x + y, 0), s = Object.keys(t)[0];
   for (const [k, w] of Object.entries(t)){ if ((r -= w) < 0){ s = k; break; } }
@@ -656,6 +688,7 @@ const advStg = () => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0});
 const advSide = m => ({m, stg: advStg(), cf: 0, fl: 0, chg: null, inv: '', hit: 0});
 function advBattle(foe, o){
   const a = advData();
+  const first = !a.dex[foe.s];
   a.dex[foe.s] = Math.max(a.dex[foe.s] || 0, 1); save();
   const lead = a.p.findIndex(m => m.h > 0);
   advBt = {foe: advSide(foe), me: advSide(a.p[lead]), boss: !!o.boss, runs: 0, part: new Set([a.p[lead].u]), end: false};
@@ -676,6 +709,7 @@ function advBattle(foe, o){
   advRun(async () => {
     await advSay(o.boss ? '枕頭山怪站起來了！' : ADV_SP[foe.s].rare ? `是很少見的${advName(foe)}！` : `野生的${advName(foe)}跳出來了！`);
     await advSay(`去吧，${advName(advBt.me.m)}！`);
+    if (first && ADV_SP[foe.s].winter && ADV_SNOW_HI[advBt.me.m.s]) await advSay(`${advName(advBt.me.m)}：「${ADV_SNOW_HI[advBt.me.m.s]}」`);
     if (typeof fedAdv === 'function') await fedAdv(advBt.me);   // 吃飽飽的娃娃（js/food.js）：開場升一階
   });
 }
