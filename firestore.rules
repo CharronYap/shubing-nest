@@ -46,6 +46,8 @@ rules_version = '2';
 //   誰能讀、能寫、能刪都沒有變。
 // 2026-12-11 聖誕卡片攤：明信片多一種卡面 xc（聖誕卡片的圖案，整數 0～3：大聖誕樹、雪蛋人、小薑餅人、戴聖誕帽的薯餅）。
 //   snap、tv、xc 三選一，一定要有一個、不能兩個以上。只動 okCardFace，和 nestCards、nestSaves/{uid}/cards 兩段的欄位名單（各多 'xc'）。
+// 2026-12-11 卡片攤改版：xc 的範圍 0～3 → 0～299999（還是一個整數：種類 + 10×信封 + 30×封蠟 + 300×三格娃娃，遊戲裡 js/xcard.js 的 xcDec 拆）。
+//   這個範圍裡每一個整數都拆得出合法的卡，0～3 跟原本一樣。只改 okCardFace 那一行，欄位名單不動。
 //   誰能讀、能寫、能刪都沒有變；舊的明信片（snap 或 tv）照樣寄得出去、存得進去。其他段落沒有動。
 // 前面 saves、players 兩段是從薯餅蛋蛋島（毛絨消消樂）的規則原樣複製來的；小窩用 players（好友）、nestSaves（存檔）、nestRooms（公開房間和愛心），saves 用不到。
 // 改了規則要再到 Firebase 主控台 → Firestore Database → 規則，整份換掉再按「發布」（見 docs/CLOUD.md）。
@@ -440,14 +442,14 @@ service cloud.firestore {
         && (!('q' in s) || (s.q is string && s.q.matches('[a-z0-9=;.-]{1,120}')))
         && (!('at' in s) || (s.at is int && s.at >= 1704067200000 && s.at <= 4102444800000));
     }
-    // 一張明信片：房間的 snap、旅行的 tv、聖誕卡片的 xc（圖案 0～3）三選一，一定要有一個、不能兩個以上
+    // 一張明信片：房間的 snap、旅行的 tv、聖誕卡片的 xc（整數 0～299999）三選一，一定要有一個、不能兩個以上
     function okCardFace(d) {
       return ((('snap' in d) && !('tv' in d) && !('xc' in d))
           || (!('snap' in d) && ('tv' in d) && !('xc' in d))
           || (!('snap' in d) && !('tv' in d) && ('xc' in d)))
         && (!('snap' in d) || okCardSnap(d.snap))
         && (!('tv' in d) || okTvSnap(d.tv))
-        && (!('xc' in d) || (d.xc is int && d.xc >= 0 && d.xc <= 3));
+        && (!('xc' in d) || (d.xc is int && d.xc >= 0 && d.xc <= 299999));
     }
     match /nestCards/{cid} {
       allow get: if request.auth != null
@@ -618,7 +620,7 @@ service cloud.firestore {
     // 收到的明信片：一張一份，文件名字就是明信片的編號。內容跟主存檔 mail.pc 裡的一張一樣，快照沿用 okCardSnap
     //   {id 編號, w 寄的人的名字, t '日期', msg 寫的字（80 字以內）, snap 房間的快照, r 看過了沒, u 寄的人的帳號（舊的明信片沒有）,
     //    h 收到的時間 '20:58'（2026-11-27 起才有）}
-    //   旅行明信片（2026-11-28 起）沒有 snap，換成 tv（okTvSnap）；聖誕卡片（2026-12-11 起）換成 xc（圖案 0～3）。三個三選一
+    //   旅行明信片（2026-11-28 起）沒有 snap，換成 tv（okTvSnap）；聖誕卡片（2026-12-11 起）換成 xc（整數 0～299999）。三個三選一
     match /nestSaves/{uid}/cards/{cid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
