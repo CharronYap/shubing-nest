@@ -88,9 +88,11 @@ function phPut(){
   return true;
 }
 // 提示停久一點（平常的 toast 1.4 秒就收）：封面還開著就等封面收起來；停的這 4.5 秒裡別的提示（里程碑、季節）排在後面，一則一則接著出
+// 玩家自己點了東西（真的手指、滑鼠、鍵盤）就不再擋：那是玩家做的事的回應，要馬上看到
 let phHold = 0, phQ = [];
 const phRawToast = toast;
 toast = function(m){ if (Date.now() < phHold){ phQ.push(m); return; } return phRawToast.apply(this, arguments); };
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.isTrusted && phHold) phHold = 0; }, true));
 function phToast(msg){
   const go = () => {
     const c = $('#cover'); if (c && !c.hidden){ setTimeout(go, 700); return; }
