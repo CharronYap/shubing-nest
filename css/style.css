@@ -2223,6 +2223,10 @@ span.yd-kind{cursor:default}
 #room.xsk-mkt>:not(.doll):not(.xsk-bg):not(.say):not(.skit-bar):not(.skit-q):not(.xsk-blk){visibility:hidden}
 #room.xsk-mkt>.doll:not(.xsk-cast){visibility:hidden}
 #room.xsk-mkt .skit-bang,#room.xsk-mkt .doll .zz{display:none}
+/* 開市、平安夜小劇場：這一間沒有醒著的娃娃，「！」冒在門口（js/xskit.js 的 xskDoorBang） */
+.xsk-door{position:absolute;z-index:300;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xsk-door .skit-bang{top:50%;margin-top:-11px;min-width:30px;height:30px;line-height:30px;border-radius:15px;font-size:18px}
+.skit-on .xsk-door{display:none}
 /* 平安夜小劇場（1203-91）：點燈前燈泡暗著、光暈不畫；一圈一圈 .on；窗邊臨時的小松樹 */
 .xsk-eve .xm-lights .xb{transition:fill .5s ease}
 .xsk-eve .xm-lights .xg{opacity:0;transition:opacity .6s ease}

@@ -1,7 +1,7 @@
 /* 開市那天的小劇場（1203-78）
    企劃：聖誕市集企劃_1209.md 第十節（12/10 使用者陸續加的，後面的蓋過前面的）；示意預覽：小劇場預覽_1210/開市小劇場預覽.html 的 SC。
    - 12/11、12/12 兩天排（1203-94 開市提早到 12/11，當天很多人晚上才上線，所以多排一天；看過就不再冒「！」），那兩天一定排進去（不佔每天 3～5 段的名額，js/skit.js 的 skitPlan 照舊抽），錯過不補；相簿看過的可以重看，第一次看完 1 枚幣。
-   - 「！」冒在薯餅頭上（薯餅在哪一間都可以）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
+   - 「！」冒在這一間的薯餅頭上；薯餅不在這一間或在睡，冒在這一間另一隻醒著的娃娃頭上；一隻都沒有就冒在門口（1203-95，xskHost、xskDoorBang）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
      玩家還沒有的娃娃這一段也會來（從門口跳進來的「假娃娃」），台詞、蛋黃哥塞進龍龍、「皮蛋揹薯餅」都照九隻都在的版本。
      演完不會多一隻娃娃，也不會留在房間；只有家裡真的有的娃娃之間加好感。原本只有薯餅一隻時演的 B〈出發去市集〉不做了。
    - 新的步驟：enter（從門口進來）、tuck a b（a 塞進 b 裡）、r a b（a 坐到 b 背上，之後 b 走、跳都帶著 a）、
@@ -77,19 +77,43 @@ function xskReady(){
   if (VISIT || skitOn || !xskToday()) return null;
   const a = skitData(), id = xskTodayIds().find(k => a.q.includes(k) && !a.done.includes(k) && !xskWatched(k));
   if (!id) return null;
-  if (!roamDolls().some(i => i.id === 'sloth' && !i.guest)) return null;
   return skitById(id);
+}
+// 「！」冒在誰頭上（1203-95，企劃：開市第一天薯餅出門逛街、客廳沒娃娃，「！」哪裡都看不到）：
+// 這一間的薯餅醒著就是薯餅；不在或在睡，挑這一間另一隻醒著的（客人不算）；一隻都沒有就回 null，改在門口冒。
+// 薯餅和其他娃娃不在這一間（逛街、旅行、過夜、冒險、在別間）照樣演：xskPlay 從門口借假娃娃進來，演完收掉，真的娃娃原地不動。
+function xskHost(){
+  const ok = roamDolls().filter(i => !i.guest && !(typeof asleep === 'function' && asleep(i.id)));
+  return ok.find(i => i.id === 'sloth') || XSK_ORDER.map(d => ok.find(i => i.id === d)).find(Boolean) || ok[0] || null;
+}
+// 門口的「！」：門口正下方的地板上（跟 js/roam2.js 的小腳印同一排）。客廳是院子那扇門（js/rooms.js 的 fx-door left:79% width:15%），其他房間是左邊的門
+const XSK_DOOR = () => roomId === 'living' ? [79, 55] : [7, 55];
+function xskDoorBang(sc){
+  let b = room.querySelector('.xsk-door');
+  if (!sc){ if (b) b.remove(); return; }
+  if (!b){
+    b = document.createElement('button'); b.type = 'button'; b.className = 'xsk-door';
+    b.innerHTML = '<i class="skit-bang xsk-bang">！</i>'; b.setAttribute('aria-label', '有小劇場：' + sc.title);
+    b.addEventListener('click', e => { e.stopPropagation(); const s2 = xskReady(); b.remove(); if (s2 && !skitOn) skitPlay(s2, false); });
+    room.appendChild(b);
+  }
+  const [x, y] = XSK_DOOR(); b.style.left = x + '%'; b.style.top = roomY(y) + '%';
 }
 { const prev = skitScan; skitScan = function(){
     const a = skitData(), keep = a.q;
     a.q = keep.filter(id => !/^xm-/.test(id));   // 原本的掃法不看這一段
-    try { prev(); } finally { a.q = keep; }
-    const sc = xskReady(); if (!sc) return;
-    skitReady.sloth = sc;
+    // 這一段的「！」先藏起來不給原本的掃法拿掉（同一輪又加回去，跳動的動畫不會每 3 秒重來）
+    const mine = [...room.querySelectorAll('.xsk-bang')]; mine.forEach(b => b.classList.remove('skit-bang'));
+    try { prev(); } finally { a.q = keep; mine.forEach(b => b.classList.add('skit-bang')); }
+    const sc = xskReady(), host = sc && xskHost();
     room.querySelectorAll('.it.doll').forEach(el => {
-      const it = items.find(i => String(i.uid) === el.dataset.u); if (!it || it.id !== 'sloth') return;
-      if (!el.querySelector('.skit-bang')){ const b = document.createElement('i'); b.className = 'skit-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有小劇場'); el.appendChild(b); }
+      const it = items.find(i => String(i.uid) === el.dataset.u), on = !!host && it === host;
+      const x = el.querySelector('.xsk-bang'), o = el.querySelector('.skit-bang:not(.xsk-bang)');
+      if (on){ if (o) o.remove(); if (!x){ const b = document.createElement('i'); b.className = 'skit-bang xsk-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有小劇場'); el.appendChild(b); } }
+      else if (x) x.remove();
     });
+    xskDoorBang(sc && !host && page === 'room' ? sc : null);
+    if (host) skitReady[host.id] = sc;
   }; }
 { const prev = skitPlay; skitPlay = function(sc, replay){ return sc && sc.xm ? xskPlay(sc, replay) : prev(sc, replay); }; }
 // 相簿重看：在房間裡就再演一次（不在這一間的從門口進來）
@@ -463,7 +487,7 @@ async function xskPlay(sc, replay){
   $('#sheet').hidden = true;
   room.querySelectorAll('.hide-chip').forEach(c => c.remove());
   if (typeof trayState !== 'undefined' && trayState === 'f') try { trayTo('c'); } catch (e) {}
-  room.querySelectorAll('.skit-bang').forEach(b => b.remove());
+  room.querySelectorAll('.skit-bang, .xsk-door').forEach(b => b.remove());
   screen.classList.add('skit-on');
   skitBar(sc.title);
   { const bar = $('#skitBar'), R = room.getBoundingClientRect();   // 自己亂動不要跑到上面那一條底下
