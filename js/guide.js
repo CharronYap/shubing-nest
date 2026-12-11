@@ -96,12 +96,14 @@ function guideOpen(){
 const GUIDE_MUSIC = [
   ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
   ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-  ['平安夜', '留聲機，木頭音樂盒錄音', 'Mark Robotham', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
-  ['聖母頌', '留聲機，音樂盒版', 'Gregor Quendel', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']];
+];
+// 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行
+const GUIDE_MUSIC_OWN = '留聲機的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。';
 function guideMusic(){
   openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
     <div class="er-box gd-box gd-mu">
       ${GUIDE_MUSIC.map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
+      <div class="gd-mr"><small>${GUIDE_MUSIC_OWN}</small></div>
       <button class="btn sm" data-gdopen="1">回到小窩指南</button>
     </div>`);
 }

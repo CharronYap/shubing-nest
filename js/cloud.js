@@ -12,7 +12,7 @@
 //   cloud.addFriend(uid)     把 uid 加進自己的好友名單（只動 friends 這一欄）
 //   cloud.findCode(code) / cloud.addedMe()
 //   去朋友家（nestRooms/{uid}，規則發布前讀寫都會被擋，呼叫的地方要接住錯誤、不出聲）：
-//   cloud.saveRoom(data)     寫自己的公開房間 {name, home, look, t}
+//   cloud.saveRoom(data)     寫自己的公開房間 {name, home, look, t}（1203-97 市集期間多 xm：大聖誕樹的吊飾）
 //   cloud.room(uid)          讀朋友的公開房間 → 物件或 null
 //   cloud.sendHeart(uid, day)  在朋友家留一顆愛心（一人一天一顆，規則擋）
 //   cloud.sentHeart(uid, day)  今天在這個朋友家留過了沒
@@ -229,6 +229,11 @@ export function createCloud(config, { emulator = false } = {}) {
       if (!user) throw new Error('not signed in');
       try { await F.setDoc(F.doc(db, 'nestRooms', user.uid), data); }
       catch (e) {
+        // 1203-97 看朋友的聖誕樹：大聖誕樹的吊飾 xm。規則還沒收這一欄時先拿掉再寫，其他照樣放得上去（沒發布前每次都會多寫一次，被擋不出聲）
+        if (e && e.code === 'permission-denied' && 'xm' in data) {
+          const d = { ...data }; delete d.xm;
+          return this.saveRoom(d);
+        }
         // FIX-04（2026-12-03）：願望的備註 wantN、實現的 wantOk。規則還沒收這兩欄時先拿掉再寫，其他照樣放得上去
         if (e && e.code === 'permission-denied' && ('wantN' in data || 'wantOk' in data)) {
           const d = { ...data }; delete d.wantN; delete d.wantOk;

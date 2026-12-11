@@ -3,7 +3,7 @@
    - 家具 phono：原木色、邊緣燒痕咖啡色；八瓣花形大喇叭（每瓣一個小方孔、一條刻線）、細木柱、方形底座四角捲草花紋、
      同心圓唱片加唱臂、右邊一支手搖把手。只放地上、不是座位，每一間都能擺、能收回收納架（季節家具那一排「聖誕市集」）。
    - 市集期間（js/xmas.js 的 xmOn，12/11～1/1）第一次進遊戲送一台，直接擺在客廳（1203-95），跳一句提示（停 4.5 秒）。每個帳號只送一次（S.season 記 'xphono'，沒有年份，不會被清掉）。
-   - 點了：選〈平安夜〉或〈聖母頌〉，循環放（js/music.js 的 boxPlay），換房間也繼續放；「蓋上蓋子」回到市集的音樂；重新打開遊戲是市集的音樂。
+   - 點了：選一首聖誕歌（1203-97 換成使用者自己做的十首音樂盒錄音，之前是〈平安夜〉〈聖母頌〉），循環放（js/music.js 的 boxPlay），換房間也繼續放；「蓋上蓋子」回到市集的音樂；重新打開遊戲是市集的音樂。
      收市以後（1/2 起）留著當擺飾，點了只說一句，不放歌、娃娃也不靠近；明年市集開了再恢復。去朋友家點朋友的留聲機只晃一下。
    - 放歌時唱片轉、把手轉、喇叭冒音符；「減少動態效果」或「家具的小動畫」關掉時只冒音符、不轉。
    - 娃娃靠近：放歌的時候，留聲機那一間醒著、站著的娃娃（自己的和來住的客人）一隻一隻跳過去圍成半圈，到了輕輕左右搖，偶爾冒一個音符。
@@ -14,11 +14,21 @@ const PH_ID = 'phono', PH_KEY = 'xphono';
 const PH_OFF = '市集收起來了，明年聖誕節再放給你聽。';
 const PH_GOT = '送你一台木頭留聲機，放在客廳了';
 const PH_PUT = 'xphono-put';   // 1203-95：已經自動擺過客廳一次（新送的、舊存檔補擺的都記），之後玩家收回去就不再擺
+// 1203-97（2026-12-11 使用者：「留聲機的音樂撤下換成這個……每一首分開」）：十首都是使用者自己做的木頭音樂盒錄音，頭尾淡入淡出。
+// 一首 1～3 MB，十首約 23 MB：只在點了那一首才載入（js/music.js 換 src），不預先抓
 const PH_SONGS = [
-  {k: 'night', src: 'audio/mbox_silent_night.m4a', nm: '平安夜', how: '木頭音樂盒'},
-  {k: 'ave', src: 'audio/mbox_ave_maria.m4a', nm: '聖母頌', how: '音樂盒和鋼片琴'}];
+  {k: 'white', src: 'audio/mbox_white_christmas.m4a', nm: '白色聖誕節', how: '木頭音樂盒'},
+  {k: 'jingle', src: 'audio/mbox_jingle_bells.m4a', nm: '鈴兒響叮噹', how: '木頭音樂盒'},
+  {k: 'rudolph', src: 'audio/mbox_rudolph.m4a', nm: '紅鼻子馴鹿', how: '木頭音樂盒'},
+  {k: 'wonder', src: 'audio/mbox_winter_wonderland.m4a', nm: '冬季仙境', how: '木頭音樂盒'},
+  {k: 'joy', src: 'audio/mbox_joy_to_the_world.m4a', nm: '普世歡騰', how: '木頭音樂盒'},
+  {k: 'merry', src: 'audio/mbox_merry_little_christmas.m4a', nm: '祝你有個快樂的聖誕節', how: '木頭音樂盒'},
+  {k: 'time', src: 'audio/mbox_christmas_time_is_here.m4a', nm: '聖誕時光到了', how: '木頭音樂盒'},
+  {k: 'tree', src: 'audio/mbox_christmas_tree.m4a', nm: '聖誕樹', how: '木頭音樂盒'},
+  {k: 'santa', src: 'audio/mbox_santa_claus.m4a', nm: '聖誕老人進城來', how: '木頭音樂盒'},
+  {k: 'angels', src: 'audio/mbox_angels_on_high.m4a', nm: '天使歌唱在高天', how: '木頭音樂盒'}];
 const phSeason = () => typeof xmOn === 'function' && xmOn();
-const phNow = () => (typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null);
+const phNow = () => { const s = typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null; return s && PH_SONGS.some(m => m.src === s) ? s : null; };
 
 /* ---------- 樣子 ---------- */
 // 一片花瓣（朝上，從喇叭中間往外），轉 45 度排一圈
@@ -132,9 +142,9 @@ function phOpen(){
   if (typeof music === 'undefined' || !music.boxPlay) return;
   const now = phNow(), m0 = PH_SONGS.find(m => m.src === now);
   openSheet(`<div class="hd"><span>木頭留聲機</span></div><div class="ph-sh">
-    <p class="ph-hi">${m0 ? `正在放〈${m0.nm}〉，會一直重複。蓋上蓋子就換回市集的音樂。` : '轉一轉把手，選一首。會一直重複放，蓋上蓋子就換回市集的音樂。'}</p>
-    <div class="ph-songs">${PH_SONGS.map(m => `<button type="button" class="btn${now === m.src ? ' y' : ''}" data-phs="${m.k}" aria-pressed="${now === m.src}">${m.nm}<small>${m.how}</small></button>`).join('')}</div>
+    <div class="ph-songs">${PH_SONGS.map(m => `<button type="button" class="btn${now === m.src ? ' y' : ''}" data-phs="${m.k}" aria-pressed="${now === m.src}">${m.nm}<small>${now === m.src ? '♪ 正在放' : m.how}</small></button>`).join('')}</div>
     ${m0 ? '<div class="ml-ft"><button type="button" class="btn" data-phs="stop">蓋上蓋子</button></div>' : ''}</div>`);
+  const y = document.querySelector('#sheet .ph-songs .btn.y'); if (y && y.scrollIntoView) try { y.scrollIntoView({block: 'nearest'}); } catch (e) {}
 }
 $('#sheet').addEventListener('click', e => {
   const b = e.target.closest('[data-phs]'); if (!b || typeof music === 'undefined') return;
@@ -173,6 +183,8 @@ function phScatter(){
   roamDolls().forEach(it => { const st = RS[it.uid]; if (!st || !st.ph) return; phLeave(it, st); st.trips = st.tripMax || 3; st.next = now + rnd(.6, 3.5) * 1000; });
 }
 function phSync(){
+  // 1203-97：音樂盒放的不是現在這十首（舊版的〈平安夜〉〈聖母頌〉檔案拿掉了）：當作沒在放，換回市集的音樂
+  try { const b = typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null; if (b && !PH_SONGS.some(m => m.src === b)) music.boxStop(); } catch (e) {}
   const on = phOn();
   if (on && !phWas) phSess++;
   if (!on && phWas) phScatter();

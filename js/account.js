@@ -340,6 +340,9 @@ async function pushRoom() {
   // 躲貓貓：哪一隻躲在哪一間的哪一件家具後面（js/hide.js）。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
   const hide = typeof hidePublic === 'function' ? hidePublic() : null;
   if (hide) data.hide = hide;
+  // 1203-97 聖誕市集：大聖誕樹上掛了什麼（js/xftree.js），朋友來家裡可以看。市集外不寫。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
+  const xm = typeof xmPublic === 'function' ? xmPublic() : null;
+  if (xm) data.xm = xm;
   const key = JSON.stringify(data);
   if (key === roomSent) return;
   try { await cloud.saveRoom({ ...data, t: Date.now() }); roomSent = key; }
