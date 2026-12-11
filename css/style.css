@@ -2177,23 +2177,6 @@ span.yd-kind{cursor:default}
 .xh-sill .xh-it{pointer-events:auto;cursor:pointer}
 .xh-sill .xh-it:focus-visible{outline:2px solid #ff6fb0}
 .xh-socks{pointer-events:none}
-.xh-mbox{pointer-events:none;z-index:6}
-.xh-mbox .xh-it{pointer-events:auto;cursor:pointer}
-.xh-mbox .xh-it:focus-visible{outline:2px solid #ff6fb0}
-.xh-mbox .xh-nt{opacity:0}
-.xh-mbox.on .xh-nt{animation:xhNt 2.6s ease-in-out infinite}
-.xh-mbox.on .xh-nt.n2{animation-delay:-1.3s}
-.xh-mbox.on .xh-key{animation:xhKey 1.6s linear infinite;transform-box:fill-box;transform-origin:0 50%}
-@keyframes xhNt{0%{opacity:0;transform:translate(0,3px)}25%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translate(2px,-5px)}}
-@keyframes xhKey{to{transform:rotate(360deg)}}
-.xh-mb .xh-mbhi{margin:0 0 12px;line-height:1.5}
-.xh-mb .xh-mbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.xh-mb .xh-mbs .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
-.xh-mb .xh-mbs small{font-size:12px;font-weight:600;opacity:.75}
-.xh-mb .ml-ft{margin-top:12px}
-.xh-mb .xh-cr{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:var(--soft)}
-.xh-mb .xh-cr a{color:inherit}
-@media (prefers-reduced-motion: reduce){.xh-mbox.on .xh-nt{animation:none;opacity:1}.xh-mbox.on .xh-key{animation:none}}
 .win .xh-lights.lit ellipse{animation:xhTw 2.4s ease-in-out infinite}
 .win .xh-lights.lit ellipse:nth-of-type(2n){animation-delay:-1.2s}
 @keyframes xhTw{0%,100%{opacity:1}50%{opacity:.55}}
@@ -2527,3 +2510,25 @@ span.yd-kind{cursor:default}
 @media (prefers-reduced-motion:reduce){.xc-in,.xe,.xe *{transition:none!important}}
 .xc-ml .tv-caprow .btn{white-space:nowrap;flex:none}
 .xc-ml .xc-tip{flex:1;min-width:0;text-align:right}
+/* 木頭留聲機（1203-92，js/xphono.js）：放歌時唱片、把手轉，喇叭冒音符；娃娃圍過來輕輕搖 */
+.it .ph-nt{opacity:0}
+.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}
+.it.ph-on .ph-nt.n2{animation-delay:-1.4s}
+.it.ph-on .ph-rec{transform-box:fill-box;transform-origin:center;animation:phSpin 3.2s linear infinite}
+.it.ph-on .ph-crank{transform-box:fill-box;transform-origin:center;animation:phSpin 2.4s linear infinite}
+@keyframes phSpin{to{transform:rotate(360deg)}}
+@keyframes phNt{0%{opacity:0;translate:0 3px}25%{opacity:1}80%{opacity:.85}100%{opacity:0;translate:-2px -6px}}
+.fmv-off .it.ph-on .ph-rec,.fmv-off .it.ph-on .ph-crank{animation:none}
+.doll.ph-sway .body{animation:phSway 2.2s ease-in-out infinite}
+@keyframes phSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ph-pop{position:absolute;left:62%;top:-4%;width:22%;pointer-events:none;animation:phPop 2.2s ease-out forwards}
+.ph-pop svg{display:block;width:100%;height:auto}
+@keyframes phPop{0%{opacity:0;transform:translateY(20%)}20%{opacity:1}100%{opacity:0;transform:translateY(-90%)}}
+.ph-sh .ph-hi{margin:0 0 12px;line-height:1.5}
+.ph-sh .ph-songs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-sh .ph-songs .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
+.ph-sh .ph-songs small{font-size:12px;font-weight:600;opacity:.75}
+.ph-sh .ml-ft{margin-top:12px}
+.ph-sh .ph-cr{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:var(--soft)}
+.ph-sh .ph-cr a{color:inherit}
+@media (prefers-reduced-motion:reduce){.it.ph-on .ph-rec,.it.ph-on .ph-crank,.doll.ph-sway .body{animation:none}.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}}

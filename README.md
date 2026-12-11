@@ -188,14 +188,14 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 
 背景音樂是 Zane Little Music 的「Apple Cider」，CC0（公眾領域），來源：https://opengameart.org/content/apple-cider 。原檔是 ogg，轉成 m4a 讓 iPhone 也能播。
 
-聖誕市集那段時間（12/12～1/1，`js/xmas.js` 的 `xmOn`）主要音樂換成下面第一首；客廳窗台的音樂盒（`js/xhome.js`）可以換成另外兩首。每一首都循環播放，換歌在 `js/music.js`。
+聖誕市集那段時間（12/12～1/1，`js/xmas.js` 的 `xmOn`）主要音樂換成下面第一首；木頭留聲機（家具，`js/xphono.js`，開市那天送一台）可以換成另外兩首。每一首都循環播放，換歌在 `js/music.js`。
 都轉成 m4a（AAC 112 kbps），剪掉頭尾的空白、音量調到跟「Apple Cider」差不多。
 
 - `audio/frost_waltz.m4a`：〈Frost Waltz〉Kevin MacLeod（incompetech.com），Licensed under Creative Commons: By Attribution 4.0 License，http://creativecommons.org/licenses/by/4.0/ 。來源：https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100516
 - `audio/mbox_silent_night.m4a`：〈Wooden Christmas Music Box〉（平安夜）Mark Robotham，CC BY 3.0（作者在 YouTube 說明寫 "Free to use under the Creative Commons CC BY licence. Credit: Mark Robotham"）。來源：https://commons.wikimedia.org/wiki/File:Wooden_Christmas_Music_Box_Mark_Robotham_2021.opus （原影片 https://www.youtube.com/watch?v=qKR-Z9KqgeM ）
 - `audio/mbox_ave_maria.m4a`：〈Ave Maria (Bach/Gounod) arr. for music box and celesta〉Gregor Quendel，CC BY 4.0。來源：https://opengameart.org/content/classical-music-box-collection
 
-三首的作者和授權也寫在遊戲裡音樂盒打開的畫面下面。
+三首的作者和授權也寫在遊戲裡留聲機打開的選歌畫面下面。
 
 ## 字型
 

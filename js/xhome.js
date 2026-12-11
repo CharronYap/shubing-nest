@@ -8,8 +8,6 @@
    - 臥室：12/24 晚上起，牆上一排小襪子，家裡每一隻娃娃一隻；12/25 早上襪子裡各有一顆糖（就是原本 js/cal.js 的 calXmasCandy 那顆，不另外給）
    - 冰箱（家具）上貼一張聖誕卡。第二批的卡片攤上線後，朋友寄來的聖誕卡也貼在這裡
    - 娃娃自己去逛市集回家，偶爾在客廳的窗台留一個薑餅人或一杯熱可可，當天收掉（記在 S.album.street.xs = {d: 日期, k: 'gin' | 'cocoa', by: 娃娃}）
-   - 客廳窗台左邊一個音樂盒（1203-92，2026-12-11 使用者：「出一個音樂盒點了會播這兩首歌」）：點開選〈平安夜〉或〈聖母頌〉，循環放，蓋上蓋子回到市集的音樂（js/music.js）。
-     只在自己家；不進收納架、不記存檔，重新打開就是市集的音樂。
    不提醒、不催人，錯過不補。 */
 // 看明信片、紀念冊重畫的房間（VISIT.card）照拍的那一刻：快照裡記了當時有沒有裝飾（xm）、小襪子掛到哪一步（xk），舊的快照沒有就不畫
 const xhOn = () => (typeof VISIT !== 'undefined' && VISIT && VISIT.card ? !!VISIT.xm : typeof xmOn === 'function' && xmOn());
@@ -96,40 +94,6 @@ function xhSill(){
   return x;
 }
 
-/* ---------- 窗台的音樂盒 ---------- */
-const XH_MB = [
-  {k: 'night', src: 'audio/mbox_silent_night.m4a', nm: '平安夜', how: '木頭音樂盒'},
-  {k: 'ave', src: 'audio/mbox_ave_maria.m4a', nm: '聖母頌', how: '音樂盒和鋼片琴'}];
-const XH_MB_CR = [
-  ['〈平安夜〉木頭音樂盒錄音', 'Mark Robotham', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
-  ['〈聖母頌〉音樂盒版', 'Gregor Quendel', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-  ['市集的音樂〈Frost Waltz〉', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']];
-// 跟窗台的小東西同一個 80×62 的框，畫在左邊（窗台面在 y≈54.4），從底下中間放大 1.8 倍才看得清楚、點得到；打開的蓋子裡是紅絨布，右邊一個發條
-const XH_MB_SVG = '<g transform="translate(18 54.4) scale(1.8) translate(-18 -54.4)"><g class="xh-mbx">'
-  + '<path d="M10.6 47.6L12 40.4h12.4l1.4 7.2z" fill="#a8693a" stroke="#6e4126" stroke-width=".7" stroke-linejoin="round"/><path d="M12.2 46.6l.9-4.9h10.2l.9 4.9z" fill="#c94a4a"/>'
-  + '<path d="M17.2 42.6l.5 1.1 1.2.1-.9.8.3 1.2-1.1-.6-1.1.6.3-1.2-.9-.8 1.2-.1z" fill="#ffd75e"/>'
-  + '<rect x="9.6" y="47.4" width="17.2" height="7" rx="1" fill="#c98f56" stroke="#6e4126" stroke-width=".7"/><rect x="9.6" y="49.6" width="17.2" height="1.3" fill="#e0b25a"/>'
-  + '<circle cx="18.2" cy="52.4" r=".7" fill="#6e4126"/><path d="M26.8 50.6h1.6m0-1.6v3.2" stroke="#6e4126" stroke-width=".8" stroke-linecap="round" class="xh-key"/></g>'
-  + '<g class="xh-nt" fill="#8a5ab0"><path d="M14 36.6v-4.6l3-.8v4.4" fill="none" stroke="#8a5ab0" stroke-width=".7"/><ellipse cx="13.3" cy="36.7" rx="1" ry=".75"/><ellipse cx="16.3" cy="35.7" rx="1" ry=".75"/></g>'
-  + '<g class="xh-nt n2" fill="#e8564a"><path d="M22.4 35.4v-4" fill="none" stroke="#e8564a" stroke-width=".7"/><ellipse cx="21.7" cy="35.5" rx="1" ry=".75"/></g></g>';
-const xhMbNow = () => (typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null);
-function xhMbOpen(){
-  if (typeof music === 'undefined' || !music.boxPlay) return;
-  const now = xhMbNow(), m0 = XH_MB.find(m => m.src === now);
-  openSheet(`<div class="hd"><span>音樂盒</span></div><div class="xh-mb">
-    <p class="xh-mbhi">${m0 ? `正在放〈${m0.nm}〉，會一直重複。蓋上蓋子就換回市集的音樂。` : '轉一轉發條，選一首。會一直重複放，蓋上蓋子就換回市集的音樂。'}</p>
-    <div class="xh-mbs">${XH_MB.map(m => `<button type="button" class="btn${now === m.src ? ' y' : ''}" data-xhmb="${m.k}" aria-pressed="${now === m.src}">${m.nm}<small>${m.how}</small></button>`).join('')}</div>
-    ${m0 ? '<div class="ml-ft"><button type="button" class="btn" data-xhmb="stop">蓋上蓋子</button></div>' : ''}
-    <p class="xh-cr">${XH_MB_CR.map(([w, by, lc, u]) => `${w}：${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a>`).join('<br>')}</p></div>`);
-}
-const xhMbPaint = () => { const el = room.querySelector('.xh-mbox'); if (el) el.classList.toggle('on', !!xhMbNow()); };
-$('#sheet').addEventListener('click', e => {
-  const b = e.target.closest('[data-xhmb]'); if (!b || typeof music === 'undefined') return;
-  const k = b.dataset.xhmb, m = XH_MB.find(x => x.k === k);
-  if (k === 'stop') music.boxStop(); else if (m) music.boxPlay(m.src); else return;
-  xhMbPaint(); xhMbOpen();
-});
-
 /* ---------- 房間的構造：門口、窗台、小襪子 ---------- */
 function xhFix(){
   room.querySelectorAll('.xh-fx').forEach(e => e.remove());
@@ -169,12 +133,6 @@ function xhFix(){
     it.setAttribute('aria-label', `窗台上的${XH_SILL_NM[x.k]}，${DOLL_NAME[x.by] || '娃娃'}帶回來的`);
     const say = () => toast(XH_SILL_SAY[x.k].replace('{d}', DOLL_NAME[x.by] || '大家'));
     it.addEventListener('click', say); it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); say(); } });
-  }  // 客廳的窗台：音樂盒（只在自己家）
-  if (roomId === 'living' && !VISIT){
-    const el = add('xh-mbox' + (xhMbNow() ? ' on' : ''), `<svg viewBox="0 0 80 62"><g class="xh-it">${XH_MB_SVG}</g></svg>`, 'left:50%;width:30%;top:calc(var(--wh,52%)*.12)');
-    const it = el.querySelector('.xh-it');
-    it.setAttribute('role', 'button'); it.setAttribute('tabindex', '0'); it.setAttribute('aria-label', '窗台上的音樂盒，點一下選歌');
-    it.addEventListener('click', xhMbOpen); it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); xhMbOpen(); } });
   }
 }
 // 客廳窗戶的小燈串：接在窗戶的 SVG 裡（拍照也畫得到）
