@@ -2573,3 +2573,19 @@ span.yd-kind{cursor:default}
 .xft-say{z-index:9}
 .vb-more .xft-btn{padding:6px 10px}
 .vb-more .xft-btn svg{width:24px;height:24px;display:block}
+/* 1203-98 街上的路人（js/stwpp.js）：腳底對齊人行道，左右用 transform 移；只有畫出來的地方點得到，空白的地方點到後面的店門 */
+.stw-pp{position:absolute;left:0;padding:0;border:0;background:none;pointer-events:none;will-change:transform;-webkit-tap-highlight-color:transparent}
+.stw-pp .pp-in{position:relative;display:block}
+.stw-pp.l .pp-in{transform:scaleX(-1)}
+.stw-pp svg{display:block;width:100%;height:auto;overflow:visible}
+.stw-pp .pp-drag{position:absolute;left:0;top:0}
+.stw-pp .pp-hit{pointer-events:visiblePainted;cursor:pointer}
+.stw-pp.walk .pp-body{transform-origin:50% 94.8%;animation:ppHop .9s ease-in-out infinite}
+.stw-pp .pp-steam{animation:ppSteam 2.4s ease-in-out infinite}
+.stw-pp:focus-visible{outline:3px solid #ff6fb0;outline-offset:2px;border-radius:8px}
+.stw-nm{z-index:3}
+.pp-say{z-index:9}
+@keyframes ppHop{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10.8%) rotate(-1.6deg)}75%{transform:translateY(-10.8%) rotate(1.6deg)}}
+@keyframes ppSteam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-16px)}}
+.fmv-off .stw-pp .pp-body,.fmv-off .stw-pp .pp-steam{animation:none}
+@media (prefers-reduced-motion:reduce){.stw-pp .pp-body,.stw-pp .pp-steam{animation:none}}
