@@ -152,6 +152,25 @@ async function skitClear(run, cast){
   });
   if (jobs.length){ await Promise.all(jobs); await skitSleep(250); }
 }
+// 演的時候同一種娃娃畫面上只留演員那一隻：重複夾到的複本、來過夜的同一種客人先藏起來、停在原地不亂跑，演完放回來。
+// 帽子衣服是照娃娃種類存的（S.look），所以複本跟演員穿的本來就一樣
+function skitDupEl(it){ return it.guest ? room.querySelector(`.st-guest[data-gu="${it.uid}"]`) : room.querySelector(`.it[data-u="${it.uid}"]`); }
+function skitDupHide(run, cast, act){
+  const keep = new Set(cast.map(act).filter(Boolean));
+  const all = [...items.filter(i => i.kind === 'doll'), ...roamGuests()];
+  run.dup = all.filter((it, i) => all.indexOf(it) === i && cast.includes(it.id) && !keep.has(it));
+  if (!run.dup.length){ run.dup = null; return; }
+  run.dup.forEach(it => { const st = RS[it.uid]; if (st && !('dupRest' in st)){ clearTimeout(st.timer); st.busy = false; st.dupRest = st.rest; st.rest = Infinity; } });
+  const put = () => run.dup && run.dup.forEach(it => { const el = skitDupEl(it); if (el) el.classList.add('skit-dup'); });
+  put(); run.dupT = setInterval(put, 400);   // 來過夜的客人有時會整個重畫，重畫完再藏一次
+}
+function skitDupShow(run){
+  if (!run) return;
+  clearInterval(run.dupT);
+  (run.dup || []).forEach(it => { const st = RS[it.uid]; if (st && 'dupRest' in st){ st.rest = st.dupRest; delete st.dupRest; } });
+  room.querySelectorAll('.skit-dup').forEach(e => e.classList.remove('skit-dup'));
+  run.dup = null;
+}
 async function skitPlay(sc, replay){
   if (skitOn || VISIT) return;
   const run = skitOn = {sc, replay, skip: false, end: 0, endText: sc.end};
@@ -161,6 +180,7 @@ async function skitPlay(sc, replay){
   skitScan();
   screen.classList.add('skit-on');
   skitBar(sc.title);
+  skitDupHide(run, sc.cast, skitDoll);
   // 正在動的先停下來
   sc.cast.forEach(d => { const it = skitDoll(d), st = it && RS[it.uid]; if (st){ clearTimeout(st.timer); st.busy = false; } });
   try { await skitClear(run, sc.cast); } catch (e) { console.info('[skit]', e); }
@@ -176,8 +196,9 @@ function skitEnd(run){
   room.querySelectorAll('.say').forEach(e => e.remove());
   screen.classList.remove('skit-on');
   skitOn = null;
-  // 演完各自回家（不存位置）
-  sc.cast.forEach(d => { const it = skitDoll(d); if (it) roamHome(it); });
+  skitDupShow(run);
+  // 演完各自回家（不存位置）；開市小劇場的演員記在 run.act（同一種有兩隻時，回家的要是演的那一隻）
+  sc.cast.forEach(d => { const a = run.act && run.act[d], it = a && items.includes(a) ? a : skitDoll(d); if (it) roamHome(it); });
   roamDolls().forEach(it => { roamSt(it).next = Date.now() + rnd(6, 14) * 1000; });
   if (!run.replay){
     if (!a.done.includes(sc.id)) a.done.push(sc.id);
@@ -194,6 +215,7 @@ function skitEnd(run){
 function skitAbort(){
   const run = skitOn; if (!run) return;
   skitOn = null;
+  skitDupShow(run);
   if (run.q){ run.q.remove(); if (run.res) run.res(-1); }
   const bar = $('#skitBar'); if (bar) bar.remove();
   screen.classList.remove('skit-on');

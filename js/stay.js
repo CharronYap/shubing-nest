@@ -344,6 +344,7 @@ function stayMove(g, r, x, y){
 // 自己走去別間：每 20 秒看一次
 function stayWander(){
   if (VISIT || document.hidden || typeof page !== 'undefined' && page !== 'room' || typeof roamOn !== 'undefined' && !roamOn || !stGuests.length) return;
+  if (typeof skitOn !== 'undefined' && skitOn) return;   // 1203-96 演小劇場的時候客人不換房間（同一種的客人藏起來了，演完要在原地）
   const open = stayRooms(); if (open.length < 2) return;
   const now = Date.now();
   stGuests.forEach(g => {

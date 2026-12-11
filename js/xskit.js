@@ -270,7 +270,9 @@ function xskMarket(run, night){
   if (run.sc && run.sc.eve){ const L0 = xmLit; xmLit = () => true; try { sc = xmScene('xtree', stwC(), H, wy); } finally { xmLit = L0; } }
   else sc = xmScene('xtree', stwC(), H, wy);
   let bg = room.querySelector('.xsk-bg'); if (!bg){ bg = document.createElement('div'); bg.className = 'xsk-bg'; room.appendChild(bg); }
-  bg.innerHTML = `<svg viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${sc.bg}</svg>`;
+  bg.innerHTML = `<svg viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${sc.bg}</svg>` + (typeof xmSnowFall === 'function' ? xmSnowFall(false, !!night) : '');
+  room.querySelectorAll('.xsk-snowf').forEach(e => e.remove());   // 1203-96 下雪：後面那層在背景裡（娃娃後面），前面那層少少幾片在娃娃前面
+  if (typeof xmSnowFall === 'function') room.insertAdjacentHTML('beforeend', xmSnowFall(true, !!night).replace('class="xm-snow', 'class="xsk-snowf xm-snow'));
   room.classList.add('xsk-mkt');
   if (run.sc && run.sc.eve) xskEvePrep(bg);
   const tb = (wy + (H - wy) * .42) / H * 100;   // 樹底在畫面的哪裡（%）
@@ -493,7 +495,7 @@ const xskCast = () => XSK_ORDER.slice();
 async function xskPlay(sc, replay){
   if (skitOn || VISIT) return;
   const cast = xskCast(sc, replay); if (!cast.length) return;
-  const here = new Map(roamDolls().filter(i => !i.guest).map(i => [i.id, i]));
+  const here = new Map(); roamDolls().forEach(i => { if (!i.guest && !here.has(i.id)) here.set(i.id, i); });   // 同一種有兩隻（重複夾到的）就讓第一隻演，其他的 skitDupHide 先藏起來
   const run = skitOn = {sc, replay, skip: false, end: 0, endText: sc.end, xsk: 1, cast, act: {}, extra: [], hide: new Set(), lock: {}, tgt: {}, tuck: null, ride: null, mkt: null, talk: null,
     box: {x0: 10, x1: 90, y0: 58, y1: 96}};
   $('#sheet').hidden = true;
@@ -511,6 +513,7 @@ async function xskPlay(sc, replay){
     run.act[d] = x; run.extra.push(d);
     const el = elFor(x); el.classList.add('xsk-cast', 'xsk-x'); el.style.display = 'none';
   });
+  skitDupHide(run, cast, d => run.act[d]);
   try { await skitClear(run, cast.filter(d => here.has(d))); } catch (e) { console.info('[xskit]', e); }
   if (skitOn !== run) return;
   run.idleT = setTimeout(() => xskIdle(run), 900);
@@ -560,7 +563,7 @@ function xskClean(run, keep){
   } else try { xskUntuck(run); } catch (e) { console.info('[xskit]', e); }
   try { xskUnride(run); } catch (e) { console.info('[xskit]', e); }
   run.extra.forEach(d => { const it = run.act[d], el = xskEl(it); if (el) el.remove(); if (it) delete RS[it.uid]; });
-  room.querySelectorAll('.xsk-bg').forEach(e => e.remove());
+  room.querySelectorAll('.xsk-bg, .xsk-snowf').forEach(e => e.remove());
   room.querySelectorAll('.xsk-talk').forEach(e => e.classList.remove('xsk-talk'));
   room.querySelectorAll('.xsk-cast').forEach(e => e.classList.remove('xsk-cast'));
   room.classList.remove('xsk-mkt', 'xsk-home');

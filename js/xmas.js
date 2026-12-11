@@ -193,9 +193,16 @@ function xmTierD(cx, ty, by, hw, n, lr){
   return {d: d + `Q${f(cx - hw * .3)} ${f(ty + (by - ty) * .72)} ${f(cx)} ${f(ty)}z`, pts};
 }
 // 一層畫出來：底下錯開一點的深綠、本體、圓瓣上淡淡的白色亮光（隔一瓣一條）
-function xmTierSVG(cx, ty, by, hw, n, lr, col, dark){
+function xmTierSVG(cx, ty, by, hw, n, lr, col, dark, snow){
   const f = v => +v.toFixed(2), t = xmTierD(cx, ty, by, hw, n, lr);
   let s = `<path d="${t.d}" fill="${dark}" transform="translate(0 ${f(lr * .35)})"/><path d="${t.d}" fill="${col}"/>`;
+  if (snow){   // 1203-96 市集下雪：每一層兩邊斜斜的上緣積一條雪（上面那一層蓋住的地方自然看不到），燈和吊飾畫在後面，不會被蓋到
+    const q = (u, sg) => { const ex = sg > 0 ? t.pts[0] : t.pts[n], k = cx + sg * hw * .3, ky = ty + (by - ty) * .72; return [(1 - u) ** 2 * cx + 2 * (1 - u) * u * k + u * u * ex[0], (1 - u) ** 2 * ty + 2 * (1 - u) * u * ky + u * u * ex[1]]; };
+    const th = lr * .62, N = 9, us = Array.from({length: N + 1}, (_, i) => i / N * .8);
+    const side = sg => { const top = us.map(u => q(u, sg)), bot = us.map((u, i) => { const [x, y] = q(u, sg); return [x, y + th * (1 - u * .5) * (1 + (i % 2 ? .45 : -.1))]; }).reverse();
+      return 'M' + [[cx, ty - lr * .15], ...top, ...bot].map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'z'; };
+    s += ydSh(`<path d="${side(1)}${side(-1)}"/>`, snow, lr * .22, .14);
+  }
   for (let j = 1; j <= n; j += 2){ const [x0, y0] = t.pts[j - 1], [x1, y1] = t.pts[j], w = Math.abs(x1 - x0) * .22, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + Math.abs(x1 - x0) * .42;
     s += `<path d="M${f(mx - w)} ${f(my - w * .35)}q${f(w)} ${f(w * .55)} ${f(w * 2)} 0" fill="none" stroke="#fff" stroke-width="${f(lr * .28)}" stroke-linecap="round" opacity=".3"/>`; }
   return s;
@@ -205,7 +212,7 @@ function xmTree(c, cx, top, base, hw, x, opt = {}){
     // 1203-73 重畫（使用者 12/10）：四層往下垂的波浪層、每層底下一條深綠，由下往上畫（上面那層蓋在下面那層前面）；花盆拿掉，換成咖啡色樹幹
   const lr = h * .035, dark = c.dk('#2c6e1e');
   const trunk = `<rect x="${(cx - hw * .1).toFixed(2)}" y="${(base - h * .06).toFixed(2)}" width="${(hw * .2).toFixed(2)}" height="${(h * .13).toFixed(2)}" rx="${(hw * .02).toFixed(2)}" fill="${c.dk('#7a5038')}"/>`;
-  const tiers = XM_TIER.map(([a, b, bw], i) => xmTierSVG(cx, top + h * a, top + h * b, hw * bw, 4 + i, lr, c.dk(i % 2 ? '#46a833' : '#3d9a2a'), dark)).reverse().join('');
+  const tiers = XM_TIER.map(([a, b, bw], i) => xmTierSVG(cx, top + h * a, top + h * b, hw * bw, 4 + i, lr, c.dk(i % 2 ? '#46a833' : '#3d9a2a'), dark, opt.snow ? xmSnowC(c) : '')).reverse().join('');
   // 燈串：三條斜斜的，每條上面一排小燈泡
   const cols = ['#ff5a5a', '#ffd75e', '#8fc6ff', '#ff8fbf', '#9be07a'];
   let lights = '';
@@ -303,16 +310,75 @@ function xmPlaza(c, H, wy){
   const F = H - wy;
   return `<rect width="100" height="${H}" fill="${c.sky}"/>` + (c.dark && !c.wet ? Array.from({length: 14}, (_, i) => `<circle cx="${(i * 37 + 9) % 100}" cy="${(i * 19 + 3) % Math.max(10, wy - 30)}" r=".45" fill="${c.sun}"/>`).join('') : '')
     + ydSh(`<path d="M0 ${wy - 16}c16-8 34-9 50-3 18-7 34-7 50 0V${wy}H0z"/>`, ydMix(c.dk(c.hill2), c.sky, .3), .8, .12)
+    + xmSnowHill(c, wy)
     + `<rect y="${wy}" width="100" height="${F + 1}" fill="${c.dk('#e6d9c6')}"/>`
     + Array.from({length: Math.max(2, Math.floor(F / 12))}, (_, i) => `<path d="M0 ${wy + 6 + i * 12}h100" stroke="${c.dk('#cdbca4')}" stroke-width=".5"/>`).join('')
-    + Array.from({length: 9}, (_, i) => `<path d="M${i * 12 + 4} ${wy}v${F + 1}" stroke="${c.dk('#cdbca4')}" stroke-width=".4" opacity=".7"/>`).join('');
+    + Array.from({length: 9}, (_, i) => `<path d="M${i * 12 + 4} ${wy}v${F + 1}" stroke="${c.dk('#cdbca4')}" stroke-width=".4" opacity=".7"/>`).join('')
+    + xmSnowGround(c, wy, F);
 }
+/* ---------- 1203-96 市集下雪（使用者 12/11：「聖誕市集的場景可以飄一些雪花跟雪」） ----------
+   只在市集的每一站（大聖誕樹、小木屋攤位）和小劇場裡的市集；街上、一般的店裡不加。
+   積雪：遠處山坡上緣、石板路靠牆那一條和角落的雪堆、小木屋屋頂、大聖誕樹每一層的上緣。照紙雕：色塊＋錯開的影子，不描邊。
+   飄雪：xmSnowFall 一片一個 CSS 動畫（只動 transform），後面一層在娃娃後面、前面一層少少幾片比較大；減少動態就只畫幾片不動的 */
+const xmSnowC = c => (c.dark ? ydMix('#f4f8ff', c.ink, .16) : '#fbfdff');
+const xmSnowB = (c, pts, th, seed) => {   // 沿著一條線（pts）往下長 th 厚、下緣一起一伏的雪
+  const f = v => +v.toFixed(2), bot = pts.map(([x, y], i) => [x, y + th * (.7 + .55 * ((i * 7 + seed) % 5) / 4)]).reverse();
+  return 'M' + [...pts, ...bot].map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'z';
+};
+function xmSnowHill(c, wy){
+  const cub = (p0, p1, p2, p3, u) => (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3, pts = [];
+  [[0, 16, 34, 50, wy - 16, wy - 24, wy - 25, wy - 19], [50, 68, 84, 100, wy - 19, wy - 26, wy - 26, wy - 19]].forEach(([a, b, d, e, ya, yb, yd, ye], k) => {
+    for (let i = k ? 1 : 0; i <= 10; i++){ const u = i / 10; pts.push([cub(a, b, d, e, u), cub(ya, yb, yd, ye, u) - .4]); } });
+  return ydSh(`<path d="${xmSnowB(c, pts, 2.6, 1)}"/>`, xmSnowC(c), .6, .1);
+}
+function xmSnowGround(c, wy, F){
+  const sn = xmSnowC(c), top = Array.from({length: 21}, (_, i) => [i * 5, wy - .3]);
+  top[0][0] = -1; top[20][0] = 101;
+  const mound = (x, y, w, h) => `<path d="M${x - w} ${y}q${w * .3} ${-h * 1.2} ${w} ${-h}q${w * .7} ${h * .15} ${w} ${h}z"/>`;
+  const yb = wy + F - 1;
+  return ydSh(`<path d="${xmSnowB(c, top, 2.2, 3)}"/>`, sn, .8, .12)
+    + ydSh(mound(4, yb, 9, 4.2), sn, .9, .12) + ydSh(mound(97, yb - 2, 10, 5), sn, .9, .12)
+    + [[22, .38, 4], [71, .52, 5], [43, .74, 3.4], [88, .3, 3]].map(([x, v, w]) => `<ellipse cx="${x}" cy="${(wy + F * v).toFixed(2)}" rx="${w}" ry="${(w * .28).toFixed(2)}" fill="${sn}" opacity=".85"/>`).join('');
+}
+// 小木屋屋頂：沿著兩邊斜的上緣一層雪，屋簷兩頭垂下一點
+function xmSnowRoof(c, ry){
+  const sn = xmSnowC(c), N = 12, L = [], R = [];
+  for (let i = 0; i <= N; i++){ const u = i / N; L.push([50 - 45 * u, ry - 3.2 + 19 * u]); R.push([50 + 45 * u, ry - 3.2 + 19 * u]); }
+  const drip = (x, y, w, h) => `<path d="M${x - w} ${y}h${w * 2}v${h - w}a${w} ${w} 0 0 1 ${-w * 2} 0z"/>`;
+  return ydSh(`<path d="${xmSnowB(c, L.slice().reverse().concat(R.slice(1)), 2.3, 2)}"/>`, sn, .7, .14)
+    + [[8.6, ry + 16.6, .9, 2.6], [13, ry + 14.4, .7, 1.8], [91.4, ry + 16.6, .9, 2.4], [86.6, ry + 14.2, .7, 2]].map(([x, y, w, h]) => ydSh(drip(x, y, w, h), sn, .5, .12)).join('');
+}
+// 飄下來的雪花。front：前景那一層（少、比較大）。dark：晚上
+const XM_FLAKE = 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">${snFlake(10, 10, 8, '#ffffff')}</svg>`) + '")';
+function xmSnowFall(front, dark){
+  const n = REDUCE ? (front ? 2 : 9) : front ? 6 : 34, now = Date.now() / 1000, rn = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  let h = '';
+  for (let i = 0; i < n; i++){
+    const z = front ? .75 + rn(i, 1) * .25 : rn(i, 1) * .7, px = (front ? 7 : 2.4) + z * (front ? 5 : 5), hx = front ? i % 3 === 1 : i % 6 === 2;
+    const dur = (16 - z * 8 + rn(i, 2) * 3).toFixed(1), sw = (6 + rn(i, 3) * 14).toFixed(0), op = (dark ? .55 + z * .4 : .7 + z * .3).toFixed(2);
+    const x = (rn(i, 4) * 100).toFixed(1), sz = (hx ? px * 1.7 : px).toFixed(1);
+    if (REDUCE){ h += `<i class="xsf still${hx ? ' hx' : ''}" style="left:${x}%;top:${(8 + rn(i, 5) * 80).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${op}"><b></b></i>`; continue; }
+    const dl = -((now + rn(i, 6) * 60) % +dur);
+    h += `<i class="xsf${hx ? ' hx' : ''}" style="left:${x}%;width:${sz}px;--d:${dur}s;--w:${sw}px;opacity:${op};animation-delay:${dl.toFixed(2)}s"><b style="animation-delay:${(-rn(i, 7) * 4).toFixed(2)}s;height:${sz}px"></b></i>`;
+  }
+  return `<div class="xm-snow${front ? ' f' : ''}${dark ? ' dk' : ' day'}" aria-hidden="true" style="--fl:${XM_FLAKE}">${h}</div>`;
+}
+// 攤位、大聖誕樹裡面：畫好之後把兩層雪花放進去（後面那層在背景圖後面、娃娃前面那層放最後）
+{ const prev = stwInPaint; stwInPaint = function(){
+    const r = prev.apply(this, arguments);
+    try {
+      const sc = $('#stw .stw-in .stw-scene');
+      if (sc && xmState && xmIs(stwIn)){ const dk = !!stwC().dark, bg = sc.querySelector('.stw-bg');
+        if (bg) bg.insertAdjacentHTML('afterend', xmSnowFall(false, dk)); sc.insertAdjacentHTML('beforeend', xmSnowFall(true, dk)); }
+    } catch (e) { console.info('[xmas] snow', e); }
+    return r;
+  }; }
 function xmScene(s, c, H, wy){
   const shut = stwShut(), lit = xmLit(c), F = H - wy, fy = f => wy + F * f, spot = l => l.map(([x, f]) => [x, fy(f)]);
   const top = xmGarland(-2, 4, 102, 4, 4, 18, c, lit);
   if (s === 'xtree'){
     const x = xmData(), base = fy(.42), ttop = 9, hw = Math.min(42, (base - ttop) * .4);
-    const t = xmTree(c, 50, ttop, base, hw, x, {lit: lit || xmBlink() || xmEveLit(c), blink: xmBlink()});
+    const t = xmTree(c, 50, ttop, base, hw, x, {lit: lit || xmBlink() || xmEveLit(c), blink: xmBlink(), snow: 1});
     const hand = x.p, pick = xmPickK(x);
     const P = (px, py) => `left:${px.toFixed(2)}%;top:${(py / H * 100).toFixed(2)}%`, sz = (t.r * 3.4).toFixed(2);
     const html = t.pos.map(([px, py], i) => {
@@ -332,11 +398,11 @@ function xmScene(s, c, H, wy){
   const ry = wy - 66, cT = wy + 6;
   let bg = xmPlaza(c, H, wy) + top
     // 後面遠遠的大聖誕樹
-    + xmTree(c, s === 'xhot' ? 8 : 92, wy - 44, wy + 2, 11, xmData(), {lit, r: .8}).svg
+    + xmTree(c, s === 'xhot' ? 8 : 92, wy - 44, wy + 2, 11, xmData(), {lit, r: .8, snow: 1}).svg
     + stwR(16, ry + 14, 68, wy - ry - 8, 1.5, c.dk('#a8714a'))
     + Array.from({length: 6}, (_, i) => `<path d="M17 ${ry + 22 + i * 9}h66" stroke="${dk}" stroke-width=".5" opacity=".5"/>`).join('')
     + stwR(12, ry + 10, 4.4, wy - ry + 2, 1, wood) + stwR(83.6, ry + 10, 4.4, wy - ry + 2, 1, wood)
-    + stwP(`M6 ${ry + 16}L50 ${ry - 2}L94 ${ry + 16}z`, c.dk(roof)) + Array.from({length: 12}, (_, i) => `<circle cx="${(8 + i * 7.6).toFixed(2)}" cy="${ry + 16.4}" r="2.2" fill="${c.dk(c.paper)}"/>`).join('')
+    + stwP(`M6 ${ry + 16}L50 ${ry - 2}L94 ${ry + 16}z`, c.dk(roof)) + Array.from({length: 12}, (_, i) => `<circle cx="${(8 + i * 7.6).toFixed(2)}" cy="${ry + 16.4}" r="2.2" fill="${c.dk(c.paper)}"/>`).join('') + xmSnowRoof(c, ry)
     + xmGarland(8, ry + 17, 92, ry + 17, 2, 14, c, lit)
     + stwO(50, ry + 7, 5.4, c.dk(c.paper), .6) + (s === 'xwear' ? xwCape(50, ry + 7.4, 1.6, c) : s === 'xcard' ? xcEnv(50, ry + 7.4, 1.5, c) : s === 'xorn' ? xmOrn('ball', 50, ry + 7.6, 3) : s === 'xgin' ? xmGinger(50, ry + 8.6, .8, c) : stwCup(50, ry + 9, 1.3, c.dk('#8a5a45'), c));
   let goods = '';

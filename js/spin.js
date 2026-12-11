@@ -55,7 +55,7 @@ function spinMount(host, d){
   if (!st){ st = {d, f: 0, t: 0}; SPS.set(host, st); }
   if (spinImg[d] !== 2){ spinLoad(d); return st; }
   const box = host.querySelector('.body') || host;
-  if (!box.querySelector('.sp3')){
+  if (!spinSp(host)){
     const base = [...box.querySelectorAll('img')].find(i => !i.classList.contains('dz-hat') && !i.classList.contains('dz-out'));
     if (!base) return st;
     const sp = document.createElement('i');
@@ -70,15 +70,18 @@ function spinMountAll(){
   room.querySelectorAll('.doll[data-d]').forEach(el => spinMount(el, el.dataset.d));
   document.querySelectorAll('.al-ph[data-spin]').forEach(spinAlbum);
 }
+// 只算這一隻自己的：別隻坐在牠背上的時候（js/xskit.js 的 xskRide 把騎的那隻放進牠的 .body 裡），裡面那隻的圖、帽子不歸牠轉（1203-96）
+const spinOwn = (host, el) => { const d = el.parentElement && el.parentElement.closest('.doll'); return !d || d === host || !host.contains(d); };
+const spinSp = host => [...host.querySelectorAll('.sp3')].find(e => spinOwn(host, e)) || null;
 function spinDraw(host, st){
-  const sp = host.querySelector('.sp3'); if (!sp) return;
+  const sp = spinSp(host); if (!sp) return;
   const f = spinMod(st.f);
   sp.style.backgroundPosition = `${(f % 6) * 20}% ${Math.floor(f / 6) * 100 / 3}%`;
   spinWear(host, st.d, f);
 }
 // 帽子、衣服跟著角度調整。位置原本是照正面算的（left、top 是百分比），第一次先記下來
 function spinWear(host, d, f){
-  const list = host.querySelectorAll('.dz-hat,.dz-out'); if (!list.length) return;
+  const list = [...host.querySelectorAll('.dz-hat,.dz-out')].filter(e => spinOwn(host, e)); if (!list.length) return;
   const a = f * 15 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), P = SPIN[d];
   list.forEach(e => {
     if (e.dataset.l === undefined){ e.dataset.l = parseFloat(e.style.left) || 0; e.dataset.t = parseFloat(e.style.top) || 0; }
@@ -121,7 +124,7 @@ function spinStep(){
   if (!spinLive.size){ clearInterval(spinTimer); spinTimer = 0; }
 }
 // 穿著衣服的娃娃在房間裡最多轉 30 度（衣服是照正面畫的）
-const spinDressed = host => !!host.querySelector('.dz-out');
+const spinDressed = host => [...host.querySelectorAll('.dz-out')].some(e => spinOwn(host, e));
 function spinLimit(host, f){
   f = spinMod(f);
   if (!spinDressed(host) || host.classList.contains('al-ph')) return f;
@@ -135,7 +138,7 @@ function spinTo(host, frame, o){
   if (!st){ if (o.then) o.then(); return; }
   clearTimeout(st.restT);
   st.t = spinLimit(host, frame); st.slow = !!o.slow; st.then = o.then || null; st.turn = null;
-  if (REDUCE || !host.querySelector('.sp3')){ st.f = st.t; spinDraw(host, st); const fn = st.then; st.then = null; if (fn) fn(); }
+  if (REDUCE || !spinSp(host)){ st.f = st.t; spinDraw(host, st); const fn = st.then; st.then = null; if (fn) fn(); }
   else if (st.f !== st.t) spinGo(host);
   else { const fn = st.then; st.then = null; if (fn) fn(); }
   if (o.rest !== false) spinRestLater(host, st);
@@ -159,7 +162,7 @@ function spinRestLater(host, st, ms){
 }
 // 真的轉一圈
 function spinFull(host){
-  const st = SPS.get(host); if (!st || REDUCE || !host.querySelector('.sp3')) return false;
+  const st = SPS.get(host); if (!st || REDUCE || !spinSp(host)) return false;
   clearTimeout(st.restT);
   st.t = st.f; st.slow = false; st.then = null; st.turn = {dir: Math.random() < .5 ? 1 : -1, n: SPIN_N};
   spinGo(host); spinRestLater(host, st, 3200);
@@ -167,7 +170,7 @@ function spinFull(host){
 }
 // 轉 30 度看一下，再看另一邊，轉回來
 function spinLook(host){
-  const st = SPS.get(host); if (!st || REDUCE || !host.querySelector('.sp3')) return false;
+  const st = SPS.get(host); if (!st || REDUCE || !spinSp(host)) return false;
   const base = st.f, dir = Math.random() < .5 ? 1 : -1;
   const wait = (ms, fn) => setTimeout(() => { if (host.isConnected && !spinLive.has(host)) fn(); }, ms);
   st.hold = true;
@@ -198,7 +201,7 @@ function spinFace(host, d, dx, dy, o){
 // 畫娃娃的時候順便掛上旋轉圖
 { const prev = elFor; elFor = function(it){
     const el = prev(it);
-    if (it.kind === 'doll'){ if (!el.dataset.d) el.dataset.d = it.id; if (SPIN[it.id] && !el.querySelector('.sp3')) spinMount(el, it.id); }
+    if (it.kind === 'doll'){ if (!el.dataset.d) el.dataset.d = it.id; if (SPIN[it.id] && !spinSp(el)) spinMount(el, it.id); }
     return el;
   }; }
 // 換衣服會把娃娃的圖整個重畫：補掛一次
@@ -213,7 +216,7 @@ function spinFace(host, d, dx, dy, o){
 // 小動作：3D 的四隻用真的轉；穿著衣服的不轉圈，改成跳兩下
 { const prev = roamIdle; roamIdle = function(it, kind){
     const el = SPIN[it.id] ? spinHost(it) : null;
-    if (el && el.querySelector('.sp3')){
+    if (el && spinSp(el)){
       if (kind === 'spin'){ if (spinDressed(el)) return prev(it, 'jump'); if (spinFull(el)) return; }
       if (kind === 'look' && Date.now() - spinTouch > 1200 && spinLook(el)) return;
     }

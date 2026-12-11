@@ -1080,6 +1080,7 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .skit-q p{margin:0 2px 2px;font-size:14px;font-weight:900;color:var(--pink2)}
 .skit-q .btn{width:100%;padding:8px 12px;font-size:14px}
 .skit-on .doll.has-ev::after{display:none}
+.skit-dup{display:none!important}   /* 1203-96 小劇場演的時候，同一種的其他複本先藏起來（js/skit.js skitDupHide） */
 .al-sk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#fffbea;margin-top:6px}
 .al-sk b{font-size:13px;font-weight:900;color:#c77d00}
 .al-sk p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink)}
@@ -2542,3 +2543,17 @@ span.yd-kind{cursor:default}
 .ph-sh .ph-songs small{font-size:12px;font-weight:600;opacity:.75}
 .ph-sh .ml-ft{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.it.ph-on .ph-rec,.it.ph-on .ph-crank,.doll.ph-sway .body{animation:none}.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}}
+/* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
+.xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}
+.xm-snow .xsf>b{position:absolute;left:0;bottom:0;width:100%;border-radius:50%;background:#fff;animation:xsfSway 3.6s ease-in-out infinite alternate}
+.xm-snow.day .xsf>b{box-shadow:0 0 0 .6px rgba(110,140,175,.4)}
+.xm-snow .xsf.hx>b{border-radius:0;background:var(--fl) center/contain no-repeat;box-shadow:none}
+.xm-snow.day .xsf.hx>b{filter:drop-shadow(0 0 .6px rgba(110,140,175,.7))}
+.xm-snow .xsf.still{height:auto;animation:none}
+.xm-snow .xsf.still>b{position:static;height:100%!important;animation:none}
+.stw-scene>.xm-snow.f{z-index:3}
+.xsk-snowf{z-index:440}
+@keyframes xsfFall{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes xsfSway{from{transform:translateX(calc(var(--w) * -1))}to{transform:translateX(var(--w))}}
+@media (prefers-reduced-motion:reduce){.xm-snow .xsf,.xm-snow .xsf>b{animation:none}}
