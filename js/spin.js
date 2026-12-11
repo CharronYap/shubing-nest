@@ -87,9 +87,15 @@ function spinWear(host, d, f){
     if (e.dataset.l === undefined){ e.dataset.l = parseFloat(e.style.left) || 0; e.dataset.t = parseFloat(e.style.top) || 0; }
     const L = +e.dataset.l, T = +e.dataset.t;
     if (e.classList.contains('dz-out')){
-      // 衣服：30 度以內照常，再過去淡出（60 度全部不見）
+      // 衣服：30 度以內照常，再過去淡出（60 度全部不見）。
+      // 1203-97（使用者 12/11「鴨比的帽子也是歪的」）：頭離轉軸遠的（鴨比、火腿、皮蛋，hz）轉 45 度時頭跑到旁邊，衣服留在背上。
+      // 改成整張衣服跟頭頂的帽子一樣繞著轉軸走（頭的位置照 looks.js OUT_NEST 的 hat）；頭在轉軸上的照舊只往旁邊挪一點
       e.style.opacity = Math.max(0, Math.min(1, (c - .5) / .36)).toFixed(2);
-      e.style.left = (L + s * 3) + '%';
+      const w = P.hz || 0;
+      if (!w){ e.style.left = (L + s * 3) + '%'; return; }
+      const F = typeof LOOKS !== 'undefined' && LOOKS.OUTFIT_FIT[d], hx = F && F.nest && F.nest.hat ? F.nest.hat.x : .5, u = hx - .5, x = u * c + w * s, z = -u * s + w * c;
+      e.style.left = (L + (x - u) * 100).toFixed(2) + '%';
+      e.style.top = (T + (z - w) * (P.tz || 30)).toFixed(2) + '%';
       return;
     }
     const u = +e.dataset.u || 0, fw = +e.dataset.fw || .4;
