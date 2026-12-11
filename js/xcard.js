@@ -175,22 +175,31 @@ function xcArt(k, ds, o){
       {g: 'xa-so', items: [{g: 'xa-sol', items: [openL]}, {g: 'xa-sor', items: [openR]}]},
       {g: 'xa-sc xi', live: true, items: [{g: 'xa-scl', items: [shutL]}, {g: 'xa-scr', items: [shutR]}]}]};
   }
-  if (k === 6){   // 立體卡：像書一樣對開，左頁印著字；打開那一下，右頁的樹和娃娃一層一層立起來
-    const page = 'fill="#fffaf0" stroke="#e6d6bc" stroke-width="1"';
-    const left = `<path d="M20 26L148 16V192L20 184z" ${page}/>` + xcTx(80, 58, 16, '#c9453c', '聖誕快樂！') + xcTx(80, 74, 9, '#8a5a3a', 'Merry Christmas', ' font-style="italic"')
-      + [96, 112, 128, 144, 160].map(y => `<path d="M34 ${y}L136 ${y - 3}" stroke="#eadfcb" stroke-width="1.2"/>`).join('')
-      + `<g transform="translate(126 40)"><circle r="3" fill="#e8564a"/><circle cx="5" cy="1" r="3" fill="#e8564a"/><path d="M-2-2q-8-6-12 0 6 2 12 0zM6-2q8-6 12 0-6 2-12 0z" fill="#4f9a62"/></g>`;
-    const right = `<path d="M152 16L280 26V184L152 192z" ${page}/>`;
-    const p1 = xcPine(192, 128, 1.9, '#4f8f5a') + xcPine(248, 132, 1.5, '#5c9a6a') + `<circle cx="258" cy="48" r="9" fill="#ffd75e" opacity=".9"/>`;
-    const p2 = `<path d="M158 184V162Q170 148 186 156Q204 140 226 152Q248 140 266 154Q274 150 278 156V182z" fill="#fff"/><path d="M158 162Q170 148 186 156Q204 140 226 152Q248 140 266 154Q274 150 278 156" fill="none" stroke="#dbe5f0" stroke-width="1.4"/>`
-      + Array.from({length: 7}, (_, i) => `<circle cx="${170 + i * 16}" cy="${160 - (i % 2) * 4}" r="1.5" fill="#cfe0ee"/>`).join('');
-    const lip = `<path d="M156 188V178Q176 168 198 174Q222 164 246 174Q264 168 280 174V186z" fill="#fff"/><path d="M156 178Q176 168 198 174Q222 164 246 174Q264 168 280 174" fill="none" stroke="#dbe5f0" stroke-width="1.2"/>`;
-    const fold = `<path d="M160 180l8 4h100l8-4" fill="none" stroke="#e6d6bc" stroke-width="1"/>`;
-    const cover = `<path d="M152 16L280 26V184L152 192z" fill="#c9453c" stroke="#a5342d" stroke-width="1"/><rect x="164" y="34" width="104" height="140" rx="4" fill="none" stroke="#e9c46a" stroke-width="1.6"/>`
-      + xmOrn('star', 216, 82, 10) + xcTx(216, 124, 12, '#f6dfa0', 'Merry') + xcTx(216, 140, 12, '#f6dfa0', 'Christmas');
-    return {defs: '', items: [`<rect width="300" height="200" fill="#eadcc6"/><path d="M0 160L300 120V200H0z" fill="#e2d1b6" opacity=".6"/><ellipse cx="150" cy="194" rx="136" ry="6" fill="#bfa98a" opacity=".5"/>`,
-      right, {g: 'xa-pl', items: [left]}, `<path d="M150 16V192" stroke="#d9c6a6" stroke-width="2"/><rect x="146" y="16" width="8" height="176" fill="#b9a27f" opacity=".14"/>`,
-      fold, {g: 'xa-p1', items: [p1]}, {g: 'xa-p2', items: [p2]}, {g: 'xa-p3', items: [...xcPut(ds, [[[216, 176, 62]], [[194, 176, 56], [244, 178, 52]], [[218, 174, 52], [184, 178, 48], [252, 180, 46]]]), lip]},
+  if (k === 6){   // 立體卡（1203-95 照 聖誕小遊戲_1210/立體卡重畫.mjs 的草圖重畫；12/11 使用者：「立體卡重改，這個看起來就不是正常的卡片，都變形了」）
+    // 90 度立體卡：上半背板直立、下半底板平放，y130 是摺線；中間三層紙片從後到前（雪坡、大樹、雪堆＋娃娃），每片都是正的，右下錯開淡影子、底下一條紙腳。
+    // 闔著是紅色封面直立蓋住背板；打開：封面以摺線為軸往前倒變成底板，三層從自己的底線一層一層立起來（css/style.css 的 .xa-k6）
+    const paper = (shape, fill, edge, base, x0, x1) => `<g transform="translate(2.5 2.5)" opacity=".13">${shape.replace(/FILL/g, '#12152a').replace(/EDGE/g, 'none')}</g>`
+      + shape.replace(/FILL/g, fill).replace(/EDGE/g, edge) + `<rect x="${x0}" y="${base - 1}" width="${x1 - x0}" height="3" fill="#d9c6a6"/>`;
+    const pine = (x, y, h, c) => { const w = h * .66; return `<path d="M${x} ${xcF(y - h)}L${xcF(x - w * .34)} ${xcF(y - h * .52)}H${xcF(x - w * .2)}L${xcF(x - w * .5)} ${xcF(y - h * .08)}H${xcF(x + w * .5)}L${xcF(x + w * .2)} ${xcF(y - h * .52)}H${xcF(x + w * .34)}z" fill="${c}"/><rect x="${x - 2}" y="${xcF(y - h * .08)}" width="4" height="${xcF(h * .08)}" fill="#7a5134"/>`; };
+    const desk = `<rect width="300" height="200" fill="#eadcc6"/><ellipse cx="150" cy="190" rx="122" ry="6" fill="#bfa98a" opacity=".45"/>`;
+    const back = `<rect x="44" y="14" width="216" height="118" fill="#000" opacity=".08"/><rect x="42" y="12" width="216" height="118" fill="#fffaf0" stroke="#e6d6bc" stroke-width="1"/>`
+      + `<circle cx="226" cy="40" r="9" fill="#ffe7a0"/>` + xcTx(150, 34, 15, '#c9453c', '聖誕快樂！') + xcTx(150, 46, 7.5, '#8a5a3a', 'Merry Christmas', ' font-style="italic" font-weight="400"')
+      + `<g transform="translate(70 30)"><circle r="2.6" fill="#e8564a"/><circle cx="4.5" cy="1" r="2.6" fill="#e8564a"/><path d="M-2-2q-7-5-10 0 5 2 10 0zM6-2q7-5 10 0-5 2-10 0z" fill="#4f9a62"/></g>`;
+    const floor = `<rect x="42" y="130" width="216" height="56" fill="#f3e9d6" stroke="#e6d6bc" stroke-width="1"/><rect x="42" y="130" width="216" height="5" fill="#d9c6a6" opacity=".35"/>`;
+    const crease = `<path d="M42 130H258" stroke="#cdb894" stroke-width="1.2"/>`;
+    const L1 = paper(`<path d="M58 138V112Q78 98 100 108Q124 92 150 104Q176 92 200 106Q222 96 242 110V138z" fill="FILL" stroke="EDGE" stroke-width="1.2"/>`, '#fff', '#cfe0ee', 138, 58, 242)
+      + pine(86, 112, 26, '#6aa877') + pine(218, 114, 22, '#79b585');
+    const tree = `<path d="M150 66L128 96H138L118 124H132L106 156H194L168 124H182L162 96H172z" fill="FILL" stroke="EDGE" stroke-width="1.2" stroke-linejoin="round"/>`;
+    const L2 = paper(tree, '#3f8a4c', '#2f6e3a', 156, 128, 172)
+      + `<path d="M150 66L138 96H150zM150 96L132 124H150zM150 124L120 156H150z" fill="#4f9a5c" opacity=".55"/>`
+      + `<path d="M150 52l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#ffd75e" stroke="#e0a800" stroke-width=".8"/>`
+      + [[144, 88, '#e8564a'], [157, 106, '#ffd75e'], [140, 116, '#6fb8ff'], [162, 136, '#e8564a'], [134, 146, '#ffd75e'], [154, 148, '#ff8fd0']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/><circle cx="${x - .8}" cy="${y - .9}" r=".9" fill="#fff" opacity=".8"/>`).join('');
+    const L3 = paper(`<path d="M70 178V166Q92 156 116 163Q146 152 176 162Q206 154 230 166V178z" fill="FILL" stroke="EDGE" stroke-width="1.2"/>`, '#fff', '#cfe0ee', 178, 70, 230);
+    const cover = `<rect x="42" y="12" width="216" height="118" fill="#c9453c" stroke="#a5342d" stroke-width="1"/><rect x="52" y="20" width="196" height="102" rx="3" fill="none" stroke="#e9c46a" stroke-width="1.4"/>`
+      + `<path d="M150 42l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="#e9c46a"/>` + xcTx(150, 92, 12, '#f6dfa0', 'Merry Christmas', ' font-weight="600"');
+    return {defs: '', items: [desk, back, {g: 'xa-fl', items: [floor]}, crease,
+      {g: 'xa-p1', items: [L1]}, {g: 'xa-p2', items: [L2]},
+      {g: 'xa-p3', items: [L3, ...xcPut(ds, [[[150, 172, 44]], [[128, 172, 40], [172, 172, 40]], [[112, 170, 38], [150, 174, 42], [190, 171, 38]]])]},
       {g: 'xa-cv xi', live: true, items: [cover]}]};
   }
   if (k === 7){   // 點燈卡：深藍色紙、金線勾的樹；點樹頂的星星，燈從下面一圈一圈亮上去

@@ -73,6 +73,23 @@ function roomQuarantine(){
   if(n)console.info('[room] 有 '+n+' 樣這一版不認得的東西，先不畫（存檔裡留著）');
   return n;
 }
+/* 先收著的東西，現在認得了就放回房間（1203-95）：js/main.js 叫 roomQuarantine 的時候，比 main.js 晚載入的檔案定義的家具
+   （js/xphono.js 的木頭留聲機、js/xgame.js 的蓋章本）還不認得，擺在房間裡的會被收著、畫面上看不到。那些檔案定義完再叫這個。 */
+function roomUnquarantine(){
+  const rooms=[...Object.keys(home).map(r=>home[r]),home.yard].filter((r,i,a)=>r&&Array.isArray(r.items)&&a.indexOf(r)===i);
+  const ok=i=>!!i&&(i.kind==='furn'?!!FURN[i.id]:i.kind==='doll'&&!!SPR[i.id]);
+  let n=0;
+  rooms.forEach(rm=>{
+    if(!Object.prototype.hasOwnProperty.call(rm,'toJSON'))return;
+    const lost=rm.toJSON().items.slice(rm.items.length),back=lost.filter(ok),still=lost.filter(i=>!ok(i));
+    if(!back.length)return;
+    rm.items.push(...back);n+=back.length;
+    if(still.length)Object.defineProperty(rm,'toJSON',{configurable:true,enumerable:false,value(){const o={};Object.keys(this).forEach(k=>{o[k]=this[k];});o.items=[...this.items,...still];return o;}});
+    else delete rm.toJSON;
+  });
+  if(n){try{furnDedupe();}catch(e){}console.info('[room] 有 '+n+' 樣先收著的東西認得了，放回房間');if(typeof render==='function')try{render();}catch(e){}}
+  return n;
+}
 /* 編號（uid）檢查：同一間裡兩樣東西同一個編號、或下一個要發的編號比房間裡已經有的還小，
    之後新放進來的娃娃就可能跟家具撞號，坐的位置會指錯東西。開始時叫一次（roomQuarantine）。
    撞號的換一個新的；娃娃坐的位置指的是家具，所以撞號時先換娃娃的 */

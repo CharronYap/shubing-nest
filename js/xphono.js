@@ -2,7 +2,7 @@
    企劃：~/Desktop/GitHub收藏/薯餅小窩/聖誕市集企劃_1209.md 第十七節。參考圖是雷射切割的木頭留聲機，照造型重新畫，不描圖。
    - 家具 phono：原木色、邊緣燒痕咖啡色；八瓣花形大喇叭（每瓣一個小方孔、一條刻線）、細木柱、方形底座四角捲草花紋、
      同心圓唱片加唱臂、右邊一支手搖把手。只放地上、不是座位，每一間都能擺、能收回收納架（季節家具那一排「聖誕市集」）。
-   - 市集期間（js/xmas.js 的 xmOn，12/11～1/1）第一次進遊戲送一台，跳一句提示。每個帳號只送一次（S.season 記 'xphono'，沒有年份，不會被清掉）。
+   - 市集期間（js/xmas.js 的 xmOn，12/11～1/1）第一次進遊戲送一台，直接擺在客廳（1203-95），跳一句提示（停 4.5 秒）。每個帳號只送一次（S.season 記 'xphono'，沒有年份，不會被清掉）。
    - 點了：選〈平安夜〉或〈聖母頌〉，循環放（js/music.js 的 boxPlay），換房間也繼續放；「蓋上蓋子」回到市集的音樂；重新打開遊戲是市集的音樂。
      收市以後（1/2 起）留著當擺飾，點了只說一句，不放歌、娃娃也不靠近；明年市集開了再恢復。去朋友家點朋友的留聲機只晃一下。
    - 放歌時唱片轉、把手轉、喇叭冒音符；「減少動態效果」或「家具的小動畫」關掉時只冒音符、不轉。
@@ -12,7 +12,8 @@
      裝置開了「減少動態效果」的話娃娃不移動（跟平常一樣）。 */
 const PH_ID = 'phono', PH_KEY = 'xphono';
 const PH_OFF = '市集收起來了，明年聖誕節再放給你聽。';
-const PH_GOT = '聖誕市集開了，收納架多了一台木頭留聲機';
+const PH_GOT = '送你一台木頭留聲機，放在客廳了';
+const PH_PUT = 'xphono-put';   // 1203-95：已經自動擺過客廳一次（新送的、舊存檔補擺的都記），之後玩家收回去就不再擺
 const PH_SONGS = [
   {k: 'night', src: 'audio/mbox_silent_night.m4a', nm: '平安夜', how: '木頭音樂盒'},
   {k: 'ave', src: 'audio/mbox_ave_maria.m4a', nm: '聖母頌', how: '音樂盒和鋼片琴'}];
@@ -54,18 +55,72 @@ Object.assign(FURN, {
 if (window.PAPER && typeof PAPER.pf === 'function' && PAPER.pf(PH_ID)) FURN[PH_ID].svg = PAPER.pf(PH_ID);
 if (typeof TRAY_SEASON !== 'undefined') TRAY_SEASON.xphono = '聖誕市集';
 if (typeof SEASON_FURN !== 'undefined' && !SEASON_FURN.includes(PH_ID)) SEASON_FURN.push(PH_ID);
+// 留聲機（還有 js/xgame.js 的蓋章本）比 js/main.js 晚定義，開始時擺在房間的被當成不認得的東西收著：現在放回去（js/room.js）
+if (typeof roomUnquarantine === 'function') try { roomUnquarantine(); } catch (e) { console.info('[xphono]', e); }
 
-/* ---------- 開市那天送一台 ---------- */
+/* ---------- 開市那天送一台，直接擺在客廳 ---------- */
+// 1203-95（使用者：「我沒有收到音樂盒」——其實送到了，在收納架季節那一排，提示一閃就過）：
+// 第一次送就擺在客廳窗戶左邊的地上（書櫃和電視中間，不擋門、不擋沙發）；那裡被擋住就找客廳空的地上。收納架照樣看得到、能收回去。
+// 已經送過但每一間都沒擺的舊存檔：上線後第一次進來補擺一次（S.season 記 PH_PUT），之後玩家自己收回去就不再擺。去朋友家（VISIT）不動。
+const PH_SPOTS = [[31, 66], [29, 68], [33, 64], [26, 72], [50, 92], [34, 94], [20, 90], [80, 90], [30, 82], [70, 82], [50, 80]];
+function phHomeSpot(L){   // 跟下面娃娃圍過來站的 phSpot 不同
+  const box = (it) => { const [w] = sizeOf(it); return [it.x - w / 2, it.x + w / 2]; };
+  for (const [x, y] of PH_SPOTS){
+    const me = {kind: 'furn', id: PH_ID, x, y}, [a0, a1] = box(me);
+    const hit = L.some(o => {
+      if (o.sit) return false;
+      if (o.kind === 'furn'){ const f = FURN[o.id]; if (!f || f.wall || f.floor) return false; }
+      const [b0, b1] = o.kind === 'doll' ? [o.x - 5, o.x + 5] : box(o);
+      return a0 < b1 - 1 && b0 < a1 - 1 && Math.abs(o.y - y) < (o.kind === 'doll' ? 6 : 9);
+    });
+    if (!hit) return [x, y];
+  }
+  return PH_SPOTS[0];
+}
+const phPlaced = () => RIDS.some(r => home[r] && home[r].items.some(i => i.kind === 'furn' && i.id === PH_ID));
+function phPut(){
+  const L = home.living && home.living.items; if (!L || L.length >= 300 || phPlaced()) return false;
+  const [x, y] = phHomeSpot(L);
+  const it = {uid: uid++, kind: 'furn', id: PH_ID, x, y, sit: null, seat: 0};
+  L.push(it);
+  if (typeof newFurnDel === 'function') newFurnDel(PH_ID);
+  if (roomId === 'living' && typeof render === 'function') render();
+  return true;
+}
+// 提示停久一點（平常的 toast 1.4 秒就收）：封面還開著就等封面收起來；停的這 4.5 秒裡別的提示（里程碑、季節）排在後面，一則一則接著出
+let phHold = 0, phQ = [];
+const phRawToast = toast;
+toast = function(m){ if (Date.now() < phHold){ phQ.push(m); return; } return phRawToast.apply(this, arguments); };
+function phToast(msg){
+  const go = () => {
+    const c = $('#cover'); if (c && !c.hidden){ setTimeout(go, 700); return; }
+    phHold = Date.now() + 4500;
+    phRawToast(msg); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 4500);
+    setTimeout(function next(){ if (Date.now() < phHold) return; const m = phQ.shift(); if (m === undefined) return; phRawToast(m); if (phQ.length) setTimeout(next, 1900); }, 4600);
+  };
+  go();
+}
 function phGrant(){
   try {
-    if (VISIT || !phSeason() || !Array.isArray(S.season) || S.season.includes(PH_KEY)) return;
-    S.season.push(PH_KEY);
-    const got = !FURN_OWN[PH_ID];
-    if (got){ FURN_OWN[PH_ID] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(PH_ID); }
-    save();
-    if (got){
-      if (typeof renderTray === 'function') renderTray();
-      if (typeof seasonToast === 'function') seasonToast([PH_GOT]); else toast(PH_GOT);
+    if (VISIT || !phSeason() || !Array.isArray(S.season)) return;
+    if (!S.season.includes(PH_KEY)){
+      S.season.push(PH_KEY);
+      const got = !FURN_OWN[PH_ID];
+      if (got){ FURN_OWN[PH_ID] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(PH_ID); }
+      if (!S.season.includes(PH_PUT)){ phPut(); S.season.push(PH_PUT); }
+      save();
+      if (got){
+        if (typeof renderTray === 'function') renderTray();
+        phToast(PH_GOT);
+      }
+      return;
+    }
+    // 舊存檔：送過、沒擺過（1203-92～94 只放進收納架）
+    if (!S.season.includes(PH_PUT) && FURN_OWN[PH_ID]){
+      const put = phPut();
+      S.season.push(PH_PUT);
+      save();
+      if (put){ if (typeof renderTray === 'function') renderTray(); phToast('木頭留聲機放在客廳了，點一下就會放歌'); }
     }
   } catch (e) { console.info('[xphono] 這次沒送', e); }
 }
