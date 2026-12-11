@@ -77,7 +77,7 @@ function xftPaint(){
   xftFit(e);
   const v = e.querySelector('.xft-view'), vw = v.clientWidth || 360, vh = v.clientHeight || 480;
   // 跟市集大聖誕樹那一站同一套比例（js/street.js 的 stwInPaint）
-  const H = Math.max(100, Math.min(220, 100 * vh / vw));
+  const H = Math.max(100, Math.min(260, 100 * vh / vw));   // 比大樹那一站多撐一點高：朋友的樹這一頁下面沒有店名那一排
   const rm = $('#room'), wh = (rm && parseFloat(rm.style.getPropertyValue('--wh'))) || 52;
   const wy = Math.max(56, Math.min(76, H * wh / 100)), F = H - wy;
   const sw = Math.min(vw, vh * 100 / H), sh = sw * H / 100;
@@ -99,9 +99,11 @@ function xftFit(e){
   const v = e.querySelector('.xft-view'), top = e.querySelector('.xft-top');
   const rm = $('#room'), r = rm ? rm.getBoundingClientRect() : {width: 0}, s = e.getBoundingClientRect();
   if (!r.width || !r.height || !s.width){ e.classList.remove('fit'); v.removeAttribute('style'); top.removeAttribute('style'); return; }
-  const pt = parseFloat(getComputedStyle(e).paddingTop) || 0, y = r.top - s.top;
+  const cs = getComputedStyle(e), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, y = r.top - s.top;
+  // 去朋友家時房間那一格比較矮（下面是拜訪那一排），這一頁把那一排蓋掉了：往下撐到畫面底（留一點邊），不留一大片空白
+  const h = Math.max(r.height, s.height - pb - 10 - y);
   e.classList.add('fit');
-  v.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;top:${y.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
+  v.style.cssText = `left:${(r.left - s.left).toFixed(1)}px;top:${y.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${h.toFixed(1)}px`;
   top.style.cssText = `top:${pt}px;height:${Math.max(40, y - pt).toFixed(1)}px;left:${(r.left - s.left).toFixed(1)}px;width:${r.width.toFixed(1)}px`;
 }
 let xftSayT = 0;
