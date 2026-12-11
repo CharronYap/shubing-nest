@@ -1,7 +1,7 @@
 /* 開市那天的小劇場（1203-78）
    企劃：聖誕市集企劃_1209.md 第十節（12/10 使用者陸續加的，後面的蓋過前面的）；示意預覽：小劇場預覽_1210/開市小劇場預覽.html 的 SC。
    - 12/11、12/12 兩天排（1203-94 開市提早到 12/11，當天很多人晚上才上線，所以多排一天；看過就不再冒「！」），那兩天一定排進去（不佔每天 3～5 段的名額，js/skit.js 的 skitPlan 照舊抽），錯過不補；相簿看過的可以重看，第一次看完 1 枚幣。
-   - 「！」冒在這一間的薯餅頭上；薯餅不在這一間或在睡，冒在這一間另一隻醒著的娃娃頭上；一隻都沒有就冒在門口（1203-95，xskHost、xskDoorBang）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
+   - 「！」冒在這一間的薯餅頭上；薯餅不在這一間或在睡，冒在這一間另一隻醒著的娃娃頭上；一隻都沒有就冒在門框正上方，點門或「！」都開演（1203-95，xskHost、xskDoorBang）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
      玩家還沒有的娃娃這一段也會來（從門口跳進來的「假娃娃」），台詞、蛋黃哥塞進龍龍、「皮蛋揹薯餅」都照九隻都在的版本。
      演完不會多一隻娃娃，也不會留在房間；只有家裡真的有的娃娃之間加好感。原本只有薯餅一隻時演的 B〈出發去市集〉不做了。
    - 新的步驟：enter（從門口進來）、tuck a b（a 塞進 b 裡）、r a b（a 坐到 b 背上，之後 b 走、跳都帶著 a）、
@@ -86,19 +86,31 @@ function xskHost(){
   const ok = roamDolls().filter(i => !i.guest && !(typeof asleep === 'function' && asleep(i.id)));
   return ok.find(i => i.id === 'sloth') || XSK_ORDER.map(d => ok.find(i => i.id === d)).find(Boolean) || ok[0] || null;
 }
-// 門口的「！」：門口正下方的地板上（跟 js/roam2.js 的小腳印同一排）。客廳是院子那扇門（js/rooms.js 的 fx-door left:79% width:15%），其他房間是左邊的門
-const XSK_DOOR = () => roomId === 'living' ? [79, 55] : [7, 55];
+// 門口的「！」（企劃 12/11 看了截圖：原本在門的左下方疊到盆栽，改成門框正上方、跟門水平置中）：
+// 客廳是院子那扇門（js/rooms.js 的 .fx-door），其他房間是左邊通隔壁的門口（.fx-pass.l，假娃娃從那邊進來），沒有就右邊的。點門或點「！」都開演。
+const xskDoorEl = () => room.querySelector(roomId === 'living' ? '.fx-door' : '.fx-pass.l') || room.querySelector('.fx-pass.r');
 function xskDoorBang(sc){
   let b = room.querySelector('.xsk-door');
   if (!sc){ if (b) b.remove(); return; }
+  const d = xskDoorEl(); if (!d){ if (b) b.remove(); return; }
   if (!b){
     b = document.createElement('button'); b.type = 'button'; b.className = 'xsk-door';
     b.innerHTML = '<i class="skit-bang xsk-bang">！</i>'; b.setAttribute('aria-label', '有小劇場：' + sc.title);
-    b.addEventListener('click', e => { e.stopPropagation(); const s2 = xskReady(); b.remove(); if (s2 && !skitOn) skitPlay(s2, false); });
+    b.addEventListener('click', e => { e.stopPropagation(); xskDoorGo(); });
     room.appendChild(b);
   }
-  const [x, y] = XSK_DOOR(); b.style.left = x + '%'; b.style.top = roomY(y) + '%';
+  const R = room.getBoundingClientRect(), Q = d.getBoundingClientRect(); if (!R.width || !Q.width) return;
+  const l = Math.max(Q.left, R.left), r = Math.min(Q.right, R.right);
+  const x = Math.max(28, Math.min(R.width - 28, (l + r) / 2 - R.left)), y = Q.top - R.top - 20;   // 門框上面再高一點，「！」整顆在門框上面
+  b.style.left = (x / R.width * 100) + '%'; b.style.top = Math.max(24, y) / R.height * 100 + '%';
 }
+function xskDoorGo(){ const sc = xskReady(); room.querySelectorAll('.xsk-door').forEach(e => e.remove()); if (sc && !skitOn) skitPlay(sc, false); }
+// 門口冒「！」的時候，點門本身也是開演（不是走去花園、隔壁）
+room.addEventListener('click', e => {
+  if (!room.querySelector('.xsk-door') || skitOn) return;
+  const d = xskDoorEl(); if (!d || !d.contains(e.target)) return;
+  e.stopImmediatePropagation(); e.preventDefault(); xskDoorGo();
+}, true);
 { const prev = skitScan; skitScan = function(){
     const a = skitData(), keep = a.q;
     a.q = keep.filter(id => !/^xm-/.test(id));   // 原本的掃法不看這一段
