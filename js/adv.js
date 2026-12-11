@@ -258,7 +258,7 @@ const advEff = (mt, ts) => ts.reduce((k, t) => k * ((ADV_CHART[mt] || {})[t] || 
 const advNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
 // 畫面暗不暗跟著小窩的天色（js/sky.js，傍晚也算暗）；哪些小怪出來還是看 advNight
 const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 'dusk'].includes(skyPhase()) : advNight(); } catch (e) { return advNight(); } };
-// 聖誕市集期間（12/12～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
+// 聖誕市集期間（12/11～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
 const advXm = () => { try { return typeof xmOn === 'function' && xmOn(); } catch (e) { return false; } };
 // 第一次遇到滾滾雪球，隊伍第一隻說一句（從花園換上來的小怪不說）
 const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。'};

@@ -10,7 +10,7 @@ const HATS = [
   ['crown', '迷你金皇冠', 16], ['tophat', '小禮帽', 16], ['chef', '小廚師帽', 16], ['flowers', '小花圈', 16],
   ['halo', '發光天使光環', 20], ['eggshell', '蛋殼帽', 20], ['santa', '聖誕帽', 20],
   ['scarf', '紅圍巾', null],   // 不賣，十二月送（js/season.js）
-  // 聖誕限定（1203-77）：只在聖誕市集的冬衣攤賣（js/xwear.js，12/12～1/1），衣櫃裡看得到、試穿得到，但不在這裡買；扭蛋開不到
+  // 聖誕限定（1203-77）：只在聖誕市集的冬衣攤賣（js/xwear.js，12/11～1/1），衣櫃裡看得到、試穿得到，但不在這裡買；扭蛋開不到
   ['antler', '麋鹿角髮箍', 16, 1], ['holly', '冬青髮夾', 8, 1],   // 紅色毛毛耳罩：使用者 12/10「拿掉耳罩 好醜」
 ];
 const OUTFIT_LIST = [
@@ -142,10 +142,10 @@ function lookIcon(k, d){
 const NONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#d9c9d3" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>';
 const HANGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V11"/><path d="M12 11L3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5z"/></svg>';
 
-// 聖誕限定還沒買的：哪裡買得到。市集開著寫冬衣攤；12/12 前寫哪天開始；收攤以後寫 12 月再來（不寫「明年」：1～11 月時下一次是今年 12 月）
+// 聖誕限定還沒買的：哪裡買得到。市集開著寫冬衣攤；12/11 前寫哪天開始；收攤以後寫 12 月再來（不寫「明年」：1～11 月時下一次是今年 12 月）
 function xwWhere(){
   if (typeof xmOn === 'function' && xmOn()) return '聖誕市集的冬衣攤有賣';
-  return todayStr().slice(5, 7) === '12' ? '12 月 12 日起，聖誕市集的冬衣攤有賣' : '12 月聖誕市集開了再來';
+  return todayStr().slice(5, 7) === '12' ? '12 月 11 日起，聖誕市集的冬衣攤有賣' : '12 月聖誕市集開了再來';
 }
 
 /* ---------- 衣櫃 ---------- */

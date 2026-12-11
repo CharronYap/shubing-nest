@@ -1,6 +1,6 @@
 /* 開市那天的小劇場（1203-78）
    企劃：聖誕市集企劃_1209.md 第十節（12/10 使用者陸續加的，後面的蓋過前面的）；示意預覽：小劇場預覽_1210/開市小劇場預覽.html 的 SC。
-   - 只有 12/12 排，那天一定排進去（不佔每天 3～5 段的名額，js/skit.js 的 skitPlan 照舊抽），錯過不補；相簿看過的可以重看，第一次看完 1 枚幣。
+   - 12/11、12/12 兩天排（1203-94 開市提早到 12/11，當天很多人晚上才上線，所以多排一天；看過就不再冒「！」），那兩天一定排進去（不佔每天 3～5 段的名額，js/skit.js 的 skitPlan 照舊抽），錯過不補；相簿看過的可以重看，第一次看完 1 枚幣。
    - 「！」冒在薯餅頭上（薯餅在哪一間都可以）。使用者 12/10：「小劇場強制只有A」——每個人都演〈市集開市了〉，九隻一定都出場，
      玩家還沒有的娃娃這一段也會來（從門口跳進來的「假娃娃」），台詞、蛋黃哥塞進龍龍、「皮蛋揹薯餅」都照九隻都在的版本。
      演完不會多一隻娃娃，也不會留在房間；只有家裡真的有的娃娃之間加好感。原本只有薯餅一隻時演的 B〈出發去市集〉不做了。
@@ -19,7 +19,7 @@
    跟一般小劇場一樣：走到哪裡不存檔；從別間跳進來的是畫面上的「假娃娃」，不進 items、不存檔。 */
 const XSK_AFTER = 'market';   // 'market'：演完直接到大聖誕樹前面（可以掛吊飾）；'room'：回房間
 const XSK_ORDER = ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy'];
-const XSK_DATE = '12-12';
+const XSK_DATE = '12-11';
 // 個性：[多常自己動, 怎麼動]
 const XSK_MOOD = {sloth: [.22, 'slow'], egg: [.05, 'lazy'], dog: [.8, 'run'], moodeng: [.85, 'jump'], nyanko: [.4, 'walk'], dino: [.6, 'run'], snoopy: [.4, 'walk'], piggy: [.35, 'walk'], platy: [.45, 'walk']};
 const XSK_MKT_A1 = ['p dino 21 87', 'p nyanko 62 90', 'p snoopy 82 85', 'p moodeng 12 97', 'p dog 35 95', 'p sloth 51 99', 'p platy 74 97', 'p piggy 88 99', 'p egg 28 89'];
@@ -49,9 +49,11 @@ SKITS.push({id: 'xm-eve', xm: 'C', eve: 1, title: '平安夜點燈', cast: XSK_O
   's moodeng 亮了亮了！', 's platy 好漂亮……', 's egg ……好亮。可以關小一點嗎。', 's piggy 燈泡我數過了，一共兩百一十二顆，不用謝。',
   's sloth ' + XSK_EVE_HUNG[0], 's sloth 聖誕快樂喔，明年也一起來看燈吧。']});
 // 哪一段排在哪幾天（月-日）
-const XSK_DAYS = {'xm-open': [XSK_DATE], 'xm-eve': ['12-24', '12-25']};
+const XSK_DAYS = {'xm-open': [XSK_DATE, '12-12'], 'xm-eve': ['12-24', '12-25']};
 const xskTodayIds = () => { const md = todayStr().slice(5); return Object.keys(XSK_DAYS).filter(id => XSK_DAYS[id].includes(md)); };
 const xskToday = () => xskTodayIds().length > 0;
+// 今年的市集已經看過這一段了（js/skit.js 演完記在 album.skit.xs）：排兩天的（開市 12/11、12/12，平安夜 12/24、12/25）看過就不再排、不再冒「！」。明年照樣再排
+const xskWatched = id => { const d = (skitData().xs || {})[id]; return !!d && typeof xmYear === 'function' && xmYear(d, 12) !== null && xmYear(d, 12) === xmYear(); };
 // 你自己在大樹上掛過吊飾嗎（娃娃幫忙掛的不算）
 const xskHung = () => { const x = typeof xmData === 'function' ? xmData() : null; return !!x && Object.keys(x.o || {}).some(i => !(x.b || {})[i]); };
 // 劇本：九隻都在，不用照有哪幾隻改（p egg 在龍龍裡面，跟著龍龍走）
@@ -67,13 +69,13 @@ const xskSteps = sc => {
     prev();
     if (!xskToday()) return;
     const a = skitData(); let ch = 0;
-    xskTodayIds().forEach(id => { if (!a.q.includes(id)){ a.q.push(id); ch = 1; } });
+    xskTodayIds().forEach(id => { if (!a.q.includes(id) && !xskWatched(id)){ a.q.push(id); ch = 1; } });
     if (ch) save();
   }; }
 // 今天這一段可以演了嗎：薯餅在這一間
 function xskReady(){
   if (VISIT || skitOn || !xskToday()) return null;
-  const a = skitData(), id = xskTodayIds().find(k => a.q.includes(k) && !a.done.includes(k));
+  const a = skitData(), id = xskTodayIds().find(k => a.q.includes(k) && !a.done.includes(k) && !xskWatched(k));
   if (!id) return null;
   if (!roamDolls().some(i => i.id === 'sloth' && !i.guest)) return null;
   return skitById(id);

@@ -168,7 +168,7 @@ const ADV_SP = {
   pillow: {n: '枕頭山怪', no: 9, t: ['soft', 'dream'], b: [110, 80, 90, 70, 90, 40], ex: 140, rate: 3, boss: 1,
            d: '小路最上面那一座軟綿綿的山。睡醒的時候會跟人比賽，比完就變好朋友。',
            ls: [[1, 'pillow'], [1, 'plush'], [8, 'nightlight'], [12, 'sleeptalk'], [20, 'pillowwar']]},
-  // 聖誕市集期間（12/12～1/1，js/xmas.js 的 xmOn）三段草叢都會遇到；收攤以後不再出現，交到的朋友留著
+  // 聖誕市集期間（12/11～1/1，js/xmas.js 的 xmOn）三段草叢都會遇到；收攤以後不再出現，交到的朋友留著
   snow:   {n: '滾滾雪球', no: 10, t: ['soft', 'water'], b: [50, 50, 50, 45, 40, 45], ex: 55, rate: 120, winter: 1,
            d: '只有冬天才出現。滾過的地方會留下一條白白的路，滾得太快會自己停不下來。',
            ls: [[1, 'roll'], [1, 'snowball'], [6, 'curl'], [10, 'soak'], [14, 'fluff'], [19, 'tailslap'], [24, 'bigball']]},

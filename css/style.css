@@ -2313,7 +2313,7 @@ span.yd-kind{cursor:default}
 .xg-c.xg-now .xg-gm{z-index:2}
 @media (prefers-reduced-motion:reduce){.xg-c.xg-now>svg,.xg-gm,.xg-hide.hop svg,.xgo-h .pop,.xgo-glow{animation:none}.xg-gm{display:none}}
 
-/* 1203-81 聖誕版封面（js/xcover.js；12/12～1/1 #cover 多一個 cv-xm） */
+/* 1203-81 聖誕版封面（js/xcover.js；12/11～1/1 #cover 多一個 cv-xm） */
 .cover .cvx-win,.cover .cvx-side,.cover .cvx-top{position:absolute;left:0;top:0;width:375px;height:780px;pointer-events:none;overflow:visible}
 .cover .cvx-side{z-index:5}
 .cover .cvx-top{z-index:5}

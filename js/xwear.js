@@ -1,9 +1,9 @@
 /* ================= 聖誕市集的冬衣攤（1203-77，2026-12-10 做；企劃：~/Desktop/GitHub收藏/薯餅小窩/聖誕限定服裝企劃_1210.md） =================
    使用者 12/10：「可以，照這樣做」。賣聖誕限定的 3 件：聖誕小斗篷（衣服 30 枚）、麋鹿角髮箍（16）、冬青髮夾（8）。
    原本還有紅色毛毛耳罩（16），使用者 12/10 看了九隻戴的樣子說「拿掉耳罩 好醜」，拿掉。
-   - 攤位跟市集一起開（12/12～1/1，js/xmas.js 的 xmOn），在熱飲攤右邊，招牌掛一件小斗篷；娃娃可以來顧攤，23～7 點是無人攤位
+   - 攤位跟市集一起開（12/11～1/1，js/xmas.js 的 xmOn），在熱飲攤右邊，招牌掛一件小斗篷；娃娃可以來顧攤，23～7 點是無人攤位
    - 點進去是 3 件的清單，已經有的寫「已經有了」；身邊有娃娃（一起出門的、在攤位裡的）就多「幫○○穿上」，直接穿
-   - 買了就永遠是你的（放進 S.closet，跟衣櫃一樣），收攤以後照樣能穿；明年 12/12 再賣。不倒數、不提醒最後幾天
+   - 買了就永遠是你的（放進 S.closet，跟衣櫃一樣），收攤以後照樣能穿；明年 12/11 再賣。不倒數、不提醒最後幾天
    - 衣櫃看得到這 3 件，標「聖誕限定」，還沒買的寫哪裡買得到（js/wardrobe.js 的 xwWhere），扭蛋開不到
    - 圖、位置在 js/looks.js（OUTFITS.xcape、ACCESSORY_SVG 的 antler、holly）
    存檔不加新的欄位（S.closet、S.look 本來就有） */
@@ -58,7 +58,7 @@ function xwPanel(ds){
     <p class="bk-note">買了就一直是你的，衣櫃裡換得到。${ds.length ? '' : '帶娃娃來，可以直接幫牠穿上。'}</p>`;
 }
 function xwBuy(k){
-  const it = LOOK_ITEMS[k]; if (!it || !it.xm || stwIn !== 'xwear' || !xmState) return;   // 沒開市（12/12 以前、1/2 以後）一律買不到
+  const it = LOOK_ITEMS[k]; if (!it || !it.xm || stwIn !== 'xwear' || !xmState) return;   // 沒開市（12/11 以前、1/2 以後）一律買不到
   if (hasLook(k)){ toast(`${it.name}已經有了`); return; }
   if (!xmCanBuy(it.price)) return;
   S.coins -= it.price; lookGet(k);

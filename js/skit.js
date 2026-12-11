@@ -181,6 +181,7 @@ function skitEnd(run){
   roamDolls().forEach(it => { roamSt(it).next = Date.now() + rnd(6, 14) * 1000; });
   if (!run.replay){
     if (!a.done.includes(sc.id)) a.done.push(sc.id);
+    if (sc.xm){ a.xs = a.xs || {}; a.xs[sc.id] = todayStr(); }   // 聖誕市集的小劇場（js/xskit.js）：記哪天看的，同一年市集排兩天的，看過就不再冒「！」
     if (!(sc.id in a.s) || !run.skip) a.s[sc.id] = run.end | 0;
     if (sc.serial) a.ep[sc.serial] = {n: Math.max(sc.ep, (a.ep[sc.serial] || {}).n || 0), d: todayStr()};
     for (let i = 0; i < sc.cast.length; i++) for (let j = i + 1; j < sc.cast.length; j++) if (typeof palBump === 'function') palBump(sc.cast[i], sc.cast[j], 3);
