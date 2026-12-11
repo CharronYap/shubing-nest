@@ -1,9 +1,15 @@
 /* 背景音樂：一打開就試著放；瀏覽器不准自己出聲（手機一定會擋）就等第一次碰畫面再放。
-   音量放小；開或關記在這台裝置，關掉的人什麼都不做 */
+   音量放小；開或關記在這台裝置，關掉的人什麼都不做
+   1203-92（2026-12-11 使用者選曲）：聖誕市集那段時間（js/xmas.js 的 xmOn，12/12～1/1）主要音樂換成〈Frost Waltz〉，過了換回〈Apple Cider〉。
+   客廳窗台的音樂盒（js/xhome.js）可以換成〈平安夜〉或〈聖母頌〉，蓋上蓋子回到主要音樂；音樂盒那首不記，重新打開就是主要音樂。
+   每一首都循環播放。來源和授權見 README「音樂」。 */
 const music = (() => {
   const KEY = 'shubingNest.music';
   const VOL = 0.32;
-  const a = new Audio('audio/apple_cider.m4a');
+  const BASE = 'audio/apple_cider.m4a', XMAS = 'audio/frost_waltz.m4a';
+  const baseSrc = () => (typeof xmOn === 'function' && xmOn() ? XMAS : BASE);
+  let cur = baseSrc(), box = null;   // box：音樂盒正在放的那首（沒有就是 null）
+  const a = new Audio(cur);
   a.loop = true; a.preload = 'none'; a.volume = VOL;
   let on = true, started = false;
   try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
@@ -67,5 +73,21 @@ const music = (() => {
       });
     } catch (e) {}
   };
-  return { start, wake, chime };
+  /* 換歌：同一個播放器換來源，loop 和音量不變；正在放就接著放新的那首 */
+  const swap = src => {
+    if (src === cur) return;
+    cur = src; a.src = src; a.preload = on ? 'auto' : 'none'; a.load();
+    if (started) play();
+  };
+  const tune = () => { try { if (box && baseSrc() !== XMAS) box = null; swap(box || baseSrc()); } catch (e) {} };   // 收市了音樂盒也收起來
+  setInterval(tune, 60000);   // 開市、收市那一刻換歌
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tune(); });
+  // 音樂盒：選了就放（音樂關著也一起打開，玩家是自己按的）；stop 蓋上蓋子回主要音樂
+  const boxPlay = src => {
+    box = src;
+    if (!on){ on = true; try { localStorage.setItem(KEY, 'on'); } catch (e) {} paint(); }
+    started = true; if (cur === src) play(); else swap(src);
+  };
+  const boxStop = () => { box = null; tune(); };
+  return { start, wake, chime, boxPlay, boxStop, boxNow: () => box, isOn: () => on, now: () => cur };
 })();
