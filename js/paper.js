@@ -482,6 +482,34 @@ if (PAPER_ON) (() => {
       + path('M7 25v-2a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v2c-3 3-5 3-8 0s-5 3-8 0-5 3-8 0-5 3-8 0z')(C.a1l)
       + circ(12, 18, 2.6)(mix(C.a1, '#d93a34', .6)) + circ(34, 18, 2.6)(mix(C.a1, '#d93a34', .6))
       + rect(21.500, 9, 3, 10, 1)(C.a2) + path('M23 2c-3 3-3 6 0 7 3-1 3-4 0-7z')(C.sun),
+
+    /* ---- 木頭留聲機（1203-92，js/xphono.js；12/11 使用者看了精細插圖版說「音樂盒的風格跟其他家具不一樣」，企劃第十七之一節）：
+       跟沙發、電視同一套色紙：沒有描邊和刻線。底座 C.wood、腳木柱把手 C.wood2、花瓣 C.paper 系、唱片 C.ink 系貼 C.a1 標籤。
+       class ph-nt（音符）、ph-rec（唱片）、ph-crank（把手）給放歌時的動畫用，位置跟原本一樣 ---- */
+    phono: () => {
+      const petal = a => c => `<g transform="translate(26 24) rotate(${a})"><path d="M-4.8-4.6Q-11-13.4-.1-19.8Q11-13.4 4.8-4.6z" fill="${c}"/></g>`;
+      const hole = a => `<g transform="translate(26 24) rotate(${a})"><rect x="-1.15" y="-14.6" width="2.3" height="2.3" rx=".4" fill="${C.wood2}"/></g>`;
+      const back = [0, 90, 180, 270], front = [45, 135, 225, 315];
+      const note = c => `<rect x="1.1" y="-4.2" width="1" height="6.6" rx=".4" fill="${c}"/><rect x="4.4" y="-5.2" width="1" height="6.4" rx=".4" fill="${c}"/>`
+        + `<path d="M1.1-4.2l4.3-1.3v1.8l-4.3 1.3z" fill="${c}"/><ellipse cx="1" cy="2.4" rx="1.5" ry="1.1" fill="${c}"/><ellipse cx="4.3" cy="1.3" rx="1.5" ry="1.1" fill="${c}"/>`;
+      const nt = (cls, x, y, c) => `<g class="${cls}" opacity="0" transform="translate(${x} ${y})">${sh(note, .5)}${note(c)}</g>`;
+      const top = path('M9 61.4h40l7-6.4H16z'), side = path('M49 61.4l7-6.4v20.6l-7 6.4z'), front0 = rect(9, 61.4, 40, 20.6, 1.6);
+      return rect(11.5, 79, 6, 6, 1.8)(C.wood2) + rect(40.5, 79, 6, 6, 1.8)(C.wood2) + rect(51.5, 73, 4.5, 6, 1.6)(C.wood2)
+        + L(c => strip('M43 31V60', c, 3.4), C.wood2, 1) + L(c => strip('M43 31Q39 26.8 33.6 26.2', c, 3.2), C.wood2, 1)
+        + L(both(...back.map(petal)), C.paperd, 1) + back.map(hole).join('')
+        + L(both(...front.map(petal)), C.paper, 1.4) + front.map(hole).join('')
+        + L(path('M26 17.4l4.7 1.9 1.9 4.7-1.9 4.7-4.7 1.9-4.7-1.9-1.9-4.7 1.9-4.7z'), C.wood3, .8) + circ(26, 24, 3.6)(C.wood2) + circ(26, 24, 1.5)(C.ink)
+        + nt('ph-nt', 12, 13, C.a1) + nt('ph-nt n2', 33, 9, C.a2)
+        + sh(both(top, side, front0), 1.3) + top(C.wood3) + side(mix(C.wood, C.wood2, .45)) + front0(C.wood)
+        + rect(14, 65, 30, 13, 3)(C.wood3) + path('M50.4 64.4l4.2-3.8v11.4l-4.2 3.8z')(mix(C.wood, C.wood3, .5))
+        + `<g transform="translate(32 58.2) scale(1 .3)">${sh(circ(0, 0, 13.6), 1.2)}${circ(0, 0, 13.6)(C.wood2)}<g class="ph-rec">`
+        + circ(0, 0, 12)(C.ink) + circ(0, 0, 9.8)(mix(C.ink, C.paper, .14)) + circ(0, 0, 8.4)(C.ink) + circ(0, 0, 6.4)(mix(C.ink, C.paper, .14)) + circ(0, 0, 5)(C.ink)
+        + `<path d="M-1-11.4A11.4 11.4 0 0 1 8-8.1L5.4-5.6A7.8 7.8 0 0 0-.6-7.9z" fill="${C.paper}" opacity=".28"/>`
+        + circ(0, 0, 3)(C.a1) + circ(.9, -.9, .8)(C.paper) + `</g></g>`
+        + L(c => strip('M49.4 57.6L40.6 59.2', c, 1.6), C.wood2, .5) + circ(49.4, 57.6, 1.9)(C.wood2) + rect(38.4, 58.2, 3.4, 2, .6, 'rotate(-10 40.1 59.2)')(C.paperd)
+        + circ(52.6, 68.6, 1.6)(C.wood2)
+        + `<g class="ph-crank"><circle cx="52.6" cy="68.6" r="6" fill="none"/>${L(c => strip('M52.6 68.6l4.2 3.4', c, 1.7), C.wood2, .5)}${L(circ(57.2, 72.6, 2), C.wood2, .5)}</g>`;
+    },
   };
   /* ---------- 其他家具、每一間固定的構造：自動轉成紙雕的畫法 ---------- */
   // 一個顏色換成色票裡最接近的：先看是白、灰還是有顏色，有顏色的照色相分到木頭、主色、黃、綠、青、紫幾家，再照深淺挑
@@ -746,5 +774,5 @@ if (PAPER_ON) (() => {
   document.documentElement.classList.add('look-paper');
   tone();
   // retone：照現在的天色（看明信片時是 VISIT.night）重新定色調，回傳天色有沒有換。明信片縮圖（js/card.js 的 cardMini）借畫面畫完，換回原本的天色時用
-  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase, paperize, retone: () => tone()};   // paperize：之後加的房間擺設（js/study.js）也剪成紙
+  window.PAPER = {furn: PAPER_FURN.slice(), tone: () => Object.assign({}, C), phase: () => phase, paperize, retone: () => tone(), pf: id => PF[id]};   // pf：比 paper.js 晚載入的家具（js/xphono.js）拿手畫的那一份   // paperize：之後加的房間擺設（js/study.js）也剪成紙
 })();

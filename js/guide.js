@@ -87,12 +87,28 @@ function guideOpen(){
       <div class="gd-top"><img src="${SPR.sloth}" alt=""><p>小窩有的東西都在這裡。點「帶我去」就過去。</p><button class="btn sm" data-gdtour="1">薯餅再帶一次</button></div>
       ${GUIDE_CAT.map(([k, name]) => `<div class="al-sec">${name}</div>` + gdRows.map((x, i) => x.g.c === k ? row(x, i) : '').join('')).join('')}
       ${typeof nestVer === 'function' && nestVer() ? `<p class="bk-note gd-ver">版本 ${nestVer()}</p>` : ''}
+      <p class="gd-src"><button class="gd-srcb" data-gdmusic="1">音樂來源</button></p>
     </div>`);
   evOpen = false; alOpen = false;
+}
+/* 音樂來源（1203-92，12/11 使用者：「這個聲明可以放在小窩指南那邊嗎 放這很難看」，企劃第十七之二節）：
+   遊戲裡所有的音樂、作者、授權，一整年都列著。CC BY 要求的署名放在這裡，玩家在遊戲裡找得到。README 也有一份 */
+const GUIDE_MUSIC = [
+  ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
+  ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ['平安夜', '留聲機，木頭音樂盒錄音', 'Mark Robotham', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
+  ['聖母頌', '留聲機，音樂盒版', 'Gregor Quendel', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']];
+function guideMusic(){
+  openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
+    <div class="er-box gd-box gd-mu">
+      ${GUIDE_MUSIC.map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
+      <button class="btn sm" data-gdopen="1">回到小窩指南</button>
+    </div>`);
 }
 $('#sheet').addEventListener('click', e => {
   if (e.target.closest('[data-gdtour]')){ gdShut(); tourStart(true); return; }
   if (e.target.closest('[data-gdopen]')){ guideOpen(); return; }
+  if (e.target.closest('[data-gdmusic]')){ guideMusic(); return; }
   const b = e.target.closest('[data-gd]'); if (!b) return;
   const x = gdRows[+b.dataset.gd]; if (!x) return;
   const fn = x.lock ? x.g.lockGo : x.g.go;

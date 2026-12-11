@@ -16,10 +16,6 @@ const PH_GOT = '聖誕市集開了，收納架多了一台木頭留聲機';
 const PH_SONGS = [
   {k: 'night', src: 'audio/mbox_silent_night.m4a', nm: '平安夜', how: '木頭音樂盒'},
   {k: 'ave', src: 'audio/mbox_ave_maria.m4a', nm: '聖母頌', how: '音樂盒和鋼片琴'}];
-const PH_CR = [
-  ['〈平安夜〉木頭音樂盒錄音', 'Mark Robotham', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
-  ['〈聖母頌〉音樂盒版', 'Gregor Quendel', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-  ['市集的音樂〈Frost Waltz〉', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/']];
 const phSeason = () => typeof xmOn === 'function' && xmOn();
 const phNow = () => (typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null);
 
@@ -54,6 +50,8 @@ Object.assign(FURN, {
     <circle cx="52.6" cy="68.6" r="1.5" fill="#6e4126"/>
     <g class="ph-crank"><circle cx="52.6" cy="68.6" r="6" fill="none"/><path d="M52.6 68.6l4.2 3.4" stroke="#4a3a30" stroke-width="1.5" stroke-linecap="round"/><rect x="55.6" y="71" width="2.6" height="4" rx="1.1" fill="#f1dcb6" stroke="#8a5a35" stroke-width=".8"/></g>`}
 });
+// 新風格（js/paper.js）用 PF 裡手畫的紙雕版；網址加 ?look=old 才是上面這份精細插圖版。paper.js 比這個檔早載入，所以在這裡換
+if (window.PAPER && typeof PAPER.pf === 'function' && PAPER.pf(PH_ID)) FURN[PH_ID].svg = PAPER.pf(PH_ID);
 if (typeof TRAY_SEASON !== 'undefined') TRAY_SEASON.xphono = '聖誕市集';
 if (typeof SEASON_FURN !== 'undefined' && !SEASON_FURN.includes(PH_ID)) SEASON_FURN.push(PH_ID);
 
@@ -79,8 +77,7 @@ function phOpen(){
   openSheet(`<div class="hd"><span>木頭留聲機</span></div><div class="ph-sh">
     <p class="ph-hi">${m0 ? `正在放〈${m0.nm}〉，會一直重複。蓋上蓋子就換回市集的音樂。` : '轉一轉把手，選一首。會一直重複放，蓋上蓋子就換回市集的音樂。'}</p>
     <div class="ph-songs">${PH_SONGS.map(m => `<button type="button" class="btn${now === m.src ? ' y' : ''}" data-phs="${m.k}" aria-pressed="${now === m.src}">${m.nm}<small>${m.how}</small></button>`).join('')}</div>
-    ${m0 ? '<div class="ml-ft"><button type="button" class="btn" data-phs="stop">蓋上蓋子</button></div>' : ''}
-    <p class="ph-cr">${PH_CR.map(([w, by, lc, u]) => `${w}：${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a>`).join('<br>')}</p></div>`);
+    ${m0 ? '<div class="ml-ft"><button type="button" class="btn" data-phs="stop">蓋上蓋子</button></div>' : ''}</div>`);
 }
 $('#sheet').addEventListener('click', e => {
   const b = e.target.closest('[data-phs]'); if (!b || typeof music === 'undefined') return;

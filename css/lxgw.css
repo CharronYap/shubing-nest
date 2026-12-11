@@ -3,4 +3,4 @@
    只有一個檔 lxgw-00：遊戲自己寫的字都在裡面。不在裡面的字（玩家的名字之類）由 js/lxgw-cmap.js 的 lxgwHas() 判斷，整個泡泡改用粉圓。
    一個檔所以用 swap：還沒到時整個泡泡先用粉圓，到了整個一起換，不會一句混兩種字；泡泡只出現 2 秒，用 block 會整個空白。
    只有一個字重，font-weight 寫成一段範圍，瀏覽器才不會自己把它描粗。 */
-@font-face{font-family:"LXGW WenKai TC";src:url("../fonts/lxgw/lxgw-00.woff2?h=e4f7681c") format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"LXGW WenKai TC";src:url("../fonts/lxgw/lxgw-00.woff2?h=83c266b9") format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}

@@ -195,7 +195,7 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 - `audio/mbox_silent_night.m4a`：〈Wooden Christmas Music Box〉（平安夜）Mark Robotham，CC BY 3.0（作者在 YouTube 說明寫 "Free to use under the Creative Commons CC BY licence. Credit: Mark Robotham"）。來源：https://commons.wikimedia.org/wiki/File:Wooden_Christmas_Music_Box_Mark_Robotham_2021.opus （原影片 https://www.youtube.com/watch?v=qKR-Z9KqgeM ）
 - `audio/mbox_ave_maria.m4a`：〈Ave Maria (Bach/Gounod) arr. for music box and celesta〉Gregor Quendel，CC BY 4.0。來源：https://opengameart.org/content/classical-music-box-collection
 
-三首的作者和授權也寫在遊戲裡留聲機打開的選歌畫面下面。
+所有音樂的作者和授權也列在遊戲裡「小窩指南」最下面的「音樂來源」（`js/guide.js` 的 `GUIDE_MUSIC`）。
 
 ## 字型
 

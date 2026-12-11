@@ -1170,6 +1170,13 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .gd-top img{width:40px;height:40px;object-fit:contain;flex:none}
 .gd-top p{flex:1;margin:0;font-size:13px;line-height:1.5;color:var(--soft);font-weight:700}
 .gd-it .ic{color:var(--pink2)}
+.gd-src{margin:2px 0 0;text-align:center}
+.gd-srcb{border:0;background:none;padding:6px 10px;font:inherit;font-size:12px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gd-mu .gd-mr{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#fff6fa;font-size:13px;line-height:1.5}
+.gd-mu .gd-mr small{font-size:11.5px;color:var(--soft)}
+.gd-mu .gd-mr span{font-size:12.5px}
+.gd-mu .gd-mr a{color:inherit}
+.gd-mu > .btn{justify-self:center;margin-top:4px}
 .gd-it .ic .sw{width:30px;height:30px;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px #eee;display:block}
 .gd-it .tx2 small{line-height:1.45}
 .gd-it.lk{background:#faf7f9;border-style:dashed}
@@ -2529,6 +2536,4 @@ span.yd-kind{cursor:default}
 .ph-sh .ph-songs .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
 .ph-sh .ph-songs small{font-size:12px;font-weight:600;opacity:.75}
 .ph-sh .ml-ft{margin-top:12px}
-.ph-sh .ph-cr{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:var(--soft)}
-.ph-sh .ph-cr a{color:inherit}
 @media (prefers-reduced-motion:reduce){.it.ph-on .ph-rec,.it.ph-on .ph-crank,.doll.ph-sway .body{animation:none}.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}}
