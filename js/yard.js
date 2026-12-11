@@ -351,7 +351,7 @@ function ydDropTap(j){
   if (d.k === 'fruit'){ if (typeof earnData === 'function') earnData().bag.fruit++; toast('撿到一顆果子，可以換幣，也可以放在點心盤'); }
   else if (d.k === 'leaf'){ S.coins += 1; toast('一片很漂亮的葉子。火腿說值 1 枚幣'); }
   else if (d.k === 'coin'){ S.coins += 1; toast('皮蛋挖出來的 1 枚幣'); }
-  else if (d.k === 'toy'){ S.coins += 3; toast('龍龍藏在樹上的東西。牠說找到就是你的，3 枚幣'); }
+  else if (d.k === 'toy'){ S.coins += 3; toast('找到龍龍藏在樹上的 3 枚幣，牠說找到就是你的'); }
   else toast('一隻睡著的小蟲。把牠放回樹上了');
   if (typeof renderHud === 'function') renderHud();
   save(); ydPaint();
@@ -574,7 +574,7 @@ const YD_SPOT = {
 function ydPiggyLine(){
   const b = S.yard.bed, n = b.filter(Boolean).length, bloom = b.filter(x => ydStage(x) === 3).length;
   if (!n) return '花圃是空的。空的東西沒什麼好評論的。';
-  if (bloom) return bloom > 1 ? '開了這麼多還不收，是要辦花展嗎。' : '這朵開了。再不收我要幫它取名字了。';
+  if (bloom) return bloom > 1 ? '開了這麼多還不收，是要辦花展嗎？' : '這朵開了。再不收我要幫它取名字了。';
   if (n < 6) return '還有空位。空著也是空著。';
   return '種滿了。排得不太整齊，但我可以接受。';
 }

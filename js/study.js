@@ -103,6 +103,6 @@ HM_ART.study = () => hRoomEdge(160, 90, 58) + hWin(66, 9, 26, 19)
 EVENTS.push(
   {id: 'std-snoopy', d: ['snoopy'], when: 'study', t: '史努比在書房打字打得很大聲，說今天靈感很多。', end: '過去看，稿紙上只多了一個字：「那」。'},
   {id: 'std-egg', d: ['egg'], when: 'study', t: '蛋黃哥說要來書房讀書，翻開第一頁就睡著了。', end: '幫牠把書收好。牠說牠有在聽。'},
-  {id: 'std-piggy', d: ['piggy'], when: 'study', t: '火腿跑來書房，問史努比的小說裡有沒有牠。', end: '有。島上那隻要收點心錢的豬。火腿很滿意。'},
+  {id: 'std-piggy', d: ['piggy'], when: 'study', t: '火腿跑來書房，問史努比的小說裡有沒有牠。', end: '有，就是島上那隻要收點心錢的豬。火腿很滿意。'},
   {id: 'std-dog', d: ['dog'], when: 'study', t: '皮蛋在書房找到一本有骨頭圖案的書，一直叼著不放。', end: '那本是食譜。讓牠抱著睡午覺了。'},
 );

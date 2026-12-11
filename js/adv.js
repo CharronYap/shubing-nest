@@ -529,7 +529,7 @@ async function advStarter(){
   const a = advData();
   const card = s => { const sp = ADV_SP[s]; return `<button type="button" class="adv-pick" data-pick="${s}"><span class="adv-pp">${advPic(s)}</span><b>${sp.n}</b>${sp.t.map(advChip).join('')}<small>${sp.d}</small></button>`; };
   const s = await advPick(`<h3>出門冒險</h3>
-    <p class="adv-say">我跟你說喔……小窩後面的小路，草叢裡有野生的小怪。<br>牠們很愛比賽，比完了，送點心就會變成朋友。<br>我走路太慢了……你帶一隻去吧。</p>
+    <p class="adv-say">小窩後面那條小路的草叢裡，有野生的小怪喔……<br>牠們很愛比賽，比完了，送點心就會變成朋友。<br>我走路太慢了……你帶一隻去吧。</p>
     <p class="adv-note">三隻互相剋：${[['wild', 'hard'], ['hard', 'dream'], ['dream', 'wild']].map(([x, y]) => `${ADV_TYPES[x].n}打${ADV_TYPES[y].n}很有效`).join('、')}。</p>
     <div class="adv-picks">${ADV_STARTERS.map(card).join('')}</div>`, true);
   if (!s) return;

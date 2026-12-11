@@ -365,7 +365,7 @@ function stwClerkSet(d, s){
   if (stwOpenNow()) stwPaint();
   toast(s === 'rot' ? `${DOLL_NAME[d]}改成每天輪流上班` : `${DOLL_NAME[d]}${stwShut() ? '明天早上' : ''}去${STW_JOB_NM[s]}上班`);
 }
-const STW_HI = {cafe: ['歡迎光臨，今天想喝什麼？', '歡迎光臨，菜單在牆上'], bakery: ['剛出爐的，要不要看看？', '歡迎光臨，今天的麵包很香'], station: ['要去哪裡？背包整理好了嗎？', '歡迎光臨，旅行的人在這裡看']};
+const STW_HI = {cafe: ['歡迎光臨，今天想喝什麼？', '歡迎光臨，菜單在牆上'], bakery: ['剛出爐的，要不要看看？', '歡迎光臨，今天的麵包很香'], station: ['要去哪裡？背包整理好了嗎？', '歡迎光臨，要去旅行的話來這裡看看']};
 const stwOpenNow = () => { const e = $('#stw'); return !!(e && !e.hidden); };
 function stwEl(){
   let e = $('#stw'); if (e) return e;

@@ -122,9 +122,9 @@ const GM3_IT = {
   piggy: {n: '一枚硬幣', p: [['circle', 'cx="20" cy="20" r="13"', '#ffd66b', '#d99a1c'], ['circle', 'cx="20" cy="20" r="8.4"', '#ffe58f', '#e8b52a'], ['path', 'd="M15 15.4c1.4-1.6 3.2-2.4 5-2.4"', 'none', '#ffffff']]},
 };
 // 點對了牠說的（兩句輪流）、點錯了牠說的。對話框只有一行，所以每句都短
-const GM3_YES = {sloth: ['是我的雲耶，謝謝你。', '雲回來了，太好了。'], egg: ['枕頭。好，躺了。', '剛好想躺。'], dog: ['汪！我的拖鞋！', '拖鞋！我要藏好！'], moodeng: ['水！！我的！！', '再來一盆！！'],
-  nyanko: ['饅頭！本大爺的。', '哼，送得好。'], dino: ['嘿嘿，我的葉子。', '這片要放誰頭上。'], snoopy: ['作家的筆，謝啦。', '靈感回來了。'], piggy: ['收進肚子，謝了。', '一枚，記下來。'], platy: ['我的毛巾，謝謝你。', '剛好要去泡澡。']};
-const GM3_NO = {sloth: '這個不是我的耶。', egg: '不是我的。好累。', dog: '汪？不是我的！', moodeng: '不是我的！！', nyanko: '不是本大爺的。', dino: '不是我的啦。', snoopy: '作家不用這個。', piggy: '不是我的，我確定。', platy: '這個……好像是別人的。'};
+const GM3_YES = {sloth: ['是我的雲耶，謝謝你。', '雲回來了，太好了。'], egg: ['有枕頭，那我躺了。', '剛好想躺。'], dog: ['汪！我的拖鞋！', '拖鞋！我要藏好！'], moodeng: ['水！！我的！！', '再來一盆！！'],
+  nyanko: ['饅頭！本大爺的。', '哼，送得好。'], dino: ['嘿嘿，我的葉子。', '這片要放誰頭上？'], snoopy: ['作家的筆，謝啦。', '靈感回來了。'], piggy: ['收進肚子，謝了。', '一枚，記下來。'], platy: ['我的毛巾，謝謝你。', '剛好要去泡澡。']};
+const GM3_NO = {sloth: '這個不是我的耶。', egg: '不是我的，好累。', dog: '汪？不是我的！', moodeng: '不是我的！！', nyanko: '不是本大爺的。', dino: '不是我的啦。', snoopy: '作家不用這個。', piggy: '不是我的，我確定。', platy: '這個……好像是別人的。'};
 const GM3_BOX = '<svg viewBox="0 0 40 40"><rect x="7" y="15" width="26" height="19" rx="3" fill="#f2b880" stroke="#b9773f" stroke-width="2.2"/><rect x="5" y="10" width="30" height="7" rx="2.4" fill="#ffd8a8" stroke="#b9773f" stroke-width="2.2"/><path d="M20 10v24" stroke="#e0609d" stroke-width="3.4"/><path d="M20 10c-3-6-9-5-7-1s7 1 7 1c0 0 5 3 7-1s-4-5-7 1" fill="#ff9cc8" stroke="#e0609d" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // 紙片風格（預設）：沒有描邊，每一塊下面墊一塊往下錯開的深色；?look=old 的時候照原本的畫法描邊
 function gm3Svg(it){

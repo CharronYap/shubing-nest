@@ -670,7 +670,7 @@ function tvMailText(d, q){
   if (q.g){
     // 回家時的紀念合照
     const gd = String(q.g).split('-').filter(x => DOLLS.includes(x));
-    return {title: `${P.name}的${gd.length > 1 ? '紀念合照' : '紀念照'}`, body: gd.length > 1 ? `回家前拍的。${gd.length > 2 ? '大家' : '兩個'}都有看鏡頭。` : '回家前拍的。有看鏡頭。', from: gd.length > 2 ? '大家' : tvNames(gd), pic: tvCardHTML(q.p, c, gd, true, z, lk) + `<p class="tvpc-cap">${P.name}・${gd.length > 1 ? '合照' : '紀念照'}</p>`, sv: {p: q.p, c, ds: gd, big: true, z, lk, q: story, cap: `${P.name}・${gd.length > 1 ? '合照' : '紀念照'}`}};
+    return {title: `${P.name}的${gd.length > 1 ? '紀念合照' : '紀念照'}`, body: gd.length > 1 ? `回家前拍的。${gd.length > 2 ? '大家' : '兩個'}都有看鏡頭。` : '回家前拍的，有好好看鏡頭。', from: gd.length > 2 ? '大家' : tvNames(gd), pic: tvCardHTML(q.p, c, gd, true, z, lk) + `<p class="tvpc-cap">${P.name}・${gd.length > 1 ? '合照' : '紀念照'}</p>`, sv: {p: q.p, c, ds: gd, big: true, z, lk, q: story, cap: `${P.name}・${gd.length > 1 ? '合照' : '紀念照'}`}};
   }
   if (q.f){
     // 全家福：背面每隻各一句
