@@ -2591,6 +2591,12 @@ span.yd-kind{cursor:default}
 .mb-fg img{width:32px;height:32px;object-fit:contain}
 .mb-fg small{font-size:10.5px;font-weight:800;white-space:nowrap}
 .mb-fg.on{box-shadow:0 0 0 3px var(--p-a1,var(--pink))}
+/* 1203-100 市集的場景和休息區（js/xmkt.js）：街上市集那一段的雪、熱可可的熱氣慢慢往上飄 */
+.xmk-snow{position:absolute;top:0;bottom:16%;pointer-events:none;overflow:hidden}
+.xmk-snow .xm-snow{position:absolute;inset:0}
+.xmk-steam{transform-box:fill-box;transform-origin:50% 100%;animation:xmkSteam 3.4s ease-in-out infinite}
+@keyframes xmkSteam{0%{opacity:0;transform:translateY(12%)}35%{opacity:.85}100%{opacity:0;transform:translateY(-28%)}}
+@media (prefers-reduced-motion:reduce){.xmk-steam{animation:none}}
 /* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
 .xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}
