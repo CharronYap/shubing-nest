@@ -199,7 +199,8 @@
 .look-paper .tour-hi{outline-color:var(--p-sun)}
 /* 娃娃頭上的記號：有小事（一張寫著點點的小紙片）、睡覺的 z */
 .look-paper .doll.has-ev::after{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='5.2' width='18' height='15' rx='4' fill='%2323264a' opacity='.28'/><rect x='3' y='3.5' width='18' height='15' rx='4' fill='%23ffd36e'/><g fill='%2323264a'><circle cx='8' cy='11' r='1.6'/><circle cx='12' cy='11' r='1.6'/><circle cx='16' cy='11' r='1.6'/></g></svg>") center/contain no-repeat}
-.look-paper .doll.sleep::before,.look-paper .doll.sleep::after{color:var(--p-sun);font-family:var(--f-head);text-shadow:0 1.5px 0 color-mix(in srgb,var(--p-ink) 45%,transparent)}
+.look-paper .doll.sleep::before,.look-paper .doll.sleep::after,.look-paper .doll.ph-doze::before,.look-paper .doll.ph-doze::after{color:var(--p-sun);font-family:var(--f-head);text-shadow:0 1.5px 0 color-mix(in srgb,var(--p-ink) 45%,transparent)}
+.look-paper .doll.ph-doze::after{background:none}   /* 打瞌睡的 z 跟小事泡泡共用 ::after：z 優先（1203-100） */
 /* 小屋地圖：樣式都在 css/style.css（本來就用色票）。每一款壁紙地板的顏色和花紋由 js/paper.js 的 deco() 產生（<style id="pp-deco">） */
 .look-paper .sw{border-radius:6px;border-color:transparent;box-shadow:0 0 0 1px var(--p-edge)}
 .look-paper .al-tr span,.look-paper .spin-tip{border-color:transparent;background:var(--p-paperd);color:var(--p-ink);border-radius:6px}

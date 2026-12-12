@@ -2541,10 +2541,28 @@ span.yd-kind{cursor:default}
 @keyframes mbNote{0%{opacity:0;transform:translateY(30%) rotate(-6deg)}22%{opacity:.85}100%{opacity:0;transform:translateY(-160%) rotate(8deg)}}
 .doll.ph-sway .body{animation:phSway 2.2s ease-in-out infinite}
 @keyframes phSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+/* 1203-100 每一隻聽歌的樣子（js/xphono.js 的 PH_HOW）：只轉、只移，不拉伸娃娃的圖；--phd 是音樂盒在哪一邊（1 右、-1 左） */
+.doll.ph-sway[data-phr="slow"] .body{animation:phSlow 3.6s ease-in-out infinite}
+.doll.ph-sway[data-phr="still"] .body{animation:none}
+.doll.ph-sway[data-phr="tilt"] .body{animation:phTilt 4.6s ease-in-out infinite}
+.doll.ph-sway[data-phr="stare"] .body{animation:phStare 6s ease-in-out infinite}
+.doll.ph-sway[data-phr="bob"] .body{animation:phSway 1.5s ease-in-out infinite}
+.doll.ph-sway[data-phr="bounce"] .body{animation:phBounce 1.15s ease-out infinite}
+.doll.ph-sway[data-phr="waddle"] .body{animation:phWaddle 2s ease-in-out infinite}
+@keyframes phSlow{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes phTilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(calc(var(--phd,1) * 9deg))}}
+@keyframes phStare{0%,30%,100%{transform:translateX(0)}45%,62%{transform:translateX(calc(var(--phd,1) * 3%))}}
+@keyframes phBounce{0%,60%,100%{transform:translateY(0)}28%{transform:translateY(-7%)}}
+@keyframes phWaddle{0%,100%{transform:translateX(-2%) rotate(-6deg)}50%{transform:translateX(2%) rotate(6deg)}}
+/* 在音樂盒旁邊打瞌睡：跟晚上睡覺一樣兩個 z 輪流飄（點一下就醒） */
+.doll.ph-doze .body{animation:none!important}
+.doll.ph-doze::before,.doll.ph-doze::after{content:"z";position:absolute;left:68%;top:-2%;width:auto;aspect-ratio:auto;background:none;transform:none;pointer-events:none;
+  font:900 17px/1 var(--f-head);color:#7d6ed6;text-shadow:-2px 0 #fff,2px 0 #fff,0 -2px #fff,0 2px #fff,0 3px 0 rgba(90,60,140,.18);animation:zz 3.2s ease-in-out infinite}
+.doll.ph-doze::after{left:82%;top:-12%;font-size:12px;animation-delay:-1.6s}
 .ph-pop{position:absolute;left:62%;top:-4%;width:22%;pointer-events:none;animation:phPop 2.2s ease-out forwards}
 .ph-pop svg{display:block;width:100%;height:auto}
 @keyframes phPop{0%{opacity:0;transform:translateY(20%)}20%{opacity:1}100%{opacity:0;transform:translateY(-90%)}}
-@media (prefers-reduced-motion:reduce){.it.mb-play .mb-key,.doll.ph-sway .body,.it .mb-note{animation:none}.it .mb-note{opacity:0}.it .mb-fig{transition:none}}
+@media (prefers-reduced-motion:reduce){.it.mb-play .mb-key,.doll.ph-sway .body,.doll.ph-doze::before,.doll.ph-doze::after,.it .mb-note{animation:none}.it .mb-note{opacity:0}.it .mb-fig{transition:none}}
 /* 音樂盒的面板：跟 #sheet 同一張紙（class sheet），平常放在畫面下面（mb-bot），擋到盒子時放上面（mb-topd） */
 .sheet.mb-sheet{padding:12px 14px 14px;z-index:615}
 .sheet.mb-sheet.mb-bot{top:auto;bottom:calc(10px + var(--sab,0px))}

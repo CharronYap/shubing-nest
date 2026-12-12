@@ -545,11 +545,21 @@ function mbPanelCheck(){
     return prev ? prev(it) : false;
   }; }
 
-/* ---------- 放歌的樣子：娃娃靠過去 ---------- */
-let phSess = 0, phWas = false;
+/* ---------- 放歌的樣子：娃娃靠過去聽（1203-100 每一隻有自己的樣子；改版需求 2.6） ----------
+   放歌時娃娃照舊會走過來，但每一隻聽歌的樣子不一樣。只用晃、跳、歪頭、轉頭看、打瞌睡的 z，不拉伸、不扭曲娃娃的圖：
+   薯餅 慢慢左右晃、蛋黃哥 待在旁邊不動，過一陣子常常打瞌睡、皮蛋 歪著頭看轉圈的小娃娃、貓咪老師 轉過去盯著音樂盒，偶爾往前湊、
+   龍龍 開心地晃，偶爾換個位置、彈跳豬 跟著音樂輕輕跳、史努比 旁邊有空座位就坐著安靜聽，沒有就站著不動、
+   火腿 旁邊有空座位就去坐著休息，沒有就待著、鴨比 左右搖擺。
+   有 3D 旋轉圖的轉過去看音樂盒；彈跳豬、史努比左右翻面朝著音樂盒。
+   不是每次都全部圍過來：每次放歌，每一隻照個性抽一次要不要來（PH_HOW 的 join），沒來的過 40～80 秒再抽一次（機會減半），還是不來就這一首不來了。
+   來了待一陣子（stay 秒）就自己走開（這一首不再來）；偶爾說一句、偶爾兩隻講兩句；蛋黃哥、薯餅這種待久了可能打瞌睡（點一下就醒）。
+   沒在放的時候：很少的機會有一隻自己走到音樂盒旁邊說「今天想聽歌」，等一下沒人放就走開（整間 20～35 分鐘最多一次）。
+   都只在記憶體（js/roam.js 的 RS），不存檔；裝置開了「減少動態效果」的話娃娃不移動（跟平常一樣）。 */
+let phSess = 0, phWas = false, phPairT = 0, phWishT = Date.now() + 5 * 60000;
 const phOn = () => !VISIT && mbPlaying();
 const phHere = mbHere;
 const phEl = it => (it.guest ? elFor(it) : room.querySelector(`.it[data-u="${it.uid}"]`));
+const phPick = a => a[Math.floor(Math.random() * a.length)];
 // 圍成半圈的位置：音樂盒左右兩邊、斜前、斜後，正前面留給玩家看（九隻才排到正前面外圈）；角度 0 是右邊、90 是前面；x、y 跟家具一樣是地板上的百分比
 // 1203-99：盒子比留聲機寬，站遠一點（23 → 26）
 const PH_SLOT = [[180, 1], [0, 1], [156, 1], [24, 1], [206, 1], [-26, 1], [166, 1.6], [14, 1.6], [90, 1.75]];
@@ -557,14 +567,55 @@ function phSpot(f, k){
   const [a, r] = PH_SLOT[k % PH_SLOT.length], t = a * Math.PI / 180;
   return [Math.max(8, Math.min(92, f.x + Math.cos(t) * 26 * r)), Math.max(60, Math.min(94, f.y + Math.sin(t) * 9 * r + 1))];
 }
+// 每一隻聽歌的樣子：r 搖法（css 的 data-phr）、join 會不會來、stay 待幾秒、doze 待久了打瞌睡的機會、seat 先找旁邊的座位坐、wander 偶爾換位置
+const PH_HOW = {
+  sloth:   {r: 'slow', join: .8, stay: [90, 180], doze: .35},
+  egg:     {r: 'still', join: .55, stay: [120, 240], doze: .85},
+  dog:     {r: 'tilt', join: .9, stay: [40, 90]},
+  nyanko:  {r: 'stare', join: .7, stay: [60, 120]},
+  dino:    {r: 'bob', join: .85, stay: [40, 80], wander: .3},
+  moodeng: {r: 'bounce', join: .75, stay: [40, 90]},
+  snoopy:  {r: 'still', join: .65, stay: [80, 160], seat: 1, doze: .15},
+  piggy:   {r: 'still', join: .6, stay: [70, 150], seat: 1, doze: .3},
+  platy:   {r: 'waddle', join: .8, stay: [50, 110], doze: .1},
+};
+const PH_HOW0 = {r: '', join: .7, stay: [50, 110]};   // 沒寫到的（之後的新娃娃）：原本的輕輕搖
+const phHow = it => PH_HOW[it.id] || PH_HOW0;
+// 聽歌時偶爾說的一句（照每一隻的個性寫，使用者還沒看過）
+const PH_SAY = {
+  sloth: ['小小的我在轉圈耶', '這首聽了好想睡……'], egg: ['聽歌可以躺著聽吧', '好麻煩……不過好聽'], dog: ['牠怎麼一直轉？', '汪！我也想轉'],
+  moodeng: ['跳！跳！', '再大聲一點！'], nyanko: ['哼，轉得還不錯', '盒子裡有吃的嗎'], dino: ['嘿嘿，跟著轉', '我也會轉圈喔'],
+  snoopy: ['這首可以寫進小說', '噓，在聽'], piggy: ['發條是這樣轉的，我知道', '坐著聽最舒服'], platy: ['好像水的聲音', '我可以搖搖嗎'],
+};
+const PH_PAIR = [['這首好好聽', '嗯，再聽一遍'], ['你也來聽歌？', '對啊，這裡最舒服'], ['小娃娃轉好久喔', '不會暈嗎'], ['好安靜喔', '噓']];
+const PH_WISH = '今天想聽歌';
 function phLeave(it, st){
-  st.ph = null; st.phK = null;
-  const el = phEl(it); if (el) el.classList.remove('ph-sway');
+  st.ph = null; st.phK = null; st.phDoze = false;
+  const el = phEl(it); if (el){ el.classList.remove('ph-sway', 'ph-doze'); delete el.dataset.phr; }
+}
+// 轉過去看音樂盒：3D 的轉（最多 75 度，看得到臉），沒有 3D 的左右翻面；--phd 是音樂盒在左邊（-1）還是右邊（1），歪頭、往前湊的方向
+function phFace(it, f){
+  const el = phEl(it); if (!el || !f) return;
+  const [x, y] = roamPos(it);
+  el.style.setProperty('--phd', f.x >= x ? 1 : -1);
+  if (typeof spinFace === 'function') try { spinFace(el, it.id, f.x - x, f.y - y, {soft: true, rest: false}); } catch (e) {}
+}
+function phPose(it, st, f){
+  const el = phEl(it); if (!el) return;
+  el.classList.add('ph-sway');
+  const r = phHow(it).r; if (r) el.dataset.phr = r; else delete el.dataset.phr;
+  el.classList.toggle('ph-doze', !!st.phDoze);
+  phFace(it, f);
+}
+// 到了：開始算待多久
+function phArrive(it, st, f, how){
+  st.phAt = Date.now(); st.phStay = rnd(how.stay[0], how.stay[1]) * 1000; st.phDoze = false;
+  phPose(it, st, f);
 }
 // 不放歌了（停一下、蓋上蓋子）：搖的停下來，下一個動作是回家（js/roam.js 的 trips），照平常散開
 function phScatter(){
   const now = Date.now();
-  roamDolls().forEach(it => { const st = RS[it.uid]; if (!st || !st.ph) return; phLeave(it, st); st.trips = st.tripMax || 3; st.next = now + rnd(.6, 3.5) * 1000; });
+  roamDolls().forEach(it => { const st = RS[it.uid]; if (!st || !st.ph || st.ph === 'wish' || st.ph === 'wishgo') return; phLeave(it, st); st.trips = st.tripMax || 3; st.next = now + rnd(.6, 3.5) * 1000; });
 }
 function phSync(){
   // 1203-97：音樂盒放的不是現在這幾首（舊版的〈平安夜〉〈聖母頌〉檔案拿掉了）：當作沒在放，換回主要音樂
@@ -582,36 +633,107 @@ const phNoteUp = el => {
   n.innerHTML = MB_NOTE(Math.random() < .5 ? '#c9a45e' : '#e8a04a');
   el.appendChild(n); setTimeout(() => n.remove(), 2200);
 };
+const phSlotFree = (it, f) => {
+  const used = new Set(roamDolls().filter(o => o !== it && RS[o.uid] && RS[o.uid].phK !== null && RS[o.uid].phK !== undefined).map(o => RS[o.uid].phK));
+  let k = 0; while (used.has(k) && k < PH_SLOT.length * 2) k++;
+  return k;
+};
+// 跳到音樂盒旁邊第 k 個位置；mode 到了以後變成什麼（'at' 聽歌、'wish' 想聽歌）
+function phGo(it, st, f, k, mode, done){
+  const [x, y] = phSpot(f, k), me = phSess;
+  st.ph = mode === 'wish' ? 'wishgo' : 'go'; st.phK = k; st.trips = 0;
+  roamFree = true;
+  try { roamHopTo(it, x, y, () => {
+    const ok = mode === 'wish' ? st.ph === 'wishgo' && !phOn() : st.ph === 'go' && phSess === me && phOn();
+    if (ok){ st.ph = mode; if (done) done(); } else phLeave(it, st);
+  }); }
+  finally { roamFree = false; }
+  if (!st.busy && (st.ph === 'go' || st.ph === 'wishgo')) phLeave(it, st);   // 沒跳成（客人還沒畫出來）
+}
+// 在旁邊聽的時候每一輪做什麼：待夠了走開、打瞌睡、龍龍換位置、說一句、兩隻講兩句、冒音符
+function phStayAct(it, st, f, canMove){
+  const how = phHow(it), el = phEl(it), now = Date.now();
+  if (now > st.phAt + st.phStay){ phLeave(it, st); st.phNo = phSess; st.trips = st.tripMax || 3; return false; }   // 聽夠了：交給平常的動作（下一步回家）
+  phPose(it, st, f);
+  if (st.phDoze) return true;
+  if (how.doze && now > st.phAt + 25000 && Math.random() < how.doze * .25){ st.phDoze = true; phPose(it, st, f); return true; }
+  if (how.wander && st.ph === 'at' && canMove && Math.random() < how.wander * .4){
+    const k = phSlotFree(it, f); if (k !== st.phK && k < PH_SLOT.length){ phGo(it, st, f, k, 'at', () => phPose(it, st, f)); return true; }
+  }
+  const r = Math.random();
+  if (r < .08 && PH_SAY[it.id]) roamSay(it, phPick(PH_SAY[it.id]));
+  else if (r < .14 && now > phPairT){
+    const o = roamDolls().find(x => x !== it && RS[x.uid] && (RS[x.uid].ph === 'at' || RS[x.uid].ph === 'seat') && !RS[x.uid].phDoze && !RS[x.uid].busy);
+    if (o){
+      phPairT = now + rnd(60, 120) * 1000;
+      const L = phPick(PH_PAIR);
+      if (typeof spinFacePal === 'function') try { spinFacePal(it, o); } catch (e) {}
+      roamSay(it, L[0]);
+      setTimeout(() => { const so = RS[o.uid]; if (so && (so.ph === 'at' || so.ph === 'seat') && phOn()) roamSay(o, L[1]); }, 2000);
+    }
+  } else if (r < .45) phNoteUp(el);
+  return true;
+}
+// 沒在放的時候：很少的機會走到音樂盒旁邊說「今天想聽歌」
+function phWishAct(it, st, canMove, f){
+  const now = Date.now();
+  if (!f || REDUCE || it.guest || !canMove || st.busy || now < phWishT) return false;
+  if (it.sit || st.sit !== null) return false;
+  if (typeof duoT !== 'undefined' && duoT && (duoT.a === it || duoT.b === it)) return false;
+  if (typeof skitOn !== 'undefined' && skitOn) return false;
+  if (Math.random() > .012) return false;
+  phWishT = now + rnd(20, 35) * 60000;
+  phGo(it, st, f, phSlotFree(it, f), 'wish', () => { st.phUntil = Date.now() + rnd(18, 30) * 1000; phFace(it, f); roamSay(it, PH_WISH); });
+  return true;
+}
 // 這一隻現在要不要去音樂盒旁邊：回 true 就是這一輪由這裡決定（js/roam.js 的 roamAct 前面接一層）
 function phAct(it, st, canMove){
-  if (!phOn()){ if (st.ph) phLeave(it, st); return false; }
-  const f = phHere();
+  const f = phHere(), now = Date.now();
+  if (!phOn()){
+    if (st.ph === 'wishgo' && st.busy) return true;
+    if (st.ph === 'wish' && f && now < st.phUntil){ phFace(it, f); return true; }   // 想聽歌：在旁邊等一下
+    if (st.ph){ const w = st.ph === 'wish'; phLeave(it, st); if (w) st.trips = st.tripMax || 3; }
+    return phWishAct(it, st, canMove, f);
+  }
   if (!f || REDUCE) return false;
-  if (st.phNo === phSess) return false;                        // 這次放歌被拖走了：待在玩家放的地方
-  if (it.sit || st.sit !== null) return false;                  // 坐在家具上的不動
+  if (st.ph === 'wish' || st.ph === 'wishgo'){   // 說想聽歌的那一隻，剛好有人放了：就留下來聽
+    if (st.ph === 'wishgo' && st.busy) return true;
+    st.ph = 'at'; st.phOk = phSess; phArrive(it, st, f, phHow(it)); return true;
+  }
+  if (st.phNo === phSess) return false;                        // 這一首被拖走了、聽夠了、不想來：待在原地
+  if (st.ph === 'seatgo'){                                     // 火腿、史努比：走去旁邊的座位
+    if (st.busy) return true;
+    if (st.sit !== null){ st.ph = 'seat'; phArrive(it, st, f, phHow(it)); return true; }
+    st.ph = null;
+  }
+  if (st.ph === 'seat'){ if (st.sit !== null) return phStayAct(it, st, f, canMove); phLeave(it, st); }
+  if (it.sit || st.sit !== null) return false;                  // 本來就坐在家具上的不動
   if (typeof duoT !== 'undefined' && duoT && (duoT.a === it || duoT.b === it)) return false;   // js/duo.js 正在塞的那兩隻
   if (typeof skitOn !== 'undefined' && skitOn) return false;
   if (st.ph === 'at'){
-    // 還在音樂盒旁邊才搖（被叫回家、音樂盒被搬走了，就重新排）
+    // 還在音樂盒旁邊才算（被叫回家、音樂盒被搬走了，就重新排）
     const [px, py] = roamPos(it), [sx, sy] = phSpot(f, st.phK || 0);
-    if (Math.hypot(px - sx, py - sy) < 3){
-      const el = phEl(it); if (el && !el.classList.contains('ph-sway')) el.classList.add('ph-sway');
-      if (Math.random() < .35) phNoteUp(el);
-      return true;
-    }
+    if (Math.hypot(px - sx, py - sy) < 3) return phStayAct(it, st, f, canMove);
     phLeave(it, st);
   }
   if (st.ph === 'go'){ if (st.busy) return true; phLeave(it, st); }   // 半路被打斷：重新排
+  // 要不要來：每次放歌抽一次；沒來的過一陣子再抽一次（機會減半），還是不來就這一首不來了
+  if (st.phOk !== phSess){
+    if (st.phRoll !== phSess){ st.phRoll = phSess; st.phTry = 0; st.phRetry = 0; }
+    if (now < st.phRetry) return false;
+    const how = phHow(it), p = how.join * (st.phTry ? .5 : 1);
+    st.phTry++;
+    if (Math.random() >= p){ if (st.phTry >= 2) st.phNo = phSess; else st.phRetry = now + rnd(40, 80) * 1000; return false; }
+    st.phOk = phSess;
+  }
   if (!canMove) return true;                                    // 同時在跳的滿了：等一下再過去，先不做別的
-  const used = new Set(roamDolls().filter(o => o !== it && RS[o.uid] && RS[o.uid].phK !== null && RS[o.uid].phK !== undefined).map(o => RS[o.uid].phK));
-  let k = 0; while (used.has(k) && k < PH_SLOT.length * 2) k++;
-  const [x, y] = phSpot(f, k);
-  st.ph = 'go'; st.phK = k; st.trips = 0;
-  const me = phSess;
-  roamFree = true;
-  try { roamHopTo(it, x, y, () => { if (st.ph === 'go' && phSess === me && phOn()){ st.ph = 'at'; const el = phEl(it); if (el) el.classList.add('ph-sway'); } else phLeave(it, st); }); }
-  finally { roamFree = false; }
-  if (!st.busy && st.ph === 'go') phLeave(it, st);             // 沒跳成（客人還沒畫出來）
+  const how = phHow(it);
+  if (how.seat){
+    const near = roamSeats(it, s => s.id !== PH_ID && !FURN[s.id].own && Math.abs(s.x - f.x) < 32 && Math.abs(s.y - f.y) < 18)
+      .sort((a, b) => Math.hypot(a[0].x - f.x, a[0].y - f.y) - Math.hypot(b[0].x - f.x, b[0].y - f.y));
+    if (near.length){ st.ph = 'seatgo'; st.phK = null; st.trips = 0; roamSitOn(it, near[0][0], near[0][1]); if (!st.busy) st.ph = null; else return true; }
+  }
+  phGo(it, st, f, phSlotFree(it, f), 'at', () => phArrive(it, st, f, how));
   return true;
 }
 { const prev = roamAct; roamAct = function(it, st, canMove){
@@ -620,8 +742,14 @@ function phAct(it, st, canMove){
   }; }
 // 放歌的時候被玩家拖走：待在放下的地方，這次不再過去
 roamDropped.push(it => { const st = RS[it.uid]; if (phOn() && st){ st.phNo = phSess; phLeave(it, st); } else if (st && st.ph) phLeave(it, st); });
-// 房間重畫（換房間、擺家具）：音樂盒照現在的樣子畫回去；搖的那幾隻照記憶體裡的畫回去
-{ const prev = render; render = function(){ const r = prev.apply(this, arguments); try { mbPaint(); mbPanelCheck(); roamDolls().forEach(it => { const st = RS[it.uid], el = phEl(it); if (el) el.classList.toggle('ph-sway', !!st && st.ph === 'at'); }); } catch (e) {} return r; }; }
+// 點打瞌睡的那一隻：醒過來（照平常說一句話）
+room.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest('.doll.ph-doze'); if (!el) return;
+  el.classList.remove('ph-doze');
+  const it = roamDolls().find(i => phEl(i) === el), st = it && RS[it.uid]; if (st) st.phDoze = false;
+}, true);
+// 房間重畫（換房間、擺家具）：音樂盒照現在的樣子畫回去；聽歌的那幾隻照記憶體裡的樣子畫回去
+{ const prev = render; render = function(){ const r = prev.apply(this, arguments); try { mbPaint(); mbPanelCheck(); const f = phHere(); roamDolls().forEach(it => { const st = RS[it.uid], el = phEl(it); if (!el) return; if (st && f && ['at', 'seat', 'wish'].includes(st.ph)) phPose(it, st, f); else { el.classList.remove('ph-sway', 'ph-doze'); delete el.dataset.phr; } }); } catch (e) {} return r; }; }
 // 天色換了，js/paper.js 會把家具整個重畫（盒蓋回到關著的樣子、小娃娃不見）：畫完再補回去
 if (typeof paintRoom === 'function'){ const prev = paintRoom; paintRoom = function(){ const r = prev.apply(this, arguments); try { mbPaint(); } catch (e) {} return r; }; }
 
