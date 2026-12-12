@@ -1,79 +1,224 @@
-/* ================= 木頭留聲機（1203-92，2026-12-11 使用者：「我要這樣的音樂盒，然後可以放地方 播音樂娃娃會靠近的」） =================
-   企劃：~/Desktop/GitHub收藏/薯餅小窩/聖誕市集企劃_1209.md 第十七節。參考圖是雷射切割的木頭留聲機，照造型重新畫，不描圖。
-   - 家具 phono：原木色、邊緣燒痕咖啡色；八瓣花形大喇叭（每瓣一個小方孔、一條刻線）、細木柱、方形底座四角捲草花紋、
-     同心圓唱片加唱臂、右邊一支手搖把手。只放地上、不是座位，每一間都能擺、能收回收納架（季節家具那一排「聖誕市集」）。
-   - 市集期間（js/xmas.js 的 xmOn，12/11～1/1）第一次進遊戲送一台，直接擺在客廳（1203-95），跳一句提示（停 4.5 秒）。每個帳號只送一次（S.season 記 'xphono'，沒有年份，不會被清掉）。
-   - 點了：選一首聖誕歌（1203-97 換成使用者自己做的十首音樂盒錄音，之前是〈平安夜〉〈聖母頌〉），循環放（js/music.js 的 boxPlay），換房間也繼續放；「蓋上蓋子」回到市集的音樂；重新打開遊戲是市集的音樂。
-     收市以後（1/2 起）留著當擺飾，點了只說一句，不放歌、娃娃也不靠近；明年市集開了再恢復。去朋友家點朋友的留聲機只晃一下。
-   - 放歌時唱片轉、把手轉、喇叭冒音符；「減少動態效果」或「家具的小動畫」關掉時只冒音符、不轉。
-   - 娃娃靠近：放歌的時候，留聲機那一間醒著、站著的娃娃（自己的和來住的客人）一隻一隻跳過去圍成半圈，到了輕輕左右搖，偶爾冒一個音符。
-     睡覺的、坐在家具上的、正被拖著的不動；放歌期間走進這一間的也會過去；蓋上蓋子以後照平常回家、散開。
-     放歌的時候被玩家拖走的，就待在玩家放的地方，等下一次放歌再靠近。都只在記憶體（js/roam.js 的 RS），不存檔。
-     裝置開了「減少動態效果」的話娃娃不移動（跟平常一樣）。 */
+/* ================= 旋轉音樂盒（1203-99，原本是木頭留聲機 1203-92） =================
+   2026-12-12 使用者的改版需求〈聖誕市集與音樂盒改版〉第二節：留聲機的造型跟其他家具不一致，整個改成「掀蓋式的古典旋轉音樂盒」，
+   打開以後盒子裡有一隻迷你娃娃站在圓形底座上，沿著身體的直軸慢慢轉一圈。
+   家具的編號還是 phono（存檔、收納架、朋友家、季節家具的紀錄都不用換），名字改叫「旋轉音樂盒」。
+   - 樣子：橫的圓角木盒（奶油原木色）、有厚度的上蓋、正面霧金色扣環、底下木腳、右邊一支金色發條、正面幾顆星星和雪花；
+     盒蓋裡面是一層一層的紙雕（星空、雪地、松樹、亮著窗的小木屋），盒子裡面中間一個圓形轉台。
+     跟沙發、電視同一套畫法（js/paper.js）：色紙剪的色塊、不描邊、每一層下面一塊往下錯開的影子；從前面稍微往下看（跟桌子、彈簧床一樣的角度），
+     看得到盒蓋上面和盒子正面，左右兩邊看不到。
+   - 盒蓋是照立體算的：上蓋繞著後面的鉸鏈轉，每一面（上面、正面、裡面）各自是一張紙，照角度算出壓扁多少、位置在哪（mbLid）。
+     關著的時候只看得到盒蓋上面和正面；打開到 104 度，盒蓋立在盒子後面，看得到裡面的紙雕。
+   - 家具的框（大小、拖曳、點擊範圍、收納架的小圖）只有關著的盒子那麼大；打開的盒蓋和小娃娃畫在框的上面（svg overflow），
+     打開的時候盒蓋、小娃娃也點得到（等於點盒子）。
+   - 迷你娃娃：用 js/spin.js 同一張 24 格的旋轉圖（img/spin/*.webp，一格 15 度），不另外畫、不用平面的 rotate。
+     能選的是有旋轉圖的七隻（薯餅、蛋黃哥、皮蛋、貓咪老師、龍龍、火腿、鴨比），而且要家裡有那一隻。選哪一隻記在 S.album.mbox.f。
+     旋轉圖是 3D 模型固定鏡頭算的，七隻的轉軸都在格子正中間，腳底的高低是透視本來就會變的，不用一格一格對齊；
+     每一隻只要一個「轉軸踩在地上的點」（MB_FIG 的 ay）和一個量大小用的數字（m），放到轉台中間、縮成差不多的高度。
+     一圈 7 秒（一格 292 毫秒）；兩張圖疊著，下一格淡進來（一格的六成時間），轉起來比較順、不會一格一格跳。
+     轉台上的小星星跟著同一個角度繞（前面往右走）。
+   - 只有「打開、正在放歌、這一間看得到、畫面在前景」才轉；停一下、蓋上、換到別的頁、切到別的分頁都停，計時器整個關掉。
+     「減少動態效果」或「家具的小動畫」關掉：小娃娃面向前面不轉、發條不轉；「減少動態效果」連盒蓋都直接打開、合上。
+   - 點盒子：盒蓋慢慢掀開（0.9 秒）→ 小娃娃從轉台上冒出來 → 下面跳出音樂盒的面板（不是 #sheet，開著的時候娃娃照樣會自己走、會過來聽）。
+     面板：播放／停一下、上一首、下一首、曲目、音量、換小娃娃、蓋上蓋子。蓋上蓋子：歌慢慢變小聲、小娃娃停下來縮回去、盒蓋合上，圍過來的娃娃散開。
+     面板會擋到盒子的話改放到上面。
+   - 放歌時盒子裡亮一點暖黃色的光、發條慢慢轉、偶爾冒一個淡金色的音符。
+   - 一年到頭都能放（1203-98 以前收市就不唱歌）：拿到音樂盒就有十首聖誕歌，市集收了照樣放。
+     曲目分組（MB_SETS），之後加日常的歌、別的節日的歌，加一組、寫什麼時候拿到（has）就好，面板會自己分段。
+   - 市集期間第一次進遊戲送一個、直接擺在客廳（跟 1203-95 一樣，S.season 記 'xphono'、'xphono-put'）。
+   - 娃娃靠過來聽：照舊（放歌時這一間醒著、站著的娃娃圍成半圈輕輕搖），盒子變寬了，站的位置往外一點。停一下也算沒在放，會散開。
+   - 拍照：打開的盒蓋和小娃娃在家具的框外面，照片另外畫（phSnapAll 包一層）。
+   - 開著蓋子只在記憶體，重新打開遊戲是關著的（跟原本「音樂盒那首不記」一樣）。 */
 const PH_ID = 'phono', PH_KEY = 'xphono';
-const PH_OFF = '市集收起來了，明年聖誕節再放給你聽。';
-const PH_GOT = '送你一台木頭留聲機，放在客廳了';
+const PH_GOT = '送你一個旋轉音樂盒，放在客廳了';
 const PH_PUT = 'xphono-put';   // 1203-95：已經自動擺過客廳一次（新送的、舊存檔補擺的都記），之後玩家收回去就不再擺
-// 1203-97（2026-12-11 使用者：「留聲機的音樂撤下換成這個……每一首分開」）：十首都是使用者自己做的木頭音樂盒錄音，頭尾淡入淡出。
+// 曲目：每一首屬於一組（set），那一組拿到了才能放。1203-97 的十首是使用者自己做的木頭音樂盒錄音（頭尾淡入淡出）。
 // 一首 1～3 MB，十首約 23 MB：只在點了那一首才載入（js/music.js 換 src），不預先抓
+const MB_SETS = [
+  {k: 'xmas', nm: '聖誕歌', has: () => !!FURN_OWN[PH_ID]},   // 拿到音樂盒就有，市集收了也能放
+];
 const PH_SONGS = [
-  {k: 'white', src: 'audio/mbox_white_christmas.m4a', nm: '白色聖誕節', how: '木頭音樂盒'},
-  {k: 'jingle', src: 'audio/mbox_jingle_bells.m4a', nm: '鈴兒響叮噹', how: '木頭音樂盒'},
-  {k: 'rudolph', src: 'audio/mbox_rudolph.m4a', nm: '紅鼻子馴鹿', how: '木頭音樂盒'},
-  {k: 'wonder', src: 'audio/mbox_winter_wonderland.m4a', nm: '冬季仙境', how: '木頭音樂盒'},
-  {k: 'joy', src: 'audio/mbox_joy_to_the_world.m4a', nm: '普世歡騰', how: '木頭音樂盒'},
-  {k: 'merry', src: 'audio/mbox_merry_little_christmas.m4a', nm: '祝你有個快樂的聖誕節', how: '木頭音樂盒'},
-  {k: 'time', src: 'audio/mbox_christmas_time_is_here.m4a', nm: '聖誕時光到了', how: '木頭音樂盒'},
-  {k: 'tree', src: 'audio/mbox_christmas_tree.m4a', nm: '聖誕樹', how: '木頭音樂盒'},
-  {k: 'santa', src: 'audio/mbox_santa_claus.m4a', nm: '聖誕老人進城來', how: '木頭音樂盒'},
-  {k: 'angels', src: 'audio/mbox_angels_on_high.m4a', nm: '天使歌唱在高天', how: '木頭音樂盒'}];
+  {k: 'white', src: 'audio/mbox_white_christmas.m4a', nm: '白色聖誕節', set: 'xmas'},
+  {k: 'jingle', src: 'audio/mbox_jingle_bells.m4a', nm: '鈴兒響叮噹', set: 'xmas'},
+  {k: 'rudolph', src: 'audio/mbox_rudolph.m4a', nm: '紅鼻子馴鹿', set: 'xmas'},
+  {k: 'wonder', src: 'audio/mbox_winter_wonderland.m4a', nm: '冬季仙境', set: 'xmas'},
+  {k: 'joy', src: 'audio/mbox_joy_to_the_world.m4a', nm: '普世歡騰', set: 'xmas'},
+  {k: 'merry', src: 'audio/mbox_merry_little_christmas.m4a', nm: '祝你有個快樂的聖誕節', set: 'xmas'},
+  {k: 'time', src: 'audio/mbox_christmas_time_is_here.m4a', nm: '聖誕時光到了', set: 'xmas'},
+  {k: 'tree', src: 'audio/mbox_christmas_tree.m4a', nm: '聖誕樹', set: 'xmas'},
+  {k: 'santa', src: 'audio/mbox_santa_claus.m4a', nm: '聖誕老人進城來', set: 'xmas'},
+  {k: 'angels', src: 'audio/mbox_angels_on_high.m4a', nm: '天使歌唱在高天', set: 'xmas'}];
+const mbSetHas = k => { const s = MB_SETS.find(x => x.k === k); try { return !!s && s.has(); } catch (e) { return false; } };
+const mbSongs = () => PH_SONGS.filter(m => mbSetHas(m.set));
 const phSeason = () => typeof xmOn === 'function' && xmOn();
 const phNow = () => { const s = typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null; return s && PH_SONGS.some(m => m.src === s) ? s : null; };
+const mbPaused = () => !!(typeof music !== 'undefined' && music.boxPaused && music.boxPaused());
+const mbPlaying = () => !!phNow() && !mbPaused() && !(typeof music !== 'undefined' && music.isOn && !music.isOn());   // 封面把音樂關掉了也算沒在放
+
+/* ---------- 存檔：S.album.mbox = {f: 盒子裡的小娃娃, s: 上次放的那一首}（album 本來就上雲端，不用改規則） ---------- */
+// 有旋轉圖的七隻。ay：轉軸踩在地上的點（一格 384 像素裡的 y，各格最低點減 3），m：量大小用的（最高的那一格、最寬的那一格×0.8，取大的）
+// 數字是用 img/spin/*.webp 量出來的（每一格不透明的範圍），換旋轉圖的話要重量
+const MB_FIG = {
+  sloth: {ay: 313, m: 271}, egg: {ay: 339, m: 340}, dog: {ay: 290, m: 282}, nyanko: {ay: 351, m: 355},
+  dino: {ay: 295, m: 292}, piggy: {ay: 298, m: 275}, platy: {ay: 251, m: 258}};   // 鴨比又長又矮，正面看太小：照最寬那一格算的 287 放大到 258
+const mbFigList = () => DOLLS.filter(d => MB_FIG[d] && typeof SPIN !== 'undefined' && SPIN[d] && (DOLL_N[d] || 0) > 0);
+function mbData(){
+  const a = S.album; let m = a.mbox;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) m = a.mbox = {};
+  return m;
+}
+// 現在盒子裡是哪一隻：選過的那隻還在家就用牠，不然薯餅，再不然有旋轉圖的第一隻
+function mbFig(){
+  const L = mbFigList(), f = mbData().f;
+  return L.includes(f) ? f : L.includes('sloth') ? 'sloth' : (L[0] || 'sloth');
+}
 
 /* ---------- 樣子 ---------- */
-// 一片花瓣（朝上，從喇叭中間往外），轉 45 度排一圈
-const PH_PETAL = '<path d="M-3.4-5.2Q-8.6-15.8-.1-19.4Q8.6-15.8 3.4-5.2z" fill="#ecd3a8" stroke="#8a5a35" stroke-width="1.1" stroke-linejoin="round"/>'
-  + '<path d="M-2.2-7.4Q-5.4-14.6 0-17.2Q5.4-14.6 2.2-7.4" fill="none" stroke="#c9a06c" stroke-width=".6"/>'
-  + '<rect x="-.9" y="-13.6" width="1.8" height="1.8" fill="#6e4126"/>';
-const PH_SCROLL = '<path d="M0 0q2.6-.2 2.6 2.2t-1.8 1.4q-1-.4-.4-1.2M0 0q-.2 2.6 2.2 2.6" fill="none" stroke="#8a5a35" stroke-width=".55" stroke-linecap="round"/>';
-const PH_NOTE = c => `<g fill="${c}"><path d="M1.6 2.2V-3.6l3.4-1v5.4" fill="none" stroke="${c}" stroke-width=".8"/><ellipse cx=".8" cy="2.3" rx="1.25" ry=".9"/><ellipse cx="4.2" cy="1.2" rx="1.25" ry=".9"/></g>`;
+// 盒子的尺寸（viewBox 的單位）。從前面往下看 19 度左右：S = sin、K = cos（跟桌子、彈簧床的橢圓扁的程度差不多）。
+// 盒身 x 12～72、深 30、高 3～19（底下 0～3 是腳），盒蓋厚 6、比盒身左右前面各多出一點；鉸鏈在盒身後面上緣。
+const MB = {W: 84, H: 40, Y0: 38, S: .33, K: .944, D: 27, hb: 19, lt: 6, lx0: 11, lx1: 73, dl: 27.8, open: 104};
+const mbY = (y, z) => MB.Y0 - y * MB.K + z * MB.S;          // 立體的高度 y、前後 z（0 是正面，往後是負的）→ 畫面上的 y
+const MB_HY = mbY(MB.hb, -MB.D);                              // 鉸鏈在畫面上的 y
+const MB_CX = 42, MB_TR = 12.5, MB_TY = mbY(MB.hb + 3.6, -MB.D / 2), MB_TRY = MB_TR * MB.S;   // 轉台：中心、半徑、上面的中心、上面的橢圓扁成多少
+const MB_FH = 28;          // 小娃娃大概多高（同一個單位）
+const MB_UP = 22;          // 打開時盒蓋、小娃娃比框高出多少（拍照用）
+const MB_N = 24, MB_STEP = 292, MB_FADE = 175;   // 24 格、一格 292 毫秒（一圈 7 秒）、下一格淡進來的時間
+const mbHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mbMix = (a, b, t) => { const x = mbHex(a), y = mbHex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+// 顏色：使用者給的參考色（奶油原木 #EDCFAC、淺咖啡 #AA7F5C、霧金 #D8BA7D、灰松綠 #8EA28B、暖奶白 #F4E4CC），往色票（js/paper.js）靠一點，天色換了跟著變
+function mbTone(){
+  const P = window.PAPER && typeof PAPER.tone === 'function' ? PAPER.tone() : null;
+  const C = P && P.paper ? P : {paper: '#fbf6ea', ink: '#23264a', wood: '#8a5a45', wood2: '#623f30', sun: '#ffd36e', leaf: '#4c9a78', rug: '#b9bde0', sky: '#a9c8ea', a1: '#ff8a66'};
+  const body = mbMix('#edcfac', C.wood, .05), edge = mbMix('#aa7f5c', C.wood, .22), gold = mbMix('#d8ba7d', C.sun, .2), pine = mbMix('#8ea28b', C.leaf, .14);
+  const sky = mbMix('#4a5884', C.rug, .18), snow = mbMix('#ffffff', C.paper, .4);
+  return {C, ink: C.ink, body, top: mbMix(body, C.paper, .5), inLid: mbMix(body, edge, .14), edge, edgeD: mbMix(edge, C.ink, .2),
+    gold, goldD: mbMix(gold, C.wood, .38), goldL: mbMix(gold, C.paper, .45), pine, pineL: mbMix(pine, snow, .3), pineD: mbMix(pine, C.ink, .2),
+    inner: mbMix('#f4e4cc', C.paper, .18), innerD: mbMix('#f4e4cc', edge, .28), sky, skyL: mbMix(sky, snow, .16),
+    snow, snowF: mbMix(snow, sky, .26), warm: mbMix('#ffd98a', C.sun, .3), moon: mbMix('#fff1bf', C.sun, .2), wood: mbMix(edge, C.wood2, .3)};
+}
+// 小工具：f 是「給顏色、回傳形狀」；L 先畫一塊往下錯開的影子再畫本體（跟 js/paper.js 一樣）。k：這一面被壓扁了多少，影子在這一面上要拉長多少才跟別的一樣
+const mbR = (x, y, w, h, rx = 0, ry) => c => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"${ry !== undefined ? ` ry="${ry}"` : ''} fill="${c}"/>`;
+const mbP = d => c => `<path d="${d}" fill="${c}"/>`;
+const mbE = (cx, cy, rx, ry) => c => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+const mbC = (cx, cy, r) => c => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>`;
+const mbBoth = (...fs) => c => fs.map(f => f(c)).join('');
+const mbStar = (cx, cy, R, r) => mbP('M' + Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; return (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); }).join('L') + 'z');
+const mbSpark = (cx, cy, r) => mbP(`M${cx} ${cy - r}Q${cx + r * .22} ${cy - r * .22} ${cx + r} ${cy}Q${cx + r * .22} ${cy + r * .22} ${cx} ${cy + r}Q${cx - r * .22} ${cy + r * .22} ${cx - r} ${cy}Q${cx - r * .22} ${cy - r * .22} ${cx} ${cy - r}z`);
+function mbKit(T){
+  const sh = (f, d = 1, k = 1) => `<g opacity="${(.17 + .05 * d).toFixed(2)}" transform="translate(0 ${(1.15 * d * k).toFixed(2)})">${f(T.ink)}</g>`;
+  return {sh, L: (f, col, d = 1, k = 1) => sh(f, d, k) + f(col)};
+}
+// 松樹：三層三角形（底的中心 cx、底 by、高 h）
+const mbPine = (cx, by, h) => mbP([[1, .45, .28], [.72, .16, .38], [.45, 0, .48]].map(([a, b, w]) => `M${cx} ${(by - h * a).toFixed(2)}L${(cx + h * w).toFixed(2)} ${(by - h * b).toFixed(2)}H${(cx - h * w).toFixed(2)}z`).join(''));
+// 雪花（六條線）
+const mbFlake = (cx, cy, r, c, w = .5) => `<g stroke="${c}" stroke-width="${w}" stroke-linecap="round">${[0, 60, 120].map(a => { const t = a * Math.PI / 180, dx = Math.sin(t) * r, dy = Math.cos(t) * r; return `<path d="M${(cx - dx).toFixed(2)} ${(cy - dy).toFixed(2)}L${(cx + dx).toFixed(2)} ${(cy + dy).toFixed(2)}"/>`; }).join('')}</g>`;
+
+/* 盒蓋的三面：照角度 th（0 關著～104 打開）算出每一面在畫面上的樣子。每一面都在自己的座標裡畫好，這裡只給一個 matrix：
+   左右不變，上下壓扁、搬到該在的高度。背對我們的那一面不畫（null）。
+   - 上面：自己的 y 從鉸鏈 0 到前緣 dl；正面：y 0 是上緣、lt 是下緣；裡面（紙雕）：y 0 是前緣（打開時在最上面）、dl 是鉸鏈 */
+function mbLid(th){
+  const t = th * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), S = MB.S, K = MB.K, Dl = MB.dl, Lt = MB.lt;
+  const bt = S * c - K * s, ct = MB_HY - K * Lt * c - S * Lt * s;
+  const bf = K * c + S * s, cf = MB_HY - K * Dl * s + S * Dl * c - Lt * bf;
+  const m = (b, f) => `matrix(1 0 0 ${b.toFixed(4)} 0 ${f.toFixed(3)})`;
+  return {top: bt > .004 ? m(bt, ct) : null, fr: bf > .004 ? m(bf, cf) : null, inn: bt < -.004 ? m(-bt, MB_HY + Dl * bt) : null};
+}
+// 盒蓋：三面各自一組（mb-fin 裡面、mb-ftop 上面、mb-ffr 正面），動畫時只換 transform
+function mbLidSVG(T, th){
+  const {sh, L} = mbKit(T), lt = mbLid(th), x0 = MB.lx0, w = MB.lx1 - MB.lx0, Dl = MB.dl;
+  // 裡面：木框裡一張星空，前面一層一層：遠的雪坡、小松樹、亮著窗的小木屋、近的雪坡、大松樹（都在框裡，不用裁）
+  // 紙雕是照 25 高的框畫的，盒子改淺以後框剩 22：整張往上下壓一點（.88）
+  const inner = L(mbR(x0, 0, w, Dl, 3), T.inLid, .8) + '<g transform="translate(0 .36) scale(1 .88)">'
+    + mbR(14.5, 3, 55, 25, 1.8)(T.sky)
+    + `<path d="M14.5 3h55v1.6H16.1V28h-1.6z" fill="${T.ink}" opacity=".26"/>`
+    + [[20, 7.2, .55], [27.5, 11, .45], [36, 5.8, .5], [47, 8.6, .4], [54.5, 5.6, .5], [66, 12.2, .45], [40.5, 12.4, .35], [24, 4.8, .35]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${T.snow}" opacity=".9"/>`).join('')
+    + L(mbStar(31, 8, 1.7, .75), T.goldL, .3)
+    + L(mbC(61, 9, 3.3), T.moon, .4) + mbC(62.6, 7.9, 2.9)(T.sky)
+    + L(mbP('M14.5 21.2Q23 16.6 33 19.6T53.5 18.4T69.5 19.4V28H14.5z'), T.snowF, .6)
+    + L(mbBoth(mbPine(36.5, 19.8, 4.4), mbPine(50, 18.9, 3.8), mbPine(67, 19.6, 4.6)), T.pineL, .4)
+    + L(mbR(21.6, 20.4, 8.6, 4.8, .5), T.wood, .5) + mbR(24.6, 21.5, 2.6, 2.2, .4)(T.warm) + mbR(28.4, 16.6, 1.4, 2.6)(T.wood)
+    + L(mbP('M20.4 20.9L25.9 16.7L31.4 20.9z'), T.edgeD, .5) + mbP('M20 21.2L25.9 16.4L31.8 21.2L30.8 21.6L25.9 17.7L21 21.6z')(T.snow)
+    + L(mbP('M14.5 25.4Q29 21.6 45 24.6T69.5 23.4V28H14.5z'), T.snow, .9)
+    + L(mbBoth(mbPine(18.8, 26.6, 7.6), mbPine(64.6, 26.8, 8.8), mbPine(58.6, 26.2, 6)), T.pine, .8)
+    + [[45, 15.8], [33.6, 14], [57, 14.6], [23.4, 13.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".38" fill="${T.snow}"/>`).join('') + '</g>';
+  // 上面：關著時壓扁成三分之一，影子、圓角在這一面要拉長三倍（k=3）才跟別的一樣；中間鑲一顆金星
+  const mid = Dl / 2;
+  const top = mbR(x0, 0, w, Dl, 4, 11)(T.top)
+    + sh(mbR(16, 4, 52, Dl - 8, 3, 8), .5, 3) + mbR(16, 4, 52, Dl - 8, 3, 8)(T.body)
+    + sh(mbStar(42, mid, 5.6, 2.4), .3, 3) + mbStar(42, mid, 5.6, 2.4)(T.gold)
+    + mbSpark(27, mid, 1.6)(T.goldL) + mbSpark(57, mid, 1.6)(T.goldL);
+  // 正面：盒蓋的厚度，下緣一條深一點的縫；正中間的金扣往下垂，關著的時候扣在盒身的扣座上
+  const fr = mbR(x0, 0, w, MB.lt, 2.4)(T.body) + mbR(x0 + 1, MB.lt - .7, w - 2, .7, .35)(T.edge)
+    + L(mbR(40, 2.6, 4, 5.8, 1.2), T.gold, .5) + mbC(42, 6.6, .6)(T.goldD);
+  const g = (cls, tf, body) => `<g class="${cls}"${tf ? ` transform="${tf}"` : ' display="none"'}>${body}</g>`;
+  return `<g class="mb-lid">${g('mb-fin', lt.inn, inner)}${g('mb-ftop', lt.top, top)}${g('mb-ffr', lt.fr, fr)}</g>`;
+}
+// 整個盒子（關著）。房間裡的開蓋、小娃娃、轉台的星星由下面的 mbApply／mbFig 接手
+function mbSVG(){
+  const T = mbTone(), {sh, L} = mbKit(T);
+  const rimTop = mbY(MB.hb, 0), rimBack = mbY(MB.hb, -MB.D), inT = mbY(MB.hb, -MB.D + 2.5), inB = mbY(MB.hb, -2.5);
+  const tSide = mbY(MB.hb, -MB.D / 2) + .5;
+  const stars = Array.from({length: 5}, (_, i) => { const [x, y, k] = mbStarAt(i, 0); return `<g class="mb-s" style="transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${k.toFixed(2)})">${mbSpark(0, 0, 1.25)(T.goldD)}</g>`; }).join('');
+  return `<ellipse cx="42" cy="37.9" rx="31" ry="1.8" fill="${T.ink}" opacity=".1"/>`
+    + L(mbR(15.5, 33.8, 5, 4, 1.6), T.edgeD, .4) + L(mbR(63.5, 33.8, 5, 4, 1.6), T.edgeD, .4)
+    + '<g class="mb-lidb"></g>'
+    // 盒身上緣和裡面（盒蓋打開才看得到）：割開的洞，上緣、左緣有一點厚度的影子
+    + mbR(12, rimBack, 60, rimTop - rimBack, 3, 1.4)(T.top)
+    + mbR(14.5, inT, 55, inB - inT, 1, .6)(T.inner)
+    + `<path d="M14.5 ${inT.toFixed(2)}h55v1.5H15.9V${inB.toFixed(2)}h-1.4z" fill="${T.ink}" opacity=".18"/>`
+    + `<g class="mb-glow"><ellipse cx="42" cy="${(inT + 3.4).toFixed(2)}" rx="24" ry="4.6" fill="${T.warm}" opacity=".45"/><ellipse cx="42" cy="${(inT + 3.6).toFixed(2)}" rx="15" ry="3.2" fill="${T.warm}" opacity=".55"/></g>`
+    // 轉台：金色的邊、奶白的面，面上一圈淺一點；小娃娃的影子、跟著轉的小星星
+    + sh(mbP(`M${MB_CX - MB_TR} ${MB_TY.toFixed(2)}V${tSide.toFixed(2)}A${MB_TR} ${MB_TRY.toFixed(2)} 0 0 0 ${MB_CX + MB_TR} ${tSide.toFixed(2)}V${MB_TY.toFixed(2)}z`), .6)
+    + mbP(`M${MB_CX - MB_TR} ${MB_TY.toFixed(2)}V${tSide.toFixed(2)}A${MB_TR} ${MB_TRY.toFixed(2)} 0 0 0 ${MB_CX + MB_TR} ${tSide.toFixed(2)}V${MB_TY.toFixed(2)}z`)(T.gold)
+    + mbE(MB_CX, MB_TY, MB_TR, MB_TRY)(T.top) + mbE(MB_CX, MB_TY, MB_TR - 2.2, MB_TRY - .72)(T.inner)
+    + `<ellipse class="mb-fsh" cx="${MB_CX}" cy="${(MB_TY + .3).toFixed(2)}" rx="6.4" ry="1.6" fill="${T.ink}" opacity="0"/>`
+    + `<g class="mb-st">${stars}</g>`
+    // 盒身前緣（蓋在轉台下面那一截上）、盒身正面
+    + mbR(12, inB, 60, rimTop - inB + .2)(T.top)
+    + sh(mbR(12, rimTop, 60, MB.Y0 - 2.8 - rimTop, 2.8), 1.3) + mbR(12, rimTop, 60, MB.Y0 - 2.8 - rimTop, 2.8)(T.body)
+    + mbP('M12 32.4H72A2.8 2.8 0 0 1 69.2 35.2H14.8A2.8 2.8 0 0 1 12 32.4z')(T.edge)
+    + L(mbR(16.5, 23.6, 51, 7.6, 2.2), T.top, .5)
+    + L(mbStar(23, 27.4, 2.5, 1.05), T.gold, .4) + L(mbStar(47.5, 26.1, 1.3, .55), T.goldL, .3)
+    + `<g opacity=".22" transform="translate(0 .6)">${mbFlake(61, 27.4, 2.2, T.ink, .7)}</g>` + mbFlake(61, 27.4, 2.2, T.snow, .7)
+    // 扣座（盒身這一半），中間一個小鎖孔
+    + L(mbR(39.4, rimTop + .3, 5.2, 4.2, 1), T.gold, .5) + mbC(42, rimTop + 2.6, .55)(T.goldD)
+    // 右邊的發條：軸、會轉的蝶形把手
+    + L(mbR(71.4, 22.9, 4.2, 1.5, .6), T.goldD, .4)
+    + `<g class="mb-key">${L(mbBoth(mbE(77.4, 21.1, 1.9, 2.3), mbE(77.4, 26.1, 1.9, 2.3), mbR(76.4, 21.8, 2, 3.6, .8)), T.gold, .4)}${mbC(77.4, 23.6, .7)(T.goldD)}</g>`
+    + `<g class="mb-lidf">${mbLidSVG(T, 0)}</g>`;
+}
+// 轉台上第 i 顆星星在第 f 格時的位置和大小（前面往右走，跟娃娃轉的方向一樣；後面的小一點）
+function mbStarAt(i, f){
+  const a = (i * 72 + f * 15) * Math.PI / 180, cz = Math.cos(a);
+  return [MB_CX + (MB_TR - 2.2) * Math.sin(a), MB_TY + (MB_TRY - .72) * cz, .62 + .38 * (cz + 1) / 2];
+}
+
 Object.assign(FURN, {
-  phono: {room: 'living', season: 'xphono', name: '木頭留聲機', vb: [64, 88], w: 20, svg: () => `
-    <ellipse cx="31" cy="85" rx="22" ry="2.4" fill="#000" opacity=".08"/>
-    <path d="M43 30.6V60" stroke="#8a5a35" stroke-width="3.6" stroke-linecap="round"/><path d="M43 30.6V60" stroke="#e2c391" stroke-width="2"/>
-    <path d="M43 30.6Q39 26.6 33.6 26.2" fill="none" stroke="#8a5a35" stroke-width="3.4" stroke-linecap="round"/><path d="M43 30.6Q39 26.6 33.6 26.2" fill="none" stroke="#e2c391" stroke-width="1.8" stroke-linecap="round"/>
-    <g transform="translate(26 24)">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a})">${PH_PETAL}</g>`).join('')}
-      <path d="M0-6.4L4.5-4.5 6.4 0 4.5 4.5 0 6.4-4.5 4.5-6.4 0-4.5-4.5z" fill="#c99a62" stroke="#8a5a35" stroke-width="1"/>
-      <path d="M0-3.6L2.5-2.5 3.6 0 2.5 2.5 0 3.6-2.5 2.5-3.6 0-2.5-2.5z" fill="#7a4b2b"/><circle r="1.4" fill="#4a2c18"/></g>
-    <g class="ph-nt" opacity="0" transform="translate(12 13)">${PH_NOTE('#8a5ab0')}</g><g class="ph-nt n2" opacity="0" transform="translate(33 9)">${PH_NOTE('#e8564a')}</g>
-    <path d="M9 61.4h40l7-6.4H16z" fill="#f1dcb6" stroke="#8a5a35" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="M49 61.4l7-6.4v20.6l-7 6.4z" fill="#d9b583" stroke="#8a5a35" stroke-width="1.2" stroke-linejoin="round"/>
-    <rect x="9" y="61.4" width="40" height="20.6" fill="#ecd3a8" stroke="#8a5a35" stroke-width="1.2" stroke-linejoin="round"/>
-    <g fill="#8a5a35"><rect x="9" y="64" width="2" height="3"/><rect x="9" y="71" width="2" height="3"/><rect x="9" y="77.4" width="2" height="2.8"/><rect x="47" y="64" width="2" height="3"/><rect x="47" y="71" width="2" height="3"/><rect x="47" y="77.4" width="2" height="2.8"/>
-      <rect x="18" y="80" width="5" height="2"/><rect x="35" y="80" width="5" height="2"/><rect x="22" y="61.4" width="5" height="1.6"/><rect x="33" y="61.4" width="5" height="1.6"/></g>
-    <rect x="13" y="65" width="32" height="13" rx="1" fill="none" stroke="#c9a06c" stroke-width=".7"/>
-    <g transform="translate(14.2 66.2)">${PH_SCROLL}</g><g transform="translate(43.8 66.2) scale(-1 1)">${PH_SCROLL}</g><g transform="translate(14.2 76.8) scale(1 -1)">${PH_SCROLL}</g><g transform="translate(43.8 76.8) scale(-1 -1)">${PH_SCROLL}</g>
-    <g transform="translate(32 58.2) scale(1 .3)"><circle r="13.6" fill="#c99a62" stroke="#8a5a35" stroke-width="2.4"/>
-      <g class="ph-rec"><circle r="12" fill="#d9b07a"/><g fill="none" stroke="#a87a48" stroke-width="1.6"><circle r="10"/><circle r="7.6"/><circle r="5.2"/></g>
-        <path d="M0-11.6A11.6 11.6 0 0 1 8.2-8.2" fill="none" stroke="#f6e3c2" stroke-width="2.4" stroke-linecap="round"/><circle r="2.8" fill="#e8564a"/><circle r="1" fill="#4a2c18"/></g></g>
-    <circle cx="49.4" cy="57.6" r="1.6" fill="#c99a62" stroke="#8a5a35" stroke-width=".9"/>
-    <path d="M49.4 57.6L40.6 59.2" stroke="#8a5a35" stroke-width="1.5" stroke-linecap="round"/><rect x="38.6" y="58.3" width="3.2" height="1.8" rx=".5" fill="#6e4126" transform="rotate(-10 40.2 59.2)"/>
-    <circle cx="52.6" cy="68.6" r="1.5" fill="#6e4126"/>
-    <g class="ph-crank"><circle cx="52.6" cy="68.6" r="6" fill="none"/><path d="M52.6 68.6l4.2 3.4" stroke="#4a3a30" stroke-width="1.5" stroke-linecap="round"/><rect x="55.6" y="71" width="2.6" height="4" rx="1.1" fill="#f1dcb6" stroke="#8a5a35" stroke-width=".8"/></g>`}
+  phono: {room: 'living', season: 'xphono', name: '旋轉音樂盒', vb: [MB.W, MB.H], w: 26, svg: mbSVG}
 });
-// 新風格（js/paper.js）用 PF 裡手畫的紙雕版；網址加 ?look=old 才是上面這份精細插圖版。paper.js 比這個檔早載入，所以在這裡換
-if (window.PAPER && typeof PAPER.pf === 'function' && PAPER.pf(PH_ID)) FURN[PH_ID].svg = PAPER.pf(PH_ID);
 if (typeof TRAY_SEASON !== 'undefined') TRAY_SEASON.xphono = '聖誕市集';
 if (typeof SEASON_FURN !== 'undefined' && !SEASON_FURN.includes(PH_ID)) SEASON_FURN.push(PH_ID);
-// 留聲機（還有 js/xgame.js 的蓋章本）比 js/main.js 晚定義，開始時擺在房間的被當成不認得的東西收著：現在放回去（js/room.js）
+// 音樂盒（還有 js/xgame.js 的蓋章本）比 js/main.js 晚定義，開始時擺在房間的被當成不認得的東西收著：現在放回去（js/room.js）
 if (typeof roomUnquarantine === 'function') try { roomUnquarantine(); } catch (e) { console.info('[xphono]', e); }
+// 1203-99：盒子比留聲機寬（20 → 26），以前靠邊擺的往裡面挪一點，不超出房間（拖曳時的範圍跟 js/room.js 的 limits 一樣）
+(function mbFit(){
+  try {
+    let n = 0;
+    Object.keys(home).forEach(r => { const rm = home[r]; if (!rm || !Array.isArray(rm.items)) return;
+      rm.items.forEach(it => {
+        if (!it || it.kind !== 'furn' || it.id !== PH_ID) return;
+        const w = FURN[PH_ID].w * depth(it.y), x0 = Math.max(4, w / 2 - 2), x1 = Math.min(96, 100 - w / 2 + 2);
+        const x = Math.max(x0, Math.min(x1, it.x)); if (x !== it.x){ it.x = x; n++; }
+      }); });
+    if (n){ save(); if (typeof render === 'function') render(); }
+  } catch (e) { console.info('[xphono] 位置沒挪', e); }
+})();
 
-/* ---------- 開市那天送一台，直接擺在客廳 ---------- */
+/* ---------- 開市那天送一個，直接擺在客廳 ---------- */
 // 1203-95（使用者：「我沒有收到音樂盒」——其實送到了，在收納架季節那一排，提示一閃就過）：
 // 第一次送就擺在客廳窗戶左邊的地上（書櫃和電視中間，不擋門、不擋沙發）；那裡被擋住就找客廳空的地上。收納架照樣看得到、能收回去。
 // 已經送過但每一間都沒擺的舊存檔：上線後第一次進來補擺一次（S.season 記 PH_PUT），之後玩家自己收回去就不再擺。去朋友家（VISIT）不動。
 const PH_SPOTS = [[31, 66], [29, 68], [33, 64], [26, 72], [50, 92], [34, 94], [20, 90], [80, 90], [30, 82], [70, 82], [50, 80]];
-function phHomeSpot(L){   // 跟下面娃娃圍過來站的 phSpot 不同
+function phHomeSpot(L){
   const box = (it) => { const [w] = sizeOf(it); return [it.x - w / 2, it.x + w / 2]; };
   for (const [x, y] of PH_SPOTS){
     const me = {kind: 'furn', id: PH_ID, x, y}, [a0, a1] = box(me);
@@ -132,72 +277,312 @@ function phGrant(){
       const put = phPut();
       S.season.push(PH_PUT);
       save();
-      if (put){ if (typeof renderTray === 'function') renderTray(); phToast('木頭留聲機放在客廳了，點一下就會放歌'); }
+      if (put){ if (typeof renderTray === 'function') renderTray(); phToast('旋轉音樂盒放在客廳了，點一下就會打開'); }
     }
   } catch (e) { console.info('[xphono] 這次沒送', e); }
 }
 
-/* ---------- 點了：選歌 ---------- */
-function phOpen(){
-  if (typeof music === 'undefined' || !music.boxPlay) return;
-  const now = phNow(), m0 = PH_SONGS.find(m => m.src === now);
-  openSheet(`<div class="hd"><span>木頭留聲機</span></div><div class="ph-sh">
-    <div class="ph-songs">${PH_SONGS.map(m => `<button type="button" class="btn${now === m.src ? ' y' : ''}" data-phs="${m.k}" aria-pressed="${now === m.src}">${m.nm}<small>${now === m.src ? '♪ 正在放' : m.how}</small></button>`).join('')}</div>
-    ${m0 ? '<div class="ml-ft"><button type="button" class="btn" data-phs="stop">蓋上蓋子</button></div>' : ''}</div>`);
-  const y = document.querySelector('#sheet .ph-songs .btn.y'); if (y && y.scrollIntoView) try { y.scrollIntoView({block: 'nearest'}); } catch (e) {}
+/* ---------- 房間裡的音樂盒：盒蓋、小娃娃、轉台 ---------- */
+// 全部只在記憶體：th 盒蓋現在幾度、open 要打開還是合上、up 小娃娃出來了沒、f 轉到第幾格、seq 每次開關加一（舊的動畫看到不一樣就停）
+const mb = {th: 0, open: false, up: false, f: 0, seq: 0, raf: 0, d: ''};
+const mbImg = {};   // 旋轉圖先載好（拍照也用）
+const mbEls = () => (VISIT ? [] : [...room.querySelectorAll('.it:not(.doll)')].filter(el => { const it = items.find(i => String(i.uid) === el.dataset.u); return it && it.kind === 'furn' && it.id === PH_ID; }));
+const mbHere = () => (typeof items !== 'undefined' && !VISIT ? items.find(i => i.kind === 'furn' && i.id === PH_ID) : null);
+const mbCalm = () => REDUCE || (typeof fmvOn !== 'undefined' && !fmvOn);   // 不轉的時候：小娃娃面向前面
+function mbLoad(d){
+  if (!SPIN[d] || mbImg[d]) return;
+  const im = new Image(); im.src = SPIN[d].src; mbImg[d] = im;
+  if (typeof spinLoad === 'function') try { spinLoad(d); } catch (e) {}
 }
-$('#sheet').addEventListener('click', e => {
-  const b = e.target.closest('[data-phs]'); if (!b || typeof music === 'undefined') return;
-  const k = b.dataset.phs, m = PH_SONGS.find(x => x.k === k);
-  if (k === 'stop') music.boxStop(); else if (m && phSeason()) music.boxPlay(m.src); else return;
-  phSync(); phOpen();
+// 這一格在旋轉圖上的位置（6×4 格）
+const mbPos = f => `${(f % 6) * 20}% ${Math.floor(f / 6) * 100 / 3}%`;
+function mbFigBox(d){
+  const g = MB_FIG[d] || MB_FIG.sloth, s = MB_FH / g.m, cs = 384 * s;
+  return {x: MB_CX - 192 * s, y: MB_TY - g.ay * s, s: cs};
+}
+// 小娃娃：兩張圖疊著（下一格淡進來）。換了娃娃就換圖、換位置
+function mbFigMount(el){
+  const d = mbFig();
+  let fig = el.querySelector(':scope>.mb-fig');
+  if (!fig){
+    fig = document.createElement('span'); fig.className = 'mb-fig'; fig.setAttribute('aria-hidden', 'true');
+    fig.innerHTML = '<i></i><i></i>';
+    el.appendChild(fig);
+    el._mbTop = 0;
+  }
+  if (fig.dataset.d !== d){
+    fig.dataset.d = d; mbLoad(d);
+    const b = mbFigBox(d);
+    Object.assign(fig.style, {left: (b.x / MB.W * 100) + '%', top: (b.y / MB.H * 100) + '%', width: (b.s / MB.W * 100) + '%', height: (b.s / MB.H * 100) + '%'});
+    fig.querySelectorAll('i').forEach(i => { i.style.backgroundImage = `url("${SPIN[d].src}")`; });
+    mbFigSet(el, false);
+  }
+  return fig;
+}
+// 換到 mb.f 那一格：fade 是下一格淡進來，不然直接換
+function mbFigSet(el, fade){
+  const L = el.querySelectorAll(':scope>.mb-fig>i'); if (L.length < 2) return;
+  const f = mb.calm ? 0 : mb.f, top = el._mbTop || 0;
+  if (!fade){
+    L[top].style.transition = 'none'; L[top].style.backgroundPosition = mbPos(f); L[top].style.opacity = 1; L[top].style.zIndex = 2;
+    L[1 - top].style.transition = 'none'; L[1 - top].style.opacity = 0; L[1 - top].style.zIndex = 1;
+  } else {
+    const nx = L[1 - top], old = L[top];
+    nx.style.transition = 'none'; nx.style.backgroundPosition = mbPos(f); nx.style.opacity = 0; nx.style.zIndex = 2; old.style.zIndex = 1;
+    void nx.offsetWidth;   // 先讓 0 生效，再淡進來
+    nx.style.transition = `opacity ${MB_FADE}ms linear`; nx.style.opacity = 1;
+    el._mbTop = 1 - top;
+  }
+  el.querySelectorAll('.mb-st>.mb-s').forEach((s, i) => {
+    const [x, y, k] = mbStarAt(i, f);
+    s.style.transition = fade ? `transform ${MB_STEP}ms linear` : 'none';
+    s.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${k.toFixed(2)})`;
+  });
+}
+// 盒蓋轉到 th 度：換三面的 transform；過了 90 度整個搬到盒身後面（不然會蓋在小娃娃前面）
+function mbApply(el, th){
+  const lid = el.querySelector('.mb-lid'); if (!lid) return;
+  if (lid._th === th) return;   // 記在盒蓋那一組上：家具整個重畫（天色換了）就是新的一組，會重新套
+  lid._th = th;
+  const lt = mbLid(th);
+  [['mb-fin', lt.inn], ['mb-ftop', lt.top], ['mb-ffr', lt.fr]].forEach(([c, tf]) => {
+    const g = lid.querySelector('.' + c); if (!g) return;
+    if (tf){ g.setAttribute('transform', tf); g.removeAttribute('display'); } else g.setAttribute('display', 'none');
+  });
+  const slot = el.querySelector(th >= 90 ? '.mb-lidb' : '.mb-lidf');
+  if (slot && lid.parentNode !== slot) slot.appendChild(lid);
+}
+// 把房間裡每一個音樂盒畫成現在的樣子（換房間、重畫、天色換了家具重畫都會叫）
+function mbPaint(){
+  const play = mbPlaying(), els = mbEls();
+  mb.calm = mbCalm();
+  els.forEach(el => {
+    if (!el.querySelector('.mb-lid')) return;
+    mbApply(el, mb.th);
+    if (mb.th > 0 || mb.up) mbFigMount(el);
+    const fig = el.querySelector(':scope>.mb-fig'); if (fig && fig.dataset.f !== String(mb.calm ? 0 : mb.f)){ fig.dataset.f = mb.calm ? 0 : mb.f; mbFigSet(el, false); }
+    el.classList.toggle('mb-open', mb.th > 0);
+    el.classList.toggle('mb-up', mb.up);
+    el.classList.toggle('mb-play', play && mb.up);
+  });
+  // 朋友家的音樂盒：一律關著
+  if (VISIT) room.querySelectorAll('.it.mb-open,.it.mb-up').forEach(el => el.classList.remove('mb-open', 'mb-up', 'mb-play'));
+  mbSpinKick(); mbNoteKick();
+}
+/* 盒蓋動畫：從現在的角度轉到 to，requestAnimationFrame 一格一格算（0.9 秒，慢慢開始、慢慢停）。中途反過來也是從現在的角度接著轉 */
+function mbLidTo(to, done){
+  cancelAnimationFrame(mb.raf); mb.raf = 0;
+  const from = mb.th, me = mb.seq;
+  const fin = () => { mb.th = to; mbEls().forEach(el => mbApply(el, to)); mbPaint(); if (done) done(); };
+  if (REDUCE || from === to || !mbEls().length){ fin(); return; }
+  const dur = 900 * Math.max(.35, Math.abs(to - from) / MB.open), t0 = performance.now();
+  const ease = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const step = now => {
+    if (me !== mb.seq) return;
+    const k = Math.min(1, (now - t0) / dur);
+    mb.th = from + (to - from) * ease(k);
+    mbEls().forEach(el => { mbApply(el, mb.th); el.classList.toggle('mb-open', mb.th > 0); });
+    if (k < 1) mb.raf = requestAnimationFrame(step); else { mb.raf = 0; fin(); }
+  };
+  mb.raf = requestAnimationFrame(step);
+}
+// 打開：盒蓋掀開 → 小娃娃冒出來
+function mbOpenBox(){
+  if (mb.open && mb.th >= MB.open) return;
+  mb.open = true; const me = ++mb.seq;
+  mbLoad(mbFig());
+  mbLidTo(MB.open, () => { if (me !== mb.seq) return; mb.up = true; mb.f = 0; mbPaint(); });
+}
+// 蓋上：歌慢慢變小聲停掉、小娃娃縮回去、盒蓋合上；圍過來的娃娃散開（phSync）
+function mbCloseBox(quiet){
+  mbPanelHide();
+  mb.open = false; const me = ++mb.seq;
+  if (typeof music !== 'undefined' && music.boxStop && phNow()) music.boxStop({fade: !quiet});
+  mb.up = false; mbPaint(); phSync();
+  setTimeout(() => { if (me === mb.seq) mbLidTo(0); }, REDUCE || quiet ? 0 : 420);
+}
+
+/* ---------- 轉：只有打開、放歌、這一間有、畫面在前景才跑，其他時候計時器整個停掉 ---------- */
+let mbSpinT = 0;
+const mbSpinOn = () => mb.up && !mb.calm && mbPlaying() && !document.hidden && mbEls().length > 0;
+function mbSpinKick(){
+  if (!mbSpinOn()){ clearTimeout(mbSpinT); mbSpinT = 0; return; }
+  if (!mbSpinT) mbSpinT = setTimeout(mbSpinTick, MB_STEP);
+}
+function mbSpinTick(){
+  mbSpinT = 0;
+  if (!mbSpinOn()) return;
+  mb.f = (mb.f + 1) % MB_N;
+  mbEls().forEach(el => { const fig = el.querySelector(':scope>.mb-fig'); if (!fig) return; fig.dataset.f = mb.f; mbFigSet(el, true); });
+  mbSpinT = setTimeout(mbSpinTick, MB_STEP);
+}
+document.addEventListener('visibilitychange', () => { mbSpinKick(); mbNoteKick(); });
+// 偶爾冒一個淡金色的音符（放歌時，一次一個，3.5～6.5 秒一個）
+let mbNoteT = 0;
+const MB_NOTE = c => `<svg viewBox="-1 -6 8 10"><g fill="${c}"><rect x="1.1" y="-4.2" width="1" height="6.6" rx=".4"/><rect x="4.4" y="-5.2" width="1" height="6.4" rx=".4"/><path d="M1.1-4.2l4.3-1.3v1.8l-4.3 1.3z"/><ellipse cx="1" cy="2.4" rx="1.5" ry="1.1"/><ellipse cx="4.3" cy="1.3" rx="1.5" ry="1.1"/></g></svg>`;
+function mbNoteKick(){
+  const on = mb.up && mbPlaying() && !document.hidden && mbEls().length > 0;
+  if (!on){ clearTimeout(mbNoteT); mbNoteT = 0; return; }
+  if (mbNoteT) return;
+  mbNoteT = setTimeout(() => {
+    mbNoteT = 0;
+    if (!(mb.up && mbPlaying() && !document.hidden)) return;
+    mbEls().forEach(el => {
+      if (el.querySelector('.mb-note')) return;
+      const n = document.createElement('span'); n.className = 'mb-note' + (Math.random() < .5 ? ' r' : ''); n.setAttribute('aria-hidden', 'true');
+      n.innerHTML = MB_NOTE(mbTone().gold);
+      el.appendChild(n); setTimeout(() => n.remove(), 2800);
+    });
+    mbNoteKick();
+  }, 3500 + Math.random() * 3000);
+}
+
+/* ---------- 音樂盒的面板：放在畫面下面（擋到盒子就放上面）。不用 #sheet，開著的時候娃娃照樣會走、會過來聽 ---------- */
+const MB_IC = {
+  prev: '<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="3" height="13" rx="1.3" fill="currentColor"/><path d="M19 6.4v11.2a1 1 0 0 1-1.55.84L9.6 13.1a1.3 1.3 0 0 1 0-2.2l7.85-5.34A1 1 0 0 1 19 6.4z" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><rect x="16.5" y="5.5" width="3" height="13" rx="1.3" fill="currentColor"/><path d="M5 6.4v11.2a1 1 0 0 0 1.55.84l7.85-5.34a1.3 1.3 0 0 0 0-2.2L6.55 5.56A1 1 0 0 0 5 6.4z" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.8-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>',
+  vol: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+};
+const mbSheet = (() => {
+  const s = document.createElement('div'); s.className = 'sheet mb-sheet'; s.id = 'mbSheet'; s.hidden = true;
+  s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', '旋轉音樂盒');
+  $('#screen').appendChild(s);
+  return s;
+})();
+function mbPanelHTML(){
+  const now = phNow(), m0 = PH_SONGS.find(m => m.src === now), play = mbPlaying(), d = mbFig(), figs = mbFigList();
+  const st = m0 ? (play ? '正在放' : '停一下') : '選一首歌，小娃娃就會開始轉';
+  const sets = MB_SETS.filter(x => mbSetHas(x.k)), multi = sets.length > 1;
+  const songs = sets.map(set => `${multi ? `<small class="mb-set">${set.nm}</small>` : ''}${PH_SONGS.filter(m => m.set === set.k).map(m => `<button type="button" class="ng-chip${now === m.src ? ' on' : ''}" data-mbs="${m.k}" aria-pressed="${now === m.src}">${now === m.src && play ? '♪ ' : ''}${m.nm}</button>`).join('')}`).join('');
+  const vol = typeof music !== 'undefined' && music.volOk
+    ? `<label class="mb-vol">${MB_IC.vol}<input type="range" min="0" max="100" step="5" value="${Math.round((music.boxVol ? music.boxVol() : .5) * 100)}" aria-label="音量"></label>`
+    : '<p class="mb-vnote">iPhone 請用手機旁邊的音量鍵調大小聲</p>';
+  return `${X}<div class="hd"><span>旋轉音樂盒</span><button type="button" class="btn sm mb-shut" data-mb="close">蓋上蓋子</button></div><div class="mb-box">
+    <div class="mb-ctl" role="group" aria-label="播放">
+      <button type="button" class="mb-b" data-mb="prev" aria-label="上一首">${MB_IC.prev}</button>
+      <button type="button" class="mb-b big" data-mb="play" aria-label="${play ? '停一下' : '播放'}">${play ? MB_IC.pause : MB_IC.play}</button>
+      <button type="button" class="mb-b" data-mb="next" aria-label="下一首">${MB_IC.next}</button>
+      <div class="mb-nt" aria-live="polite"><b>${m0 ? m0.nm : '還沒選歌'}</b><small>${st}</small></div>
+    </div>
+    ${vol}
+    <div class="mb-songs" role="group" aria-label="曲目">${songs}</div>
+    <div class="mb-figs" role="group" aria-label="盒子裡的小娃娃"><small class="mb-fl">盒子裡的<br>小娃娃</small>${figs.map(k => `<button type="button" class="mb-fg${k === d ? ' on' : ''}" data-mbf="${k}" aria-pressed="${k === d}" aria-label="${DOLL_NAME[k]}"><img src="${SPR[k]}" alt=""><small>${DOLL_NAME[k]}</small></button>`).join('')}</div>
+  </div>`;
+}
+function mbPanel(){
+  const sc = mbSheet.querySelector('.mb-songs'), sl = sc ? sc.scrollLeft : 0, fg = mbSheet.querySelector('.mb-figs'), fl = fg ? fg.scrollLeft : 0;
+  mbSheet.innerHTML = mbPanelHTML();
+  const sc2 = mbSheet.querySelector('.mb-songs'), fg2 = mbSheet.querySelector('.mb-figs');
+  if (sc2) sc2.scrollLeft = sl; if (fg2) fg2.scrollLeft = fl;
+  const was = mbSheet.hidden;
+  mbSheet.hidden = false;
+  if (was){ mbPlace(); const y = mbSheet.querySelector('.mb-songs .on'); if (y && y.scrollIntoView) try { y.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (e) {} }
+}
+// 放下面會擋到盒子（連打開的盒蓋和小娃娃）就放上面；兩邊都擋到就挑擋得少的那邊
+function mbPlace(){
+  const el = mbEls()[0];
+  mbSheet.classList.add('mb-bot'); mbSheet.classList.remove('mb-topd');
+  if (!el) return;
+  const r = el.getBoundingClientRect(), top = r.top - r.height * (MB_UP / MB.H), bot = r.bottom;
+  const over = () => { const p = mbSheet.getBoundingClientRect(); return Math.max(0, Math.min(bot, p.bottom) - Math.max(top, p.top)); };
+  const a = over();
+  if (!a) return;
+  mbSheet.classList.remove('mb-bot'); mbSheet.classList.add('mb-topd');
+  if (over() > a){ mbSheet.classList.add('mb-bot'); mbSheet.classList.remove('mb-topd'); }
+}
+function mbPanelHide(){ mbSheet.hidden = true; }
+function mbTap(){
+  if (typeof music === 'undefined' || !music.boxPlay) return;
+  mbOpenBox(); mbPanel(); mbPaint();
+}
+function mbPlaySong(m){
+  if (!m) return;
+  mbData().s = m.k; save();
+  if (phNow() === m.src && mbPaused()) music.boxResume(); else if (phNow() !== m.src) music.boxPlay(m.src);
+  if (!mb.open) mbOpenBox();
+}
+function mbStep(dir){
+  const L = mbSongs(); if (!L.length) return;
+  const i = L.findIndex(m => m.src === phNow());
+  mbPlaySong(L[i < 0 ? (dir > 0 ? 0 : L.length - 1) : (i + dir + L.length) % L.length]);
+}
+mbSheet.addEventListener('click', e => {
+  if (e.target.closest('.x')){ mbPanelHide(); return; }
+  const b = e.target.closest('[data-mb],[data-mbs],[data-mbf]'); if (!b || typeof music === 'undefined') return;
+  if (b.dataset.mbs) mbPlaySong(mbSongs().find(m => m.k === b.dataset.mbs));
+  else if (b.dataset.mbf){
+    if (!mbFigList().includes(b.dataset.mbf)) return;
+    mbData().f = b.dataset.mbf; save(); mbLoad(b.dataset.mbf);
+  } else {
+    const k = b.dataset.mb;
+    if (k === 'close'){ mbCloseBox(); return; }
+    if (k === 'prev') mbStep(-1);
+    else if (k === 'next') mbStep(1);
+    else if (k === 'play'){
+      if (mbPlaying()) music.boxPause();
+      else if (phNow()) music.boxResume();
+      else { const L = mbSongs(); mbPlaySong(L.find(m => m.k === mbData().s) || L[0]); }
+    }
+  }
+  phSync(); mbPaint(); if (!mbSheet.hidden) mbPanel();
 });
+mbSheet.addEventListener('input', e => {
+  const r = e.target.closest('.mb-vol input'); if (!r || typeof music === 'undefined' || !music.setBoxVol) return;
+  music.setBoxVol(r.value / 100);
+});
+// 別的面板打開了、離開房間那一頁、去朋友家、這一間沒有音樂盒了：面板先收起來（音樂照放）
+new MutationObserver(() => { if (!$('#sheet').hidden) mbPanelHide(); }).observe($('#sheet'), {attributes: true, attributeFilter: ['hidden']});
+function mbPanelCheck(){
+  if (mbSheet.hidden) return;
+  const away = VISIT || (typeof page !== 'undefined' && page !== 'room') || !$('#cover').hidden || (typeof yardOn !== 'undefined' && yardOn) || !mbHere();
+  if (away) mbPanelHide();
+}
 { const prev = typeof onFurnTap === 'function' ? onFurnTap : null;
   onFurnTap = function(it){
-    if (it && it.id === PH_ID && !VISIT){ if (phSeason()) phOpen(); else toast(PH_OFF); return true; }
+    if (it && it.id === PH_ID && !VISIT){ mbTap(it); return true; }
     return prev ? prev(it) : false;
   }; }
 
-/* ---------- 放歌的樣子：留聲機在動、娃娃靠過去 ---------- */
+/* ---------- 放歌的樣子：娃娃靠過去 ---------- */
 let phSess = 0, phWas = false;
-const phOn = () => !VISIT && !!phNow() && phSeason();
-const phHere = () => (typeof items !== 'undefined' ? items.find(i => i.kind === 'furn' && i.id === PH_ID) : null);
+const phOn = () => !VISIT && mbPlaying();
+const phHere = mbHere;
 const phEl = it => (it.guest ? elFor(it) : room.querySelector(`.it[data-u="${it.uid}"]`));
-function phPaint(){
-  const on = phOn();
-  room.querySelectorAll('.it').forEach(el => { const it = items.find(i => String(i.uid) === el.dataset.u); if (it && it.kind === 'furn' && it.id === PH_ID) el.classList.toggle('ph-on', on); });
-}
-// 圍成半圈的位置：留聲機左右兩邊、斜前、斜後，正前面留給玩家看（九隻才排到正前面外圈）；角度 0 是右邊、90 是前面；x、y 跟家具一樣是地板上的百分比
+// 圍成半圈的位置：音樂盒左右兩邊、斜前、斜後，正前面留給玩家看（九隻才排到正前面外圈）；角度 0 是右邊、90 是前面；x、y 跟家具一樣是地板上的百分比
+// 1203-99：盒子比留聲機寬，站遠一點（23 → 26）
 const PH_SLOT = [[180, 1], [0, 1], [156, 1], [24, 1], [206, 1], [-26, 1], [166, 1.6], [14, 1.6], [90, 1.75]];
 function phSpot(f, k){
   const [a, r] = PH_SLOT[k % PH_SLOT.length], t = a * Math.PI / 180;
-  return [Math.max(8, Math.min(92, f.x + Math.cos(t) * 23 * r)), Math.max(60, Math.min(94, f.y + Math.sin(t) * 9 * r + 1))];
+  return [Math.max(8, Math.min(92, f.x + Math.cos(t) * 26 * r)), Math.max(60, Math.min(94, f.y + Math.sin(t) * 9 * r + 1))];
 }
 function phLeave(it, st){
   st.ph = null; st.phK = null;
   const el = phEl(it); if (el) el.classList.remove('ph-sway');
 }
-// 不停放歌了（蓋上蓋子、換回市集的音樂）：搖的停下來，下一個動作是回家（js/roam.js 的 trips），照平常散開
+// 不放歌了（停一下、蓋上蓋子）：搖的停下來，下一個動作是回家（js/roam.js 的 trips），照平常散開
 function phScatter(){
   const now = Date.now();
   roamDolls().forEach(it => { const st = RS[it.uid]; if (!st || !st.ph) return; phLeave(it, st); st.trips = st.tripMax || 3; st.next = now + rnd(.6, 3.5) * 1000; });
 }
 function phSync(){
-  // 1203-97：音樂盒放的不是現在這十首（舊版的〈平安夜〉〈聖母頌〉檔案拿掉了）：當作沒在放，換回市集的音樂
+  // 1203-97：音樂盒放的不是現在這幾首（舊版的〈平安夜〉〈聖母頌〉檔案拿掉了）：當作沒在放，換回主要音樂
   try { const b = typeof music !== 'undefined' && music.boxNow ? music.boxNow() : null; if (b && !PH_SONGS.some(m => m.src === b)) music.boxStop(); } catch (e) {}
+  // 音樂盒收進收納架、哪一間都沒擺了：歌停掉、盒子當作關上
+  if ((mb.open || phNow()) && !phPlaced() && !VISIT) mbCloseBox(true);
   const on = phOn();
   if (on && !phWas) phSess++;
   if (!on && phWas) phScatter();
   phWas = on;
-  phPaint();
 }
 const phNoteUp = el => {
   if (!el || el.querySelector('.ph-pop')) return;
   const n = document.createElement('span'); n.className = 'ph-pop'; n.setAttribute('aria-hidden', 'true');
-  n.innerHTML = `<svg viewBox="-1 -6 8 10">${PH_NOTE(Math.random() < .5 ? '#8a5ab0' : '#e8564a')}</svg>`;
+  n.innerHTML = MB_NOTE(Math.random() < .5 ? '#c9a45e' : '#e8a04a');
   el.appendChild(n); setTimeout(() => n.remove(), 2200);
 };
-// 這一隻現在要不要去留聲機旁邊：回 true 就是這一輪由這裡決定（js/roam.js 的 roamAct 前面接一層）
+// 這一隻現在要不要去音樂盒旁邊：回 true 就是這一輪由這裡決定（js/roam.js 的 roamAct 前面接一層）
 function phAct(it, st, canMove){
   if (!phOn()){ if (st.ph) phLeave(it, st); return false; }
   const f = phHere();
@@ -207,7 +592,7 @@ function phAct(it, st, canMove){
   if (typeof duoT !== 'undefined' && duoT && (duoT.a === it || duoT.b === it)) return false;   // js/duo.js 正在塞的那兩隻
   if (typeof skitOn !== 'undefined' && skitOn) return false;
   if (st.ph === 'at'){
-    // 還在留聲機旁邊才搖（被叫回家、留聲機被搬走了，就重新排）
+    // 還在音樂盒旁邊才搖（被叫回家、音樂盒被搬走了，就重新排）
     const [px, py] = roamPos(it), [sx, sy] = phSpot(f, st.phK || 0);
     if (Math.hypot(px - sx, py - sy) < 3){
       const el = phEl(it); if (el && !el.classList.contains('ph-sway')) el.classList.add('ph-sway');
@@ -235,7 +620,37 @@ function phAct(it, st, canMove){
   }; }
 // 放歌的時候被玩家拖走：待在放下的地方，這次不再過去
 roamDropped.push(it => { const st = RS[it.uid]; if (phOn() && st){ st.phNo = phSess; phLeave(it, st); } else if (st && st.ph) phLeave(it, st); });
-// 房間重畫（換房間、擺家具）：留聲機的樣子跟著；搖的那幾隻照記憶體裡的畫回去
-{ const prev = render; render = function(){ const r = prev.apply(this, arguments); try { phPaint(); roamDolls().forEach(it => { const st = RS[it.uid], el = phEl(it); if (el) el.classList.toggle('ph-sway', !!st && st.ph === 'at'); }); } catch (e) {} return r; }; }
-setInterval(() => { phSync(); phGrant(); }, 1000);
-phGrant(); phSync();
+// 房間重畫（換房間、擺家具）：音樂盒照現在的樣子畫回去；搖的那幾隻照記憶體裡的畫回去
+{ const prev = render; render = function(){ const r = prev.apply(this, arguments); try { mbPaint(); mbPanelCheck(); roamDolls().forEach(it => { const st = RS[it.uid], el = phEl(it); if (el) el.classList.toggle('ph-sway', !!st && st.ph === 'at'); }); } catch (e) {} return r; }; }
+// 天色換了，js/paper.js 會把家具整個重畫（盒蓋回到關著的樣子、小娃娃不見）：畫完再補回去
+if (typeof paintRoom === 'function'){ const prev = paintRoom; paintRoom = function(){ const r = prev.apply(this, arguments); try { mbPaint(); } catch (e) {} return r; }; }
+
+/* ---------- 拍照：打開的盒蓋和小娃娃在家具的框外面，照片照按下快門那一刻另外畫 ---------- */
+if (typeof phSnapAll === 'function'){ const prev = phSnapAll; phSnapAll = function(R){
+  const L = prev(R);
+  try {
+    if (!(mb.th > 0)) return L;
+    L.forEach(o => {
+      if (!o || !o.svg || o.name !== PH_ID) return;
+      const host = o.svg.closest('.it'); if (!host) return;
+      const c = o.svg.cloneNode(true);
+      c.setAttribute('viewBox', `0 ${-MB_UP} ${MB.W} ${MB.H + MB_UP}`);
+      const d = (host.querySelector(':scope>.mb-fig') || {dataset: {}}).dataset.d, im = d && mbImg[d];
+      if (mb.up && im && im.complete && im.naturalWidth){
+        const f = mb.calm ? 0 : mb.f, cw = im.naturalWidth / 6, chh = im.naturalHeight / 4, cv = document.createElement('canvas');
+        cv.width = cv.height = 256;
+        cv.getContext('2d').drawImage(im, (f % 6) * cw, Math.floor(f / 6) * chh, cw, chh, 0, 0, 256, 256);
+        const b = mbFigBox(d), ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'image');
+        g.setAttribute('x', b.x.toFixed(2)); g.setAttribute('y', b.y.toFixed(2)); g.setAttribute('width', b.s.toFixed(2)); g.setAttribute('height', b.s.toFixed(2));
+        g.setAttribute('preserveAspectRatio', 'none'); g.setAttribute('href', cv.toDataURL('image/png'));
+        c.appendChild(g);
+      }
+      const k = o.b.h / MB.H;
+      o.b = {x: o.b.x, y: o.b.y - MB_UP * k, w: o.b.w, h: o.b.h + MB_UP * k}; o.svg = c;
+    });
+  } catch (e) { console.info('[xphono] 拍照時音樂盒照關著的樣子畫', e); }
+  return L;
+}; }
+
+setInterval(() => { phSync(); phGrant(); mbPaint(); mbPanelCheck(); }, 1000);
+phGrant(); phSync(); mbPaint();

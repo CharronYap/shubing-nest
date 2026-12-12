@@ -101,6 +101,8 @@ python3 -m http.server 8765
 
 - **小劇場**：幾隻娃娃真的在房間裡演一小段：走位、頭上輪流冒對話、做動作。每天自動準備 3～5 段，條件到了（演員都在這一間、需要的家具在），帶頭那隻頭上冒「！」，點了才開始演；沒點也不會消失，當天都在。有些演到一半會問你，選的不一樣結局不一樣。看完收進相簿可以重看，每一段第一次看完給 1 枚幣。第一批 40 段（每隻自己的 16 段、兩隻一組 16 段、三隻以上 4 段、跟家具有關 4 段），連續劇 3 條各 4 集（點心櫃失竊案、邪惡豬排博士、薯餅找床），前一集看過、隔天才排下一集。「今天的小事」做完一件時，有關的娃娃會在房間裡跳一下，上面顯示結果。劇本在 `js/skitdata.js`，加新的不用改程式。
 
+- **旋轉音樂盒**（1203-99，`js/xphono.js`；原本是木頭留聲機，家具編號照舊 `phono`）：聖誕市集開市那天送一個、擺在客廳，一年到頭都能用。點一下盒蓋慢慢掀開，盒子裡一隻迷你娃娃站在轉台上，選一首歌就沿著身體轉圈（用 `img/spin/` 的 24 格旋轉圖，一圈 7 秒）。面板有播放／停一下、上一首、下一首、曲目、音量（iPhone 用手機旁邊的鍵）、換小娃娃（家裡有、又有旋轉圖的七隻）、蓋上蓋子。放歌時醒著、站著的娃娃會圍過來聽。改版需求和四個階段的計畫在 `docs/聖誕市集與音樂盒改版_1212.md`。
+
 - **出遊背景**：拍照的預覽下面可以選公園、海邊、夜市，重拍一張換背景的。只是換背景，不是新房間。
 
 ## 檔案
@@ -188,11 +190,11 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 
 背景音樂是 Zane Little Music 的「Apple Cider」，CC0（公眾領域），來源：https://opengameart.org/content/apple-cider 。原檔是 ogg，轉成 m4a 讓 iPhone 也能播。
 
-聖誕市集那段時間（12/11～1/1，`js/xmas.js` 的 `xmOn`）主要音樂換成下面第一首；木頭留聲機（家具，`js/xphono.js`，開市那天送一台）可以換成下面的十首音樂盒聖誕歌。每一首都循環播放，換歌在 `js/music.js`。
+聖誕市集那段時間（12/11～1/1，`js/xmas.js` 的 `xmOn`）主要音樂換成下面第一首；旋轉音樂盒（家具，`js/xphono.js`，開市那天送一個；1203-99 以前是木頭留聲機）可以換成下面的十首音樂盒聖誕歌，市集收了照樣能放。每一首都循環播放，換歌、停一下、音樂盒的音量在 `js/music.js`。
 都轉成 m4a（AAC 112 kbps），剪掉頭尾的空白、音量調到跟「Apple Cider」差不多。
 
 - `audio/frost_waltz.m4a`：〈Frost Waltz〉Kevin MacLeod（incompetech.com），Licensed under Creative Commons: By Attribution 4.0 License，http://creativecommons.org/licenses/by/4.0/ 。來源：https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100516
-- 木頭留聲機的十首（1203-97 換上，取代原本的〈平安夜〉〈聖母頌〉）：使用者自己製作的音樂盒錄音，頭尾淡入淡出，AAC 96 kbps 立體聲。
+- 旋轉音樂盒（原本的木頭留聲機）的十首（1203-97 換上，取代原本的〈平安夜〉〈聖母頌〉）：使用者自己製作的音樂盒錄音，頭尾淡入淡出，AAC 96 kbps 立體聲。
   - `audio/mbox_white_christmas.m4a`：〈白色聖誕節〉
   - `audio/mbox_jingle_bells.m4a`：〈鈴兒響叮噹〉
   - `audio/mbox_rudolph.m4a`：〈紅鼻子馴鹿〉

@@ -2523,25 +2523,56 @@ span.yd-kind{cursor:default}
 @media (prefers-reduced-motion:reduce){.xc-in,.xe,.xe *{transition:none!important}}
 .xc-ml .tv-caprow .btn{white-space:nowrap;flex:none}
 .xc-ml .xc-tip{flex:1;min-width:0;text-align:right}
-/* 木頭留聲機（1203-92，js/xphono.js）：放歌時唱片、把手轉，喇叭冒音符；娃娃圍過來輕輕搖 */
-.it .ph-nt{opacity:0}
-.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}
-.it.ph-on .ph-nt.n2{animation-delay:-1.4s}
-.it.ph-on .ph-rec{transform-box:fill-box;transform-origin:center;animation:phSpin 3.2s linear infinite}
-.it.ph-on .ph-crank{transform-box:fill-box;transform-origin:center;animation:phSpin 2.4s linear infinite}
-@keyframes phSpin{to{transform:rotate(360deg)}}
-@keyframes phNt{0%{opacity:0;translate:0 3px}25%{opacity:1}80%{opacity:.85}100%{opacity:0;translate:-2px -6px}}
-.fmv-off .it.ph-on .ph-rec,.fmv-off .it.ph-on .ph-crank{animation:none}
+/* 旋轉音樂盒（1203-99，js/xphono.js；原本是木頭留聲機 1203-92）：盒蓋、小娃娃、轉台的星星由 js 算；這裡是淡進淡出、發條、光、音符 */
+.it .mb-fig{position:absolute;display:block;pointer-events:none;opacity:0;transform:translateY(10%) scale(.9);transform-origin:50% 86%;transition:opacity .45s ease-out,transform .55s cubic-bezier(.3,1.25,.5,1)}
+.it.mb-up .mb-fig{opacity:1;transform:none;pointer-events:auto}
+.it .mb-fig>i{position:absolute;inset:0;background-repeat:no-repeat;background-size:600% 400%;will-change:opacity}
+.it .mb-fsh{transition:opacity .45s}
+.it.mb-up .mb-fsh{opacity:.2}
+.it .mb-glow{opacity:0;transition:opacity .9s ease}
+.it.mb-play .mb-glow{opacity:1}
+.it.mb-open .mb-fin{pointer-events:visiblePainted}
+.it.mb-play .mb-key{transform-box:fill-box;transform-origin:center;animation:mbKey 4.2s ease-in-out infinite}
+@keyframes mbKey{0%,100%{transform:scaleY(1)}25%{transform:scaleY(.08)}50%{transform:scaleY(-1)}75%{transform:scaleY(.08)}}
+.fmv-off .it.mb-play .mb-key{animation:none}
+.it .mb-note{position:absolute;left:58%;top:-46%;width:9%;pointer-events:none;animation:mbNote 2.8s ease-out forwards}
+.it .mb-note.r{left:33%;top:-40%}
+.it .mb-note svg{display:block;width:100%;height:auto}
+@keyframes mbNote{0%{opacity:0;transform:translateY(30%) rotate(-6deg)}22%{opacity:.85}100%{opacity:0;transform:translateY(-160%) rotate(8deg)}}
 .doll.ph-sway .body{animation:phSway 2.2s ease-in-out infinite}
 @keyframes phSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .ph-pop{position:absolute;left:62%;top:-4%;width:22%;pointer-events:none;animation:phPop 2.2s ease-out forwards}
 .ph-pop svg{display:block;width:100%;height:auto}
 @keyframes phPop{0%{opacity:0;transform:translateY(20%)}20%{opacity:1}100%{opacity:0;transform:translateY(-90%)}}
-.ph-sh .ph-songs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:-2px}
-.ph-sh .ph-songs .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;min-height:64px;line-height:1.3;text-align:center}
-.ph-sh .ph-songs small{font-size:12px;font-weight:600;opacity:.75}
-.ph-sh .ml-ft{margin-top:12px}
-@media (prefers-reduced-motion:reduce){.it.ph-on .ph-rec,.it.ph-on .ph-crank,.doll.ph-sway .body{animation:none}.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.it.mb-play .mb-key,.doll.ph-sway .body,.it .mb-note{animation:none}.it .mb-note{opacity:0}.it .mb-fig{transition:none}}
+/* 音樂盒的面板：跟 #sheet 同一張紙（class sheet），平常放在畫面下面（mb-bot），擋到盒子時放上面（mb-topd） */
+.sheet.mb-sheet{padding:12px 14px 14px;z-index:615}
+.sheet.mb-sheet.mb-bot{top:auto;bottom:calc(10px + var(--sab,0px))}
+.sheet.mb-sheet .hd{margin:0 38px 6px 0;min-height:30px}
+.sheet.mb-sheet .mb-shut{margin-left:auto;flex:none}
+.mb-box{display:flex;flex-direction:column;gap:8px}
+.mb-ctl{display:flex;align-items:center;gap:7px;min-width:0}
+.mb-b{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--p-paper,#fff);color:var(--p-ink,var(--ink));box-shadow:0 3px 0 var(--p-edge,#ead9e2);display:grid;place-items:center;cursor:pointer;padding:0}
+.mb-b svg{width:21px;height:21px}
+.mb-b.big{width:46px;height:46px;border-radius:14px;background:var(--p-a1,var(--pink));color:var(--p-paper,#fff);box-shadow:0 3px 0 var(--p-a1d,var(--pink2))}
+.mb-b.big svg{width:25px;height:25px}
+.mb-b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p-edge,#ead9e2)}
+.mb-nt{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.3;margin-left:4px}
+.mb-nt b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-nt small{font-size:12px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-vol{display:flex;align-items:center;gap:6px;color:var(--soft)}
+.mb-vol svg{flex:none;width:20px;height:20px}
+.mb-vol input{flex:1;min-width:0;accent-color:var(--p-a1,var(--pink));height:22px;margin:0}
+.mb-vnote{margin:0;font-size:12px;line-height:1.4;color:var(--soft);font-weight:700}
+.mb-songs,.mb-figs{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 4px;margin:-2px}
+.mb-songs::-webkit-scrollbar,.mb-figs::-webkit-scrollbar{display:none}
+.mb-songs .ng-chip{flex:none;padding:5px 11px;white-space:nowrap}
+.mb-set{flex:none;align-self:center;font-size:11px;color:var(--soft);font-weight:800}
+.mb-fl{flex:none;align-self:center;font-size:11px;line-height:1.3;color:var(--soft);font-weight:800;margin-right:2px}
+.mb-fg{flex:none;width:50px;border:0;border-radius:12px;background:var(--p-paper,#fff);box-shadow:0 2px 0 var(--p-edge,#ead9e2);padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;font:inherit;color:inherit}
+.mb-fg img{width:32px;height:32px;object-fit:contain}
+.mb-fg small{font-size:10.5px;font-weight:800;white-space:nowrap}
+.mb-fg.on{box-shadow:0 0 0 3px var(--p-a1,var(--pink))}
 /* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
 .xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}
