@@ -2,7 +2,14 @@
    音量放小；開或關記在這台裝置，關掉的人什麼都不做
    1203-92（2026-12-11 使用者選曲）：聖誕市集那段時間（js/xmas.js 的 xmOn，12/11～1/1）主要音樂換成〈Frost Waltz〉，過了換回〈Apple Cider〉。
    木頭留聲機（js/xphono.js）可以換成十首音樂盒聖誕歌其中一首（1203-97），蓋上蓋子回到主要音樂；音樂盒那首不記，重新打開就是主要音樂。
-   每一首都循環播放。來源和授權見 README「音樂」。 */
+   每一首都循環播放。來源和授權見 README「音樂」。
+   1203-99 留聲機改成旋轉音樂盒：
+   - 一年到頭都能放（以前收市就把音樂盒的歌收掉）。
+   - 可以停一下（boxPause／boxResume）：停著的時候不會自己接著放，也不會換回主要音樂；蓋上蓋子（boxStop）才換回去。
+   - 蓋上蓋子時音樂盒的歌慢慢變小聲（0.7 秒）再換回主要音樂，主要音樂再慢慢變大聲（1.2 秒）。
+   - 音樂盒自己的音量（boxVol，0～1，記在這台裝置）：0.5 跟原本一樣大聲。
+     iPhone、iPad 的瀏覽器不准網頁改音量（只能按手機旁邊的鍵），volOk 是 false，音樂盒的面板就不放音量條，也沒有慢慢變小聲。
+   一直都只有一個播放器：主要音樂、市集的音樂、音樂盒的歌不會同時出聲。 */
 const music = (() => {
   const KEY = 'shubingNest.music';
   const VOL = 0.32;
@@ -21,7 +28,8 @@ const music = (() => {
     b.setAttribute('aria-pressed', on);
     b.setAttribute('aria-label', on ? '關掉音樂' : '打開音樂');
   });
-  const play = () => { if (on && !document.hidden) a.play().catch(() => {}); };
+  let boxPaused = false;   // 音樂盒那首停一下（還沒蓋上蓋子）：不要自己接著放
+  const play = () => { if (on && !document.hidden && !(box && boxPaused)) a.play().catch(() => {}); };
   const start = () => { started = true; play(); };
   const toggle = () => {
     // 還沒開始放時，第一次按就是開始放，不是關掉
@@ -79,15 +87,57 @@ const music = (() => {
     cur = src; a.src = src; a.preload = on ? 'auto' : 'none'; a.load();
     if (started) play();
   };
-  const tune = () => { try { if (box && baseSrc() !== XMAS) box = null; swap(box || baseSrc()); } catch (e) {} };   // 收市了音樂盒也收起來
+  // 1203-99：音樂盒一年到頭都能放，收市不再把它收掉（以前這裡會 box = null）
+  const tune = () => { try { swap(box || baseSrc()); } catch (e) {} };
   setInterval(tune, 60000);   // 開市、收市那一刻換歌
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tune(); });
+  /* 音量：iPhone、iPad 不准網頁改（讀回來永遠是 1），這時候不做音量條、不慢慢變小聲 */
+  const VOL_OK = (() => { try { const t = new Audio(); t.volume = .5; return Math.abs(t.volume - .5) < .01; } catch (e) { return false; } })();
+  const BKEY = 'shubingNest.boxVol', BOX_MAX = VOL * 2;   // 音樂盒的音量 0～1，0.5 跟主要音樂一樣大聲
+  let boxVol = .5;
+  try { const v = parseFloat(localStorage.getItem(BKEY)); if (v >= 0 && v <= 1) boxVol = v; } catch (e) {}
+  const volNow = () => (box ? BOX_MAX * boxVol : VOL);
+  let fadeT = 0;
+  const fadeStop = () => { clearInterval(fadeT); fadeT = 0; };
+  const setVol = v => { try { a.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
+  // 慢慢把音量調到 v（ms 毫秒），好了叫 done；不能改音量的裝置直接跳到最後
+  const fadeTo = (v, ms, done) => {
+    fadeStop();
+    if (!VOL_OK || ms <= 0 || a.paused){ setVol(v); if (done) done(); return; }
+    const v0 = a.volume, t0 = Date.now();
+    fadeT = setInterval(() => {
+      const k = Math.min(1, (Date.now() - t0) / ms);
+      setVol(v0 + (v - v0) * k);
+      if (k >= 1){ fadeStop(); if (done) done(); }
+    }, 30);
+  };
+  const turnOn = () => { if (!on){ on = true; try { localStorage.setItem(KEY, 'on'); } catch (e) {} paint(); } };
   // 音樂盒：選了就放（音樂關著也一起打開，玩家是自己按的）；stop 蓋上蓋子回主要音樂
   const boxPlay = src => {
-    box = src;
-    if (!on){ on = true; try { localStorage.setItem(KEY, 'on'); } catch (e) {} paint(); }
+    fadeStop(); boxPaused = false;
+    box = src; turnOn();
+    setVol(volNow());
     started = true; if (cur === src) play(); else swap(src);
   };
-  const boxStop = () => { box = null; tune(); };
-  return { start, wake, chime, boxPlay, boxStop, boxNow: () => box, isOn: () => on, now: () => cur };
+  const boxPause = () => { if (!box) return; fadeStop(); boxPaused = true; a.pause(); setVol(volNow()); };
+  const boxResume = () => { if (!box) return; fadeStop(); boxPaused = false; turnOn(); setVol(volNow()); started = true; play(); };
+  // o.fade：先慢慢變小聲再換回主要音樂
+  const boxStop = o => {
+    if (!box){ fadeStop(); return; }
+    const back = () => {
+      box = null; boxPaused = false;
+      const fadeIn = !!(o && o.fade) && VOL_OK && started && on;
+      setVol(fadeIn ? 0 : VOL);
+      tune();
+      if (fadeIn) fadeTo(VOL, 1200); else setVol(VOL);
+    };
+    if (o && o.fade && VOL_OK && !a.paused) fadeTo(0, 700, back); else { fadeStop(); back(); }
+  };
+  const setBoxVol = v => {
+    boxVol = Math.max(0, Math.min(1, +v || 0));
+    try { localStorage.setItem(BKEY, String(boxVol)); } catch (e) {}
+    if (box && !fadeT) setVol(volNow());
+  };
+  return { start, wake, chime, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+    boxVol: () => boxVol, setBoxVol, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();
