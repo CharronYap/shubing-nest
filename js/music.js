@@ -9,6 +9,9 @@
    - 蓋上蓋子時音樂盒的歌慢慢變小聲（0.7 秒）再換回主要音樂，主要音樂再慢慢變大聲（1.2 秒）。
    - 音樂盒自己的音量（boxVol，0～1，記在這台裝置）：0.5 跟原本一樣大聲。
      iPhone、iPad 的瀏覽器不准網頁改音量（只能按手機旁邊的鍵），volOk 是 false，音樂盒的面板就不放音量條，也沒有慢慢變小聲。
+   1203-104（2026-12-13 使用者：「加上一個循環播放的按鈕」）：音樂盒的歌可以選「單曲循環」（同一首一直重複，原本的樣子、預設）或「全部循環」
+   （一首放完接下一首，最後一首接回第一首）。boxRepeat('one'|'all') 設定；全部循環時播放器不重複（loop 關掉），放完叫 onBoxEnd 給的那個（js/xphono.js 換下一首）。
+   主要音樂、市集的音樂、小音樂會照舊一直重複。
    一直都只有一個播放器：主要音樂、市集的音樂、音樂盒的歌不會同時出聲。 */
 const music = (() => {
   const KEY = 'shubingNest.music';
@@ -111,11 +114,20 @@ const music = (() => {
       if (k >= 1){ fadeStop(); if (done) done(); }
     }, 30);
   };
+  // 1203-104 循環：只有音樂盒在放、又選了全部循環的時候，播放器不重複；放完那一下交給 boxEnd（沒給就從頭再放一次）
+  let boxRep = 'one', boxEnd = null;
+  const loopSet = () => { a.loop = !(box && boxRep === 'all'); };
+  a.addEventListener('ended', () => {
+    if (!(box && boxRep === 'all')) return;
+    if (boxEnd){ try { boxEnd(box); return; } catch (e) {} }
+    try { a.currentTime = 0; } catch (e) {} play();
+  });
+  const boxRepeat = m => { boxRep = m === 'all' ? 'all' : 'one'; loopSet(); };
   const turnOn = () => { if (!on){ on = true; try { localStorage.setItem(KEY, 'on'); } catch (e) {} paint(); } };
   // 音樂盒：選了就放（音樂關著也一起打開，玩家是自己按的）；stop 蓋上蓋子回主要音樂
   const boxPlay = src => {
     fadeStop(); boxPaused = false; ev = null;   // 家裡的音樂盒一放，市集小音樂會就讓開
-    box = src; turnOn();
+    box = src; turnOn(); loopSet();
     setVol(volNow());
     started = true; if (cur === src) play(); else swap(src);
   };
@@ -125,7 +137,7 @@ const music = (() => {
   const boxStop = o => {
     if (!box){ fadeStop(); return; }
     const back = () => {
-      box = null; boxPaused = false;
+      box = null; boxPaused = false; loopSet();
       const fadeIn = !!(o && o.fade) && VOL_OK && started && on;
       setVol(fadeIn ? 0 : VOL);
       tune();
@@ -154,5 +166,5 @@ const music = (() => {
     if (o && o.fade && VOL_OK && !a.paused && !box) fadeTo(0, 700, back); else { fadeStop(); back(); }
   };
   return { start, wake, chime, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
-    boxVol: () => boxVol, setBoxVol, volOk: VOL_OK, isOn: () => on, now: () => cur };
+    boxVol: () => boxVol, setBoxVol, boxRepeat, boxRep: () => boxRep, onBoxEnd: f => { boxEnd = typeof f === 'function' ? f : null; }, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();
