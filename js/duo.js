@@ -62,9 +62,11 @@ function duoGeo(){
   const cx = (r.left + r.width / 2 - R.left) / R.width * 100, top = (r.top - R.top) / R.height * 100, h = r.height / R.height * 100;
   const bw = parseFloat(bEl.style.width) || 18;
   // a 側躺著貼在 b 的側邊（頭碰到 b、腳在外面），和擠到最裡面的位置（縮成一半，整隻被 b 蓋住）
-  const ew = bw * .85, side = duoT.side;
+  // 1203-105 娃娃各自不一樣大（js/data.js 的 DOLL_FIT.k）：a 躺在旁邊時照自己跟 b 的大小比（以前兩隻一樣寬，固定是 b 的 0.85），擠進去時再縮一點
+  const ka = typeof dollK === 'function' && duoT.a ? dollK(duoT.a.id) / dollK(duoT.b.id) : .85;
+  const ew = bw * Math.min(.85, ka), side = duoT.side;
   return {cx, top, h, bw, z: +bEl.style.zIndex || 0, bEl, R,
-    edge: [cx + side * (bw * .36 + ew * .78), top + h * .71, ew], inn: [cx + side * bw * .1, top + h * .66, bw * .5]};
+    edge: [cx + side * (bw * .36 + ew * .78), top + h * .71, ew], inn: [cx + side * bw * .1, top + h * .66, Math.min(bw * .5, ew * .6)]};
 }
 function duoPut(el, x, y, w, z, rot){
   el.style.transition = ''; el.style.left = x + '%'; el.style.top = y + '%'; el.style.width = w + '%'; el.style.zIndex = z;

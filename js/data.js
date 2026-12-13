@@ -1,6 +1,23 @@
 /* 薯餅的小窩：資料（娃娃、個性、每天的小事、家具） */
 const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'img/moodeng.png',nyanko:'img/nyanko.png',dino:'img/dino.png?v=1128-08',snoopy:'img/snoopy.png',piggy:'img/piggy.png?v=1203-59',platy:'img/platy.png?v=1203-61'};
 const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','platy'];
+/* 娃娃在房間裡的大小（1203-105，2026-12-13 使用者：「玩偶都太大了而且個別比例不對」）
+   - DOLL_BASE：k 是 1 的娃娃最前面那一排的寬（房間寬的百分比）。以前每一隻都是 22；照比例以後先試 17（使用者：「不要那麽大」），
+     看了說「既然都照著比例了就可以放大一些不然有些太小了」，改 21（整體放大 1.24 倍）。
+   - k：每一隻各自放大縮小（1 是照原本的圖）。娃娃本來就不一樣大（使用者：「我不要他們全部一樣大 他們明明就不同大小」），
+     照使用者 12/13 給的三張真的娃娃照片量的（「貓咪老師跟火腿差不多」）。量的是從正面看的寬（史努比當 1）：
+     龍龍 2.1（照片裡史努比和皮蛋坐在龍龍背上；蛋黃哥塞進龍龍那張合照也對得上）、薯餅 1.8（史努比坐在薯餅頭上那張）、
+     史努比 1、皮蛋 0.88、蛋黃哥 0.71、火腿 0.19 個薯餅（站在薯餅頭上的小公仔）、貓咪老師跟火腿一樣大。
+     彈跳豬、鴨比照片裡沒有，先猜跟史努比差不多（使用者還沒確認）。
+     換算：k ＝ 想要的寬 ÷（17 × 圖裡娃娃佔的寬），k 是照 DOLL_BASE 17 時算的（史努比正面最前面是房間寬的 7.8%），DOLL_BASE 改了 k 不用改，整體一起放大。
+   - g：圖片底下空白的高度（圖寬的比例，照每張圖量的，少算一點點讓腳壓在影子上）。房間裡整隻往下挪這麼多，腳才踩在影子上，不會浮起來（css 的 --dg）。
+   - t：圖片上面空白的高度（頭頂在哪）。頭上的小事泡泡放在頭頂上面一點（css 的 --dh）。
+   換了娃娃的圖要重量 k 和 g。 */
+const DOLL_BASE = 21;
+const DOLL_FIT = {sloth:{k:.98,g:.142,t:.17},egg:{k:.46,g:.061,t:.08},dog:{k:.48,g:.079,t:.098},moodeng:{k:.49,g:.204,t:.223},nyanko:{k:.29,g:.052,t:.08},dino:{k:1.27,g:.151,t:.17},snoopy:{k:.58,g:.07,t:.089},piggy:{k:.29,g:.115,t:.116},platy:{k:.63,g:.151,t:.152}};
+const dollK = d => (DOLL_FIT[d] && DOLL_FIT[d].k) || 1;
+// 房間裡娃娃的元素（.doll）要帶的：--dg 往下挪多少、--dh 小事泡泡的底在哪（頭頂再往上 7%，以前大娃娃的泡泡就在那裡）
+const dollFitCss = d => { const f = DOLL_FIT[d]; if (!f) return ''; return `--dg:${(f.g * 100).toFixed(1)}%;--dh:${((1 - f.t - f.g + .07) * 100).toFixed(1)}%`; };
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫
 const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿',platy:'鴨比'};
 // 剛加入、旅行和信的台詞還沒寫的：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）。

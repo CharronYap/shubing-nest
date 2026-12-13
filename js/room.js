@@ -34,7 +34,7 @@ function roomV(y){const w=WALL*100;return y<=w?y/w*WALL_V:WALL_V+(y-w)/(100-w)*(
 /* ---------- 大小、前後 ---------- */
 function depth(y){return .8+.2*Math.max(0,Math.min(1,(y-52)/42));}
 function sizeOf(it){
-  if(it.kind==='doll'){const s=depth(it.y)*(it.sit?.92:1);const w=22*s;return [w,w*RATIO];}
+  if(it.kind==='doll'){const s=depth(it.y)*(it.sit?.92:1);const w=DOLL_BASE*dollK(it.id)*s;return [w,w*RATIO];}   // 1203-105：以前一律 22，改成 js/data.js 的 DOLL_BASE × 每一隻的 k
   const f=FURN[it.id];if(!f)return [0,0];   // 這一版不認得的家具：當作沒有大小，不丟例外
   const s=f.wall?1:depth(it.y);const w=f.w*s;return [w,w*(f.vb[1]/f.vb[0])*RATIO];
 }
@@ -110,7 +110,7 @@ function elFor(it){
   let el=room.querySelector(`.it[data-u="${it.uid}"]`);
   if(!el){
     el=document.createElement('div');el.className='it';el.dataset.u=it.uid;
-    if(it.kind==='doll'){el.classList.add('doll');el.innerHTML=`<span class="body">${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
+    if(it.kind==='doll'){el.classList.add('doll');el.style.cssText=dollFitCss(it.id);el.innerHTML=`<span class="body">${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
     else el.innerHTML=furnSVG(it.id,VISIT?(it.cv||''):undefined);   // 朋友家照那件存的配色（FUR-04）
     el.addEventListener('pointerdown',e=>{if(VISIT)visitTap(it);else startDrag(e,it.uid);});
     room.appendChild(el);
