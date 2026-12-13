@@ -17,7 +17,7 @@
    1203-77（12/10）：熱飲攤右邊多一間冬衣攤，賣聖誕限定的 3 件衣服帽子（js/xwear.js），市集那一段 170 → 210。
    1203-88（12/11）：冬衣攤右邊多一間卡片攤，賣聖誕卡寄給朋友或送給家裡的娃娃（js/xcard.js），市集那一段 210 → 250。 */
 
-const XM_W = 250;   // 市集那一段多長（街原本 430）。1203-77 多一間冬衣攤，170 → 210；1203-88 多一間卡片攤，210 → 250
+const XM_W = 290;   // 市集那一段多長（街原本 430）。1203-77 多一間冬衣攤，170 → 210；1203-88 多一間卡片攤，210 → 250；1203-101 最後面多一個拍照區（js/xphoto.js），250 → 290
 const XM_SLOTS = 24;
 const XM_DOLL_DAY = 2;   // 娃娃一天最多幫忙掛幾顆
 const XM_ORN = [
@@ -71,8 +71,9 @@ Object.assign(STW_SHOPS, {
   xhot: {name: '熱飲攤', cx: 580, w: 32, xm: 1},
   xwear: {name: '冬衣攤', cx: 620, w: 32, xm: 1},   // 1203-77：聖誕限定的衣服帽子（js/xwear.js）
   xcard: {name: '卡片攤', cx: 660, w: 32, xm: 1},   // 1203-88：聖誕卡（js/xcard.js）
+  xphoto: {name: '拍照區', cx: 698, w: 34, xm: 1},   // 1203-101：聖誕拍照區（js/xphoto.js），不是攤位、沒有店員
 });
-const XM_KEYS = ['xorn', 'xtree', 'xgin', 'xhot', 'xwear', 'xcard'], XM_STALLS = ['xorn', 'xgin', 'xhot', 'xwear', 'xcard'];
+const XM_KEYS = ['xorn', 'xtree', 'xgin', 'xhot', 'xwear', 'xcard', 'xphoto'], XM_STALLS = ['xorn', 'xgin', 'xhot', 'xwear', 'xcard'];
 Object.assign(STW_JOB_NM, {xorn: '吊飾攤', xgin: '薑餅攤', xhot: '熱飲攤', xwear: '冬衣攤', xcard: '卡片攤'});
 Object.assign(STW_MENU_T, {xorn: '吊飾', xgin: '薑餅人', xhot: '熱飲', xwear: '冬天的衣服', xcard: '聖誕卡片'});
 const XC_ROOF = '#d9a23a';   // 卡片攤的屋頂（1203-88）

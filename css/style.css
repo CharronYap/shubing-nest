@@ -2618,6 +2618,19 @@ span.yd-kind{cursor:default}
 .xl-tw{animation:xlTw 2.8s ease-in-out infinite}
 @keyframes xlTw{0%,100%{opacity:.12}50%{opacity:.42}}
 @media (prefers-reduced-motion:reduce){.xl-a,.xl-sm g,.stw-in .stw-idoll.xl-gather{transition:none}.xl-a.walk>*,.xl-a.hop>*,.stw-in .stw-idoll.xl-gather>*,.xl-tw,.xl-say{animation:none}}
+/* 1203-101 聖誕拍照區（js/xphoto.js）：拍照的娃娃、蓋在前面的雪橇／水晶球玻璃、水晶球裡的雪、下面的選項 */
+.xp-doll{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.xp-doll .body{display:block;position:relative}
+.xp-doll .body>img,.xp-doll .body>.dz{display:block;width:100%}
+.xp-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xp-dome{position:absolute;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2}
+.xp-dome .xm-snow{position:absolute;inset:0}
+.xm-bar.xp-bar{flex-direction:column;align-items:stretch;gap:7px;top:8px;bottom:auto}   /* 拍照區的選項放上面（天空是空的），不擋住娃娃 */
+.xp-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.xp-row .ng-chip{padding:5px 11px}
+.xp-row .xp-shot{min-width:96px}
+.xp-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.xp-pick .mb-fg[disabled]{opacity:.4;cursor:default}
 /* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
 .xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}
