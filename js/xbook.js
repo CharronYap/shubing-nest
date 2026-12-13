@@ -84,7 +84,7 @@ const xbFlake = (x, y, s, r = 0) => `<svg class="xb-flake" style="left:${x}%;top
 function xbPhoto(p, i){
   if (typeof xpScene !== 'function' || !XP_SCENES[p.k]) return '';
   const H = 133, wy = 60, c = stwC(), ds = (p.d || []).filter(d => SPR[d]), sc = xpScene(p.k, c, H, wy), pos = xpLayout(p.k, ds.length, wy, H - wy);
-  const dolls = ds.map((d, j) => { const q = pos[j]; return `<span class="xp-doll" style="left:${q.x.toFixed(2)}%;top:${(q.y / H * 100).toFixed(2)}%;width:${(21 * q.s).toFixed(2)}%;z-index:${q.z}"><span class="body">${dollPic(d, xpLook(d, p.h))}</span></span>`; }).join('');
+  const dolls = ds.map((d, j) => { const q = pos[j]; return `<span class="xp-doll" style="left:${q.x.toFixed(2)}%;top:${(q.y / H * 100).toFixed(2)}%;width:${(21 * q.s).toFixed(2)}%;z-index:${q.z};${dollKCss(d)}"><span class="body dfit">${dollPic(d, xpLook(d, p.h))}</span></span>`; }).join('');
   const [, m, dd] = p.t.split('-');
   return `<figure class="xb-ph" style="rotate:${[-3, 2.5, -1.5, 3][i % 4]}deg">${xbTape(i, i % 2 ? 6 : -6)}<div class="xb-pi"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sc.bg}</svg>${dolls}${sc.over ? `<svg class="xp-over" viewBox="0 0 100 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sc.over}</svg>` : ''}</div>
     <figcaption>${XP_SCENES[p.k].nm}・${+m}/${+dd}</figcaption></figure>`;

@@ -302,7 +302,7 @@ function xmFront(c){
 // 街上：來逛市集的娃娃站在大樹前面（最多兩隻）
 function xmStreetHTML(){
   if (!xmState) return '';
-  return stwHere('xtree').slice(0, 2).map((d, i) => `<span class="xm-vis" style="${stwPx(STW_SHOPS.xtree.cx + (i ? 11 : -11), 84.5)};width:${(13 / STW_W * 100).toFixed(2)}%">${dollPic(d)}</span>`).join('');
+  return stwHere('xtree').slice(0, 2).map((d, i) => `<span class="xm-vis dfit" style="${stwPx(STW_SHOPS.xtree.cx + (i ? 11 : -11), 84.5)};width:${(13 / STW_W * 100).toFixed(2)}%;${dollKCss(d)}">${dollPic(d)}</span>`).join('');
 }
 
 /* ---------- 攤位裡、大聖誕樹前面 ---------- */

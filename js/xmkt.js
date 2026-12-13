@@ -117,7 +117,7 @@ xmStreetHTML = function(){
   const T = STW_SHOPS.xtree.cx, at = [[T + 20.5, 80.2], [T - 11, 84.5]];
   // 生活事件（js/xlife.js）正在演的那幾隻由那邊畫；12/25 戴聖誕帽
   const busy = d => typeof XL !== 'undefined' && XL.hide && XL.hide.has(d), look = d => (typeof xlLook === 'function' ? xlLook(d) : undefined);
-  const ds = stwHere('xtree').filter(d => !busy(d)).slice(0, 2).map((d, i) => `<span class="xm-vis${i ? '' : ' sit'}" style="${stwPx(at[i][0], at[i][1])};width:${((i ? 13 : 11.5) / STW_W * 100).toFixed(2)}%">${dollPic(d, look(d))}</span>`).join('');
+  const ds = stwHere('xtree').filter(d => !busy(d)).slice(0, 2).map((d, i) => `<span class="xm-vis dfit${i ? '' : ' sit'}" style="${stwPx(at[i][0], at[i][1])};width:${((i ? 13 : 11.5) / STW_W * 100).toFixed(2)}%;${dollKCss(d)}">${dollPic(d, look(d))}</span>`).join('');
   const snow = `<div class="xmk-snow" style="left:${(430 / STW_W * 100).toFixed(2)}%;width:${(XM_W / STW_W * 100).toFixed(2)}%">${xmkSnow(!!stwC().dark)}</div>`;
   return ds + snow;
 };
