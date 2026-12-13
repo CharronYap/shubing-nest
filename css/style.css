@@ -1963,6 +1963,10 @@ span.yd-kind{cursor:default}
 .stw-wd{position:absolute;width:2.3%;aspect-ratio:1;transform:translate(-50%,-45%);overflow:hidden;pointer-events:none}
 .stw-wd img,.stw-wd .dz,.stw-ham img,.stw-idoll img,.stw-idoll .dz{display:block;width:100%}
 .stw-ham{position:absolute;width:3%;transform:translate(-50%,-100%);pointer-events:none}
+/* 1203-106 街上、店裡、市集、拍照區的娃娃照真的玩偶的比例（js/data.js 的 dollKCss）：框的大小不動，裡面的圖照 --k 放大縮小、
+   貼著框的底、左右置中（太大的往兩邊超出去，櫥窗、火車窗本來就裁掉）；圖底下的空白往下挪 --dg，腳踩在框的底 */
+.dfit{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end}
+.dfit>img,.dfit>.dz{flex:none;width:calc(var(--k,1) * 100%)!important;max-width:none;translate:0 var(--dg,0%)}
 .stw-rain{position:absolute;inset:0;pointer-events:none;display:none;/* 12/8 使用者說太密：原本是整片連續的斜線，改成散開的短雨滴，近的一層、遠的一層（遠的小、淡、慢） */background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='160'%3E%3Cg stroke='%23f2f7ff' stroke-opacity='.55' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M20 8l-3 12M92 30l-3 12M54 70l-3 12M118 96l-3 12M30 128l-3 12'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='150'%3E%3Cg stroke='%23f2f7ff' stroke-opacity='.3' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M18 26l-2 8M96 64l-2 8M52 118l-2 8'/%3E%3C/g%3E%3C/svg%3E");background-size:140px 160px,130px 150px;animation:stwRain .75s linear infinite}
 .stw.wet .stw-rain{display:block}
 @keyframes stwRain{from{background-position:0 0,0 0}to{background-position:-40px 160px,-37px 150px}}

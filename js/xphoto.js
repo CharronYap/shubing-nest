@@ -127,7 +127,7 @@ let xpBusy = false;
     if (s !== 'xphoto') return prev.apply(this, arguments);
     const k = XP.k, ds = xpDolls(), F = H - wy, sc = xpScene(k, c, H, wy), pos = xpLayout(k, ds.length, wy, F);
     const P = (x, y) => `left:${x.toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
-    const dolls = ds.map((d, i) => { const p = pos[i]; return `<span class="xp-doll" data-d="${d}" data-z="${p.z}" style="${P(p.x, p.y)};width:${(21 * p.s).toFixed(2)}%;z-index:${p.z}"><span class="body">${dollPic(d, xpLook(d))}</span></span>`; }).join('');
+    const dolls = ds.map((d, i) => { const p = pos[i]; return `<span class="xp-doll" data-d="${d}" data-z="${p.z}" style="${P(p.x, p.y)};width:${(21 * p.s).toFixed(2)}%;z-index:${p.z};${dollKCss(d)}"><span class="body dfit">${dollPic(d, xpLook(d))}</span></span>`; }).join('');
     const svg = inner => `<svg class="xp-over" data-z="2" viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
     const snow = sc.dome && !REDUCE ? `<div class="xp-dome" style="left:${(sc.dome.cx - sc.dome.R).toFixed(2)}%;top:${((sc.dome.cy - sc.dome.R) / H * 100).toFixed(2)}%;width:${(sc.dome.R * 2).toFixed(2)}%;height:${(sc.dome.R * 2 / H * 100).toFixed(2)}%">${xpDomeSnow(!!c.dark)}</div>` : '';
     const last = typeof xlStage === 'function' && xlStage() === 'last';

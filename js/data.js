@@ -16,6 +16,9 @@ const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','p
 const DOLL_BASE = 21;
 const DOLL_FIT = {sloth:{k:.98,g:.142,t:.17},egg:{k:.46,g:.061,t:.08},dog:{k:.48,g:.079,t:.098},moodeng:{k:.49,g:.204,t:.223},nyanko:{k:.29,g:.052,t:.08},dino:{k:1.27,g:.151,t:.17},snoopy:{k:.58,g:.07,t:.089},piggy:{k:.29,g:.115,t:.116},platy:{k:.63,g:.151,t:.152}};
 const dollK = d => (DOLL_FIT[d] && DOLL_FIT[d].k) || 1;
+// 1203-106 街上、店裡、市集、拍照區的娃娃（使用者：「街上和市集也照比例改」）：那些地方的框照原本的大小不動（櫥窗、座位、拍照的排法都照框排好了），
+// 框加 class dfit、帶這一串：裡面的圖照 k 放大縮小、貼著框的底、左右置中，腳底的空白一樣往下挪（css 的 .dfit；.dk 是街上晚上用的，別撞名）
+const dollKCss = d => { const f = DOLL_FIT[d]; return f ? `--k:${f.k};--dg:${(f.g * 100).toFixed(1)}%` : ''; };
 // 房間裡娃娃的元素（.doll）要帶的：--dg 往下挪多少、--dh 小事泡泡的底在哪（頭頂再往上 7%，以前大娃娃的泡泡就在那裡）
 const dollFitCss = d => { const f = DOLL_FIT[d]; if (!f) return ''; return `--dg:${(f.g * 100).toFixed(1)}%;--dh:${((1 - f.t - f.g + .07) * 100).toFixed(1)}%`; };
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫

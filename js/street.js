@@ -427,7 +427,7 @@ function stwPaint(){
   e.classList.toggle('dk', c.dark); e.classList.toggle('wet', !!c.wet);
   e.style.setProperty('--stw-ink', c.dark ? '#fbf6ea' : '#23264a');
   const sk = e.querySelector('.stw-sky'); const vw = e.querySelector('.stw-view'), skH = Math.min(vw.clientHeight * .55, vw.clientWidth * .6) || 1; sk.innerHTML = stwSkySVG(c, vw.clientWidth / skH * 50); sk.style.background = `linear-gradient(${c.sky}, ${ydMix(c.sky, c.paper, c.dark ? .12 : .35)})`;
-  const win = s => { const ds = stwHere(s).slice(0, 2), [x, y] = STW_SHOPS[s].win; return ds.map((d, i) => `<span class="stw-wd" style="${stwPx(x + i * 9, y)}">${dollPic(d)}</span>`).join(''); };
+  const win = s => { const ds = stwHere(s).slice(0, 2), [x, y] = STW_SHOPS[s].win; return ds.map((d, i) => `<span class="stw-wd dfit" style="${stwPx(x + i * 9, y)};${dollKCss(d)}">${dollPic(d)}</span>`).join(''); };
   const trip = typeof tvData === 'function' ? [...new Set(tvData().out.flatMap(o => o.ds || []))].filter(d => DOLL_NAME[d]).slice(0, 4) : [];
   const strip = e.querySelector('.stw-strip'); strip.style.aspectRatio = STW_W + ' / 100';
   strip.innerHTML = stwArt(c)
@@ -435,8 +435,8 @@ function stwPaint(){
       + `<span class="stw-nm" style="left:${(o.cx / STW_W * 100).toFixed(2)}%">${o.lab || o.name}</span>`; }).join('')
     + STW_ORDER.filter(s => s !== 'station' && STW_SHOPS[s].win).map(win).join('')
     + (typeof xmStreetHTML === 'function' ? xmStreetHTML() : '')
-    + trip.map((d, i) => `<span class="stw-wd tr" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)}">${dollPic(d)}</span>`).join('')
-    + (stwPigAt() === 'ham' && !stwShut() ? `<span class="stw-ham" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)}"><img src="${SPR.piggy}" alt=""></span>` : '');
+    + trip.map((d, i) => `<span class="stw-wd tr dfit" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)};${dollKCss(d)}">${dollPic(d)}</span>`).join('')
+    + (stwPigAt() === 'ham' && !stwShut() ? `<span class="stw-ham dfit" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)};${dollKCss('piggy')}"><img src="${SPR.piggy}" alt=""></span>` : '');
   $('#stw .stw-n').textContent = S.coins;
   requestAnimationFrame(stwArrUpd);
   if (stwIn) stwInPaint();
@@ -722,13 +722,13 @@ function stwInPaint(){
   const trip = s === 'station' && typeof tvData === 'function' ? tvData().out : [];
   const tripD = [...new Set(trip.flatMap(x => x.ds || []))].filter(d => DOLL_NAME[d]).slice(0, 4);
   const P = (x, y) => `left:${x.toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`, Ph = (y, h) => `top:${(y / H * 100).toFixed(2)}%;height:${(h / H * 100).toFixed(2)}%`;
-  const doll = (d, i) => `<span class="stw-idoll" data-d="${d}" style="${P(sc.spot[i][0], sc.spot[i][1])}">${dollPic(d)}</span>`;
-  const T = sc.train, win = T ? tripD.map((d, i) => `<span class="stw-idoll tr" style="left:${(T.x + i * T.dx).toFixed(2)}%;width:${T.w.toFixed(2)}%;${Ph(T.y, T.h)}">${dollPic(d)}</span>`).join('') : '';
+  const doll = (d, i) => `<span class="stw-idoll dfit" data-d="${d}" style="${P(sc.spot[i][0], sc.spot[i][1])};${dollKCss(d)}">${dollPic(d)}</span>`;
+  const T = sc.train, win = T ? tripD.map((d, i) => `<span class="stw-idoll tr dfit" style="left:${(T.x + i * T.dx).toFixed(2)}%;width:${T.w.toFixed(2)}%;${Ph(T.y, T.h)};${dollKCss(d)}">${dollPic(d)}</span>`).join('') : '';
   const hot = sc.hot.map(h => `<button type="button" class="stw-hot" ${h.k === 'shop' ? 'data-stwshop' : 'data-stwmenu'}="1" aria-label="${h.label}" style="left:${h.x}%;width:${h.w}%;${Ph(h.y, h.h)}"><span class="stw-tapic" aria-hidden="true">${STW_TAP}</span></button>`).join('');
-  const pig = sc.pig ? `<button type="button" class="stw-pig" data-stwshop="1" aria-label="跟火腿說話，看今天賣什麼" style="${P(sc.pig[0], sc.pig[1])}">${dollPic('piggy')}</button>` : '';
+  const pig = sc.pig ? `<button type="button" class="stw-pig dfit" data-stwshop="1" aria-label="跟火腿說話，看今天賣什麼" style="${P(sc.pig[0], sc.pig[1])};${dollKCss('piggy')}">${dollPic('piggy')}</button>` : '';
   const note = (sc.note ? `<span class="stw-note" style="${P(sc.note[0], sc.note[1])}">火腿出去一下</span>` : '')
     + (sc.box ? `<span class="stw-note night" style="${P(sc.box[0], sc.box[1])}">${sc.boxT || '店員下班了。<br>自己來，錢投這裡。'}</span>` : '');
-  const clerk = ck ? `<button type="button" class="stw-clerk" data-stwmenu="1" data-d="${ck}" aria-label="店員${DOLL_NAME[ck]}，點一下看${STW_MENU_T[s]}" style="${P(sc.clerk[0], sc.clerk[1])}">${dollPic(ck)}<span class="stw-tag">店員</span></button>` : '';
+  const clerk = ck ? `<button type="button" class="stw-clerk dfit" data-stwmenu="1" data-d="${ck}" aria-label="店員${DOLL_NAME[ck]}，點一下看${STW_MENU_T[s]}" style="${P(sc.clerk[0], sc.clerk[1])};${dollKCss(ck)}">${dollPic(ck)}<span class="stw-tag">店員</span></button>` : '';
   const lit = shut && sc.light ? ` shut" style="--lx:${sc.light[0]}%;--ly:${(sc.light[1] / H * 100).toFixed(1)}%;` : '" style="';
   const svg = (cls, inner) => `<svg class="${cls}" viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
   const t = STW_MENU_T[s];

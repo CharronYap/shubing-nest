@@ -201,8 +201,8 @@ const xlPos = (x, y) => `left:${(x / STW_W * 100).toFixed(2)}%;top:${y}%`;
 function xlActor(ev, d, x, y, o = {}){
   const L = xlLayer(); if (!L) return null;
   const el = document.createElement('span');
-  el.className = 'xl-a' + (o.sit ? ' sit' : ''); el.dataset.d = d;
-  el.style.cssText = xlPos(x, y) + `;width:${((o.sit ? 11.5 : 13) / STW_W * 100).toFixed(2)}%`;
+  el.className = 'xl-a dfit' + (o.sit ? ' sit' : ''); el.dataset.d = d;
+  el.style.cssText = xlPos(x, y) + `;width:${((o.sit ? 11.5 : 13) / STW_W * 100).toFixed(2)}%;` + dollKCss(d);
   el.innerHTML = dollPic(d, xlLook(d)) + (o.carry ? `<i class="xl-carry"><svg viewBox="-1 -5 6 6">${xmkGift(0, 0, 4, 3.2, '#e8564a', '#ffd75e', stwC())}</svg></i>` : '');
   L.appendChild(el);
   ev.pos = ev.pos || {}; ev.pos[d] = [x, y, !!o.sit];
