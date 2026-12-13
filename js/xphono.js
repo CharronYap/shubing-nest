@@ -2,7 +2,9 @@
    2026-12-12 使用者的改版需求〈聖誕市集與音樂盒改版〉第二節：留聲機的造型跟其他家具不一致，整個改成「掀蓋式的古典旋轉音樂盒」，
    打開以後盒子裡有一隻迷你娃娃站在圓形底座上，沿著身體的直軸慢慢轉一圈。
    家具的編號還是 phono（存檔、收納架、朋友家、季節家具的紀錄都不用換），名字改叫「旋轉音樂盒」。
-   - 樣子：橫的圓角木盒（奶油原木色）、有厚度的上蓋、正面霧金色扣環、底下木腳、右邊一支金色發條、正面幾顆星星和雪花；
+   - 樣子（1203-103 照使用者 12/13 給的參考圖重畫）：暖咖啡色的圓角木盒、有厚度的上蓋（上面三顆鵝黃圓釘）、正面奶油色扣環、
+     盒身正面一塊奶油色面板（中間一顆鵝黃星星、兩邊咖啡色小圓鈕、一個小音符）、底下兩隻圓圓的深咖啡木腳、右邊一支手搖把手（奶油色柄、咖啡色握把）；
+     盒子裡面是玫瑰色絨布、奶油色轉台。1203-99～102 是奶油原木色＋霧金、正面幾顆星星和雪花，使用者覺得不好看。
      盒蓋裡面是一層一層的紙雕（星空、雪地、松樹、亮著窗的小木屋），盒子裡面中間一個圓形轉台。
      跟沙發、電視同一套畫法（js/paper.js）：色紙剪的色塊、不描邊、每一層下面一塊往下錯開的影子；從前面稍微往下看（跟桌子、彈簧床一樣的角度），
      看得到盒蓋上面和盒子正面，左右兩邊看不到。
@@ -74,26 +76,33 @@ function mbFig(){
 
 /* ---------- 樣子 ---------- */
 // 盒子的尺寸（viewBox 的單位）。從前面往下看 19 度左右：S = sin、K = cos（跟桌子、彈簧床的橢圓扁的程度差不多）。
-// 盒身 x 12～72、深 30、高 3～19（底下 0～3 是腳），盒蓋厚 6、比盒身左右前面各多出一點；鉸鏈在盒身後面上緣。
-const MB = {W: 84, H: 40, Y0: 38, S: .33, K: .944, D: 27, hb: 19, lt: 6, lx0: 11, lx1: 73, dl: 27.8, open: 104};
+// 盒身 x 12～72、深 27、高 3～22（底下 0～3 是腳；1203-103 從 19 加高到 22，矮矮胖胖一點，跟參考圖的木盒比例接近），盒蓋厚 6、比盒身左右前面各多出一點；鉸鏈在盒身後面上緣。
+const MB = {W: 84, H: 40, Y0: 38, S: .33, K: .944, D: 27, hb: 22, lt: 6, lx0: 11, lx1: 73, dl: 27.8, open: 104};
 const mbY = (y, z) => MB.Y0 - y * MB.K + z * MB.S;          // 立體的高度 y、前後 z（0 是正面，往後是負的）→ 畫面上的 y
 const MB_HY = mbY(MB.hb, -MB.D);                              // 鉸鏈在畫面上的 y
 const MB_CX = 42, MB_TR = 12.5, MB_TY = mbY(MB.hb + 3.6, -MB.D / 2), MB_TRY = MB_TR * MB.S;   // 轉台：中心、半徑、上面的中心、上面的橢圓扁成多少
 const MB_FH = 28;          // 小娃娃大概多高（同一個單位）
-const MB_UP = 22;          // 打開時盒蓋、小娃娃比框高出多少（拍照用）
+const MB_UP = 25;          // 打開時盒蓋、小娃娃比框高出多少（拍照用；1203-103 盒子加高 3，跟著加 3）
 const MB_N = 24, MB_STEP = 292, MB_FADE = 175;   // 24 格、一格 292 毫秒（一圈 7 秒）、下一格淡進來的時間
 const mbHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mbMix = (a, b, t) => { const x = mbHex(a), y = mbHex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-// 顏色：使用者給的參考色（奶油原木 #EDCFAC、淺咖啡 #AA7F5C、霧金 #D8BA7D、灰松綠 #8EA28B、暖奶白 #F4E4CC），往色票（js/paper.js）靠一點，天色換了跟著變
+// 顏色：1203-103 照使用者 12/13 給的參考圖重新配色——深一點的暖咖啡木頭（正面 #9A6440、上面 #B47F58、下緣和腳更深）、
+// 奶油色面板（#F8EAD2，邊 #E6C99A）、鵝黃的星星（#F6D77A）、咖啡色的小圓鈕。往色票（js/paper.js）靠一點，天色換了跟著變。
+// gold／goldD／goldL 這三個名字留著（盒蓋裡的紙雕、轉台的小星星、市集的大音樂盒都用），現在是星星的鵝黃、深一點的焦糖、淡鵝黃。
+// 1203-99～102 的第一版是奶油原木色＋霧金（使用者給的參考色 #EDCFAC、#AA7F5C、#D8BA7D），使用者 12/13 看了覺得不好看，要跟參考圖一樣的畫風
 function mbTone(){
   const P = window.PAPER && typeof PAPER.tone === 'function' ? PAPER.tone() : null;
   const C = P && P.paper ? P : {paper: '#fbf6ea', ink: '#23264a', wood: '#8a5a45', wood2: '#623f30', sun: '#ffd36e', leaf: '#4c9a78', rug: '#b9bde0', sky: '#a9c8ea', a1: '#ff8a66'};
-  const body = mbMix('#edcfac', C.wood, .05), edge = mbMix('#aa7f5c', C.wood, .22), gold = mbMix('#d8ba7d', C.sun, .2), pine = mbMix('#8ea28b', C.leaf, .14);
-  const sky = mbMix('#4a5884', C.rug, .18), snow = mbMix('#ffffff', C.paper, .4);
-  return {C, ink: C.ink, body, top: mbMix(body, C.paper, .5), inLid: mbMix(body, edge, .14), edge, edgeD: mbMix(edge, C.ink, .2),
-    gold, goldD: mbMix(gold, C.wood, .38), goldL: mbMix(gold, C.paper, .45), pine, pineL: mbMix(pine, snow, .3), pineD: mbMix(pine, C.ink, .2),
-    inner: mbMix('#f4e4cc', C.paper, .18), innerD: mbMix('#f4e4cc', edge, .28), sky, skyL: mbMix(sky, snow, .16),
-    snow, snowF: mbMix(snow, sky, .26), warm: mbMix('#ffd98a', C.sun, .3), moon: mbMix('#fff1bf', C.sun, .2), wood: mbMix(edge, C.wood2, .3)};
+  const body = mbMix('#9a6440', C.wood, .2), top = mbMix('#b47f58', C.wood, .14), edge = mbMix('#7a4b31', C.wood2, .2);
+  const gold = mbMix('#f6d77a', C.sun, .22), pine = mbMix('#8ea28b', C.leaf, .14);
+  const sky = mbMix('#4a5884', C.rug, .18), snow = mbMix('#ffffff', C.paper, .4), panel = mbMix('#f8ead2', C.paper, .3);
+  return {C, ink: C.ink, body, top, inLid: mbMix(body, edge, .3), edge, edgeD: mbMix(edge, C.ink, .2), foot: mbMix('#6e4129', C.wood2, .25),
+    gold, goldD: mbMix('#d49a55', C.wood, .12), goldL: mbMix('#fbeab0', C.paper, .3), pine, pineL: mbMix(pine, snow, .3), pineD: mbMix(pine, C.ink, .2),
+    panel, panelB: mbMix('#e6c99a', C.paper, .1), knob: mbMix('#76472c', C.wood2, .25), cream: mbMix('#ecd6ae', C.paper, .25),
+    panelL: mbMix('#fdf6e8', C.paper, .3),
+    inner: mbMix('#e3a08b', C.a1, .14), innerD: mbMix('#e3a08b', edge, .3),   // 盒子裡面：玫瑰色的絨布（參考圖的珊瑚色禮物盒那個顏色，淡一點） sky, skyL: mbMix(sky, snow, .16),
+    snow, snowF: mbMix(snow, sky, .26), warm: mbMix('#ffd98a', C.sun, .3), moon: mbMix('#fff1bf', C.sun, .2), wood: mbMix(edge, C.wood2, .3),
+    note: C.dark ? mbMix('#f4e6c8', C.paper, .3) : mbMix('#d49a55', C.wood, .12)};   // 冒出來的音符：晚上奶油色、白天焦糖色（白天的牆是淺的）
 }
 // 小工具：f 是「給顏色、回傳形狀」；L 先畫一塊往下錯開的影子再畫本體（跟 js/paper.js 一樣）。k：這一面被壓扁了多少，影子在這一面上要拉長多少才跟別的一樣
 const mbR = (x, y, w, h, rx = 0, ry) => c => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"${ry !== undefined ? ` ry="${ry}"` : ''} fill="${c}"/>`;
@@ -144,11 +153,11 @@ function mbLidSVG(T, th){
   const mid = Dl / 2;
   const top = mbR(x0, 0, w, Dl, 4, 11)(T.top)
     + sh(mbR(16, 4, 52, Dl - 8, 3, 8), .5, 3) + mbR(16, 4, 52, Dl - 8, 3, 8)(T.body)
-    + sh(mbStar(42, mid, 5.6, 2.4), .3, 3) + mbStar(42, mid, 5.6, 2.4)(T.gold)
-    + mbSpark(27, mid, 1.6)(T.goldL) + mbSpark(57, mid, 1.6)(T.goldL);
+    // 1203-103：上面那顆壓扁的大星星拿掉（從前面看扁扁的不好看），換成三顆圓圓的鵝黃小釘（壓扁了還是圓的）
+    + [[42, 2.2], [30, 1.5], [54, 1.5]].map(([x, r]) => sh(mbE(x, mid, r, r * 2.6), .3, 3) + mbE(x, mid, r, r * 2.6)(T.gold)).join('');
   // 正面：盒蓋的厚度，下緣一條深一點的縫；正中間的金扣往下垂，關著的時候扣在盒身的扣座上
   const fr = mbR(x0, 0, w, MB.lt, 2.4)(T.body) + mbR(x0 + 1, MB.lt - .7, w - 2, .7, .35)(T.edge)
-    + L(mbR(40, 2.6, 4, 5.8, 1.2), T.gold, .5) + mbC(42, 6.6, .6)(T.goldD);
+    + L(mbR(40, 2.6, 4, 5.8, 1.2), T.cream, .5) + mbC(42, 6.6, .6)(T.knob);
   const g = (cls, tf, body) => `<g class="${cls}"${tf ? ` transform="${tf}"` : ' display="none"'}>${body}</g>`;
   return `<g class="mb-lid">${g('mb-fin', lt.inn, inner)}${g('mb-ftop', lt.top, top)}${g('mb-ffr', lt.fr, fr)}</g>`;
 }
@@ -159,31 +168,31 @@ function mbSVG(){
   const tSide = mbY(MB.hb, -MB.D / 2) + .5;
   const stars = Array.from({length: 5}, (_, i) => { const [x, y, k] = mbStarAt(i, 0); return `<g class="mb-s" style="transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${k.toFixed(2)})">${mbSpark(0, 0, 1.25)(T.goldD)}</g>`; }).join('');
   return `<ellipse cx="42" cy="37.9" rx="31" ry="1.8" fill="${T.ink}" opacity=".1"/>`
-    + L(mbR(15.5, 33.8, 5, 4, 1.6), T.edgeD, .4) + L(mbR(63.5, 33.8, 5, 4, 1.6), T.edgeD, .4)
+    + L(mbR(16, 33.2, 7, 4.6, 2.2), T.foot, .5) + L(mbR(61, 33.2, 7, 4.6, 2.2), T.foot, .5)
     + '<g class="mb-lidb"></g>'
     // 盒身上緣和裡面（盒蓋打開才看得到）：割開的洞，上緣、左緣有一點厚度的影子
     + mbR(12, rimBack, 60, rimTop - rimBack, 3, 1.4)(T.top)
     + mbR(14.5, inT, 55, inB - inT, 1, .6)(T.inner)
     + `<path d="M14.5 ${inT.toFixed(2)}h55v1.5H15.9V${inB.toFixed(2)}h-1.4z" fill="${T.ink}" opacity=".18"/>`
     + `<g class="mb-glow"><ellipse cx="42" cy="${(inT + 3.4).toFixed(2)}" rx="24" ry="4.6" fill="${T.warm}" opacity=".45"/><ellipse cx="42" cy="${(inT + 3.6).toFixed(2)}" rx="15" ry="3.2" fill="${T.warm}" opacity=".55"/></g>`
-    // 轉台：金色的邊、奶白的面，面上一圈淺一點；小娃娃的影子、跟著轉的小星星
+    // 轉台：奶油色面板那個顏色的邊、奶油色的面，面上一圈淺一點；小娃娃的影子、跟著轉的小星星
     + sh(mbP(`M${MB_CX - MB_TR} ${MB_TY.toFixed(2)}V${tSide.toFixed(2)}A${MB_TR} ${MB_TRY.toFixed(2)} 0 0 0 ${MB_CX + MB_TR} ${tSide.toFixed(2)}V${MB_TY.toFixed(2)}z`), .6)
-    + mbP(`M${MB_CX - MB_TR} ${MB_TY.toFixed(2)}V${tSide.toFixed(2)}A${MB_TR} ${MB_TRY.toFixed(2)} 0 0 0 ${MB_CX + MB_TR} ${tSide.toFixed(2)}V${MB_TY.toFixed(2)}z`)(T.gold)
-    + mbE(MB_CX, MB_TY, MB_TR, MB_TRY)(T.top) + mbE(MB_CX, MB_TY, MB_TR - 2.2, MB_TRY - .72)(T.inner)
+    + mbP(`M${MB_CX - MB_TR} ${MB_TY.toFixed(2)}V${tSide.toFixed(2)}A${MB_TR} ${MB_TRY.toFixed(2)} 0 0 0 ${MB_CX + MB_TR} ${tSide.toFixed(2)}V${MB_TY.toFixed(2)}z`)(T.panelB)
+    + mbE(MB_CX, MB_TY, MB_TR, MB_TRY)(T.panel) + mbE(MB_CX, MB_TY, MB_TR - 2.2, MB_TRY - .72)(T.panelL)
     + `<ellipse class="mb-fsh" cx="${MB_CX}" cy="${(MB_TY + .3).toFixed(2)}" rx="6.4" ry="1.6" fill="${T.ink}" opacity="0"/>`
     + `<g class="mb-st">${stars}</g>`
     // 盒身前緣（蓋在轉台下面那一截上）、盒身正面
     + mbR(12, inB, 60, rimTop - inB + .2)(T.top)
     + sh(mbR(12, rimTop, 60, MB.Y0 - 2.8 - rimTop, 2.8), 1.3) + mbR(12, rimTop, 60, MB.Y0 - 2.8 - rimTop, 2.8)(T.body)
     + mbP('M12 32.4H72A2.8 2.8 0 0 1 69.2 35.2H14.8A2.8 2.8 0 0 1 12 32.4z')(T.edge)
-    + L(mbR(16.5, 23.6, 51, 7.6, 2.2), T.top, .5)
-    + L(mbStar(23, 27.4, 2.5, 1.05), T.gold, .4) + L(mbStar(47.5, 26.1, 1.3, .55), T.goldL, .3)
-    + `<g opacity=".22" transform="translate(0 .6)">${mbFlake(61, 27.4, 2.2, T.ink, .7)}</g>` + mbFlake(61, 27.4, 2.2, T.snow, .7)
-    // 扣座（盒身這一半），中間一個小鎖孔
-    + L(mbR(39.4, rimTop + .3, 5.2, 4.2, 1), T.gold, .5) + mbC(42, rimTop + 2.6, .55)(T.goldD)
-    // 右邊的發條：軸、會轉的蝶形把手
-    + L(mbR(71.4, 22.9, 4.2, 1.5, .6), T.goldD, .4)
-    + `<g class="mb-key">${L(mbBoth(mbE(77.4, 21.1, 1.9, 2.3), mbE(77.4, 26.1, 1.9, 2.3), mbR(76.4, 21.8, 2, 3.6, .8)), T.gold, .4)}${mbC(77.4, 23.6, .7)(T.goldD)}</g>`
+    // 正面：奶油色的面板（淺焦糖色的邊），中間一顆鵝黃的星星、兩邊兩個咖啡色小圓鈕、星星右上一個小音符（參考圖的樣子）
+    + L(mbR(17.5, 20.6, 49, 10.6, 3), T.panelB, .5) + mbR(18.6, 21.5, 46.8, 8.8, 2.4)(T.panel)
+    + L(mbStar(42, 26, 3.3, 1.42), T.gold, .3)
+    + mbC(24.6, 25.9, 1.4)(T.knob) + mbC(59.4, 25.9, 1.4)(T.knob)
+    + `<g transform="translate(47.4 24.6) scale(.42)" fill="${T.goldD}"><ellipse rx="1.7" ry="1.25" transform="rotate(-22)"/><path d="M1.35-.4V-6.4Q3.4-5.6 4.2-3.9Q3.5-4.7 2.3-4.8V-.4z"/></g>`
+    // 右邊的手搖把手：短短的軸、奶油色的柄、咖啡色的握把。放歌時繞著軸轉（從正面看是上下翻，css 的 mbKey；轉軸在這裡寫死）
+    + L(mbR(71.4, 25, 3.8, 1.8, .7), T.knob, .3)
+    + `<g class="mb-key" style="transform-box:view-box;transform-origin:74.6px 25.9px">${L(mbR(73.7, 17.6, 1.9, 9.2, .95), T.cream, .4)}${L(mbR(74.4, 16.2, 6.6, 2.7, 1.35), T.knob, .4)}</g>`
     + `<g class="mb-lidf">${mbLidSVG(T, 0)}</g>`;
 }
 // 轉台上第 i 顆星星在第 f 格時的位置和大小（前面往右走，跟娃娃轉的方向一樣；後面的小一點）
@@ -430,7 +439,7 @@ function mbNoteKick(){
     mbEls().forEach(el => {
       if (el.querySelector('.mb-note')) return;
       const n = document.createElement('span'); n.className = 'mb-note' + (Math.random() < .5 ? ' r' : ''); n.setAttribute('aria-hidden', 'true');
-      n.innerHTML = MB_NOTE(mbTone().gold);
+      n.innerHTML = MB_NOTE(mbTone().note);
       el.appendChild(n); setTimeout(() => n.remove(), 2800);
     });
     mbNoteKick();
