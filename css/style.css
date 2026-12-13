@@ -72,6 +72,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 @keyframes pop{0%{opacity:0;scale:.6}70%{opacity:1;scale:1.06}100%{scale:1}}
 
 .doll .body{display:block;width:100%;transform-origin:50% 100%}
+/* 1203-105：圖片底下有空白（每一隻不一樣，js/data.js 的 DOLL_FIT.g）：整隻往下挪那麼多，腳踩在元素的底（影子）上。
+   用 translate（跟 transform 分開），呼吸、跳、坐的動畫照舊；兩隻合照（duo）的圖自己對好了，不挪 */
+.doll .body{translate:0 var(--dg,0%)}
+.doll.duo-combo .body{translate:none}
 .doll .body img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .doll.breathe .body{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}

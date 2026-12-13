@@ -1,6 +1,16 @@
 /* 薯餅的小窩：資料（娃娃、個性、每天的小事、家具） */
 const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'img/moodeng.png',nyanko:'img/nyanko.png',dino:'img/dino.png?v=1128-08',snoopy:'img/snoopy.png',piggy:'img/piggy.png?v=1203-59',platy:'img/platy.png?v=1203-61'};
 const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','platy'];
+/* 娃娃在房間裡的大小（1203-105，2026-12-13 使用者：「玩偶都太大了而且個別比例不對」）
+   - DOLL_BASE：最前面那一排娃娃的寬（房間寬的百分比）。以前 22，看起來跟書櫃、沙發差不多大，改小。
+   - k：每一隻各自放大縮小（1 是照原本的圖）。娃娃本來就不一樣大（使用者：「我不要他們全部一樣大 他們明明就不同大小」），
+     要照真的娃娃的大小定；還沒定的先是 1。
+   - g：圖片底下空白的高度（圖寬的比例，照每張圖量的，少算一點點讓腳壓在影子上）。房間裡整隻往下挪這麼多，腳才踩在影子上，不會浮起來（css 的 --dg）。
+   換了娃娃的圖要重量 k 和 g。 */
+const DOLL_BASE = 17;
+const DOLL_FIT = {sloth:{k:1,g:.142},egg:{k:1,g:.061},dog:{k:1,g:.079},moodeng:{k:1,g:.204},nyanko:{k:1,g:.052},dino:{k:1,g:.151},snoopy:{k:1,g:.07},piggy:{k:1,g:.115},platy:{k:1,g:.151}};
+const dollK = d => (DOLL_FIT[d] && DOLL_FIT[d].k) || 1;
+const dollBodyAttr = d => ` style="--dg:${((DOLL_FIT[d] && DOLL_FIT[d].g) || 0) * 100}%"`;   // 房間裡娃娃的 <span class="body"> 要帶的
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫
 const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿',platy:'鴨比'};
 // 剛加入、旅行和信的台詞還沒寫的：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）。

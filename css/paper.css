@@ -40,7 +40,7 @@
 .screen.ppon .it:not(.doll):not(.drag)>svg{filter:drop-shadow(0 2.5px 1.5px color-mix(in srgb,var(--p-ink) 30%,transparent))}
 
 /* ---------- 娃娃：照片當貼紙，腳下一塊橢圓的影子（不用濾鏡） ---------- */
-.screen.ppon .doll .body::before{content:"";position:absolute;left:10%;right:10%;bottom:-3%;height:13%;border-radius:50%;z-index:-1;pointer-events:none;
+.screen.ppon .doll .body::before{content:"";position:absolute;left:10%;right:10%;bottom:calc(var(--dg,0%) - 3%);height:13%;border-radius:50%;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--p-ink) 46%,transparent),transparent)}
 .screen.ppon .doll.sit .body::before{opacity:.6}
 

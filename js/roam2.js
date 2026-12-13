@@ -221,7 +221,7 @@ function rvEl(uid, v){
   if (el) return el;
   el = document.createElement('div'); el.className = 'rv doll breathe'; el.dataset.rv = uid;
   el.dataset.pd = v.id;   // 拍照（js/photo.js）要知道這是哪一隻
-  el.innerHTML = `<span class="body">${dollPic(v.id)}</span>`;
+  el.innerHTML = `<span class="body"${dollBodyAttr(v.id)}>${dollPic(v.id)}</span>`;
   el.addEventListener('click', () => {
     const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]);
     const b = el.querySelector('.body'); b.classList.remove('r-heart'); void b.offsetWidth; b.classList.add('r-heart');
