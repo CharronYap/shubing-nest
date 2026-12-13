@@ -301,8 +301,8 @@ function mbFigBox(d){
   return {x: MB_CX - 192 * s, y: MB_TY - g.ay * s, s: cs};
 }
 // 小娃娃：兩張圖疊著（下一格淡進來）。換了娃娃就換圖、換位置
-function mbFigMount(el){
-  const d = mbFig();
+function mbFigMount(el, dd){   // dd：指定哪一隻（市集的大音樂盒用，js/xlife.js）；沒給就是家裡選的那隻
+  const d = dd || mbFig();
   let fig = el.querySelector(':scope>.mb-fig');
   if (!fig){
     fig = document.createElement('span'); fig.className = 'mb-fig'; fig.setAttribute('aria-hidden', 'true');
@@ -315,14 +315,14 @@ function mbFigMount(el){
     const b = mbFigBox(d);
     Object.assign(fig.style, {left: (b.x / MB.W * 100) + '%', top: (b.y / MB.H * 100) + '%', width: (b.s / MB.W * 100) + '%', height: (b.s / MB.H * 100) + '%'});
     fig.querySelectorAll('i').forEach(i => { i.style.backgroundImage = `url("${SPIN[d].src}")`; });
-    mbFigSet(el, false);
+    mbFigSet(el, false, el._mbF);
   }
   return fig;
 }
 // 換到 mb.f 那一格：fade 是下一格淡進來，不然直接換
-function mbFigSet(el, fade){
+function mbFigSet(el, fade, ff){   // ff：指定第幾格（市集的大音樂盒自己轉，js/xlife.js）；沒給就是家裡的音樂盒現在那一格
   const L = el.querySelectorAll(':scope>.mb-fig>i'); if (L.length < 2) return;
-  const f = mb.calm ? 0 : mb.f, top = el._mbTop || 0;
+  const f = ff !== undefined ? ff : mb.calm ? 0 : mb.f, top = el._mbTop || 0;
   if (!fade){
     L[top].style.transition = 'none'; L[top].style.backgroundPosition = mbPos(f); L[top].style.opacity = 1; L[top].style.zIndex = 2;
     L[1 - top].style.transition = 'none'; L[1 - top].style.opacity = 0; L[1 - top].style.zIndex = 1;

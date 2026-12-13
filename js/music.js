@@ -15,7 +15,7 @@ const music = (() => {
   const VOL = 0.32;
   const BASE = 'audio/apple_cider.m4a', XMAS = 'audio/frost_waltz.m4a';
   const baseSrc = () => (typeof xmOn === 'function' && xmOn() ? XMAS : BASE);
-  let cur = baseSrc(), box = null;   // box：音樂盒正在放的那首（沒有就是 null）
+  let cur = baseSrc(), box = null, ev = null;   // box：音樂盒正在放的那首；ev：市集小音樂會（js/xlife.js）正在放的那首（沒有就是 null）
   const a = new Audio(cur);
   a.loop = true; a.preload = 'none'; a.volume = VOL;
   let on = true, started = false;
@@ -88,7 +88,7 @@ const music = (() => {
     if (started) play();
   };
   // 1203-99：音樂盒一年到頭都能放，收市不再把它收掉（以前這裡會 box = null）
-  const tune = () => { try { swap(box || baseSrc()); } catch (e) {} };
+  const tune = () => { try { swap(box || ev || baseSrc()); } catch (e) {} };   // 家裡的音樂盒最優先，再來是市集小音樂會，都沒有就是主要音樂
   setInterval(tune, 60000);   // 開市、收市那一刻換歌
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tune(); });
   /* 音量：iPhone、iPad 不准網頁改（讀回來永遠是 1），這時候不做音量條、不慢慢變小聲 */
@@ -96,7 +96,7 @@ const music = (() => {
   const BKEY = 'shubingNest.boxVol', BOX_MAX = VOL * 2;   // 音樂盒的音量 0～1，0.5 跟主要音樂一樣大聲
   let boxVol = .5;
   try { const v = parseFloat(localStorage.getItem(BKEY)); if (v >= 0 && v <= 1) boxVol = v; } catch (e) {}
-  const volNow = () => (box ? BOX_MAX * boxVol : VOL);
+  const volNow = () => (box || ev ? BOX_MAX * boxVol : VOL);
   let fadeT = 0;
   const fadeStop = () => { clearInterval(fadeT); fadeT = 0; };
   const setVol = v => { try { a.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
@@ -114,7 +114,7 @@ const music = (() => {
   const turnOn = () => { if (!on){ on = true; try { localStorage.setItem(KEY, 'on'); } catch (e) {} paint(); } };
   // 音樂盒：選了就放（音樂關著也一起打開，玩家是自己按的）；stop 蓋上蓋子回主要音樂
   const boxPlay = src => {
-    fadeStop(); boxPaused = false;
+    fadeStop(); boxPaused = false; ev = null;   // 家裡的音樂盒一放，市集小音樂會就讓開
     box = src; turnOn();
     setVol(volNow());
     started = true; if (cur === src) play(); else swap(src);
@@ -138,6 +138,21 @@ const music = (() => {
     try { localStorage.setItem(BKEY, String(boxVol)); } catch (e) {}
     if (box && !fadeT) setVol(volNow());
   };
-  return { start, wake, chime, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+  /* 1203-101 市集小音樂會（js/xlife.js）：大聖誕樹旁的大音樂盒放一首。家裡的音樂盒正在放（或停著還沒蓋上）就不放，一樣只有一個播放器。
+     evPlay 放得了回 true；evStop 慢慢變小聲再換回主要音樂（跟蓋上音樂盒一樣）。音樂關著就不出聲，只有畫面 */
+  const evPlay = src => {
+    if (box) return false;
+    fadeStop(); ev = src;
+    if (!on) return true;
+    setVol(volNow()); started = true;
+    if (cur === src) play(); else swap(src);
+    return true;
+  };
+  const evStop = o => {
+    if (!ev) return;
+    const back = () => { ev = null; const fadeIn = !!(o && o.fade) && VOL_OK && started && on && !box; setVol(fadeIn ? 0 : VOL); tune(); if (fadeIn) fadeTo(VOL, 1200); else setVol(box ? volNow() : VOL); };
+    if (o && o.fade && VOL_OK && !a.paused && !box) fadeTo(0, 700, back); else { fadeStop(); back(); }
+  };
+  return { start, wake, chime, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
     boxVol: () => boxVol, setBoxVol, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();
