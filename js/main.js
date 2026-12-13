@@ -22,11 +22,11 @@ function setPage(p){
 }
 $('#swap').addEventListener('click', () => setPage(page === 'room' ? 'claw' : 'room'));
 
-/* ---------- 幣：第一次送 20，之後每天送 10 ---------- */
+/* ---------- 幣：第一次進來送 OPEN_COINS；每天第一次打開送 DAILY_COINS（1203-101 起是 0，不送） ---------- */
 function grantCoins(){
   const today = todayStr();
   if (!S.opened){ S.opened = true; S.lastDaily = today; S.coins += OPEN_COINS; setTimeout(() => toast(`送你 ${OPEN_COINS} 枚幣`), 500); }
-  else if (S.lastDaily !== today){ S.lastDaily = today; S.coins += DAILY_COINS; setTimeout(() => toast(`今天的 ${DAILY_COINS} 枚幣到了`), 500); }
+  else if (S.lastDaily !== today){ S.lastDaily = today; if (DAILY_COINS > 0){ S.coins += DAILY_COINS; setTimeout(() => toast(`今天的 ${DAILY_COINS} 枚幣到了`), 500); } }   // 日子照記（相簿用得到），沒有幣就不說
   renderHud(); save();
   if (typeof seasonGrant === 'function') seasonGrant(today);   // 節日家具、週年（js/season.js）
 }

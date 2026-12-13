@@ -1,6 +1,6 @@
 /* 賺幣（2026-11-26）
    第一步：幣不夠、或點上面的幣時，列出「現在就能做、做了就有幣」的事，點了直接過去。
-     每天領 20 枚、小事一件 3 枚、每天第一次夾不用幣的數字在 data.js 和 claw.js。
+     每天領 DAILY_COINS 枚（1203-101 起是 0，不送）、小事一件 3 枚、每天第一次夾不用幣的數字在 data.js 和 claw.js。
    不懲罰、不催人：這張清單只在你自己點開、或幣真的不夠時出現，不會自己跳出來。 */
 const EARN_ICON = COIN;
 // 現在能賺幣的事。每一項 {ic, t, s, n:大約幾枚, go:點了做什麼}；off = 今天做完了，列出來讓人知道明天還有
@@ -27,7 +27,7 @@ function earnOpen(short){
   if (VISIT) return;
   erList = earnList();
   const rows = erList.map((x, i) => `<div class="er-it ${x.off ? 'off' : ''}"><span class="ic">${x.ic}</span><span class="tx2"><b>${x.t}</b><small>${x.s}</small></span>${x.go ? `<button class="btn y sm" data-er="${i}">${x.btn || '去看看'}</button>` : ''}</div>`).join('');
-  const none = `<p class="er-hi">今天能賺的都做完了。明天打開會有 ${DAILY_COINS} 枚，第一次夾娃娃也不用幣。</p>`;
+  const none = `<p class="er-hi">今天能賺的都做完了。${DAILY_COINS > 0 ? `明天打開會有 ${DAILY_COINS} 枚，` : '明天'}第一次夾娃娃也不用幣。</p>`;
   openSheet(`<div class="hd">${EARN_ICON}<span>${short ? '幣不夠了' : `現在有 ${S.coins} 枚幣`}</span></div>
     <div class="er-box">${erList.length ? `<p class="er-hi">${short ? '夾一次要 ' + COST + ' 枚。現在還有這些事可以賺：' : '現在可以賺幣的事：'}</p>${rows}` : none}</div>`);
   evOpen = false; alOpen = false;

@@ -74,7 +74,7 @@ const EVENTS_PER_DAY = 3;
 /* 幣 */
 const COST = 2;          // 夾一次
 const OPEN_COINS = 20;   // 第一次進來送
-const DAILY_COINS = 20;  // 每天第一次打開（2026-11-26 從 10 調成 20）
+const DAILY_COINS = 0;   // 每天第一次打開送的幣（2026-11-26 從 10 調成 20；1203-101 使用者 12/13：「把我的每日20塊取消」，改成 0＝不送。第一次進來的 OPEN_COINS 照舊）
 const EVENT_COINS = 3;   // 處理一件小事（2026-11-26 從 2 調成 3）
 const GIFT_RATE = .25;   // 做完小事後娃娃送東西的機率（js/gift.js）
 
