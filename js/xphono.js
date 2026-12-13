@@ -452,6 +452,9 @@ const MB_IC = {
   next: '<svg viewBox="0 0 24 24"><rect x="16.5" y="5.5" width="3" height="13" rx="1.3" fill="currentColor"/><path d="M5 6.4v11.2a1 1 0 0 0 1.55.84l7.85-5.34a1.3 1.3 0 0 0 0-2.2L6.55 5.56A1 1 0 0 0 5 6.4z" fill="currentColor"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.8-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>',
+  // 1203-104 循環：兩支箭頭繞一圈；單曲循環中間多一個「1」
+  rep: '<svg viewBox="0 0 24 24"><path d="M4.6 12.4v-2.2A3.2 3.2 0 0 1 7.8 7h8.6M19.4 11.6v2.2a3.2 3.2 0 0 1-3.2 3.2H7.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.4 3.9l4 3.1-4 3.1zM8.6 13.9l-4 3.1 4 3.1z" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>',
+  rep1: '<svg viewBox="0 0 24 24"><path d="M4.6 12.4v-2.2A3.2 3.2 0 0 1 7.8 7h8.6M19.4 11.6v2.2a3.2 3.2 0 0 1-3.2 3.2H7.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.4 3.9l4 3.1-4 3.1zM8.6 13.9l-4 3.1 4 3.1z" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/><path d="M11 10.6l1.5-1v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   vol: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
 };
 const mbSheet = (() => {
@@ -460,9 +463,13 @@ const mbSheet = (() => {
   $('#screen').appendChild(s);
   return s;
 })();
+// 1203-104 循環：'one' 單曲循環（同一首一直重複，預設、原本的樣子）、'all' 全部循環（放完接下一首，最後一首接回第一首）。記在 S.album.mbox.r
+const MB_REP = {one: '單曲循環', all: '全部循環'};
+const mbRep = () => (mbData().r === 'all' ? 'all' : 'one');
+const mbRepSet = () => { try { if (typeof music !== 'undefined' && music.boxRepeat) music.boxRepeat(mbRep()); } catch (e) {} };
 function mbPanelHTML(){
-  const now = phNow(), m0 = PH_SONGS.find(m => m.src === now), play = mbPlaying(), d = mbFig(), figs = mbFigList();
-  const st = m0 ? (play ? '正在放' : '停一下') : '選一首歌，小娃娃就會開始轉';
+  const now = phNow(), m0 = PH_SONGS.find(m => m.src === now), play = mbPlaying(), d = mbFig(), figs = mbFigList(), r = mbRep();
+  const st = m0 ? `${play ? '正在放' : '停一下'}・${MB_REP[r]}` : '選一首歌，小娃娃就會開始轉';
   const sets = MB_SETS.filter(x => mbSetHas(x.k)), multi = sets.length > 1;
   const songs = sets.map(set => `${multi ? `<small class="mb-set">${set.nm}</small>` : ''}${PH_SONGS.filter(m => m.set === set.k).map(m => `<button type="button" class="ng-chip${now === m.src ? ' on' : ''}" data-mbs="${m.k}" aria-pressed="${now === m.src}">${now === m.src && play ? '♪ ' : ''}${m.nm}</button>`).join('')}`).join('');
   const vol = typeof music !== 'undefined' && music.volOk
@@ -473,6 +480,7 @@ function mbPanelHTML(){
       <button type="button" class="mb-b" data-mb="prev" aria-label="上一首">${MB_IC.prev}</button>
       <button type="button" class="mb-b big" data-mb="play" aria-label="${play ? '停一下' : '播放'}">${play ? MB_IC.pause : MB_IC.play}</button>
       <button type="button" class="mb-b" data-mb="next" aria-label="下一首">${MB_IC.next}</button>
+      <button type="button" class="mb-b rep${r === 'all' ? ' all' : ''}" data-mb="rep" aria-label="${MB_REP[r]}（按一下換成${MB_REP[r === 'all' ? 'one' : 'all']}）" title="${MB_REP[r]}">${r === 'all' ? MB_IC.rep : MB_IC.rep1}</button>
       <div class="mb-nt" aria-live="polite"><b>${m0 ? m0.nm : '還沒選歌'}</b><small>${st}</small></div>
     </div>
     ${vol}
@@ -504,11 +512,11 @@ function mbPlace(){
 function mbPanelHide(){ mbSheet.hidden = true; }
 function mbTap(){
   if (typeof music === 'undefined' || !music.boxPlay) return;
-  mbOpenBox(); mbPanel(); mbPaint();
+  mbRepSet(); mbOpenBox(); mbPanel(); mbPaint();
 }
 function mbPlaySong(m){
   if (!m) return;
-  mbData().s = m.k; save();
+  mbData().s = m.k; save(); mbRepSet();
   if (phNow() === m.src && mbPaused()) music.boxResume(); else if (phNow() !== m.src) music.boxPlay(m.src);
   if (!mb.open) mbOpenBox();
 }
@@ -529,6 +537,12 @@ mbSheet.addEventListener('click', e => {
     if (k === 'close'){ mbCloseBox(); return; }
     if (k === 'prev') mbStep(-1);
     else if (k === 'next') mbStep(1);
+    else if (k === 'rep'){
+      const n = mbRep() === 'all' ? 'one' : 'all';
+      if (n === 'all') mbData().r = 'all'; else delete mbData().r;
+      save(); mbRepSet();
+      toast(n === 'all' ? '全部循環：一首放完接下一首' : '單曲循環：同一首一直重複');
+    }
     else if (k === 'play'){
       if (mbPlaying()) music.boxPause();
       else if (phNow()) music.boxResume();
@@ -537,6 +551,11 @@ mbSheet.addEventListener('click', e => {
   }
   phSync(); mbPaint(); if (!mbSheet.hidden) mbPanel();
 });
+// 全部循環：一首放完（js/music.js 的 onBoxEnd）就換下一首，跟按「下一首」一樣（換房間、面板收著也照樣接）
+if (typeof music !== 'undefined' && music.onBoxEnd){
+  music.onBoxEnd(() => { mbStep(1); try { phSync(); } catch (e) {} mbPaint(); if (!mbSheet.hidden) mbPanel(); });
+  mbRepSet();
+}
 mbSheet.addEventListener('input', e => {
   const r = e.target.closest('.mb-vol input'); if (!r || typeof music === 'undefined' || !music.setBoxVol) return;
   music.setBoxVol(r.value / 100);
