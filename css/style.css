@@ -2631,6 +2631,59 @@ span.yd-kind{cursor:default}
 .xp-row .xp-shot{min-width:96px}
 .xp-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .xp-pick .mb-fg[disabled]{opacity:.4;cursor:default}
+/* 1203-102 年度聖誕紀念冊「薯餅的冬日回憶」（js/xbook.js）：牛皮紙的剪貼簿、紙膠帶、白邊照片、信封、印章；收攤小劇場最後那一句 */
+.xb-ov{padding:14px}
+.xb-book{position:relative;width:min(100%,420px);height:min(100%,660px);border-radius:12px 16px 16px 12px;padding:18px 14px 56px;display:flex;flex-direction:column;
+  background:linear-gradient(rgba(214,180,134,.6),rgba(214,180,134,.6)),var(--p-fiber,none),#d6b486;background-size:auto,192px 192px,auto;background-blend-mode:normal,multiply,normal;
+  box-shadow:inset 10px 0 0 rgba(120,80,40,.18),0 4px 0 #a9824f,0 16px 30px rgba(40,25,10,.35);color:#4a3220;font-family:var(--p-hand,inherit)}
+.xb-book .xb-x{right:-6px;top:-6px}
+.xb-page{position:relative;flex:1;overflow:hidden}
+.xb-pg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 2px;overflow-y:auto;overscroll-behavior:contain;animation:xbIn .35s ease-out}
+@keyframes xbIn{from{opacity:0;translate:14px 0}}
+.xb-pg h3{margin:2px 0 4px;padding:4px 14px;background:#fffdf6;border-radius:3px;font:900 17px/1.3 var(--f-head,inherit);color:#7a4a2a;box-shadow:0 2px 0 rgba(120,80,40,.25);rotate:-1.5deg}
+.xb-tape{position:absolute;top:-9px;left:50%;width:58px;height:17px;translate:-50% 0;opacity:.88;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.xb-card{position:relative;background:#fffdf6;padding:12px;border-radius:3px;box-shadow:0 3px 8px rgba(80,50,20,.28)}
+.xb-tree{display:block;width:min(56vw,220px);height:auto}
+.xb-ln{list-style:none;margin:0;padding:0;text-align:center;font-weight:800;font-size:14px;line-height:1.7}
+.xb-tx{margin:0;text-align:center;font-weight:800;font-size:14px;line-height:1.6}
+.xb-cover{justify-content:center;gap:6px}
+.xb-yr{margin:0;font:900 44px/1 var(--f-head,inherit);color:#fffdf6;text-shadow:0 3px 0 rgba(120,80,40,.35)}
+.xb-cover h2{margin:0;padding:6px 18px;background:#fffdf6;font:900 24px/1.3 var(--f-head,inherit);color:#b8455a;box-shadow:0 3px 0 rgba(120,80,40,.3);rotate:-2deg}
+.xb-sub{margin:0;font-size:13px;font-weight:800;color:#6b4a2a}
+.xb-cv{position:relative;margin-top:14px;background:#fffdf6;padding:10px 10px 18px;box-shadow:0 4px 10px rgba(80,50,20,.3);rotate:3deg}
+.xb-cv img{display:block;width:min(40vw,150px)}
+.xb-flake{position:absolute;pointer-events:none;opacity:.85;filter:drop-shadow(0 1px 0 rgba(120,80,40,.3))}
+.xb-yrs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.xb-stamps{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:250px}
+.xb-stamp{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2.5px solid #d9485f;color:#d9485f;font:900 12px/1 var(--f-head,inherit);font-style:normal;opacity:.88}
+.xb-gins{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.xb-gins svg{width:28px;height:auto}
+.xb-envs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.xb-env{position:relative;width:98px;height:64px;background:#fffaf0;border-radius:3px;box-shadow:0 3px 6px rgba(80,50,20,.25);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:6px;font-size:12px;font-weight:800;overflow:hidden}
+.xb-env::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;background:linear-gradient(to bottom right,transparent 49.5%,#f1e2c8 50%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.5%,#f1e2c8 50%) right/50% 100% no-repeat;rotate:180deg}
+.xb-seal{position:absolute;top:26px;left:50%;width:14px;height:14px;border-radius:50%;background:#d9485f;translate:-50% 0;box-shadow:0 1px 0 #a8303f}
+.xb-env img{width:22px;height:22px;object-fit:contain}
+.xb-env span{position:relative;display:flex;align-items:center;gap:2px;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xb-phs{display:flex;flex-direction:column;gap:16px;align-items:center;padding-top:8px}
+.xb-ph{position:relative;margin:0;background:#fff;padding:7px 7px 24px;box-shadow:0 4px 10px rgba(80,50,20,.3);width:min(50vw,190px)}
+.xb-pi{position:relative;aspect-ratio:3/4;overflow:hidden}
+.xb-pi>svg{position:absolute;inset:0;width:100%;height:100%}
+.xb-ph figcaption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:800;color:#6b4a2a}
+.xb-dolls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
+.xb-dl{display:flex;flex-direction:column;align-items:center;background:#fffdf6;padding:6px 6px 3px;border-radius:6px;box-shadow:0 3px 6px rgba(80,50,20,.25)}
+.xb-dl img{width:58px;height:58px;object-fit:contain}
+.xb-dl small{font-size:11px;font-weight:800}
+.xb-last{justify-content:center;gap:14px}
+.xb-end{margin:0;padding:14px 16px;background:#fffdf6;font:900 19px/1.7 var(--f-head,inherit);color:#7a4a2a;text-align:center;box-shadow:0 3px 8px rgba(80,50,20,.25);rotate:-1deg}
+.xb-sign{margin:0;font-weight:800;color:#6b4a2a;align-self:flex-end;margin-right:18%}
+.xb-nav{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:12px}
+.xb-arr{width:38px;height:38px;border-radius:50%;border:0;background:#fffdf6;color:#6b4a2a;font:900 22px/1 var(--f-head,inherit);box-shadow:0 2px 0 rgba(120,80,40,.3);cursor:pointer}
+.xb-arr[disabled]{opacity:.35;cursor:default}
+.xb-dots i{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:rgba(107,74,42,.3)}
+.xb-dots i.on{background:#6b4a2a}
+.xb-cap{position:absolute;left:50%;top:36%;translate:-50% 0;width:max-content;max-width:88%;z-index:660;padding:14px 22px;border-radius:16px;background:rgba(35,38,74,.55);text-align:center;white-space:pre-line;font:900 20px/1.75 var(--f-head,inherit);color:#fffdf6;text-shadow:0 1px 6px rgba(20,20,40,.5);opacity:0;transition:opacity .9s ease;pointer-events:none}
+.xb-cap.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.xb-pg{animation:none}.xb-cap{transition:none}}
 /* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
 .xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}
