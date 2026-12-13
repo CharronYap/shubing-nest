@@ -110,7 +110,7 @@ function elFor(it){
   let el=room.querySelector(`.it[data-u="${it.uid}"]`);
   if(!el){
     el=document.createElement('div');el.className='it';el.dataset.u=it.uid;
-    if(it.kind==='doll'){el.classList.add('doll');el.innerHTML=`<span class="body"${dollBodyAttr(it.id)}>${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
+    if(it.kind==='doll'){el.classList.add('doll');el.style.cssText=dollFitCss(it.id);el.innerHTML=`<span class="body">${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
     else el.innerHTML=furnSVG(it.id,VISIT?(it.cv||''):undefined);   // 朋友家照那件存的配色（FUR-04）
     el.addEventListener('pointerdown',e=>{if(VISIT)visitTap(it);else startDrag(e,it.uid);});
     room.appendChild(el);
