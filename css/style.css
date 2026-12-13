@@ -2523,25 +2523,167 @@ span.yd-kind{cursor:default}
 @media (prefers-reduced-motion:reduce){.xc-in,.xe,.xe *{transition:none!important}}
 .xc-ml .tv-caprow .btn{white-space:nowrap;flex:none}
 .xc-ml .xc-tip{flex:1;min-width:0;text-align:right}
-/* 木頭留聲機（1203-92，js/xphono.js）：放歌時唱片、把手轉，喇叭冒音符；娃娃圍過來輕輕搖 */
-.it .ph-nt{opacity:0}
-.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}
-.it.ph-on .ph-nt.n2{animation-delay:-1.4s}
-.it.ph-on .ph-rec{transform-box:fill-box;transform-origin:center;animation:phSpin 3.2s linear infinite}
-.it.ph-on .ph-crank{transform-box:fill-box;transform-origin:center;animation:phSpin 2.4s linear infinite}
-@keyframes phSpin{to{transform:rotate(360deg)}}
-@keyframes phNt{0%{opacity:0;translate:0 3px}25%{opacity:1}80%{opacity:.85}100%{opacity:0;translate:-2px -6px}}
-.fmv-off .it.ph-on .ph-rec,.fmv-off .it.ph-on .ph-crank{animation:none}
+/* 旋轉音樂盒（1203-99，js/xphono.js；原本是木頭留聲機 1203-92）：盒蓋、小娃娃、轉台的星星由 js 算；這裡是淡進淡出、發條、光、音符 */
+.it .mb-fig{position:absolute;display:block;pointer-events:none;opacity:0;transform:translateY(10%) scale(.9);transform-origin:50% 86%;transition:opacity .45s ease-out,transform .55s cubic-bezier(.3,1.25,.5,1)}
+.it.mb-up .mb-fig{opacity:1;transform:none;pointer-events:auto}
+.it .mb-fig>i{position:absolute;inset:0;background-repeat:no-repeat;background-size:600% 400%;will-change:opacity}
+.it .mb-fsh{transition:opacity .45s}
+.it.mb-up .mb-fsh{opacity:.2}
+.it .mb-glow{opacity:0;transition:opacity .9s ease}
+.it.mb-play .mb-glow{opacity:1}
+.it.mb-open .mb-fin{pointer-events:visiblePainted}
+.it.mb-play .mb-key{transform-box:fill-box;transform-origin:center;animation:mbKey 4.2s ease-in-out infinite}
+@keyframes mbKey{0%,100%{transform:scaleY(1)}25%{transform:scaleY(.08)}50%{transform:scaleY(-1)}75%{transform:scaleY(.08)}}
+.fmv-off .it.mb-play .mb-key{animation:none}
+.it .mb-note{position:absolute;left:58%;top:-46%;width:9%;pointer-events:none;animation:mbNote 2.8s ease-out forwards}
+.it .mb-note.r{left:33%;top:-40%}
+.it .mb-note svg{display:block;width:100%;height:auto}
+@keyframes mbNote{0%{opacity:0;transform:translateY(30%) rotate(-6deg)}22%{opacity:.85}100%{opacity:0;transform:translateY(-160%) rotate(8deg)}}
 .doll.ph-sway .body{animation:phSway 2.2s ease-in-out infinite}
 @keyframes phSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+/* 1203-100 每一隻聽歌的樣子（js/xphono.js 的 PH_HOW）：只轉、只移，不拉伸娃娃的圖；--phd 是音樂盒在哪一邊（1 右、-1 左） */
+.doll.ph-sway[data-phr="slow"] .body{animation:phSlow 3.6s ease-in-out infinite}
+.doll.ph-sway[data-phr="still"] .body{animation:none}
+.doll.ph-sway[data-phr="tilt"] .body{animation:phTilt 4.6s ease-in-out infinite}
+.doll.ph-sway[data-phr="stare"] .body{animation:phStare 6s ease-in-out infinite}
+.doll.ph-sway[data-phr="bob"] .body{animation:phSway 1.5s ease-in-out infinite}
+.doll.ph-sway[data-phr="bounce"] .body{animation:phBounce 1.15s ease-out infinite}
+.doll.ph-sway[data-phr="waddle"] .body{animation:phWaddle 2s ease-in-out infinite}
+@keyframes phSlow{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes phTilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(calc(var(--phd,1) * 9deg))}}
+@keyframes phStare{0%,30%,100%{transform:translateX(0)}45%,62%{transform:translateX(calc(var(--phd,1) * 3%))}}
+@keyframes phBounce{0%,60%,100%{transform:translateY(0)}28%{transform:translateY(-7%)}}
+@keyframes phWaddle{0%,100%{transform:translateX(-2%) rotate(-6deg)}50%{transform:translateX(2%) rotate(6deg)}}
+/* 在音樂盒旁邊打瞌睡：跟晚上睡覺一樣兩個 z 輪流飄（點一下就醒） */
+.doll.ph-doze .body{animation:none!important}
+.doll.ph-doze::before,.doll.ph-doze::after{content:"z";position:absolute;left:68%;top:-2%;width:auto;aspect-ratio:auto;background:none;transform:none;pointer-events:none;
+  font:900 17px/1 var(--f-head);color:#7d6ed6;text-shadow:-2px 0 #fff,2px 0 #fff,0 -2px #fff,0 2px #fff,0 3px 0 rgba(90,60,140,.18);animation:zz 3.2s ease-in-out infinite}
+.doll.ph-doze::after{left:82%;top:-12%;font-size:12px;animation-delay:-1.6s}
 .ph-pop{position:absolute;left:62%;top:-4%;width:22%;pointer-events:none;animation:phPop 2.2s ease-out forwards}
 .ph-pop svg{display:block;width:100%;height:auto}
 @keyframes phPop{0%{opacity:0;transform:translateY(20%)}20%{opacity:1}100%{opacity:0;transform:translateY(-90%)}}
-.ph-sh .ph-songs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:-2px}
-.ph-sh .ph-songs .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;min-height:64px;line-height:1.3;text-align:center}
-.ph-sh .ph-songs small{font-size:12px;font-weight:600;opacity:.75}
-.ph-sh .ml-ft{margin-top:12px}
-@media (prefers-reduced-motion:reduce){.it.ph-on .ph-rec,.it.ph-on .ph-crank,.doll.ph-sway .body{animation:none}.it.ph-on .ph-nt{animation:phNt 2.8s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.it.mb-play .mb-key,.doll.ph-sway .body,.doll.ph-doze::before,.doll.ph-doze::after,.it .mb-note{animation:none}.it .mb-note{opacity:0}.it .mb-fig{transition:none}}
+/* 音樂盒的面板：跟 #sheet 同一張紙（class sheet），平常放在畫面下面（mb-bot），擋到盒子時放上面（mb-topd） */
+.sheet.mb-sheet{padding:12px 14px 14px;z-index:615}
+.sheet.mb-sheet.mb-bot{top:auto;bottom:calc(10px + var(--sab,0px))}
+.sheet.mb-sheet .hd{margin:0 38px 6px 0;min-height:30px}
+.sheet.mb-sheet .mb-shut{margin-left:auto;flex:none}
+.mb-box{display:flex;flex-direction:column;gap:8px}
+.mb-ctl{display:flex;align-items:center;gap:7px;min-width:0}
+.mb-b{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--p-paper,#fff);color:var(--p-ink,var(--ink));box-shadow:0 3px 0 var(--p-edge,#ead9e2);display:grid;place-items:center;cursor:pointer;padding:0}
+.mb-b svg{width:21px;height:21px}
+.mb-b.big{width:46px;height:46px;border-radius:14px;background:var(--p-a1,var(--pink));color:var(--p-paper,#fff);box-shadow:0 3px 0 var(--p-a1d,var(--pink2))}
+.mb-b.big svg{width:25px;height:25px}
+.mb-b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p-edge,#ead9e2)}
+.mb-nt{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.3;margin-left:4px}
+.mb-nt b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-nt small{font-size:12px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-vol{display:flex;align-items:center;gap:6px;color:var(--soft)}
+.mb-vol svg{flex:none;width:20px;height:20px}
+.mb-vol input{flex:1;min-width:0;accent-color:var(--p-a1,var(--pink));height:22px;margin:0}
+.mb-vnote{margin:0;font-size:12px;line-height:1.4;color:var(--soft);font-weight:700}
+.mb-songs,.mb-figs{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 4px;margin:-2px}
+.mb-songs::-webkit-scrollbar,.mb-figs::-webkit-scrollbar{display:none}
+.mb-songs .ng-chip{flex:none;padding:5px 11px;white-space:nowrap}
+.mb-set{flex:none;align-self:center;font-size:11px;color:var(--soft);font-weight:800}
+.mb-fl{flex:none;align-self:center;font-size:11px;line-height:1.3;color:var(--soft);font-weight:800;margin-right:2px}
+.mb-fg{flex:none;width:50px;border:0;border-radius:12px;background:var(--p-paper,#fff);box-shadow:0 2px 0 var(--p-edge,#ead9e2);padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;font:inherit;color:inherit}
+.mb-fg img{width:32px;height:32px;object-fit:contain}
+.mb-fg small{font-size:10.5px;font-weight:800;white-space:nowrap}
+.mb-fg.on{box-shadow:0 0 0 3px var(--p-a1,var(--pink))}
+/* 1203-100 市集的場景和休息區（js/xmkt.js）：街上市集那一段的雪、熱可可的熱氣慢慢往上飄 */
+.xmk-snow{position:absolute;top:0;bottom:16%;pointer-events:none;overflow:hidden}
+.xmk-snow .xm-snow{position:absolute;inset:0}
+.xmk-steam{transform-box:fill-box;transform-origin:50% 100%;animation:xmkSteam 3.4s ease-in-out infinite}
+@keyframes xmkSteam{0%{opacity:0;transform:translateY(12%)}35%{opacity:.85}100%{opacity:0;transform:translateY(-28%)}}
+@media (prefers-reduced-motion:reduce){.xmk-steam{animation:none}}
+/* 1203-101 市集的生活事件（js/xlife.js）：街上的那一層（演員、雪人、杯子、泡泡）、大樹那一站的公共大音樂盒 */
+.xl-layer{position:absolute;inset:0;pointer-events:none;transition:opacity .6s ease}
+.xl-layer.out{opacity:0}
+.xl-a{position:absolute;transform:translate(-50%,-100%);transition:left var(--xlt,6s) linear,top var(--xlt,6s) linear,width .3s}
+.xl-a>img,.xl-a>.dz{display:block;width:100%}
+.xl-a.walk>img,.xl-a.walk>.dz{animation:xlHop .5s ease-in-out infinite}
+.xl-a.hop>img,.xl-a.hop>.dz{animation:xlHop .5s ease-in-out 2}
+@keyframes xlHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-7%)}}
+.xl-carry{position:absolute;right:2%;bottom:6%;width:36%}
+.xl-carry svg{display:block;width:100%;height:auto;overflow:visible}
+.xl-layer>svg{position:absolute;overflow:visible}
+.xl-sm g{opacity:0;transform:scale(.55);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .9s ease,transform 1s cubic-bezier(.3,1.2,.5,1)}
+.xl-sm g.on{opacity:1;transform:none}
+.xl-say{position:absolute;transform:translate(-50%,-100%);max-width:42%;padding:6px 10px;border-radius:12px;background:var(--p-paper,#fff);color:var(--p-ink,#23264a);font:800 13px/1.35 var(--p-hand,inherit);white-space:nowrap;box-shadow:0 2px 0 var(--p-edge,#ead9e2),0 6px 10px rgba(30,30,60,.14);animation:xlSay 3.2s ease forwards}
+@keyframes xlSay{0%{opacity:0;translate:0 4px}10%,82%{opacity:1;translate:0 0}100%{opacity:0}}
+.stw-in .xl-pbox{z-index:2;pointer-events:none;cursor:default}
+.stw-in .stw-idoll.xl-gather{transition:left 2.4s ease-in-out,top 2.4s ease-in-out}
+.stw-in .stw-idoll.xl-gather>img,.stw-in .stw-idoll.xl-gather>.dz{transform-origin:50% 100%;animation:phSway 2.4s ease-in-out infinite}
+.xl-tw{animation:xlTw 2.8s ease-in-out infinite}
+@keyframes xlTw{0%,100%{opacity:.12}50%{opacity:.42}}
+@media (prefers-reduced-motion:reduce){.xl-a,.xl-sm g,.stw-in .stw-idoll.xl-gather{transition:none}.xl-a.walk>*,.xl-a.hop>*,.stw-in .stw-idoll.xl-gather>*,.xl-tw,.xl-say{animation:none}}
+/* 1203-101 聖誕拍照區（js/xphoto.js）：拍照的娃娃、蓋在前面的雪橇／水晶球玻璃、水晶球裡的雪、下面的選項 */
+.xp-doll{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.xp-doll .body{display:block;position:relative}
+.xp-doll .body>img,.xp-doll .body>.dz{display:block;width:100%}
+.xp-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xp-dome{position:absolute;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2}
+.xp-dome .xm-snow{position:absolute;inset:0}
+.xm-bar.xp-bar{flex-direction:column;align-items:stretch;gap:7px;top:8px;bottom:auto}   /* 拍照區的選項放上面（天空是空的），不擋住娃娃 */
+.xp-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.xp-row .ng-chip{padding:5px 11px}
+.xp-row .xp-shot{min-width:96px}
+.xp-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.xp-pick .mb-fg[disabled]{opacity:.4;cursor:default}
+/* 1203-102 年度聖誕紀念冊「薯餅的冬日回憶」（js/xbook.js）：牛皮紙的剪貼簿、紙膠帶、白邊照片、信封、印章；收攤小劇場最後那一句 */
+.xb-ov{padding:14px}
+.xb-book{position:relative;width:min(100%,420px);height:min(100%,660px);border-radius:12px 16px 16px 12px;padding:18px 14px 56px;display:flex;flex-direction:column;
+  background:linear-gradient(rgba(214,180,134,.6),rgba(214,180,134,.6)),var(--p-fiber,none),#d6b486;background-size:auto,192px 192px,auto;background-blend-mode:normal,multiply,normal;
+  box-shadow:inset 10px 0 0 rgba(120,80,40,.18),0 4px 0 #a9824f,0 16px 30px rgba(40,25,10,.35);color:#4a3220;font-family:var(--p-hand,inherit)}
+.xb-book .xb-x{right:-6px;top:-6px}
+.xb-page{position:relative;flex:1;overflow:hidden}
+.xb-pg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 2px;overflow-y:auto;overscroll-behavior:contain;animation:xbIn .35s ease-out}
+@keyframes xbIn{from{opacity:0;translate:14px 0}}
+.xb-pg h3{margin:2px 0 4px;padding:4px 14px;background:#fffdf6;border-radius:3px;font:900 17px/1.3 var(--f-head,inherit);color:#7a4a2a;box-shadow:0 2px 0 rgba(120,80,40,.25);rotate:-1.5deg}
+.xb-tape{position:absolute;top:-9px;left:50%;width:58px;height:17px;translate:-50% 0;opacity:.88;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.xb-card{position:relative;background:#fffdf6;padding:12px;border-radius:3px;box-shadow:0 3px 8px rgba(80,50,20,.28)}
+.xb-tree{display:block;width:min(56vw,220px);height:auto}
+.xb-ln{list-style:none;margin:0;padding:0;text-align:center;font-weight:800;font-size:14px;line-height:1.7}
+.xb-tx{margin:0;text-align:center;font-weight:800;font-size:14px;line-height:1.6}
+.xb-cover{justify-content:center;gap:6px}
+.xb-yr{margin:0;font:900 44px/1 var(--f-head,inherit);color:#fffdf6;text-shadow:0 3px 0 rgba(120,80,40,.35)}
+.xb-cover h2{margin:0;padding:6px 18px;background:#fffdf6;font:900 24px/1.3 var(--f-head,inherit);color:#b8455a;box-shadow:0 3px 0 rgba(120,80,40,.3);rotate:-2deg}
+.xb-sub{margin:0;font-size:13px;font-weight:800;color:#6b4a2a}
+.xb-cv{position:relative;margin-top:14px;background:#fffdf6;padding:10px 10px 18px;box-shadow:0 4px 10px rgba(80,50,20,.3);rotate:3deg}
+.xb-cv img{display:block;width:min(40vw,150px)}
+.xb-flake{position:absolute;pointer-events:none;opacity:.85;filter:drop-shadow(0 1px 0 rgba(120,80,40,.3))}
+.xb-yrs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.xb-stamps{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:250px}
+.xb-stamp{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2.5px solid #d9485f;color:#d9485f;font:900 12px/1 var(--f-head,inherit);font-style:normal;opacity:.88}
+.xb-gins{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.xb-gins svg{width:28px;height:auto}
+.xb-envs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.xb-env{position:relative;width:98px;height:64px;background:#fffaf0;border-radius:3px;box-shadow:0 3px 6px rgba(80,50,20,.25);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:6px;font-size:12px;font-weight:800;overflow:hidden}
+.xb-env::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;background:linear-gradient(to bottom right,transparent 49.5%,#f1e2c8 50%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.5%,#f1e2c8 50%) right/50% 100% no-repeat;rotate:180deg}
+.xb-seal{position:absolute;top:26px;left:50%;width:14px;height:14px;border-radius:50%;background:#d9485f;translate:-50% 0;box-shadow:0 1px 0 #a8303f}
+.xb-env img{width:22px;height:22px;object-fit:contain}
+.xb-env span{position:relative;display:flex;align-items:center;gap:2px;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xb-phs{display:flex;flex-direction:column;gap:16px;align-items:center;padding-top:8px}
+.xb-ph{position:relative;margin:0;background:#fff;padding:7px 7px 24px;box-shadow:0 4px 10px rgba(80,50,20,.3);width:min(50vw,190px)}
+.xb-pi{position:relative;aspect-ratio:3/4;overflow:hidden}
+.xb-pi>svg{position:absolute;inset:0;width:100%;height:100%}
+.xb-ph figcaption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:800;color:#6b4a2a}
+.xb-dolls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
+.xb-dl{display:flex;flex-direction:column;align-items:center;background:#fffdf6;padding:6px 6px 3px;border-radius:6px;box-shadow:0 3px 6px rgba(80,50,20,.25)}
+.xb-dl img{width:58px;height:58px;object-fit:contain}
+.xb-dl small{font-size:11px;font-weight:800}
+.xb-last{justify-content:center;gap:14px}
+.xb-end{margin:0;padding:14px 16px;background:#fffdf6;font:900 19px/1.7 var(--f-head,inherit);color:#7a4a2a;text-align:center;box-shadow:0 3px 8px rgba(80,50,20,.25);rotate:-1deg}
+.xb-sign{margin:0;font-weight:800;color:#6b4a2a;align-self:flex-end;margin-right:18%}
+.xb-nav{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:12px}
+.xb-arr{width:38px;height:38px;border-radius:50%;border:0;background:#fffdf6;color:#6b4a2a;font:900 22px/1 var(--f-head,inherit);box-shadow:0 2px 0 rgba(120,80,40,.3);cursor:pointer}
+.xb-arr[disabled]{opacity:.35;cursor:default}
+.xb-dots i{display:inline-block;width:7px;height:7px;margin:0 3px;border-radius:50%;background:rgba(107,74,42,.3)}
+.xb-dots i.on{background:#6b4a2a}
+.xb-cap{position:absolute;left:50%;top:36%;translate:-50% 0;width:max-content;max-width:88%;z-index:660;padding:14px 22px;border-radius:16px;background:rgba(35,38,74,.55);text-align:center;white-space:pre-line;font:900 20px/1.75 var(--f-head,inherit);color:#fffdf6;text-shadow:0 1px 6px rgba(20,20,40,.5);opacity:0;transition:opacity .9s ease;pointer-events:none}
+.xb-cap.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.xb-pg{animation:none}.xb-cap{transition:none}}
 /* 1203-96 市集下雪（js/xmas.js xmSnowFall）：一片一個 CSS 動畫，只動 transform；外層往下掉、裡面那顆左右擺 */
 .xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .xm-snow .xsf{position:absolute;top:-14px;height:calc(100% + 28px);animation:xsfFall var(--d) linear infinite;will-change:transform}

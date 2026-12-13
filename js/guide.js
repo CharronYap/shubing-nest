@@ -49,7 +49,7 @@ const GUIDE = [
   {c: 'doll', ic: gdDoll('snoopy'), t: '旅行相簿', s: '主畫面相簿旁邊那一疊書，點「旅行」。上面點一隻娃娃，看牠在每個地方收到的 3 張明信片；最後一格是合照。', go: () => { if (typeof tvAlbumOpen === 'function') tvAlbumOpen(); }},
   // ---- 賺幣和買東西
   {c: 'coin', ic: COIN, t: '現在可以賺幣的事', s: '點上面的幣就會列出來，點了直接過去。', go: () => earnOpen(false)},
-  {c: 'coin', ic: COIN, t: '每天的幣', s: `每天第一次打開送 ${typeof DAILY_COINS !== 'undefined' ? DAILY_COINS : 20} 枚，沒來也不會被扣。`},
+  ...(typeof DAILY_COINS !== 'undefined' && DAILY_COINS > 0 ? [{c: 'coin', ic: COIN, t: '每天的幣', s: `每天第一次打開送 ${DAILY_COINS} 枚，沒來也不會被扣。`}] : []),   // 1203-101 每天的幣取消了：這一條不列
   {c: 'coin', ic: gdDoll('nyanko'), t: '電視小遊戲', s: '接點心、翻牌、這是誰的、連星星、快門時間。每天前 3 局給得比較多，之後想玩幾局都可以。', go: () => { setPage('room'); gameMenu(); }},
   {c: 'coin', ic: SHOP_ICON, t: '火腿的小店', s: '家具、壁紙、房間的鑰匙，每天換一批，也可以自己換。花和果子也拿來這裡換幣。', go: gdShop},
   {c: 'coin', ic: gdDoll('piggy'), t: '娃娃機的店員', s: '夾到家裡已經有的娃娃，可以送朋友，也可以留著。留著的那隻當店員，每隻一天 2 枚。', go: () => { gdShut(); setPage('claw'); }},
@@ -97,8 +97,8 @@ const GUIDE_MUSIC = [
   ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
   ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
 ];
-// 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行
-const GUIDE_MUSIC_OWN = '留聲機的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。';
+// 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行（1203-99 留聲機改成旋轉音樂盒）
+const GUIDE_MUSIC_OWN = '旋轉音樂盒的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。';
 function guideMusic(){
   openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
     <div class="er-box gd-box gd-mu">
