@@ -85,9 +85,10 @@ function frLetterOpen(o){
   whenSeen(o); save();
   const x = mailText(o.k);
   // 在某一張明信片的留言串裡（js/thread.js）：整串列出來、這一封標出來，下面直接打字回
-  const th = x.type === 're' && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true, face: true}) : '';
+  const th = x.type === 're' && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true, face: true})
+    : x.type === 'trip' && typeof thTripRc === 'function' ? thHTML(thTripRc(o), {skipRoot: true}) : '';   // 過夜日記：日記下面接著那一次過夜的回信（1203-109）
   openSheet(`<div class="hd"><img class="st-hdimg" src="${SPR[x.d] || SPR.sloth}" alt=""><span>${x.title}</span></div>
-    <div class="ml open fr-letter"><div class="ml-bd">${th || mailBodyHTML(x)}</div></div>
+    <div class="ml open fr-letter"><div class="ml-bd">${x.type === 'trip' ? mailBodyHTML(x) + th : th || mailBodyHTML(x)}</div></div>
     <div class="ml-ft"><button class="btn" data-fr="back">返回</button>${!th && typeof letterBtn === 'function' ? letterBtn(o, () => frLetterOpen(o), true) : ''}</div>`);
   evOpen = false; alOpen = false;
 }

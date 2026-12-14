@@ -39,6 +39,7 @@ function thLetterRc(o){
   if (ltRcOk(x.p.rc)) return x.p.rc;
   // 沒帶 rc（朋友的版本比較舊、或這一版以前的信）：回你明信片的照時間推一個 ~ 的串（猜的，最上面寫找不到是哪一張）；
   // 回「信」的不排（1203-25 以前會拿你那一筆的 c，那也是照時間猜的）
+  if (x.p.rt === 'trip') return thGuestRc(x.p.u, x.p.rd, thAt(o));   // 回你塞紙條的過夜日記（1203-109，下面「過夜的留言串」）
   if (x.p.rt !== 'pc') return '';
   const e = letterOrigE(x.p.u, thAt(o), 'pc');
   return e ? '~' + e.ts : '';
@@ -60,6 +61,7 @@ function thItems(rc){
   const items = [];
   let root = null, uid = '', name = '';
   const card = rc[0] === '~' ? null : thCard(rc);
+  if (!card && thStayOf(rc)) return thStayItems(rc, thStayOf(rc));   // 一次過夜（1203-109）
   if (card){
     uid = card.u || ''; name = card.w || '';
     root = {me: false, name: card.w || '朋友', at: whenOk(card.ws) ? card.ws : thOldAt(card.t, card.h), when: whenText(card.ws, card.t, card.h), m: card.msg || '', root: true, card};
@@ -85,8 +87,8 @@ function thItems(rc){
 // 一則
 function thLi(i, nm, cur){
   const who = i.me ? '你' : txSlot(i.name || nm);
-  const tag = i.root ? '<i>明信片</i>' : '';
-  return `<li class="th-it${i.me ? ' me' : ''}${cur ? ' cur' : ''}"><div class="th-b">${i.m ? `<p>${txSlot(i.m)}</p>` : '<p class="th-no">（沒寫字）</p>'}</div><small><b>${who}</b>${tag}・${i.when || WHEN_UNKNOWN}</small></li>`;
+  const tag = i.tag ? `<i>${i.tag}</i>` : i.root ? '<i>明信片</i>' : '';   // tag：過夜的「日記」「紙條」
+  return `<li class="th-it${i.me ? ' me' : ''}${cur ? ' cur' : ''}"><div class="th-b">${i.m ? `<p>${i.h ? i.m : txSlot(i.m)}</p>` : '<p class="th-no">（沒寫字）</p>'}</div><small><b>${who}</b>${tag}・${i.when || WHEN_UNKNOWN}</small></li>`;
 }
 // 要回給誰：最後一封朋友的信；沒有就回明信片本身（朋友寄給你的那張）
 function thTarget(x){
@@ -95,6 +97,7 @@ function thTarget(x){
   const last = [...x.items].reverse().find(i => !i.me && i.o);
   let t = last && typeof letterOf === 'function' ? letterOf(last.o) : null;
   if (!t && x.root && x.root.card && typeof letterOfCard === 'function') t = letterOfCard(x.root.card);
+  if (!t && x.stay && x.stay.o && typeof letterOf === 'function') t = letterOf(x.stay.o);   // 過夜：回牠帶回來的那封日記
   if (t){ t = {...t}; if (ltRcOk(x.rc)) t.rc = x.rc; else if (x.rc && x.rc[0] === '~') t.rc = x.rc; }   // ~ 的只記在自己這邊（letterPost 不寄上雲端）
   return t;
 }
@@ -108,9 +111,9 @@ function thHTML(rc, o){
   o = o || {};
   const x = thItems(rc); if (!x) return '';
   const key = 'th' + (++thN); thMap.set(key, {rc, o}); if (thMap.size > 30) thMap.delete(thMap.keys().next().value);
-  const list = (o.skipRoot || !x.root ? [] : [x.root]).concat(x.items);
+  const list = (o.skipRoot ? [] : x.pre || (x.root ? [x.root] : [])).concat(x.items);   // pre：過夜那一串最上面的日記、紙條（不算回信）
   const nm = x.name;
-  const about = x.root ? (x.root.me ? `你寄給${txSlot(nm)}的明信片` : `${txSlot(x.root.name || nm)}寄來的明信片`) : '一張明信片';
+  const about = x.stay ? thStayWho(x) : x.root ? (x.root.me ? `你寄給${txSlot(nm)}的明信片` : `${txSlot(x.root.name || nm)}寄來的明信片`) : '一張明信片';
   const t = thTarget(x);
   let w = '';
   if (t && t.hasMe === false) w = `<small class="bk-note">${txSlot(nm)}還沒加你當朋友，信寄不過去。</small>`;
@@ -118,12 +121,12 @@ function thHTML(rc, o){
   thMap.get(key).t = t;
   const cnt = x.items.length;
   // 以前的回信可能沒排進來：你寄的那張沒記編號（這一版以前寄的）；朋友寄的那張在這一版以前收到；~ 的串（猜的）
-  const old = rc[0] === '~' || (!!x.root && (x.root.me ? !ltRcOk(x.root.c) : !(x.root.card && whenOk(x.root.card.wr) && x.root.card.wr >= TH_FROM)));
+  const old = x.stay ? x.stay.day < TH_STAY_DAY : rc[0] === '~' || (!!x.root && (x.root.me ? !ltRcOk(x.root.c) : !(x.root.card && whenOk(x.root.card.wr) && x.root.card.wr >= TH_FROM)));
   return `<div class="th" data-th="${key}">
     <div class="th-hd">${o.head ? `<span>在聊：${about}</span>` : '<span>往來</span>'}<small>${cnt ? `${cnt} 封回信` : ''}</small></div>
     ${o.face ? thFace(x, key) : ''}
     ${list.length ? `<ol class="th-l">${list.map(i => thLi(i, nm, o.cur && i.o === o.cur)).join('')}</ol>` : `<p class="th-em">${o.empty || '還沒有回信。'}</p>`}
-    ${old ? `<p class="th-old">12月3日以前寫的回信沒有記是回哪一張，可能沒排進來。${x.uid ? `<button class="th-fr" data-thfr="${x.uid}">看和${txSlot(nm)}的全部往來</button>` : ''}</p>` : ''}
+    ${old ? `<p class="th-old">${x.stay ? '12月14日以前寫的回信沒有記是回哪一次過夜' : '12月3日以前寫的回信沒有記是回哪一張'}，可能沒排進來。${x.uid ? `<button class="th-fr" data-thfr="${x.uid}">看和${txSlot(nm)}的全部往來</button>` : ''}</p>` : ''}
     ${w}</div>`;
 }
 /* 自己的旅行明信片：分給了哪些朋友、他們回了什麼。p 地方、c 第幾張、ds 娃娃（陣列）、big 合照
@@ -244,6 +247,7 @@ function thRedraw(rc){
 }
 // 最上面那一塊。x 是 thItems 的結果，key 是這一串（放大時用）
 function thFace(x, key){
+  if (x.stay) return thStayFace(x);
   const r = x.root, nm = txSlot(x.name), m = thMap.get(key);
   const no = t => `<div class="th-pc no"><span class="th-pcq" aria-hidden="true">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><p>${t}</p></div>`;
   if (!r){
@@ -313,6 +317,109 @@ function thOutOpen(me){
     <div class="ml open fr-letter"><div class="ml-bd">${body}</div></div>
     <div class="ml-ft"><button class="btn" data-fr="back">返回</button></div>`);
   evOpen = false; alOpen = false;
+}
+
+/* ---------- 過夜的留言串（1203-109） ----------
+   2026-12-14 使用者：「朋友過夜娃娃的信也要像明信片一樣有一個聊天室不然我不知道我回信的最開始是什麼內容」
+   - 一串 = 一次過夜：牠帶回來的日記、主人塞的小紙條，接著兩邊所有的回信，照時間排。畫法、打字回都跟明信片那一串一樣。
+   - 出門的人：信箱那封過夜日記打開，下面接著列回信、直接打字回；朋友的回信打開，最上面寫是哪一次過夜，整串列出來。
+     主人：朋友回你紙條的那封打開，最上面寫「○○家的薯餅來你家過夜」，下面是你塞的紙條和之後的回信。
+   - 編號 rc = 'stay' + 出門的人的帳號 + 'd' + 出門那天（js/social.js 的 nestDayN）。兩邊都算得出來，只有英文字母和數字，
+     雲端規則 nestLetters.rc 原本就收（明信片那一串加的），不用改規則。明信片的編號是 20 個字，對不到同一個。
+     出門的人：出門時記在 S.album.out.day，回家寫日記時放進信的代號 ;sc=（js/stay.js）；這一版以前的日記照紀念冊的 stayOut 找出門那天。
+     主人：nestStays 那一筆的 id（出門的人的帳號）和 day；塞紙條時記在 S.mail.wr 那一筆的 c（js/stay.js）；誰來過夜看紀念冊的 guest。
+   - 這一版以前的回信沒帶編號：朋友回你紙條的那封（rt=trip）照那一隻、那個時間對到最近一次來過夜的（thGuestRc）；
+     再往下來回的信對不到是哪一次，最下面一行小字說明，可以去朋友面板看全部。 */
+const TH_STAY_DAY = Math.floor(Date.UTC(2026, 11, 14) / 864e5);   // 這一版做好的那天（出門那天比這早的，回信可能沒排進來）
+const thStayRc = (u, day) => (typeof u === 'string' && /^[A-Za-z0-9]{6,50}$/.test(u) && Number.isInteger(day) && day > 0 && day < 1e6 ? `stay${u}d${day}` : '');
+const thStayOf = rc => { const m = typeof rc === 'string' && /^stay([A-Za-z0-9]{6,50})d(\d{1,6})$/.exec(rc); return m ? {u: m[1], day: +m[2]} : null; };
+const thMe = () => { const n = sNet(); return (n && n.me && n.me.uid) || ''; };
+// 那一刻是第幾天（跟 nestDayN 同一個算法）；舊的信只有日期，照那個日期
+const thDayN = ms => Math.floor((ms + 288e5) / 864e5);
+function thDayOfMail(o){
+  const z = whenK(o.k), ms = z.r || z.s; if (ms) return thDayN(ms);
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.t || ''); return t ? Math.floor(Date.UTC(+t[1], t[2] - 1, +t[3]) / 864e5) : 0;
+}
+const thDayText = day => (typeof md === 'function' ? md(new Date(day * 864e5).toISOString().slice(0, 10)) : '');
+const thMemo = () => (typeof memoList === 'function' ? memoList() : []);
+// 紀念冊那一筆是哪一天：memoAdd 只留日期 t（js/memo.js 的 memoDate 照 day 換的，換得回來）
+const thEday = e => { const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec((e && e.t) || ''); return t ? Math.round(Date.UTC(+t[1], t[2] - 1, +t[3]) / 864e5) : 0; };
+// 信箱裡的過夜日記（主存檔的、按「看更早的」讀回來的）
+function thTrips(){
+  const out = [];
+  const add = o => { if (o && typeof o.k === 'string' && /^[a-z]+\.trip\./.test(o.k)) out.push(o); };
+  ((S.mail && S.mail.l) || []).forEach(add);
+  if (typeof mailOld !== 'undefined') mailOld.forEach(add);
+  return out;
+}
+// 一封過夜日記在哪一串：這一版起代號裡有 sc；以前的照紀念冊找同一個朋友、同一隻、回來那天以前最近一次出門的那天
+function thTripRc(o){
+  let x; try { x = mailParse(o.k); } catch (e) { return ''; }
+  if (x.type !== 'trip') return '';
+  if (thStayOf(x.p.sc)) return x.p.sc;
+  const me = thMe(), host = x.p.u, back = thDayOfMail(o); if (!me || !host || !back) return '';
+  let best = null;
+  thMemo().forEach(e => { const n = e && e.k === 'stayOut' && e.u === host && e.d === x.d ? thEday(e) : 0; if (n && n <= back && n >= back - 7 && (!best || n > best)) best = n; });
+  return best ? thStayRc(me, best) : '';
+}
+// 朋友回你塞的紙條、信沒帶編號（這一版以前）：這位朋友的這一隻，寄信那天以前最近一次來你家過夜的
+function thGuestRc(u, d, at){
+  if (!u || !(at > 0)) return '';
+  const day = thDayN(at);
+  let best = null;
+  thMemo().forEach(e => { const n = e && e.k === 'guest' && e.u === u && (!d || e.d === d) ? thEday(e) : 0; if (n && n <= day && n >= day - 7 && (!best || n > best)) best = n; });
+  return best ? thStayRc(u, best) : '';
+}
+function thStayItems(rc, sp){
+  // 出門的是不是你：看帳號；沒登入（看不到帳號）時看信箱裡有沒有這一次的日記
+  const me = thMe(), own = me ? sp.u === me : thTrips().some(t => thTripRc(t) === rc), pre = [], items = [];
+  let uid = own ? '' : sp.u, name = '', d = '', o = null;
+  if (own){
+    // 出門的是你：最上面是牠帶回來的日記和朋友塞的紙條
+    o = thTrips().find(t => thTripRc(t) === rc) || null;
+    const e = thMemo().find(e => e && e.k === 'stayOut' && thEday(e) === sp.day);
+    let x = null; if (o) try { x = mailParse(o.k); } catch (er) {}
+    if (x){ uid = x.p.u || ''; name = x.p.w || ''; d = x.d; }
+    if (e){ uid = uid || e.u || ''; name = name || e.n || ''; d = d || e.d || ''; }
+    if (x){
+      const z = whenK(o.k), at = z.r || z.s || letterAtOf(o), when = typeof mailWhenOf === 'function' ? mailWhenOf(o) : whenFmt(at);
+      const e2 = ((typeof STAY_DIARY !== 'undefined' && STAY_DIARY[d]) || [])[x.i];
+      pre.push({name: DOLL_NAME[d] || '娃娃', at, when, m: mailFill(e2 ? e2.t : '在{w}家住了一晚。', x.p), h: true, tag: '日記'});
+      if (x.p.x) pre.push({name: name || '朋友', at: at + 1, when, m: mailDec(x.p.x), tag: '紙條'});
+    }
+  } else {
+    // 朋友的娃娃來你家：最上面是你塞給牠的紙條（有塞的話）
+    const g = thMemo().find(e => e && e.k === 'guest' && e.u === sp.u && thEday(e) === sp.day);
+    if (g){ name = g.n || ''; d = g.d || ''; }
+    const lo = sp.day * 864e5 - 288e5, hi = lo + 3 * 864e5;   // 出門那天的開頭（台灣時間）到三天後：這一版以前塞的紙條沒記 c，照時間找
+    const ns = thW().filter(e => e && e.k === 'trip' && e.u === sp.u && e.m && (e.c === rc || (!e.c && e.ts >= lo && e.ts < hi)));
+    const n = ns[ns.length - 1];
+    if (n) pre.push({me: true, at: n.ts, when: whenFmt(n.ts), m: n.m, tag: '紙條'});
+  }
+  thLetters().forEach(l => {
+    if (thLetterRc(l) !== rc) return;
+    let p; try { p = mailParse(l.k).p; } catch (e) { return; }
+    if (!uid) uid = p.u || '';
+    if (!name) name = p.w || '';
+    if (!d && DOLLS.includes(p.rd)) d = p.rd;
+    items.push({me: false, name: p.w || '朋友', at: thAt(l), when: whenText(whenK(l.k).s, l.t, mailHm(l)), m: mailDec(p.x), o: l});
+  });
+  thW().forEach(e => { if (e && e.k === 're' && e.c === rc) items.push({me: true, at: e.ts, when: whenFmt(e.ts), m: e.m || ''}); });
+  items.sort((a, b) => a.at - b.at);
+  if (!o && !pre.length && !items.length) return null;
+  const f = uid && typeof ltWho === 'function' ? ltWho(uid, name) : null;
+  return {rc, root: null, stay: {own, d: DOLLS.includes(d) ? d : '', day: sp.day, o}, pre, items, uid, name: (f && f.name) || name || '朋友', f};
+}
+// 「薯餅去○○家過夜」「○○家的薯餅來你家過夜」（認不得是哪一隻就不寫名字）
+function thStayWho(x){
+  const s = x.stay, D = s.d ? DOLL_NAME[s.d] : '', nm = txSlot(x.name);
+  return s.own ? `${D || '娃娃'}去${nm}家過夜` : `${nm}家的${D || '娃娃'}來你家過夜`;
+}
+// 最上面那一塊：左邊那隻娃娃，右邊哪一次過夜、哪一天
+function thStayFace(x){
+  const s = x.stay, day = thDayText(s.day);
+  const img = s.d && SPR[s.d] ? `<span class="th-pcimg st" aria-hidden="true"><img src="${SPR[s.d]}" alt=""></span>` : `<span class="th-pcq" aria-hidden="true">${STAY_MOON}</span>`;
+  return `<div class="th-pc stay">${img}<div class="th-pcin"><b>${thStayWho(x)}</b><small>${day ? day + (s.own ? '出門' : '來的') : ''}${day ? '・' : ''}住一晚</small></div></div>`;
 }
 
 /* ---------- 打字、寄出 ---------- */

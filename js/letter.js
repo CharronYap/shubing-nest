@@ -41,7 +41,8 @@ function letterOf(o){
   if (!['gift', 'trip', 're'].includes(x.type)) return null;
   const f = ltWho(x.p.u, x.p.w || ''); if (!f) return null;
   let title = ''; try { title = mailText(o.k).title; } catch (e) {}
-  const rc = x.type === 're' && typeof thLetterRc === 'function' ? thLetterRc(o) : '';   // 回朋友的信：接在同一串（js/thread.js）
+  // 回朋友的信：接在同一串（js/thread.js）；回過夜日記：接在那一次過夜的那一串（1203-109）
+  const rc = x.type === 're' && typeof thLetterRc === 'function' ? thLetterRc(o) : x.type === 'trip' && typeof thTripRc === 'function' ? thTripRc(o) : '';
   return {to: f.uid, name: f.name, hasMe: f.hasMe, re: x.type, d: x.type !== 're' && DOLLS.includes(x.d) ? x.d : '', title, ...(rc ? {rc} : {})};
 }
 // 朋友寄的明信片（S.mail.pc 的一張）

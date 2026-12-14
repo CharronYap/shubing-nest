@@ -21,6 +21,8 @@
      就補進那封日記（沒有日記就補寫一封），不再直接丟掉（stayLateNote）。
    - 帶著紙條回來的那一次，房間裡跳一張卡片把紙條直接給你看（stayNoteShow），之後在朋友面板「他那邊來的」那一行也看得到。 */
 const STAY_HOME_H = 5, STAY_GUESTS = 3, STAY_LEN = 40;
+// 塞紙條時記是哪一次過夜（js/thread.js 的過夜留言串，1203-109）：c = 'stay' + 出門的人的帳號 + 'd' + 出門那天
+const stayThC = g => { const c = typeof thStayRc === 'function' && g ? thStayRc(g.id, g.day | 0) : ''; return c ? {c} : null; };
 const stayBye = g => !!g && g.x === 0 && g.y === 0;   // 主人按了「送牠回家」、上面還有紙條（見上面）
 const STAY_MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/><path d="M17 3.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor"/></svg>';
 ICON.out = STAY_MOON;
@@ -53,11 +55,11 @@ async function stayGo(){
   const p = stPick, net = sNet();
   if (!p || !p.d || !net || stBusy || stayOut()) return;
   stBusy = true;
-  const d = p.d, w = ngName(p.name);
+  const d = p.d, w = ngName(p.name), day = nestDayN();
   try {
-    await net.stayGo({to: p.uid, doll: d, look: stayLook(lookOf(d)), day: nestDayN(), x: Math.round(22 + Math.random() * 56), y: Math.round(72 + Math.random() * 18), fromName: net.me.name});
+    await net.stayGo({to: p.uid, doll: d, look: stayLook(lookOf(d)), day, x: Math.round(22 + Math.random() * 56), y: Math.round(72 + Math.random() * 18), fromName: net.me.name});
     // 寫上去了才把牠從自己的房間拿走，記下原本在哪
-    const o = {d, to: p.uid, w, t: todayStr(), at: whenNow()};   // at：出門那一刻（FIX-03，UTC 毫秒）
+    const o = {d, to: p.uid, w, t: todayStr(), at: whenNow(), day};   // at：出門那一刻（FIX-03，UTC 毫秒）；day：雲端那一筆的 day，過夜的留言串用（js/thread.js，1203-109）
     const r = RIDS.find(r => home[r].items.some(i => i.kind === 'doll' && i.id === d));
     if (r){
       const it = home[r].items.find(i => i.kind === 'doll' && i.id === d);
@@ -113,9 +115,10 @@ function stayDiary(d, room){
 }
 // 寫一封過夜日記（信箱的 m.l，畫在朋友面板和信箱的「朋友家」），有紙條就一起放。回傳那封信
 // uid：朋友的帳號，記在 ;u=，信下面的「回信」（js/letter.js）用它知道要寄給誰（2026-11-27 以前的信沒有）
-function stayLetter(d, w, note, room, uid){
+// sc：這一次過夜的留言串編號（js/thread.js 的 thStayRc，1203-109），算不出來就不放
+function stayLetter(d, w, note, room, uid, sc){
   const t = todayStr(), u = typeof uid === 'string' && /^[\w-]{1,64}$/.test(uid) ? ';u=' + uid : '';
-  const k = `${d}.trip.${stayDiary(d, room)}#w=${w}${u}${note ? ';x=' + encodeURIComponent(note) : ''}`;
+  const k = `${d}.trip.${stayDiary(d, room)}#w=${w}${u}${note ? ';x=' + encodeURIComponent(note) : ''}${typeof sc === 'string' && /^[A-Za-z0-9]{1,64}$/.test(sc) ? ';sc=' + sc : ''}`;
   const m = mailInit(), o = {k: mailStamp(k), t, r: 0, a: null, g: 0};   // 日期是今天，時間也用現在（js/mail.js；FIX-03 的收到時間）
   m.l.unshift(o);
   if (typeof mailTrim === 'function') mailTrim(m.l);
@@ -135,7 +138,9 @@ async function stayHome(diary){
   stayPutBack(o);
   delete S.album.out;
   if (diary || note){
-    stayLetter(o.d, o.w, note, room, o.to);
+    // 出門那天：這一版起記在 o.day；以前出門的拿雲端那一筆的 day
+    const day = Number.isInteger(o.day) ? o.day : mine && Number.isInteger(doc.day) ? doc.day : 0;
+    stayLetter(o.d, o.w, note, room, o.to, typeof thStayRc === 'function' && net && net.me ? thStayRc(net.me.uid, day) : '');
     const tr = S.album.trips = S.album.trips || {}, l = tr[o.d] = tr[o.d] || [];
     l.push(`${o.t}|${o.w}`); if (l.length > 12) l.splice(0, l.length - 12);
     // FIX-03：出門、回家的時間另外放 S.album.tripT = {'娃娃|那一筆': [出門, 回家]}（UTC 毫秒），那一筆的字不改；筆被擠掉時一起拿掉
@@ -172,7 +177,7 @@ function stayLateNote(doc){
     const ar = m.arch[d] || [], j = ar.lastIndexOf(`${hit.t}|${hit.k}`);
     if (j >= 0) ar[j] = `${hit.t}|${k}`;
     hit.k = k; hit.r = 0; delete hit.sn;
-  } else stayLetter(d, w, note, null, doc.to);
+  } else { const net = sNet(); stayLetter(d, w, note, null, doc.to, typeof thStayRc === 'function' && net && net.me ? thStayRc(net.me.uid, doc.day | 0) : ''); }
   const back = memo.find(e => e.k === 'stayBack' && e.u === doc.to && e.d === d && e.t >= dep);
   if (back){ back.m = note; back.ts = Date.now(); }
   else if (typeof memoAdd === 'function') memoAdd('stayBack', doc.to, w, {id: 'sl' + (doc.day | 0) + d, d, m: note});
@@ -500,12 +505,12 @@ $('#sheet').addEventListener('click', async e => {
       const inp = $('#sheet .st-in'), note = inp ? sText(inp.value, STAY_LEN) : sText(g.note, STAY_LEN);
       if (a === 'note'){
         await net.staySet(g.id, {note}); g.note = note;
-        if (note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note); save(); }   // 朋友回過夜日記時寫得出你塞的紙條（js/letter.js）
+        if (note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note, stayThC(g)); save(); }   // 朋友回過夜日記時寫得出你塞的紙條（js/letter.js）
         toast(note ? `塞給牠了，牠回家時會交給${sText(g.fromName, 12) || '主人'}` : '紙條拿掉了');
       } else {
         // 有紙條：不刪，標成送回家了（stayBye），紙條留著讓對方帶回去；沒紙條照舊直接刪
         if (note) await net.staySet(g.id, {note, x: 0, y: 0}); else await net.stayEnd(g.id);
-        if (note && note !== g.note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note); save(); }
+        if (note && note !== g.note && typeof letterWrote === 'function'){ letterWrote('trip', g.id, note, stayThC(g)); save(); }
         stGuests = stGuests.filter(x => x !== g); stayPaint();
         toast(note ? `${DOLL_NAME[g.doll]}帶著小紙條回家了` : `${DOLL_NAME[g.doll]}回家了`);
       }

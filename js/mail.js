@@ -750,10 +750,13 @@ function mailCard(o, j, open, tag, old){
     // 朋友的回信在某一張明信片的留言串裡（js/thread.js）：整串照時間列出來、這一封標出來，最下面直接打字回，不另外放「回信」
     const th = x.type === 're' && !old && typeof thLetterRc === 'function' ? thHTML(thLetterRc(o), {cur: o, head: true, face: true}) : '';   // face：最上面放回的是哪一張明信片（1203-25）
     if (th) inner = th;
+    // 過夜日記（1203-109）：日記和紙條照舊在上面，下面接著那一次過夜的回信、直接打字回（js/thread.js）
+    const ts = !th && x.type === 'trip' && typeof thTripRc === 'function' ? thHTML(thTripRc(o), {skipRoot: true}) : '';
+    if (ts) inner += ts;
     // 自己的旅行明信片：分給哪些朋友、他們回了什麼
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
-    if (!th && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
+    if (!th && !ts && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
