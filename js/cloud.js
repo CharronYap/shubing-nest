@@ -231,6 +231,8 @@ export function createCloud(config, { emulator = false } = {}) {
       catch (e) {
         // 1203-97 看朋友的聖誕樹：大聖誕樹的吊飾 xm。規則還沒收這一欄時先拿掉再寫，其他照樣放得上去（沒發布前每次都會多寫一次，被擋不出聲）
         if (e && e.code === 'permission-denied' && 'xm' in data) {
+          // 1203-110：規則改成比對吊飾、娃娃的清單。遊戲多了新娃娃、規則還沒跟上時，先只拿掉「哪隻娃娃幫忙掛的」b，吊飾照樣放得上去
+          if (data.xm && data.xm.b && Object.keys(data.xm.b).length) return this.saveRoom({ ...data, xm: { ...data.xm, b: {} } });
           const d = { ...data }; delete d.xm;
           return this.saveRoom(d);
         }
