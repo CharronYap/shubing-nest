@@ -12,7 +12,7 @@
 //   cloud.addFriend(uid)     把 uid 加進自己的好友名單（只動 friends 這一欄）
 //   cloud.findCode(code) / cloud.addedMe()
 //   去朋友家（nestRooms/{uid}，規則發布前讀寫都會被擋，呼叫的地方要接住錯誤、不出聲）：
-//   cloud.saveRoom(data)     寫自己的公開房間 {name, home, look, t}（1203-97 市集期間多 xm：大聖誕樹的吊飾）
+//   cloud.saveRoom(data)     寫自己的公開房間 {name, home, look, t}（1203-97 市集期間多 xm：大聖誕樹的吊飾；1203-116 多 st：哪幾隻娃娃出門去哪間店）
 //   cloud.room(uid)          讀朋友的公開房間 → 物件或 null
 //   cloud.sendHeart(uid, day)  在朋友家留一顆愛心（一人一天一顆，規則擋）
 //   cloud.sentHeart(uid, day)  今天在這個朋友家留過了沒
@@ -229,6 +229,11 @@ export function createCloud(config, { emulator = false } = {}) {
       if (!user) throw new Error('not signed in');
       try { await F.setDoc(F.doc(db, 'nestRooms', user.uid), data); }
       catch (e) {
+        // 1203-116 朋友的娃娃出門 st。規則還沒收這一欄時先拿掉再寫，其他照樣放得上去
+        if (e && e.code === 'permission-denied' && 'st' in data) {
+          const d = { ...data }; delete d.st;
+          return this.saveRoom(d);
+        }
         // 1203-97 看朋友的聖誕樹：大聖誕樹的吊飾 xm。規則還沒收這一欄時先拿掉再寫，其他照樣放得上去（沒發布前每次都會多寫一次，被擋不出聲）
         if (e && e.code === 'permission-denied' && 'xm' in data) {
           // 1203-110：規則改成比對吊飾、娃娃的清單。遊戲多了新娃娃、規則還沒跟上時，先只拿掉「哪隻娃娃幫忙掛的」b，吊飾照樣放得上去
