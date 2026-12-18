@@ -750,16 +750,35 @@ if (typeof fbGroups === 'function'){ const prev = fbGroups; fbGroups = function(
 }; }
 
 /* ---------- 朋友的娃娃（企劃第二節「遇到朋友的娃娃」：朋友的娃娃剛好也在店裡，坐同一桌聊天，記一句「今天在咖啡店遇到○○家的皮蛋」） ----------
-   - 朋友那邊「現在哪一隻出門去哪間店」是朋友自己的存檔（S.album.street.out），公開房間（nestRooms）沒有，規則也不收這一欄，所以讀不到。
-     這一版先用讀得到的：登入了才有，讀好友名單和朋友的公開房間（跟去朋友家一樣的那一份），看他家有哪幾隻娃娃。
-     每一隻今天會不會出門、去哪一間、幾點到幾點，用「日期＋朋友＋娃娃」算出來（每台算出來都一樣，朋友那邊不用改版）。
-     真的照朋友那邊的出門紀錄，要等規則加一欄（規則的 diff 另外寫，不在這裡發布）。
-   - 哪幾間：咖啡店、麵包店、書店、花店、冰淇淋店；9 點到晚上 10 點半，一次一到兩小時；一間店最多 2 隻。各隻愛去的店（STW_FAV）比較常去。
+   - 1203-116 起照朋友真正的出門紀錄：自己的公開房間（nestRooms）多寫一欄 st = {o 娃娃→店, e 最晚幾點回家}（s2StPublic，js/account.js 的 pushRoom 寫），
+     規則 12/19 發布（firestore.rules 的 okNestSt）。朋友的房間有 st 就照 st：o 裡那幾隻現在在那間店，過了 e 當作回家了。
+   - 朋友還是舊版（房間沒有 st）：照 1203-115 的算法，看他家有哪幾隻娃娃，每一隻今天會不會出門、去哪一間、幾點到幾點，
+     用「日期＋朋友＋娃娃」算出來（每台算出來都一樣）。
+   - 哪幾間看得到：咖啡店、麵包店、書店、花店、冰淇淋店（有座位的店）；一間店最多 2 隻。
+     算出來的行程：9 點到晚上 10 點半，一次一到兩小時，各隻愛去的店（STW_FAV）比較常去。
    - 店裡：坐在自己的娃娃後面的空位，頭上一塊「○○家」的牌子（朋友的名字一律 textContent）。點牠說一句；自己的娃娃也在就說兩隻坐同一桌聊天。
    - 遇到：自己的娃娃在那間店（自己出門去的、你帶去的都算），朋友的娃娃也在，就在和那個朋友的紀念冊（js/memo.js）記一筆
      「皮蛋在咖啡店遇到○○家的皮蛋」，一個朋友一天一筆；你不在街上時跳一句。
-   - 讀雲端：打開街、或自己的娃娃出門在外時才讀，一小時最多一次（朋友最多 8 位）。沒登入、讀不到都當作沒有，不出聲。 */
-const S2_FR_MAX = 8, S2_FR_TTL = 60 * 6e4, S2_FR_SHOPS = ['cafe', 'bakery', 'book', 'flower', 'ice'];
+   - 讀雲端：打開街、或自己的娃娃出門在外時才讀，15 分鐘最多一次（朋友最多 8 位）。沒登入、讀不到都當作沒有，不出聲。 */
+const S2_FR_MAX = 8, S2_FR_TTL = 15 * 6e4, S2_FR_SHOPS = ['cafe', 'bakery', 'book', 'flower', 'ice'];
+// 規則收的娃娃和店（firestore.rules 的 okNestSt，要一起改）。清單外的不寫，免得整份公開房間被擋
+const S2_ST_DOLLS = ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy'];
+const S2_ST_SHOPS = ['cafe', 'bakery', 'ham', 'station', 'book', 'flower', 'ice', 'night'];
+// 自己的公開房間要寫的 st：出門在外（不算去打工的）的娃娃 → 店；e 是這幾隻最晚的回家時間。沒出門就是 {o: {}, e: 0}
+function s2StPublic(){
+  if (VISIT) return null;
+  const out = stwOut(), o = {}; let e = 0;
+  Object.keys(out).forEach(d => { const x = out[d];
+    if (!x || x.w || !S2_ST_DOLLS.includes(d) || !S2_ST_SHOPS.includes(x.s) || !Number.isFinite(x.t1)) return;
+    o[d] = x.s; e = Math.max(e, Math.round(x.t1)); });
+  return {o, e};
+}
+// 朋友房間裡的 st 整理過才用（朋友版本比較新、或寫壞了都不會壞）；沒有 st 回 null
+function s2StRead(x){
+  if (!x || typeof x !== 'object' || !x.o || typeof x.o !== 'object' || Array.isArray(x.o)) return null;
+  const o = {}; Object.keys(x.o).forEach(d => { if (DOLL_NAME[d] && SPR[d] && typeof x.o[d] === 'string' && STW_SHOPS[x.o[d]]) o[d] = x.o[d]; });
+  return {o, e: Number.isFinite(x.e) ? x.e : 0};
+}
 let s2Fr = null, s2FrT = 0, s2FrBusy = false;
 const s2H32 = t => { let h = 2166136261; for (const ch of t){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
 function s2FrLoad(force){
@@ -776,7 +795,8 @@ function s2FrLoad(force){
       const ds = [];
       Object.values(r.home).forEach(rm => { if (rm && Array.isArray(rm.items)) rm.items.forEach(i => { if (i && i.kind === 'doll' && typeof i.id === 'string' && DOLL_NAME[i.id] && SPR[i.id] && !ds.includes(i.id)) ds.push(i.id); }); });
       const nm = typeof sText === 'function' ? sText(r.name || f.name, 12) : String(r.name || f.name || '').slice(0, 12);
-      if (ds.length) out.push({uid: f.uid, name: nm || '朋友', ds: ds.slice(0, 16), look: r.look && typeof r.look === 'object' && !Array.isArray(r.look) ? r.look : {}});
+      const st = s2StRead(r.st);   // 出門在外的娃娃不在房間裡，所以有 st 時看 st
+      if (ds.length || st) out.push({uid: f.uid, name: nm || '朋友', ds: ds.slice(0, 16), st, look: r.look && typeof r.look === 'object' && !Array.isArray(r.look) ? r.look : {}});
     }
     s2Fr = out; s2FrT = Date.now();
   })().catch(() => {}).finally(() => { s2FrBusy = false; if (stwOpenNow() && stwIn && s2FrIn(stwIn).length) stwInPaint(); });
@@ -794,7 +814,10 @@ function s2FrPlan(uid, d, day){
 function s2FrIn(s){
   if (!s2Fr || !S2_FR_SHOPS.includes(s) || stwShut()) return [];
   const t = new Date(), m = t.getHours() * 60 + t.getMinutes(), day = todayStr(), r = [];
-  s2Fr.forEach(f => f.ds.forEach(d => { const p = s2FrPlan(f.uid, d, day); if (p && p.s === s && m >= p.a && m < p.b) r.push({f, d}); }));
+  s2Fr.forEach(f => {
+    if (f.st){ if (Date.now() < f.st.e) Object.keys(f.st.o).forEach(d => { if (f.st.o[d] === s) r.push({f, d}); }); return; }   // 真的出門紀錄
+    f.ds.forEach(d => { const p = s2FrPlan(f.uid, d, day); if (p && p.s === s && m >= p.a && m < p.b) r.push({f, d}); });   // 舊版的朋友：算出來的
+  });
   return r.slice(0, 2);
 }
 // 朋友那隻穿的（認得的帽子、衣服才穿，朋友版本比較新也不會壞）

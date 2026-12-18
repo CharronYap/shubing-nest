@@ -54,6 +54,10 @@ rules_version = '2';
 //   誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寫得進去。還沒發布時遊戲那邊被擋會拿掉 xm 再寫一次（js/cloud.js saveRoom），不出聲。其他段落沒有動。
 // 2026-12-14 1203-110 看朋友的聖誕樹寫不進去：okXmMap 改成值整組比對清單（吊飾 6 種、娃娃 9 隻），拿掉 okXmV。
 //   推測是原本的寫法步數太多，加上房間的檢查超過規則一次 1000 步的上限，xm 一直被擋（12/14 線上掛了 9 顆的被擋，拿掉 xm 就寫得進去）。只動 okXmMap、okNestXm，其他段落沒有動。
+// 2026-12-19 1203-116 朋友的娃娃出門：nestRooms 公開資料多 st 一欄 = {o 娃娃→去哪間店, e 最晚幾點回家（整數毫秒）}，可以不填。
+//   o 的鍵只能是娃娃的編號（跟 okNestXm 的 b 同一份 9 隻），值只能是街上的店（cafe、bakery、ham、station、book、flower、ice、night）。新的函式 okNestSt。
+//   都用整組比對清單，步數很少（1203-110 的教訓）。誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寫得進去。
+//   還沒發布時遊戲那邊被擋會拿掉 st 再寫一次（js/cloud.js saveRoom），不出聲。其他段落沒有動。
 // 前面 saves、players 兩段是從薯餅蛋蛋島（毛絨消消樂）的規則原樣複製來的；小窩用 players（好友）、nestSaves（存檔）、nestRooms（公開房間和愛心），saves 用不到。
 // 改了規則要再到 Firebase 主控台 → Firestore Database → 規則，整份換掉再按「發布」（見 docs/CLOUD.md）。
 // 下面是蛋蛋島原本的說明：
@@ -221,8 +225,19 @@ service cloud.firestore {
         && okXmMap(x.o, ['star', 'bell', 'ball', 'cane', 'sock', 'flake'])
         && okXmMap(x.b, ['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy']);
     }
+    // 1203-116 朋友的娃娃出門（js/stw2.js 的 s2StPublic）：o = 現在出門在外的娃娃 → 去哪間店；e = 這幾隻最晚幾點回家（毫秒）。
+    //   遊戲多了娃娃或店要記得加在這裡（跟 okNestXm 的娃娃清單一起改）。
+    function okNestSt(x) {
+      return x is map && x.keys().hasOnly(['o', 'e']) && x.keys().hasAll(['o', 'e'])
+        && x.o is map
+        && x.o.keys().hasOnly(['sloth', 'egg', 'dog', 'moodeng', 'nyanko', 'dino', 'snoopy', 'piggy', 'platy'])
+        && x.o.values().hasOnly(['cafe', 'bakery', 'ham', 'station', 'book', 'flower', 'ice', 'night'])
+        && x.e is int;
+    }
     function okNestPublic(d) {
-      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'wantN', 'wantOk', 'yard', 'hide', 'xm'])
+      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'wantN', 'wantOk', 'yard', 'hide', 'xm', 'st'])
+        // 1203-116：st = 哪幾隻娃娃出門在外、去哪間店（可有可無）
+        && (!('st' in d) || okNestSt(d.st))
         // 1203-97：xm = 大聖誕樹上掛了什麼（市集期間才有，可有可無）
         && (!('xm' in d) || okNestXm(d.xm))
         // 躲貓貓：hide = 哪一隻娃娃躲在哪一間的哪一件家具後面（可有可無）
