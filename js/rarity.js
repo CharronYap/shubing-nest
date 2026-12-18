@@ -3,9 +3,9 @@
    來源是另外一回事（FUR-01 的收藏頁 js/furnbook.js 照這個分）：聯名、專屬（娃娃的專屬家具，照舊可夾可買，扭蛋裡算特別）、集齊、節日、旅行不進三個等級的池子。
    新增家具時：要放進扭蛋，就在 GRADE_IDS 裡選一級；沒寫的、可夾的家具一律算普通。 */
 const GRADE_IDS = {
-  r: ['bed','cakecab','minitent','boatbed','rocketbed','traincab','raincoatrack'],   // 每個系列一件代表
+  r: ['bed','cakecab','minitent','boatbed','rocketbed','traincab','raincoatrack','cafebar'],   // 每個系列一件代表
   s: ['rug','eggchair','frame','puddingtable','wafflerug','picnicmat','deckchair','parasol','moonchair','telescope',
-      'capsulecab','rockhorse','ferrislamp','popcorn','ticketbooth','umbrellalamp','rainbowrug',
+      'capsulecab','rockhorse','ferrislamp','popcorn','ticketbooth','umbrellalamp','rainbowrug','espresso','coffeetree',
       // 專屬家具（js/furn2.js 的 dollset）
       'hammock','beanbag','sliprack','trampoline','snackcab','cavetent','writedesk','podium','lilypond'],
 };
