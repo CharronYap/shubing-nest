@@ -16,6 +16,9 @@ const COMBOS = [
     t: '沙發、電視、茶几都在，薯餅說今晚是電影之夜。', end: '電影放到一半，薯餅和蛋黃哥都睡著了。'},
   {id: 'cb-dinner', f: ['fridge', 'stove', 'dinetable'], d: ['piggy', 'egg'], name: '一起做晚餐',
     t: '冰箱、爐台、餐桌都齊了，火腿說今天大家一起做晚餐。', end: '晚餐做好了。蛋黃哥負責躺在盤子上當裝飾。'},
+  // 咖啡館系列（FUR-06，2026-12-18，js/cafe.js）：企劃的「冰箱＋咖啡機＋小吧台：早上的咖啡」。薯餅、史努比最喜歡街上的咖啡店（js/street.js 的 STW_FAV）
+  {id: 'cb-coffee', f: ['fridge', 'espresso', 'cafebar'], d: ['sloth', 'snoopy'], name: '早上的咖啡',
+    t: '咖啡機熱好了，冰箱裡還有牛奶。史努比說今天早上要在小吧台喝咖啡。', end: '史努比在奶泡上畫了自己的臉。薯餅那杯喝到一半，就趴在吧台上睡著了。'},
 ].filter(c => c.f.every(id => FURN[id]) && c.d.every(d => DOLLS.includes(d)));
 COMBOS.forEach(c => EVENTS.push({id: c.id, d: c.d, when: 'combo', t: c.t, end: c.end}));
 // 這一組擺齊在哪一間（沒有回 null）
