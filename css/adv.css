@@ -247,3 +247,45 @@
 .adv-mb.out{grid-column:1/-1}
 .adv-cmr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
 .adv-cmr .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* ---------- 音效和打擊感（1203-118，js/advfx.js） ---------- */
+/* 待機：對戰兩邊的娃娃像紙片一樣慢慢呼吸；有別的動作時停下來（用 scale、rotate，不蓋掉原本的 transform） */
+@keyframes afxBreath{0%,100%{scale:1 1;rotate:0deg}50%{scale:1.02 .975;rotate:-1deg}}
+@keyframes afxBreath2{0%,100%{scale:1 1;rotate:0deg}50%{scale:1.025 .97;rotate:1.2deg}}
+.adv-spr.foe:not(.hit):not(.ko):not(.in):not(.away):not(.dig):not(.fly):not(.chew):not(.happy) .adv-sp>*{transform-origin:50% 92%;animation:afxBreath 2.2s ease-in-out infinite}
+.adv-spr.me:not(.hit):not(.ko):not(.in):not(.away):not(.dig):not(.fly) .adv-sp>*{transform-origin:50% 92%;animation:afxBreath2 2.6s ease-in-out infinite}
+/* 地圖上帶頭的娃娃平常也左右輕晃 */
+@keyframes afxIdle{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+.adv .adv-mep{display:block;transform-origin:50% 95%;animation:afxIdle 1.8s ease-in-out infinite}
+/* 血條：後面那段淡紅慢慢跟上 */
+.adv-hp{position:relative}
+.adv-hp i{position:relative;z-index:1;transition:width .18s ease-out}
+.adv-hp .afx-ghost{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#ffb08f;transition:width .6s ease-in .35s}
+/* 噴出來、飄上去的小東西 */
+.afx-p{position:absolute;pointer-events:none;z-index:6;font-style:normal}
+.afx-num{font-weight:900;font-size:22px;color:#fff;-webkit-text-stroke:4px var(--a-ink);paint-order:stroke fill;white-space:nowrap;z-index:8}
+.afx-num.big{color:#ffd36e;font-size:26px}.afx-num.crit{color:#ff8a66;font-size:31px}.afx-num.weak{color:#d7d1c6;font-size:18px}
+.afx-fx{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--a-ink)}
+.afx-fx.afx-soft{width:16px;height:13px;background:#fff;box-shadow:0 0 0 1.5px #f39cc0,6px -3px 0 -1px #fff,6px -3px 0 .5px #f39cc0}
+.afx-fx.afx-water{width:12px;height:12px;background:rgba(160,215,245,.35);box-shadow:inset 0 0 0 2px #6cb8e6,inset 3px 3px 0 -1px #fff}
+.afx-fx.afx-sweet{width:4px;height:11px;border-radius:3px;box-shadow:0 0 0 1px var(--a-ink)}
+.afx-fx.afx-wild{width:9px;height:14px;border-radius:70% 0;background:#7cc46a;box-shadow:0 0 0 1.5px #3f7d67}
+.afx-fx.afx-dream{width:14px;height:14px;border-radius:0;background:#ffe9a8;box-shadow:none;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
+.afx-fx.afx-hard{width:12px;height:12px;background:radial-gradient(circle at 40% 35%,#fff3b0,#f2b33d 60%);box-shadow:0 0 0 1.5px #8a5a1e;animation:afxCoin .25s linear infinite}
+@keyframes afxCoin{50%{scale:.25 1}}
+.afx-ring{width:60px;height:60px;border-radius:50%;border:4px solid #fff;box-sizing:border-box}
+.afx-ball{width:22px;height:22px;border-radius:50%}
+.afx-fl{width:16px;height:16px;filter:drop-shadow(0 0 1px var(--a-ink)) drop-shadow(0 0 .5px var(--a-ink))}
+.afx-heart{width:18px;height:16px;background:#ff6f91;clip-path:path('M9 16C3 11 0 8 0 4.5 0 2 2 0 4.5 0 6.5 0 8 1.2 9 3 10 1.2 11.5 0 13.5 0 16 0 18 2 18 4.5 18 8 15 11 9 16z')}
+.afx-star,.afx-spark{background:#ffd36e;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
+.afx-spark{width:12px;height:12px}
+.afx-dust{width:8px;height:8px;border-radius:50%;background:#e8dccb;box-shadow:0 0 0 1px color-mix(in srgb,var(--a-ink) 25%,transparent);z-index:1}
+.afx-dust.big{width:12px;height:9px;background:#efe6d6}
+.afx-leaf{width:6px;height:9px;border-radius:60% 0;background:#72ad8f;box-shadow:0 0 0 1px #3f7d67;z-index:3}
+/* 遇到小怪的轉場：一個越收越小的圓，圓外面是深色 */
+.afx-irisw{position:absolute;inset:0;overflow:hidden;z-index:30;pointer-events:none}
+.afx-iris{position:absolute;width:300vmax;height:300vmax;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 300vmax var(--a-ink)}
+@media (prefers-reduced-motion:reduce){
+  .adv-spr .adv-sp>*,.adv .adv-mep,.afx-fx.afx-hard{animation:none!important}
+  .afx-iris{width:0;height:0}
+}
