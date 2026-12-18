@@ -556,7 +556,7 @@ function s2ShelfPaint(){
   if (rd) el.type = 'button'; else el.setAttribute('aria-hidden', 'true');
   const un = rd ? s2Unread().length : 0;
   el.setAttribute('aria-label', `書架上的書，${ids.length} 本${un ? `，${un} 本還沒看` : ''}`);
-  el.setAttribute('style', 'left:22%;width:24%;top:calc(var(--wh,52%)*.2)');
+  el.setAttribute('style', 'left:22%;width:20%;top:calc(var(--wh,52%)*.5)');
   el.innerHTML = (typeof stPz === 'function' ? stPz(s2ShelfSVG(ids), 'st-bk-' + ids.join('.')) : s2ShelfSVG(ids)) + `<i class="st-new ph-no ${un ? 'on' : ''}"></i>`;
   if (rd) el.addEventListener('click', s2ShelfOpen); else el.removeAttribute('aria-label');
   const sh = room.querySelector('.st-shelf');

@@ -67,7 +67,9 @@ function stPaintBoard(){
 function stPaint(){
   if (roomId !== 'study') return;
   const mk = (tag, cls, html, style) => { const el = document.createElement(tag); el.className = 'fx ' + cls; el.innerHTML = html; el.setAttribute('style', style); room.appendChild(el); return el; };
-  mk('div', 'st-shelf', stPz(ST_FIX.shelf(), 'st-shelf'), 'left:22%;width:24%;top:calc(var(--wh,52%)*.2)').setAttribute('aria-hidden', 'true');
+  // 12/19 移到燈的開關下面、腰線上面（原本 top .2、寬 24%）：原本會被開關（紙雕 left 17%）蓋住左下角，手機上還被左邊一排按鈕蓋住。
+  // 開關和腰線（牆高 69%）中間在手機上只有 43px，所以寬改 20%。書店買的書（js/stw2.js 的 .st-bk）跟著同一個位置
+  mk('div', 'st-shelf', stPz(ST_FIX.shelf(), 'st-shelf'), 'left:22%;width:20%;top:calc(var(--wh,52%)*.5)').setAttribute('aria-hidden', 'true');
   const own = !VISIT;
   const b = mk(own ? 'button' : 'div', 'st-board', '', 'left:80%;width:11%;top:calc(var(--wh,52%)*.24)');
   if (own){ b.type = 'button'; b.setAttribute('aria-label', '史努比的小說'); b.addEventListener('click', novelOpen); } else b.setAttribute('aria-hidden', 'true');

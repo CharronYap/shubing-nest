@@ -13,6 +13,8 @@
 /* 書房牆上的書架：書店買的書畫在原本的書架上面，不擋點 */
 .st-bk{pointer-events:none}
 /* 12/19 起書架可以點（js/s2read.js）：只有畫著書的那個按鈕吃點，右上角的粉紅點跟史努比的稿紙同一種 */
+/* 書架在燈的開關正下方（js/study.js）：書房的開關往下那圈看不到的感應範圍縮小，不吃到書架上緣（其他三邊照舊 -35%） */
+.room[data-rid="study"] .lsw::after{bottom:-8%}
 button.fx.st-bk{pointer-events:auto;cursor:pointer;padding:0;border:0;background:none;display:block}
 .st-bk .st-new{position:absolute;right:-3%;top:-4%;width:7%;aspect-ratio:1;border-radius:50%;background:#ff6fb0;box-shadow:0 0 0 2px #fff;display:none}
 .st-bk .st-new.on{display:block}
