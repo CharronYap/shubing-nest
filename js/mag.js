@@ -92,20 +92,22 @@ function magShow(it){
   if (!spin && !REDUCE) el.classList.add('sway');   // 穿衣服：左右輕輕晃
   el.addEventListener('pointerdown', e => { e.stopPropagation(); magHide(); });
   room.appendChild(el);
-  const m = magCur = {el, it, room: roomId, f: 0, still: !spin || REDUCE, t: 0};
+  const m = magCur = {el, it, room: roomId, f: 0, still: !spin || REDUCE, t: 0, t0: Date.now()};
   magPlace(m);
   const alive = () => magCur === m && document.contains(el) && roomId === m.room && !document.hidden
     && (typeof page === 'undefined' || page === 'room') && items.includes(m.it);
   const tick = () => {
     if (!alive() || magBlocked()){ if (magCur === m) magHide(true); return; }
     magPlace(m);
-    if (m.still){   // 不轉：一直看還在不在（換房間、換頁馬上收），時間到收起來
-      m.f += 250; m.t = setTimeout(m.f >= MAG_STILL ? () => { if (alive()) magHide(); else if (magCur === m) magHide(true); } : tick, 250); return;
+    if (m.still){   // 不轉（晃或停）：一直看還在不在（換房間、換頁、開視窗馬上收），時間到收起來。照實際經過的時間算，頁面忙的時候不會拖長
+      const left = MAG_STILL - (Date.now() - m.t0);
+      m.t = setTimeout(left <= 250 ? () => { if (alive() && !magBlocked()) magHide(); else if (magCur === m) magHide(true); } : tick, Math.max(0, Math.min(250, left))); return;
     }
     m.f++;
     const f = m.f % 24, fig = el.querySelector('.mg-f');
     if (fig) fig.style.backgroundPosition = magPos(f);
-    if (m.f >= 24){ m.t = setTimeout(() => { if (alive()) magHide(); else if (magCur === m) magHide(true); }, MAG_HOLD); return; }
+    if (m.f >= 24){   // 轉回正面：停 MAG_HOLD 再收；停的時候照樣每 0.25 秒看一次（開視窗、換房間馬上收）
+      m.still = true; m.t0 = Date.now() - (MAG_STILL - MAG_HOLD); m.t = setTimeout(tick, 250); return; }
     m.t = setTimeout(tick, MAG_STEP);
   };
   if (m.still) tick();
