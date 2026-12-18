@@ -1,5 +1,5 @@
 /* ================= 出門逛街第二期：第二段街（2026-12-18，企劃 ~/Desktop/GitHub收藏/薯餅小窩/出門逛街企劃_1205.md 第六節） =================
-   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街、三間新店、常客卡、朋友的娃娃（後兩樣的說明在各自那一段）。
+   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街、三間新店、夜市、常客卡、朋友的娃娃（後三樣的說明在各自那一段）。
    - 位置：車站後面接著是第二段街。聖誕市集開市時（js/xmas.js 的 xmState），市集那一段在車站和第二段中間；收攤以後第二段直接接在車站後面。
      所以第二段的店 cx 不是固定的：s2Sync() 照「市集開了沒」重算每一間的位置和街的長度（STW_W），市集開收、重畫街的時候都會對一次。
    - 店照第一期的規矩（js/street.js）：店門、店名、站牌、帶娃娃出門、自己出門、多的娃娃去上班、晚上 23～7 點沒人顧店（投幣箱、紙條、一盞燈）。
@@ -23,8 +23,9 @@ const S2_SHOPS = {
   book: {name: '書店', stop: '書店', span: 94, w: 62, winDx: -15.5, winY: 64},
   flower: {name: '花店', stop: '花店', span: 94, w: 62, winDx: -16, winY: 65},
   ice: {name: '冰淇淋店', stop: '冰淇淋', span: 94, w: 62, winDx: -16, winY: 65},
+  night: {name: '夜市', stop: '夜市', span: 112, w: 100, winDx: -2, winY: 72, noJob: 1},   // 空地上三個小攤，晚上 6～11 點才開；沒有店員、娃娃不會白天自己去
 };
-const S2_LIST = ['book', 'flower', 'ice'];
+const S2_LIST = ['book', 'flower', 'ice', 'night'];
 const S2_PAD = 6;   // 第二段最後面留一點
 const S2_BOOK_P = 3;
 const S2_BOOKS = [
@@ -73,13 +74,14 @@ function s2Sync(){
 S2_LIST.forEach(k => {
   STW_STOP_NM[k] = S2_SHOPS[k].stop;
   STW_JOB_NM[k] = S2_SHOPS[k].name;
+  if (S2_SHOPS[k].noJob) return;
   if (!STW_JOBS.includes(k)) STW_JOBS.push(k);   // 多的娃娃可以來顧店：排在第一期三間和市集的攤位後面，多的娃娃夠多才會輪到
   if (!STW_AUTO.includes(k)) STW_AUTO.push(k);
 });
 STW_FAV.snoopy = 'book';   // 史努比最喜歡書店（第一期先去咖啡店）
 STW_FAV.platy = 'ice';     // 鴨比貪吃：最常去冰淇淋店
 STW_FAV.dog = 'flower';    // 皮蛋：去花店聞花
-Object.assign(STW_MENU_T, {book: '今天的書架', flower: '種子和花', ice: '今天的口味'});
+Object.assign(STW_MENU_T, {book: '今天的書架', flower: '種子和花', ice: '今天的口味', night: '夜市的小攤'});
 Object.assign(STW_HI, S2_HI);
 s2Sync();
 if (typeof xmSync === 'function'){ const prev = xmSync; xmSync = function(){ const r = prev.apply(this, arguments); s2Sync(); return r; }; }
@@ -421,6 +423,118 @@ function s2BuyIce(id){
 const S2_BUY = {book: s2BuyBook, flower: s2BuyFlower, ice: s2BuyIce};
 { const prev = stwBuy; stwBuy = function(id){ return S2_BUY[stwIn] ? S2_BUY[stwIn](id) : prev.apply(this, arguments); }; }
 
+/* ---------- 夜市（企劃第六節第二期「夜市」） ----------
+   - 第二段最後面一塊空地，三個小攤：雞蛋糕、糖葫蘆、烤玉米（各 2 枚，帶來的娃娃當場吃，算一次吃東西：nm.* 三種）。
+   - 晚上 6 點到 11 點開（11 點以後跟其他店一樣大家睡了，stwShut）。白天和半夜攤子蓋著帆布、燈籠不亮，菜單寫幾點開。
+   - 沒有店員（攤子是夜市的人顧的）；娃娃自己出門只有開的時候會去，三成機會；你也可以白天帶牠去，牠就在空地等。
+   - 常客卡一樣蓋（蓋滿送夜市的燈籠串）。朋友的娃娃不來夜市（朋友的行程只排到晚上 10 點半，店也不同）。
+   - 存檔：S.album.street.nm = 在夜市買過幾次。 */
+const S2_NM_OPEN = 18, S2_NM_CLOSE = 23;
+const s2NightOpen = () => { const h = new Date().getHours(); return h >= S2_NM_OPEN && h < S2_NM_CLOSE && !stwShut(); };
+const S2_NM = [
+  {id: 'egg', name: '雞蛋糕', p: 2, fx: 'def', say: ['一口一個，燙燙的', '小小一顆，吃了好幾個']},
+  {id: 'tang', name: '糖葫蘆', p: 2, fx: 'spe', say: ['咬下去喀滋一聲', '糖衣黏在嘴邊了']},
+  {id: 'corn', name: '烤玉米', p: 2, fx: 'atk', say: ['啃得好認真，一排一排吃', '醬香醬香的，好好吃']},
+];
+const S2_NM_N = Object.fromEntries(S2_NM.map(x => [x.id, x]));
+if (typeof FED_FX === 'object') S2_NM.forEach(x => { FED_FX['nm.' + x.id] = x.fx; });
+if (typeof fedName === 'function'){ const prev = fedName; fedName = function(key){ const [src, id] = String(key).split('.'); return src === 'nm' ? (S2_NM_N[id] ? S2_NM_N[id].name : '') : prev.apply(this, arguments); }; }
+S2_HI.night = ['夜市開了，慢慢逛', '要不要來一串糖葫蘆？'];
+Object.assign(STW_HI, {night: S2_HI.night});
+// 三種小吃的樣子（單位 24）
+const S2_NM_IC = {
+  egg: '<ellipse cx="8" cy="15" rx="4.6" ry="3.6" fill="#ffcf7a" stroke="#c98f56" stroke-width="1.2"/><ellipse cx="16" cy="15" rx="4.6" ry="3.6" fill="#ffcf7a" stroke="#c98f56" stroke-width="1.2"/><ellipse cx="12" cy="9.4" rx="4.6" ry="3.6" fill="#ffd98f" stroke="#c98f56" stroke-width="1.2"/><path d="M6.4 14.4q1.6-1 3.2 0M14.4 14.4q1.6-1 3.2 0M10.4 8.8q1.6-1 3.2 0" fill="none" stroke="#e0a85a" stroke-width=".9"/>',
+  tang: '<path d="M12 22V3" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/>' + [5.6, 10.4, 15.2].map(y => `<circle cx="12" cy="${y}" r="3.4" fill="#f0505a" stroke="#b83a44" stroke-width="1.1"/><circle cx="10.8" cy="${y - 1.2}" r=".9" fill="#fff" opacity=".85"/>`).join(''),
+  corn: '<path d="M7 21q-3-9 2-17q2 8 3 17z" fill="#8fd08a" stroke="#4c9a5e" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 4q5 1 5 8t-5 9q-4-1-4-9t4-8z" fill="#ffd34e" stroke="#d99a1c" stroke-width="1.1"/><path d="M9.6 9h5M9.4 12.4h5.4M9.6 15.8h5M12 5v15" stroke="#e0a83a" stroke-width=".8"/><path d="M17 21q3-9-1.4-16" fill="none" stroke="#4c9a5e" stroke-width="1.1"/>',
+};
+const s2NmIc = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${S2_NM_IC[id]}</svg>`;
+// 燈籠串：從 (x0, y) 到 (x1, y)，中間垂下 sag，n 顆
+function s2Lanterns(x0, x1, y, sag, n, k, on, c){
+  let s = `<path d="M${x0} ${y}Q${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" stroke="${c.dk('#7a4a32')}" stroke-width="${.5 * k}"/>`;
+  for (let i = 0; i < n; i++){
+    const t = (i + .5) / n, x = x0 + (x1 - x0) * t, yy = y + sag * 4 * t * (1 - t), col = i % 2 ? '#ffb36b' : '#ff7a6a';
+    s += `<ellipse cx="${x.toFixed(2)}" cy="${(yy + 2.6 * k).toFixed(2)}" rx="${(1.9 * k).toFixed(2)}" ry="${(2.3 * k).toFixed(2)}" fill="${on ? col : c.dk(ydMix(col, '#8a8a9a', .45))}"/>`
+      + (on && c.dark ? `<ellipse cx="${x.toFixed(2)}" cy="${(yy + 2.8 * k).toFixed(2)}" rx="${(.9 * k).toFixed(2)}" ry="${(1.3 * k).toFixed(2)}" fill="#fff3c4" opacity=".75"/>` : '')
+      + `<rect x="${(x - 1.1 * k).toFixed(2)}" y="${(yy + .2 * k).toFixed(2)}" width="${(2.2 * k).toFixed(2)}" height="${(.5 * k).toFixed(2)}" fill="${c.dk('#7a4a32')}"/>`;
+  }
+  return s;
+}
+// 一個小攤：棚子＋櫃台，開的時候櫃台上擺吃的；收的時候蓋帆布
+const S2_NM_AWN = [['#ff7a6a', '#fff6ea'], ['#ffc94a', '#fff6ea'], ['#7fb7e6', '#fff6ea']];
+function s2Stall(x, y, w, i, on, c, k = 1){
+  const [a, b] = S2_NM_AWN[i], post = c.dk('#8a6a4a'), h = 14 * k;
+  let s = stwR(x + .6 * k, y, 1.4 * k, h + 6 * k, .6, post) + stwR(x + w - 2 * k, y, 1.4 * k, h + 6 * k, .6, post)
+    + stwR(x, y + h, w, 8 * k, 1.2, c.dk('#c98f56')) + `<rect x="${x}" y="${y + h + 2.4 * k}" width="${w}" height="${.6 * k}" fill="${c.dk('#a8703f')}"/>`;
+  if (on){
+    const id = S2_NM[i].id;
+    s += stwAwn(x - .5, y - 1, w + 1, a, b, c);
+    s += `<svg x="${x + w / 2 - 5 * k}" y="${y + h - 9 * k}" width="${10 * k}" height="${10 * k}" viewBox="0 0 24 24">${S2_NM_IC[id]}</svg>`
+      + `<svg x="${x + 2 * k}" y="${y + h - 6 * k}" width="${6.4 * k}" height="${6.4 * k}" viewBox="0 0 24 24">${S2_NM_IC[id]}</svg>`
+      + `<svg x="${x + w - 8.4 * k}" y="${y + h - 6 * k}" width="${6.4 * k}" height="${6.4 * k}" viewBox="0 0 24 24">${S2_NM_IC[id]}</svg>`;
+  } else {
+    s += stwP(`M${x - 1} ${y + 2 * k}Q${x + w / 2} ${y - 3 * k} ${x + w + 1} ${y + 2 * k}L${x + w + 2} ${y + h + 7 * k}H${x - 2}z`, c.dk('#a9b4cc'), .5)
+      + `<path d="M${x + w * .3} ${y}v${h + 6 * k}M${x + w * .7} ${y}v${h + 6 * k}" stroke="${c.dk('#7f8aa6')}" stroke-width="${.5 * k}"/>`;
+  }
+  return s;
+}
+// 街上的門面：兩支竹竿掛一串燈籠，上面一塊招牌（月亮和星星），下面三個小攤
+function s2NightF(cx, c){
+  const L = cx - 50, on = s2NightOpen(), pole = c.dk('#c9a36a');
+  let s = stwR(L, 38, 2.4, 44, 1, pole) + stwR(L + 97.6, 38, 2.4, 44, 1, pole)
+    + stwR(cx - 13, 30, 26, 10, 2.4, c.dk('#5a3e6e')) + `<path d="M${cx - 6} 32.4a3.2 3.2 0 1 0 2.4 5.2a2.6 2.6 0 0 1 -2.4 -5.2z" fill="${c.dk('#ffd66b')}"/>`
+    + [[cx + 1, 34], [cx + 5, 36.6], [cx + 8.6, 33.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c.dk('#ffd66b')}"/>`).join('')
+    + `<path d="M${cx - 10} 40V44M${cx + 10} 40V44" stroke="${pole}" stroke-width=".8"/>`
+    + s2Lanterns(L + 1, L + 99, 42, 4, 9, 1, on, c);
+  [0, 1, 2].forEach(i => { s += s2Stall(L + 5 + i * 31, 58, 27, i, on, c); });
+  if (!on) s += stwR(cx - 7, 73, 14, 9, 1.4, c.dk('#fff6ea')) + `<path d="M${cx - 4} 75.6h8M${cx - 4} 78.4h5" stroke="${c.dk('#8a6a4a')}" stroke-width=".8"/>`;
+  return s;
+}
+S2_ART.night = s2NightF;
+// 夜市裡：天空、遠遠的房子、燈籠、三個小攤；收的時候帆布蓋著、立一塊「晚上 6 點才開」
+function s2NightScene(c, H, wy){
+  const on = s2NightOpen(), F = H - wy, fy = f => wy + F * f, spot = l => l.map(([x, f]) => [x, fy(f)]);
+  let bg = `<rect width="100" height="${H}" fill="${c.sky}"/>`;
+  if (c.dark) bg += Array.from({length: 14}, (_, i) => `<circle cx="${(i * 37 + 9) % 100}" cy="${(i * 23 + 5) % Math.max(10, wy - 40)}" r="${i % 3 ? .35 : .6}" fill="${c.sun}" opacity=".8"/>`).join('');
+  const far = ydMix(c.sky, c.ink, c.dark ? .35 : .22);
+  bg += [[0, 22, 30], [20, 16, 22], [34, 24, 34], [56, 18, 26], [72, 28, 30], [90, 12, 24]].map(([x, w, h]) => `<rect x="${x}" y="${wy - h}" width="${w}" height="${h}" fill="${far}"/>`).join('')
+    + [[6, 18], [40, 14], [76, 20]].map(([x, h]) => `<rect x="${x}" y="${wy - h}" width="3" height="3" fill="${c.dark ? c.sun : ydMix(far, c.paper, .3)}" opacity="${c.dark ? .8 : .6}"/>`).join('')
+    + `<rect y="${wy}" width="100" height="${F + 1}" fill="${c.dk('#d8c6ac')}"/>` + s2Rows(c.dk('#d8c6ac'), F, wy, c)
+    + s2Lanterns(-2, 102, wy - 46, 5, 11, 1.4, on, c);
+  const sy = wy - 30;
+  [0, 1, 2].forEach(i => { bg += s2Stall(3 + i * 33, sy, 28, i, on, c, 1.3); });
+  const html = on ? '' : `<span class="stw-note" style="left:50%;top:${(fy(.3) / H * 100).toFixed(2)}%">${stwShut() ? '夜市收攤了，明天晚上再來' : `晚上 ${S2_NM_OPEN - 12} 點才開`}</span>`;
+  return {bg, fg: '', html, hot: [0, 1, 2].map(i => ({x: 3 + i * 33, y: sy - 2, w: 28, h: 34, label: on ? `看看${S2_NM[i].name}的攤子` : '看夜市幾點開'})),
+    spot: spot([[18, .42], [50, .5], [82, .42], [34, .82], [68, .84]])};
+}
+S2_SCENE.night = s2NightScene;
+function s2NightPanel(ds){
+  if (!s2NightOpen()) return `${s2Who(ds)}<p class="bk-note">${stwShut() ? '夜市收攤了，大家都回家睡了。' : `夜市晚上 ${S2_NM_OPEN - 12} 點到 ${S2_NM_CLOSE - 12} 點才開，現在攤子還蓋著帆布。`}</p>`;
+  return `${s2Who(ds)}<ul class="stw-menu">${S2_NM.map(x => `<li>${s2NmIc(x.id)}<span class="stw-bt"><b>${x.name}</b><small>${['熱熱的，一包好幾顆', '一串三顆，酸酸甜甜', '刷了醬烤的'][S2_NM.indexOf(x)]}</small></span>${s2Buy(x.id, x.p, '買' + x.name)}</li>`).join('')}</ul>
+    <p class="bk-note">在夜市吃。帶娃娃來，就是牠吃。</p>`;
+}
+function s2BuyNight(id){
+  const x = S2_NM_N[id]; if (!x) return;
+  if (!s2NightOpen()){ toast('夜市還沒開'); return; }
+  if (!s2Pay(x.p)) return;
+  const st = stwData(); st.nm = (Number.isInteger(st.nm) ? st.nm : 0) + 1;
+  const ds = stwInDolls('night'), d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
+  save(); stwAfterBuy();
+  if (d && typeof fedSet === 'function'){ fedSet(d, 'nm.' + x.id, '', 1); save(); }
+  if (d){ stwSays(d, x.say[Math.floor(Math.random() * x.say.length)]); toast(`${DOLL_NAME[d]}吃了${x.name}`); }
+  else toast(`買了${x.name}，邊走邊吃`);
+}
+{ const prev = stwPanel; stwPanel = function(s, ds){ return s === 'night' ? s2NightPanel(ds) : prev.apply(this, arguments); }; }
+S2_BUY.night = s2BuyNight;
+// 收攤時 street.js 會寫「晚上沒人顧店，自己拿」：夜市不是那樣，拿掉
+{ const prev = stwInPaint; stwInPaint = function(){ prev.apply(this, arguments); if (stwIn === 'night') $('#stw').querySelectorAll('.stw-card .stw-ck').forEach(e => { if (/沒人顧店/.test(e.textContent)) e.remove(); }); }; }
+// 娃娃自己出門：夜市開的時候三成去夜市；沒開不會去
+{ const prev = stwGoOut; stwGoOut = function(d, s){ if (!s && s2NightOpen() && Math.random() < .3) s = 'night'; return prev.call(this, d, s); }; }
+// 開市、收攤的那一刻：街和夜市裡重畫一次（街的重畫只看天色，6 點、11 點不一定剛好換）
+let s2NmWas = s2NightOpen();
+{ const prev = stwTick; stwTick = function(){ const r = prev.apply(this, arguments);
+  try { const now = s2NightOpen(); if (now !== s2NmWas){ s2NmWas = now; if (stwOpenNow()){ stwPaint(); if (stwIn === 'night') stwInPaint(); } } } catch (e) {}
+  return r; }; }
+
 /* ---------- 書房牆上的書架：書店買的書（畫在原本的書架上面，空的位置一本一本放） ----------
    原本的書架是 120×64：上層底在 y=24、下層底在 y=56。直的放在空的地方，放滿了橫著疊在下層的白盒子上和上層時鐘右邊。 */
 const S2_SLOT = [[48, 24, 17], [70, 24, 18], [76.5, 24, 16], [83, 24, 15], [44, 56, 16], [50.5, 56, 15], [88.5, 56, 15], [94.5, 56, 14],
@@ -445,12 +559,13 @@ function s2ShelfPaint(){
 if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){ fp.apply(this, arguments); try { s2ShelfPaint(); } catch (e) { console.info('[stw2] 書架', e); } }; }
 
 /* ---------- 出門地圖：車站右下多一條小路到第二段的店 ---------- */
-const S2_OM = {book: [224, 174], flower: [254, 194], ice: [286, 214]};   // 地圖上站的地方（店的地面中間）
+const S2_OM = {book: [224, 174], flower: [254, 194], ice: [286, 214], night: [192, 212]};   // 夜市在書店左下，另外一條小路   // 地圖上站的地方（店的地面中間）
 const S2_OM_K = .5;
 if (typeof omArt === 'function'){ const prev = omArt; omArt = function(c){
     const s = prev.apply(this, arguments), j = s.lastIndexOf('</svg>');
-    const pts = [[254, 118], ...S2_LIST.filter(k => S2_OM[k]).map(k => [S2_OM[k][0] + 4, S2_OM[k][1] + 4])];
-    let a = `<path d="${omCurve(pts)}" fill="none" stroke="${c.path || ydMix(c.sand, c.paper, .3)}" stroke-width="6" stroke-linecap="round"/>`;
+    const pts = [[254, 118], ...S2_LIST.filter(k => S2_OM[k] && k !== 'night').map(k => [S2_OM[k][0] + 4, S2_OM[k][1] + 4])], road = c.path || ydMix(c.sand, c.paper, .3);
+    let a = `<path d="${omCurve(pts)}" fill="none" stroke="${road}" stroke-width="6" stroke-linecap="round"/>`
+      + `<path d="${omCurve([[S2_OM.book[0] + 4, S2_OM.book[1] + 4], [206, 196], [S2_OM.night[0] + 4, S2_OM.night[1] + 2]])}" fill="none" stroke="${road}" stroke-width="4" stroke-linecap="round"/>`;
     S2_LIST.filter(k => S2_OM[k] && S2_ART[k]).forEach(k => { a += omPut(S2_ART[k](STW_SHOPS[k].cx, c), STW_SHOPS[k].cx, S2_OM[k][0], S2_OM[k][1], S2_OM_K); });
     return j < 0 ? s : s.slice(0, j) + a + s.slice(j);
   }; }
@@ -475,13 +590,13 @@ if (typeof omOpen === 'function'){ const prev = omOpen; omOpen = function(){
   }; }
 
 /* ---------- 常客卡（企劃第四節「去同一間店幾次蓋一個章，蓋滿有小獎勵」、第三節「每間店集滿常客卡送一件那間店的招牌家具」） ----------
-   - 哪幾間：咖啡店、麵包店、書店、花店、冰淇淋店（火腿的小店本來就是賣家具的，車站和聖誕市集不算）。
+   - 哪幾間：咖啡店、麵包店、書店、花店、冰淇淋店、夜市（火腿的小店本來就是賣家具的，車站和聖誕市集不算）。
    - 怎麼蓋：在那間店買了東西（幣有變少）就蓋一個章，一間店一天最多一個。晚上沒人顧店、自己投錢也算。
    - 蓋滿 6 個：第一次送那間店的招牌家具（放進收納架，擺不擺自己決定）；之後每蓋滿一張送 5 枚幣，卡換新的。
    - 招牌家具 gift: 1，不進扭蛋、小店不賣（js/rarity.js furnClawable、js/shop.js 本來就擋 gift）。家具收藏的來源寫「常客」。
    - 存檔：S.album.street.cc = {店: {n: 這張蓋了幾個, d: 最後一次蓋章的日期, k: 蓋滿過幾張}}。兩台合併取蓋得多的那一份。 */
 const S2_CC_N = 6, S2_CC_COIN = 5;
-const S2_CC = {cafe: 's2_coffee', bakery: 's2_breadcase', book: 's2_bookcart', flower: 's2_flowerstand', ice: 's2_icecart'};
+const S2_CC = {cafe: 's2_coffee', bakery: 's2_breadcase', book: 's2_bookcart', flower: 's2_flowerstand', ice: 's2_icecart', night: 's2_lanterns'};
 const s2Id = {dk: x => x};   // 家具不跟著街上的晚上變暗（房間自己會暗）
 const S2_CC_FURN = {
   // 咖啡店：珊瑚色的義式咖啡機，上面溫著兩個杯子，下面接著一杯，放在木頭小櫃上
@@ -553,6 +668,17 @@ const S2_CC_FURN = {
     <path d="M58 48l-5-13h10z" fill="#e0a85a" ${st('#c98f56', 1.400)}/><path d="M55.400 38.600l5.600 4M56.600 36l5 3.600" ${st('#c98f56', 1)}/>
     <circle cx="55.600" cy="34.200" r="3.800" fill="#f6a6c1" ${st('#d9709a', 1.200)}/><circle cx="61" cy="34.400" r="3.800" fill="#a8e0a0" ${st('#5ea33c', 1.200)}/><circle cx="58.300" cy="29.600" r="3.800" fill="#fff6ea" ${st('#d9c29c', 1.200)}/>
     <circle cx="58.300" cy="25.400" r="1.300" fill="#f0707a"/>`},
+  // 夜市：一串紅燈籠掛在兩支小竹竿中間（陽台），晚上會亮
+  s2_lanterns: {room: 'balcony', name: '夜市的燈籠串', vb: [96, 92], w: 26, glow: [.5, .32], svg: () => {
+    const pt = t => [8 + 80 * t, 16 + 28 * t * (1 - t)];
+    return `<rect x="5" y="10" width="5" height="78" rx="2" fill="#c9a36a" ${st('#8a6a3c', 1.800)}/><rect x="86" y="10" width="5" height="78" rx="2" fill="#c9a36a" ${st('#8a6a3c', 1.800)}/>
+    <path d="M7 24h3M7 48h3M7 72h3M88 24h3M88 48h3M88 72h3" ${st('#8a6a3c', 1.400)}/>
+    <ellipse cx="7.500" cy="88" rx="7" ry="3" fill="#a8e0a0" ${st('#5ea33c', 1.400)}/><ellipse cx="88.500" cy="88" rx="7" ry="3" fill="#a8e0a0" ${st('#5ea33c', 1.400)}/>
+    <path d="M8 16Q48 44 88 16" fill="none" ${st('#7a4a32', 1.600)}/>
+    ${[.14, .32, .5, .68, .86].map((t, i) => { const [x, y] = pt(t), col = i % 2 ? '#ffb36b' : '#ff7a6a', dk = i % 2 ? '#d9822a' : '#c94f4a';
+      return `<path d="M${x.toFixed(2)} ${y.toFixed(2)}v3" ${st('#7a4a32', 1.200)}/><rect x="${(x - 4).toFixed(2)}" y="${(y + 2.400).toFixed(2)}" width="8" height="1.800" rx=".6" fill="#7a4a32"/>
+        <ellipse cx="${x.toFixed(2)}" cy="${(y + 10).toFixed(2)}" rx="7" ry="8.400" fill="${col}" ${st(dk, 1.600)}/><path d="M${(x - 3.400).toFixed(2)} ${(y + 4).toFixed(2)}q-2 6 0 12M${(x + 3.400).toFixed(2)} ${(y + 4).toFixed(2)}q2 6 0 12" fill="none" ${st(dk, 1)}/>
+        <rect x="${(x - 4).toFixed(2)}" y="${(y + 17.600).toFixed(2)}" width="8" height="1.800" rx=".6" fill="#7a4a32"/><path d="M${x.toFixed(2)} ${(y + 19.400).toFixed(2)}v4" ${st('#ffd66b', 1.400)}/>`; }).join('')}`; }},
 };
 Object.keys(S2_CC_FURN).forEach(id => {
   if (FURN[id]) { console.warn('[stw2] 家具 id 已經有了，跳過', id); return; }
@@ -572,7 +698,7 @@ function s2Cc(s){
 }
 const s2CcGift = s => S2_CC[s] && FURN[S2_CC[s]];
 // 卡上的章：一個小圓，蓋過的是那間店的顏色＋一顆愛心
-const S2_CC_COL = {cafe: ['#ff9e7a', '#d9673f'], bakery: ['#ffcf7a', '#c98f56'], book: ['#8fd0b0', '#3f7a5e'], flower: ['#f6a6c1', '#d9709a'], ice: ['#a8e0d0', '#5fae94']};
+const S2_CC_COL = {cafe: ['#ff9e7a', '#d9673f'], bakery: ['#ffcf7a', '#c98f56'], book: ['#8fd0b0', '#3f7a5e'], flower: ['#f6a6c1', '#d9709a'], ice: ['#a8e0d0', '#5fae94'], night: ['#ff8a7a', '#c94f4a']};
 function s2CcHTML(s, fresh){
   const o = s2Cc(s), [f, d] = S2_CC_COL[s], g = s2CcGift(s), had = g && FURN_OWN[S2_CC[s]], today = o.d === todayStr();
   const dot = i => i < o.n ? `<i class="on${fresh && i === o.n - 1 ? ' new' : ''}" style="--c:${f};--d:${d}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.600S4 12 4 8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.600-6 7.600z" fill="#fff"/></svg></i>` : '<i></i>';
@@ -614,6 +740,7 @@ if (typeof fbGroups === 'function'){ const prev = fbGroups; fbGroups = function(
   if (!st || !g || typeof g !== 'object') return;
   if (Array.isArray(g.bks)) st.bks = [...new Set([...(Array.isArray(st.bks) ? st.bks : []), ...g.bks.filter(x => S2_BOOK_N[x])])];
   if (Number.isInteger(g.ic) && g.ic >= 0 && !(st.ic >= g.ic)) st.ic = g.ic;
+  if (Number.isInteger(g.nm) && g.nm >= 0 && !(st.nm >= g.nm)) st.nm = g.nm;
   if (typeof g.fz === 'string' && !(typeof st.fz === 'string' && st.fz >= g.fz)) st.fz = g.fz;
   if (g.cc && typeof g.cc === 'object' && !Array.isArray(g.cc)){
     const cc = st.cc && typeof st.cc === 'object' && !Array.isArray(st.cc) ? st.cc : (st.cc = {});
