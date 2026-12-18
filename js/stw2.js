@@ -6,7 +6,12 @@
      店裡平常只看到店和娃娃，點書架（書店）、花桶（花店）、冰櫃（冰淇淋店）才升起品項和價錢的小卡。畫法跟咖啡店、麵包店同一種紙片（stwR、stwP、ydSh）。
    - 書店：每本 3 枚幣，買了放到書房牆上的書架（一本一本變多，不占地板）；還沒有書房就先收著，開了書房就擺上去。12 本，買過的寫「有了」。
      史努比最喜歡書店（第一期程式裡寫的「書店還沒開，先去咖啡店」改成書店）。
-   - 存檔：S.album.street.bks = [買過的書]（字串清單）。沒有新的最上層欄位，album 的雲端規則本來就收，不用改規則。
+   - 花店：小院子還沒解鎖的花的種子（每天輪 3 種，每包 5 枚，買了就能在小院子種）；花的營養液 2 枚、一天一瓶，院子裡還在長的花各快 2 小時。
+     皮蛋最喜歡花店。
+   - 冰淇淋店：6 種口味（香草 1 枚，其他 2 枚），帶來的娃娃（或店裡的娃娃）當場吃，算一次吃東西（FED_FX 加 i.* 六種）。
+     每天有一種「今天的口味」效果兩倍。冬天（12～2 月）會說好冷。鴨比最喜歡冰淇淋店。
+   - 存檔：S.album.street.bks = [買過的書]（字串清單）、.fz = 今天買過營養液的日期、.ic = 吃過幾支冰淇淋。
+     沒有新的最上層欄位，album 的雲端規則本來就收，不用改規則。
    - 修第一期的兩個小地方（不改原本的樣子）：
      1. 街上櫥窗裡的娃娃（.stw-wd）和火腿（.stw-ham）的寬是用「整條街的百分比」寫的，街變長娃娃會跟著變大。
         改成照「沒有第二段時」的大小算（平常 430 長、市集期間 720 長的那個大小），跟現在看到的一樣。
@@ -16,8 +21,10 @@
 // 第二段的店（照順序）。span：佔多寬（街的單位，高 100，人行道上緣 82）
 const S2_SHOPS = {
   book: {name: '書店', stop: '書店', span: 94, w: 62, winDx: -15.5, winY: 64},
+  flower: {name: '花店', stop: '花店', span: 94, w: 62, winDx: -16, winY: 65},
+  ice: {name: '冰淇淋店', stop: '冰淇淋', span: 94, w: 62, winDx: -16, winY: 65},
 };
-const S2_LIST = ['book'];
+const S2_LIST = ['book', 'flower', 'ice'];
 const S2_PAD = 6;   // 第二段最後面留一點
 const S2_BOOK_P = 3;
 const S2_BOOKS = [
@@ -35,7 +42,7 @@ const S2_BOOKS = [
   {id: 'pie', name: '蘋果派食譜', c: '#f0707a', d: '#b84a52'},
 ];
 const S2_BOOK_N = Object.fromEntries(S2_BOOKS.map(b => [b.id, b]));
-const S2_HI = {book: ['歡迎光臨，新書在架子上', '慢慢看，看完再決定']};
+const S2_HI = {book: ['歡迎光臨，新書在架子上', '慢慢看，看完再決定'], flower: ['歡迎光臨，種子在後面的小抽屜', '今天的花很新鮮喔'], ice: ['歡迎光臨，今天想吃什麼口味？', '冰櫃裡的都可以挑']};
 const S2_READ = ['翻開一本，看得好認真', '找到一本有圖的，一直翻', '把書抱在懷裡不放', '小聲念出第一行'];
 const S2_READ_D = {snoopy: '說這本可以當下一章的參考資料', egg: '看了兩頁就靠著書架睡著了', nyanko: '說封面畫得還可以', piggy: '先看書的價錢'};
 const s2Is = s => !!S2_SHOPS[s];
@@ -70,7 +77,9 @@ S2_LIST.forEach(k => {
   if (!STW_AUTO.includes(k)) STW_AUTO.push(k);
 });
 STW_FAV.snoopy = 'book';   // 史努比最喜歡書店（第一期先去咖啡店）
-Object.assign(STW_MENU_T, {book: '今天的書架'});
+STW_FAV.platy = 'ice';     // 鴨比貪吃：最常去冰淇淋店
+STW_FAV.dog = 'flower';    // 皮蛋：去花店聞花
+Object.assign(STW_MENU_T, {book: '今天的書架', flower: '種子和花', ice: '今天的口味'});
 Object.assign(STW_HI, S2_HI);
 s2Sync();
 if (typeof xmSync === 'function'){ const prev = xmSync; xmSync = function(){ const r = prev.apply(this, arguments); s2Sync(); return r; }; }
@@ -90,7 +99,41 @@ function s2BookF(cx, c){
     // 門口的小書車
     + stwR(cx + 22.6, 75.4, 7.4, 5.4, 1, c.dk('#a8714a')) + `<circle cx="${cx + 24.4}" cy="81.2" r="1" fill="${c.dk('#5a4a6e')}"/><circle cx="${cx + 28.2}" cy="81.2" r="1" fill="${c.dk('#5a4a6e')}"/>` + spines(cx + 23.4, 75.4, 3, 4.6);
 }
-const S2_ART = {book: s2BookF};
+// 一朵小花（街上、店裡共用）：r 花的大小
+const s2Bloom = (x, y, r, col, mid, c) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * r * .62).toFixed(2)}" cy="${(y - Math.cos(a * Math.PI / 180) * r * .62).toFixed(2)}" r="${(r * .48).toFixed(2)}" fill="${c.dk(col)}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${(r * .34).toFixed(2)}" fill="${c.dk(mid)}"/>`;
+const S2_FL_COL = [['#f6a6c1', '#ffd36e'], ['#ff8a66', '#ffd36e'], ['#c9b5e6', '#fff6ea'], ['#ffd36e', '#c98f56'], ['#9fb4ea', '#fff6ea'], ['#fbf6ea', '#ffd36e']];
+// 一桶花：桶子＋幾朵花＋葉子
+const s2Bucket = (x, y, w, h, k, c) => { let f = ''; for (let i = 0; i < 3; i++){ const [a, m] = S2_FL_COL[(k + i) % S2_FL_COL.length]; f += `<path d="M${x + w * (.25 + i * .25)} ${y}v${-h * .5}" stroke="${c.dk('#4c9a78')}" stroke-width="${w * .07}"/>` + s2Bloom(x + w * (.22 + i * .28), y - h * (.5 + (i % 2) * .22), w * .2, a, m, c); }
+  return f + stwP(`M${x} ${y}h${w}l${-w * .1} ${h}h${-w * .8}z`, c.dk(['#9fb4ea', '#d9b48a', '#f3c6d8'][k % 3]), .5); };
+// 花店的門面：粉紅三角屋頂、圓牌子上一朵花、窗台上的盆花、門口幾桶花
+function s2FlowerF(cx, c){
+  const L = cx - 29, wall = c.dk('#fde8ee'), trim = c.dk('#b86a86');
+  return stwP(`M${L - 3} 39L${cx} 25L${L + 61} 39z`, c.dk('#e88aa6')) + stwR(L, 37, 58, 45, 2, wall)
+    + stwO(cx, 33, 5.6, c.dk(c.paper), .6) + s2Bloom(cx, 33, 4, '#f6a6c1', '#ffd36e', c)
+    + stwAwn(L + 1, 45, 56, '#b9a0e0', c.paper, c)
+    + stwWin(L + 3, 56, 28, 18, c, trim) + [0, 1, 2].map(i => stwR(L + 7 + i * 8, 69, 5, 4.4, 1, c.dk('#d9825a'), .4) + `<path d="M${L + 9.5 + i * 8} 69v-3" stroke="${c.dk('#4c9a78')}" stroke-width=".8"/>` + s2Bloom(L + 9.5 + i * 8, 64.4, 2.4, S2_FL_COL[i][0], S2_FL_COL[i][1], c)).join('')
+    + stwR(L + 2, 74, 30, 2, 1, trim)
+    + stwDoor(cx + 6, 55, 16, 27, c, trim)
+    + s2Bucket(L + 1, 76, 8, 6, 0, c) + s2Bucket(L + 11, 76.4, 8, 5.6, 1, c) + s2Bucket(L + 21, 76, 8, 6, 2, c)
+    + stwR(cx + 23.4, 73, 6, 9, 1, c.dk('#d9825a')) + `<path d="M${cx + 26.4} 73v-6M${cx + 26.4} 70l-2.4-2.4M${cx + 26.4} 69l2.4-2.6" stroke="${c.dk('#4c9a78')}" stroke-width="1"/>` + s2Bloom(cx + 26.4, 65.6, 2.6, '#ff8a66', '#ffd36e', c);
+}
+const S2_SCOOP = [[[0, 9.6]], [[-1.5, 9.6], [1.5, 9.8]], [[-1.7, 9.4], [1.7, 9.6], [0, 13.6]]];
+// 一支甜筒（街上、店裡共用）：x 甜筒尖、y 尖的位置往上長；cols 冰淇淋球的顏色
+const s2Cone = (x, y, k, cols, c) => stwP(`M${x} ${y}l${-3 * k} ${-8 * k}h${6 * k}z`, c.dk('#e0a85a'), .4) + `<path d="M${x - 2 * k} ${y - 6 * k}l${3 * k} ${2.4 * k}M${x - 1 * k} ${y - 7.6 * k}l${2.4 * k} ${2 * k}" stroke="${c.dk('#c98f56')}" stroke-width="${.5 * k}"/>`
+  + cols.map((col, i) => { const [dx, dy] = S2_SCOOP[cols.length - 1][i]; return stwO(x + dx * k, y - dy * k, 3.2 * k, c.dk(col), .4); }).join('');
+// 冰淇淋店的門面：薄荷綠的牆、粉紅條紋遮雨棚、屋頂上一支大甜筒、窗戶裡的冰淇淋桶、門口一塊立牌
+function s2IceF(cx, c){
+  const L = cx - 29, wall = c.dk('#def3ec'), trim = c.dk('#5aa894'), pink = c.dk('#f6a6c1');
+  return s2Cone(cx, 33, 1.5, ['#fff3c4', '#f6a6c1', '#a8e0b0'], c) + stwR(L, 36, 58, 46, 2, wall) + stwR(L - 2, 31, 62, 6, 2, pink)
+    + `<rect x="${L}" y="74" width="58" height="8" fill="${pink}" opacity=".55"/>`
+    + stwAwn(L + 1, 41.5, 56, '#f6a6c1', c.paper, c)
+    + stwWin(L + 3, 55, 29, 18, c, trim) + `<rect x="${L + 5}" y="66" width="25" height="5" rx="1" fill="${c.dk('#fbf6ea')}"/>` + ['#fff3c4', '#f6a6c1', '#8a5a45', '#a8e0b0'].map((col, i) => `<ellipse cx="${L + 8 + i * 6.2}" cy="66.4" rx="2.6" ry="1.6" fill="${c.dk(col)}"/>`).join('')
+    + stwR(L + 2, 73, 31, 2, 1, trim)
+    + stwDoor(cx + 6, 54, 16, 28, c, trim)
+    // 門口的立牌：上面畫一支甜筒
+    + stwP(`M${cx + 23} 82l1.6-10h4.8l1.6 10z`, c.dk(c.paper), .5) + `<path d="M${cx + 25.4} 82l-1 3M${cx + 28.6} 82l1 3" stroke="${c.dk('#a8714a')}" stroke-width=".6"/>` + s2Cone(cx + 26.8, 80.6, .55, ['#f6a6c1'], c);
+}
+const S2_ART = {book: s2BookF, flower: s2FlowerF, ice: s2IceF};
 // 第二段的背景、店、路燈和樹（畫在 stwArt 那張 svg 裡面，最後面）
 function s2Art(c){
   const x0 = s2X0(), x1 = s2End;
@@ -195,7 +238,78 @@ function s2BookScene(c, H, wy){
   return {bg, fg, hot: [{x: 2, y: y0 - 1, w: 43, h: 68, label: '看看今天的書'}], spot: spot([[81, .36], [30, .62], [62, .86], [14, .9]]),
     clerk: [60, cT + 5], box: shut ? [60, cT - 12] : null, light: [53.5, 12]};
 }
-{ const prev = stwScene; stwScene = function(s, c, H, wy){ return s === 'book' ? s2BookScene(c, H, wy) : prev.apply(this, arguments); }; }
+// 花店：左邊三層的花桶架（點了看今天的花和種子）、後面牆上裝種子的小抽屜櫃（也點得到）、中間櫃台、右邊窗戶和吊盆
+function s2FlowerScene(c, H, wy){
+  const shut = stwShut(), F = H - wy, fy = f => wy + F * f, spot = l => l.map(([x, f]) => [x, fy(f)]);
+  const wall = c.dk('#fdf0f2'), floor = c.dk('#e6d3c0'), wood = c.dk('#c98f6b');
+  let bg = `<rect width="100" height="${H}" fill="${wall}"/><rect y="${wy}" width="100" height="${F + 1}" fill="${floor}"/>`
+    + `<rect y="${wy - 11}" width="100" height="11" fill="${c.dk('#f3c6d8')}"/>`
+    + Array.from({length: 9}, (_, i) => `<path d="M${i * 12 + 6} ${wy}v${F + 1}" stroke="${ydMix(floor, c.ink, .1)}" stroke-width=".5"/>`).join('') + s2Rows(floor, F, wy, c)
+    + stwInWin(78, wy - 52, 18, 22, c)
+    // 吊盆
+    + [[14, 10], [34, 15]].map(([x, l]) => `<path d="M${x} 0v${l}" stroke="${c.dk('#9a8f96')}" stroke-width=".5"/>`
+      + [[-4, 5, -30], [4, 5.4, 30], [-2.4, 8.4, -14], [2.2, 9, 16]].map(([dx, dy, a]) => `<ellipse cx="${x + dx}" cy="${l + dy}" rx="1.3" ry="2.8" transform="rotate(${a} ${x + dx} ${l + dy})" fill="${c.dk(dy > 8 ? '#7dbb96' : '#4c9a78')}"/>`).join('')
+      + stwP(`M${x - 3.6} ${l}h7.2l-1 4.6h-5.2z`, c.dk('#d9825a'), .4)).join('');
+  // 種子抽屜櫃：一格一格，每格貼一張小種子袋
+  let cab = stwR(48, wy - 58, 26, 30, 1.6, c.dk('#d9b48a'));
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++){ const x = 50 + q * 7.6, y = wy - 56 + r * 9.2, [a, m] = S2_FL_COL[(r * 3 + q) % S2_FL_COL.length];
+    cab += stwR(x, y, 6.6, 8, .8, c.dk('#fbf0e0'), .3) + `<rect x="${x + 1.6}" y="${y + 1.4}" width="3.4" height="4" rx=".4" fill="${c.dk(a)}"/>` + `<circle cx="${x + 3.3}" cy="${y + 6.6}" r=".55" fill="${c.dk('#a8714a')}"/>`; }
+  bg += stwWig(cab);
+  // 三層的花桶架
+  let st = stwR(4, wy - 34, 40, 2, .8, wood) + stwR(2, wy - 16, 44, 2, .8, wood) + stwR(4, wy - 34, 2, 42, .8, wood) + stwR(42, wy - 34, 2, 42, .8, wood) + stwR(0, wy + 4, 48, 2.2, .8, wood);
+  [[wy - 34, 4], [wy - 16, 5], [wy + 4, 5]].forEach(([y, n], r) => { for (let i = 0; i < n; i++) st += s2Bucket(5 + i * (40 / n) + (r === 0 ? 2 : 0), y, 7, 7, r * 2 + i, c); });
+  bg += stwWig(st);
+  // 直拿的手機地板深：前面多一張放花束的小桌、地上一個澆水壺
+  if (F > 80){
+    const ty = fy(.72);
+    bg += stwR(58, ty - 9, 1.6, 9, .7, wood) + stwR(80.4, ty - 9, 1.6, 9, .7, wood) + stwR(55, ty - 11.4, 30, 3, 1.2, c.dk('#fbf6ea'))
+      + [0, 1, 2].map(i => stwP(`M${61 + i * 8} ${ty - 11.4}l-2.4 -6h4.8z`, c.dk(['#fbf6ea', '#e6ebf5', '#fde8ee'][i]), .4) + s2Bloom(59.6 + i * 8, ty - 18.4, 1.8, S2_FL_COL[i + 1][0], S2_FL_COL[i + 1][1], c) + s2Bloom(62.4 + i * 8, ty - 19.4, 1.7, S2_FL_COL[i + 3][0], S2_FL_COL[i + 3][1], c)).join('')
+      + stwP(`M16 ${fy(.9)}h10l-1 -7h-8z`, c.dk('#7fb7c9'), .5) + `<path d="M25.4 ${fy(.9) - 5}l6 -4" stroke="${c.dk('#7fb7c9')}" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+  // 櫃台蓋在店員前面：一卷包裝紙、一束花；晚上櫃台上放投幣箱
+  const cT = wy + 4;
+  const fg = stwR(48, cT, 28, 15, 2, wood) + stwR(46.5, cT - 1.6, 31, 3, 1.2, c.dk('#fbf6ea'))
+    + stwR(49, cT - 5, 9, 3.4, 1.7, c.dk('#f3c6d8'), .4) + stwP(`M${shut ? 66 : 68} ${cT - 1.6}l-2 -5h6z`, c.dk('#fbf6ea'), .4) + s2Bloom(shut ? 66 : 68, cT - 7.6, 2, '#f6a6c1', '#ffd36e', c) + s2Bloom(shut ? 68.2 : 70.2, cT - 8.4, 1.8, '#c9b5e6', '#fff6ea', c)
+    + (shut ? stwPut('coinbox', 70, cT - 1.6 - 7.2, 8) : '');
+  return {bg, fg, hot: [{x: 0, y: wy - 44, w: 48, h: 52, label: '看看今天的花和種子'}, {x: 47, y: wy - 59, w: 28, h: 32, label: '看種子的抽屜'}],
+    spot: spot([[88, .5], [30, .62], [64, .9], [12, .92]]), clerk: [62, cT + 5], box: shut ? [62, cT - 13] : null, light: [61, wy - 28]};
+}
+// 冰淇淋店：中間一台玻璃冰櫃（點了看今天的口味，也蓋在店員前面）、牆上甜筒菜單、右邊窗戶和小圓桌
+function s2IceScene(c, H, wy){
+  const shut = stwShut(), F = H - wy, fy = f => wy + F * f, spot = l => l.map(([x, f]) => [x, fy(f)]);
+  const wall = c.dk('#eef8f4'), fa = c.dk('#fde8ee'), fb = c.dk('#fbf6ea'), pink = c.dk('#f6a6c1');
+  let bg = `<rect width="100" height="${H}" fill="${wall}"/><rect y="${wy}" width="100" height="${F + 1}" fill="${fa}"/>`;
+  // 粉白格子地板（遠的格子扁一點）
+  const rowsN = Math.max(5, Math.round(F / 9));
+  for (let r = 0; r < rowsN; r++){ const y0 = wy + F * Math.pow(r / rowsN, 1.25), y1 = wy + F * Math.pow((r + 1) / rowsN, 1.25);
+    for (let q = r % 2; q < 10; q += 2) bg += `<rect x="${q * 10}" y="${y0.toFixed(2)}" width="10" height="${(y1 - y0 + .05).toFixed(2)}" fill="${fb}"/>`; }
+  bg += `<rect y="${wy - 9}" width="100" height="9" fill="${pink}" opacity=".7"/>` + Array.from({length: 13}, (_, i) => `<rect x="${i * 8}" y="${wy - 9}" width="4" height="9" fill="${c.dk(c.paper)}" opacity=".55"/>`).join('')
+    + stwInWin(74, wy - 52, 22, 24, c)
+    // 牆上的菜單：三支甜筒
+    + stwR(6, wy - 56, 34, 24, 2, c.dk('#fbf6ea')) + [0, 1, 2].map(i => s2Cone(14 + i * 9, wy - 38, .9, [['#fff3c4'], ['#f6a6c1', '#8a5a45'], ['#a8e0b0']][i], c)).join('') + `<path d="M10 ${wy - 35}h26" stroke="${c.dk('#5aa894')}" stroke-width=".7"/>`
+    // 大甜筒招牌
+    + s2Cone(56, wy - 30, 2, ['#f6a6c1', '#fff3c4', '#a8e0b0'], c);
+  // 小圓桌和兩張高腳椅
+  const ty = fy(.34);
+  bg += stwR(83.2, ty - 10, 1.6, 10, .7, c.dk('#5a4a6e')) + `<ellipse cx="84" cy="${ty}" rx="4" ry="1" fill="${c.dk('#5a4a6e')}"/>` + ydSh(`<ellipse cx="84" cy="${ty - 10}" rx="8" ry="2.4"/>`, c.dk(c.paper), .6, .2)
+    + [74, 94].map(x => stwR(x - .6, ty - 6, 1.2, 6, .5, c.dk('#5a4a6e')) + `<ellipse cx="${x}" cy="${ty - 6}" rx="3" ry="1.2" fill="${pink}"/>`).join('')
+    + s2Cone(82, ty - 11.6, .55, ['#8a5a45'], c);
+  if (F > 80){
+    const t2 = fy(.74);
+    bg += stwR(29.2, t2 - 10, 1.6, 10, .7, c.dk('#5a4a6e')) + `<ellipse cx="30" cy="${t2}" rx="4" ry="1" fill="${c.dk('#5a4a6e')}"/>` + ydSh(`<ellipse cx="30" cy="${t2 - 10}" rx="9" ry="2.6"/>`, c.dk(c.paper), .6, .2)
+      + [19, 41].map(x => stwR(x - .6, t2 - 6, 1.2, 6, .5, c.dk('#5a4a6e')) + `<ellipse cx="${x}" cy="${t2 - 6}" rx="3" ry="1.2" fill="${c.dk('#a8e0b0')}"/>`).join('') + s2Cone(31, t2 - 11.8, .6, ['#fff3c4', '#f6a6c1'], c);
+  }
+  // 玻璃冰櫃：上面斜斜的玻璃看得到一桶一桶的冰淇淋；晚上上面放投幣箱
+  const cT = wy + 2, cols = ['#fff3c4', '#f6a6c1', '#8a5a45', '#a8e0b0', '#ffd36e', '#c9b5e6'];
+  const fg = stwR(12, cT + 6, 56, 13, 2, c.dk('#dfe3f0')) + `<rect x="14" y="${cT + 9}" width="52" height="1" fill="${c.dk('#b9c2da')}"/>`
+    + stwP(`M14 ${cT + 6}l4 -9h44l4 9z`, c.dk('#cfe9f2'), .4) + cols.map((col, i) => `<ellipse cx="${21 + i * 7.6}" cy="${cT + 1.6}" rx="3" ry="1.4" fill="${c.dk(col)}"/><rect x="${18 + i * 7.6}" y="${cT + 1.6}" width="6" height="3" fill="${c.dk('#fbf6ea')}"/>`).join('')
+    + `<path d="M18.4 ${cT - 2.4}h43" stroke="${c.dk(c.paper)}" stroke-width=".7" opacity=".7"/>`
+    + (shut ? stwPut('coinbox', 58, cT - 3 - 7.2, 8) : '');
+  return {bg, fg, hot: [{x: 11, y: cT - 4, w: 58, h: 24, label: '看看今天的口味'}, {x: 5, y: wy - 57, w: 36, h: 26, label: '看牆上的菜單'}],
+    spot: spot([[78, .36], [52, .62], [86, .86], [14, .88]]), clerk: [40, cT + 9], box: shut ? [62, cT - 14] : null, light: [56, wy - 40]};
+}
+const S2_SCENE = {book: s2BookScene, flower: s2FlowerScene, ice: s2IceScene};
+{ const prev = stwScene; stwScene = function(s, c, H, wy){ return S2_SCENE[s] ? S2_SCENE[s](c, H, wy) : prev.apply(this, arguments); }; }
 
 /* ---------- 菜單和買東西 ---------- */
 const s2BookIc = b => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14.5H7.5A1.5 1.5 0 0 1 6 18z" fill="${b.c}" stroke="${b.d}" stroke-width="1.4"/><path d="M6 18a1.5 1.5 0 0 1 1.5-1.5h11" fill="none" stroke="${b.d}" stroke-width="1.4"/><path d="M9.5 7.5h6M9.5 10h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`;
@@ -222,7 +336,89 @@ function s2BuyBook(id){
   toast(`買了《${b.name}》，${s2HasStudy() ? '放到書房的書架上了' : '先收著，開了書房就擺上去'}`);
   const ds = stwInDolls('book'); if (ds.length){ const d = ds.includes('snoopy') ? 'snoopy' : ds[0]; stwSays(d, S2_READ_D[d] && Math.random() < .6 ? S2_READ_D[d] : S2_READ[Math.floor(Math.random() * S2_READ.length)]); }
 }
-const S2_BUY = {book: s2BuyBook};
+/* 花店：今天的種子（花園還沒有的花，每天挑 3 種，5 枚，買了花園就多一種可以種）、花的營養液（2 枚，一天一次，花園裡還在長的花都快 2 小時） */
+const S2_SEED_P = 5, S2_FZ_P = 2, S2_FZ_H = 2;
+const s2Yard = () => (S.yard && Array.isArray(S.yard.kinds) && Array.isArray(S.yard.bed) ? S.yard : null);
+function s2SeedsToday(){
+  const y = s2Yard(); if (!y) return [];
+  const left = Object.keys(YD_FLOWERS).filter(k => !y.kinds.includes(k));
+  return left.map(k => [k, s2Hash(todayStr() + k)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]);
+}
+const s2Growing = () => { const y = s2Yard(); return y ? y.bed.filter(b => b && ydStage(b) < 3).length : 0; };
+const S2_SNIFF = ['湊過去聞了好久', '打了一個小噴嚏', '指著最粉紅的那一桶', '說想要種在花園'];
+const S2_SNIFF_D = {dog: '把鼻子埋進花桶裡，聞得好開心', nyanko: '說這桶的顏色還可以', sloth: '看著花發呆，慢慢眨眼'};
+function s2FlowerPanel(ds){
+  const y = s2Yard(), seeds = s2SeedsToday(), st = stwData(), used = st.fz === todayStr(), grow = s2Growing();
+  const sv = k => ydFlowerSVG(k, 3).replace('<svg ', '<svg aria-hidden="true" ');
+  return `${s2Who(ds)}<div class="al-sec">今天的種子</div>
+    ${seeds.length ? `<ul class="stw-menu">${seeds.map(k => `<li class="s2-seed">${sv(k)}<span class="stw-bt"><b>${YD_FLOWERS[k].name}的種子</b><small>買了花園就多一種花可以種</small></span>${s2Buy('seed.' + k, S2_SEED_P, '買' + YD_FLOWERS[k].name + '的種子')}</li>`).join('')}</ul>`
+      : `<p class="bk-note">${y ? '花園的 12 種花都有了，店裡的種子你都種過了。' : '花園還沒準備好。'}</p>`}
+    <div class="al-sec">照顧花園</div>
+    <ul class="stw-menu"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l2 3v11a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20V9l2-3z" fill="#a8e0b0" stroke="#4c9a78" stroke-width="1.4"/><path d="M9 6h6" stroke="#4c9a78" stroke-width="1.4"/><path d="M10 13.5c1.2-1.4 2.8-1.4 4 0M10 16.5c1.2-1.4 2.8-1.4 4 0" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+      <span class="stw-bt"><b>花的營養液</b><small>${used ? '今天倒過了，明天再來' : grow ? `花園裡還在長的 ${grow} 朵都快 ${S2_FZ_H} 小時，一天一次` : '花園裡現在沒有在長的花'}</small></span>${used || !grow ? '<small class="stw-full">今天不用</small>' : s2Buy('fz', S2_FZ_P, '買花的營養液')}</li></ul>
+    <p class="bk-note">種花還是在花園點空的花圃。花不會枯，慢慢長就好。</p>`;
+}
+function s2BuyFlower(id){
+  const y = s2Yard(); if (!y){ toast('花園還沒準備好'); return; }
+  const ds = stwInDolls('flower'), say = () => { if (ds.length){ const d = ds.includes('dog') ? 'dog' : ds[0]; stwSays(d, S2_SNIFF_D[d] && Math.random() < .6 ? S2_SNIFF_D[d] : S2_SNIFF[Math.floor(Math.random() * S2_SNIFF.length)]); } };
+  if (id.startsWith('seed.')){
+    const k = id.slice(5);
+    if (!YD_FLOWERS[k] || y.kinds.includes(k)){ toast('這種花花園已經有了'); return; }
+    if (!s2SeedsToday().includes(k)){ toast('今天店裡沒有這種種子'); return; }
+    if (!s2Pay(S2_SEED_P)) return;
+    y.kinds.push(k);
+    save(); stwAfterBuy(); say();
+    toast(`買了${YD_FLOWERS[k].name}的種子，花園多一種花可以種`);
+    return;
+  }
+  if (id === 'fz'){
+    const st = stwData(), t = todayStr();
+    if (st.fz === t){ toast('今天倒過營養液了'); return; }
+    const grow = y.bed.filter(b => b && ydStage(b) < 3); if (!grow.length){ toast('花園裡現在沒有在長的花'); return; }
+    if (!s2Pay(S2_FZ_P)) return;
+    grow.forEach(b => { b.t -= S2_FZ_H * YD_H; });
+    st.fz = t;
+    const open = grow.filter(b => ydStage(b) === 3).length;
+    save(); stwAfterBuy(); say();
+    toast(open ? `倒了營養液，花園有 ${open} 朵開花了` : `倒了營養液，花園的 ${grow.length} 朵花長快一點了`);
+  }
+}
+
+/* 冰淇淋店：六種口味，香草 1 枚、其他 2 枚，每天一種「今天的口味」。在店裡吃：帶娃娃來就是牠吃（吃飽飽，js/food.js），沒帶就是你吃 */
+const S2_ICE = [
+  {id: 'vanilla', name: '香草', p: 1, c: '#fff3c4'},
+  {id: 'berry', name: '草莓', p: 2, c: '#f6a6c1'},
+  {id: 'choco', name: '巧克力', p: 2, c: '#8a5a45'},
+  {id: 'matcha', name: '抹茶', p: 2, c: '#a8d08a'},
+  {id: 'mango', name: '芒果', p: 2, c: '#ffc94a'},
+  {id: 'taro', name: '芋頭', p: 2, c: '#c9b5e6'},
+];
+const S2_ICE_N = Object.fromEntries(S2_ICE.map(x => [x.id, x]));
+if (typeof FED_FX === 'object') Object.assign(FED_FX, {'i.vanilla': 'spa', 'i.berry': 'spe', 'i.choco': 'atk', 'i.matcha': 'spd', 'i.mango': 'spe', 'i.taro': 'def'});
+if (typeof fedName === 'function'){ const prev = fedName; fedName = function(key){ const [src, id] = String(key).split('.'); return src === 'i' ? (S2_ICE_N[id] ? S2_ICE_N[id].name + '冰淇淋' : '') : prev.apply(this, arguments); }; }
+const s2IceToday = () => S2_ICE[s2Hash(todayStr() + 'ice') % S2_ICE.length];
+const s2Cold = () => [11, 0, 1].includes(new Date().getMonth());   // 冬天（12～2 月）
+const S2_LICK = ['一口咬下去，冰到眼睛瞇起來', '舔得好認真，滴到手上了', '吃得嘴邊一圈', '慢慢吃，捨不得吃完'];
+const S2_LICK_D = {platy: '一口吃掉一半，還想再來一支', egg: '吃一口就躺下來，冰淇淋快融化了', moodeng: '吃完跳了好幾下！！', nyanko: '說這個口味勉強可以'};
+const S2_LICK_COLD = ['好冰！牙齒在發抖', '冬天吃冰淇淋，縮成一團'];
+const s2IceIc = col => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22l-4.6-10h9.2z" fill="#e0a85a" stroke="#c98f56" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="5" fill="${col}" stroke="${ydMix(col, '#23264a', .25)}" stroke-width="1.2"/></svg>`;
+function s2IcePanel(ds){
+  const r = s2IceToday();
+  return `${s2Who(ds)}<div class="stw-rec">${s2IceIc(r.c)}<span><small>今天的口味</small><b>${r.name}</b></span>${s2Buy(r.id, r.p, '買一支' + r.name + '冰淇淋')}</div>
+    <ul class="stw-menu g2">${S2_ICE.filter(x => x !== r).map(x => `<li>${s2IceIc(x.c)}<b>${x.name}</b>${s2Buy(x.id, x.p, '買一支' + x.name + '冰淇淋')}</li>`).join('')}</ul>
+    <p class="bk-note">在店裡吃。帶娃娃來，就是牠吃。${s2Cold() ? '冬天也開，吃完記得喝點熱的。' : ''}</p>`;
+}
+function s2BuyIce(id){
+  const x = S2_ICE_N[id]; if (!x || !s2Pay(x.p)) return;
+  const st = stwData(); st.ic = (Number.isInteger(st.ic) ? st.ic : 0) + 1;
+  const ds = stwInDolls('ice'), d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
+  save(); stwAfterBuy();
+  if (d && typeof fedSet === 'function'){ fedSet(d, 'i.' + x.id, '', x.id === s2IceToday().id ? 2 : 1); save(); }
+  if (d){ stwSays(d, s2Cold() && Math.random() < .4 ? S2_LICK_COLD[Math.floor(Math.random() * 2)] : S2_LICK_D[d] && Math.random() < .5 ? S2_LICK_D[d] : S2_LICK[Math.floor(Math.random() * S2_LICK.length)]); toast(`${DOLL_NAME[d]}吃了一支${x.name}冰淇淋`); }
+  else toast(`買了一支${x.name}冰淇淋，坐在窗邊慢慢吃完了`);
+}
+{ const prev = stwPanel; stwPanel = function(s, ds, trip){ return s === 'flower' ? s2FlowerPanel(ds) : s === 'ice' ? s2IcePanel(ds) : prev.apply(this, arguments); }; }
+const S2_BUY = {book: s2BuyBook, flower: s2BuyFlower, ice: s2BuyIce};
 { const prev = stwBuy; stwBuy = function(id){ return S2_BUY[stwIn] ? S2_BUY[stwIn](id) : prev.apply(this, arguments); }; }
 
 /* ---------- 書房牆上的書架：書店買的書（畫在原本的書架上面，空的位置一本一本放） ----------
@@ -249,7 +445,7 @@ function s2ShelfPaint(){
 if (typeof fixPaint === 'function'){ const fp = fixPaint; fixPaint = function(){ fp.apply(this, arguments); try { s2ShelfPaint(); } catch (e) { console.info('[stw2] 書架', e); } }; }
 
 /* ---------- 出門地圖：車站右下多一條小路到第二段的店 ---------- */
-const S2_OM = {book: [262, 168]};   // 地圖上站的地方（店的地面中間）
+const S2_OM = {book: [224, 174], flower: [254, 194], ice: [286, 214]};   // 地圖上站的地方（店的地面中間）
 const S2_OM_K = .5;
 if (typeof omArt === 'function'){ const prev = omArt; omArt = function(c){
     const s = prev.apply(this, arguments), j = s.lastIndexOf('</svg>');
