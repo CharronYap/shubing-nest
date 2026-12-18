@@ -1,0 +1,14 @@
+/* 出門逛街第二期（1203-115，js/stw2.js 等）：第二段街的店、常客卡、朋友的娃娃、夜市 */
+
+/* 站牌變多（第二段的店、夜市）：排不下就左右滑，不換行；排得下照舊置中 */
+.stw-stops{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding-bottom:3px}
+.stw-stops::-webkit-scrollbar{display:none}
+.stw-stop{flex:none}
+.stw-stop:first-child{margin-left:auto}
+.stw-stop:last-child{margin-right:auto}
+
+/* 書店的書：買過的那一格淡一點 */
+.stw-menu li.got{opacity:.62}
+
+/* 書房牆上的書架：書店買的書畫在原本的書架上面，不擋點 */
+.st-bk{pointer-events:none}
