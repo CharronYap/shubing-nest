@@ -25,3 +25,7 @@
 .s2-cc .bk-note{margin:4px 0 0}
 @keyframes s2Stamp{0%{transform:scale(1.8) rotate(-24deg);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){.s2-cc-row i.new{animation:none}}
+
+/* 朋友的娃娃：店裡坐著，頭上一塊「○○家」的牌子（淡藍，跟店員的牌子分開）；點得到 */
+.stw-idoll.s2-fd{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.stw-tag.s2-fdt{background:#eef6ff;border-color:#7aa6d9;color:#2f4f7a;max-width:9em;overflow:hidden;text-overflow:ellipsis}

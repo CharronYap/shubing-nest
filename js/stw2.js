@@ -1,5 +1,5 @@
 /* ================= 出門逛街第二期：第二段街（2026-12-18，企劃 ~/Desktop/GitHub收藏/薯餅小窩/出門逛街企劃_1205.md 第六節） =================
-   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街、三間新店和常客卡（常客卡的說明在後面那一段）。
+   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街、三間新店、常客卡、朋友的娃娃（後兩樣的說明在各自那一段）。
    - 位置：車站後面接著是第二段街。聖誕市集開市時（js/xmas.js 的 xmState），市集那一段在車站和第二段中間；收攤以後第二段直接接在車站後面。
      所以第二段的店 cx 不是固定的：s2Sync() 照「市集開了沒」重算每一間的位置和街的長度（STW_W），市集開收、重畫街的時候都會對一次。
    - 店照第一期的規矩（js/street.js）：店門、店名、站牌、帶娃娃出門、自己出門、多的娃娃去上班、晚上 23～7 點沒人顧店（投幣箱、紙條、一盞燈）。
@@ -620,6 +620,105 @@ if (typeof fbGroups === 'function'){ const prev = fbGroups; fbGroups = function(
     const sc = o => o && typeof o === 'object' && Number.isInteger(o.k) && Number.isInteger(o.n) ? o.k * S2_CC_N + o.n : -1;
     Object.keys(S2_CC).forEach(s => { if (sc(g.cc[s]) > sc(cc[s])) cc[s] = Object.assign({}, g.cc[s]); });
   }
+}; }
+
+/* ---------- 朋友的娃娃（企劃第二節「遇到朋友的娃娃」：朋友的娃娃剛好也在店裡，坐同一桌聊天，記一句「今天在咖啡店遇到○○家的皮蛋」） ----------
+   - 朋友那邊「現在哪一隻出門去哪間店」是朋友自己的存檔（S.album.street.out），公開房間（nestRooms）沒有，規則也不收這一欄，所以讀不到。
+     這一版先用讀得到的：登入了才有，讀好友名單和朋友的公開房間（跟去朋友家一樣的那一份），看他家有哪幾隻娃娃。
+     每一隻今天會不會出門、去哪一間、幾點到幾點，用「日期＋朋友＋娃娃」算出來（每台算出來都一樣，朋友那邊不用改版）。
+     真的照朋友那邊的出門紀錄，要等規則加一欄（規則的 diff 另外寫，不在這裡發布）。
+   - 哪幾間：咖啡店、麵包店、書店、花店、冰淇淋店；9 點到晚上 10 點半，一次一到兩小時；一間店最多 2 隻。各隻愛去的店（STW_FAV）比較常去。
+   - 店裡：坐在自己的娃娃後面的空位，頭上一塊「○○家」的牌子（朋友的名字一律 textContent）。點牠說一句；自己的娃娃也在就說兩隻坐同一桌聊天。
+   - 遇到：自己的娃娃在那間店（自己出門去的、你帶去的都算），朋友的娃娃也在，就在和那個朋友的紀念冊（js/memo.js）記一筆
+     「皮蛋在咖啡店遇到○○家的皮蛋」，一個朋友一天一筆；你不在街上時跳一句。
+   - 讀雲端：打開街、或自己的娃娃出門在外時才讀，一小時最多一次（朋友最多 8 位）。沒登入、讀不到都當作沒有，不出聲。 */
+const S2_FR_MAX = 8, S2_FR_TTL = 60 * 6e4, S2_FR_SHOPS = ['cafe', 'bakery', 'book', 'flower', 'ice'];
+let s2Fr = null, s2FrT = 0, s2FrBusy = false;
+const s2H32 = t => { let h = 2166136261; for (const ch of t){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+function s2FrLoad(force){
+  const net = typeof sNet === 'function' ? sNet() : null;
+  if (!net || VISIT || s2FrBusy || typeof net.room !== 'function') return;
+  if (!force && s2Fr && Date.now() - s2FrT < S2_FR_TTL) return;
+  s2FrBusy = true;
+  (async () => {
+    let L = []; try { L = (await net.friends()) || []; } catch (e) { L = []; }
+    const out = [];
+    for (const f of L.filter(f => f && typeof f.uid === 'string' && /^[\w-]{1,64}$/.test(f.uid)).slice(0, S2_FR_MAX)){
+      let r = null; try { r = await net.room(f.uid); } catch (e) { r = null; }
+      if (!r || !r.home || typeof r.home !== 'object') continue;
+      const ds = [];
+      Object.values(r.home).forEach(rm => { if (rm && Array.isArray(rm.items)) rm.items.forEach(i => { if (i && i.kind === 'doll' && typeof i.id === 'string' && DOLL_NAME[i.id] && SPR[i.id] && !ds.includes(i.id)) ds.push(i.id); }); });
+      const nm = typeof sText === 'function' ? sText(r.name || f.name, 12) : String(r.name || f.name || '').slice(0, 12);
+      if (ds.length) out.push({uid: f.uid, name: nm || '朋友', ds: ds.slice(0, 16), look: r.look && typeof r.look === 'object' && !Array.isArray(r.look) ? r.look : {}});
+    }
+    s2Fr = out; s2FrT = Date.now();
+  })().catch(() => {}).finally(() => { s2FrBusy = false; if (stwOpenNow() && stwIn && s2FrIn(stwIn).length) stwInPaint(); });
+}
+// 這隻朋友的娃娃今天的行程：{s 店, a 幾分開始, b 幾分結束}；今天不出門 null
+function s2FrPlan(uid, d, day){
+  const h = s2H32(day + '|' + uid + '|' + d);
+  if (h % 100 >= 45) return null;
+  const fav = STW_FAV[d] && S2_FR_SHOPS.includes(STW_FAV[d]) && (h >>> 8) % 10 < 5 ? STW_FAV[d] : null;
+  const s = fav || S2_FR_SHOPS[(h >>> 12) % S2_FR_SHOPS.length];
+  const a = 9 * 60 + (h >>> 16) % (11 * 60), b = Math.min(a + 60 + (h >>> 4) % 61, 22 * 60 + 30);
+  return {s, a, b};
+}
+// 現在在這間店的朋友的娃娃 [{f, d}]，最多 2 隻
+function s2FrIn(s){
+  if (!s2Fr || !S2_FR_SHOPS.includes(s) || stwShut()) return [];
+  const t = new Date(), m = t.getHours() * 60 + t.getMinutes(), day = todayStr(), r = [];
+  s2Fr.forEach(f => f.ds.forEach(d => { const p = s2FrPlan(f.uid, d, day); if (p && p.s === s && m >= p.a && m < p.b) r.push({f, d}); }));
+  return r.slice(0, 2);
+}
+// 朋友那隻穿的（認得的帽子、衣服才穿，朋友版本比較新也不會壞）
+const s2FrLook = x => { const l = x.f.look[x.d]; return l && typeof l === 'object' && !Array.isArray(l) ? {hat: typeof l.hat === 'string' ? l.hat : '', outfit: typeof l.outfit === 'string' ? l.outfit : ''} : {}; };
+let s2FrNow = [];
+function s2FrPaint(){
+  const s = stwIn, box = $('#stw .stw-in .stw-scene'); s2FrNow = [];
+  if (!box || VISIT) return;
+  s2FrLoad();
+  const fr = s2FrIn(s); if (!fr.length) return;
+  const bg = box.querySelector('.stw-bg'), H = bg && bg.viewBox && bg.viewBox.baseVal ? bg.viewBox.baseVal.height : 100;
+  const rm = $('#room'), wh = (rm && parseFloat(rm.style.getPropertyValue('--wh'))) || 52, wy = Math.max(56, Math.min(76, H * wh / 100));
+  const sp = (stwScene(s, stwC(), H, wy) || {}).spot || [], own = box.querySelectorAll('.stw-idoll:not(.tr)').length;
+  let h = '';
+  fr.forEach((x, j) => { const p = sp[own + j]; if (!p) return; s2FrNow.push(x);
+    h += `<button type="button" class="stw-idoll dfit s2-fd" data-fd="${s2FrNow.length - 1}" style="left:${p[0].toFixed(2)}%;top:${(p[1] / H * 100).toFixed(2)}%;${dollKCss(x.d)}">${dollPic(x.d, s2FrLook(x))}<span class="stw-tag s2-fdt">${txSlot(x.f.name + '家')}</span></button>`; });
+  s2FrMeet(s, fr.filter(x => !s2FrNow.includes(x)), false);   // 店裡坐不下的：看不到，跳一句
+  if (!h) return;
+  box.insertAdjacentHTML('beforeend', h);
+  box.querySelectorAll('.s2-fd').forEach(b => { const x = s2FrNow[+b.dataset.fd]; if (x) b.setAttribute('aria-label', `${x.f.name}家的${DOLL_NAME[x.d]}，點一下聽牠說話`); });
+  if (typeof txFill === 'function') txFill(box);
+  s2FrMeet(s, s2FrNow, true);
+}
+{ const prev = stwInPaint; stwInPaint = function(){ prev.apply(this, arguments); try { s2FrPaint(); } catch (e) { console.info('[stw2] 朋友的娃娃', e); } }; }
+const S2_FR_SAY = {cafe: ['今天來喝一杯', '這家的拿鐵好香'], bakery: ['來買麵包', '剛出爐的最好吃'], book: ['在找下一本要看的書', '這本好像很好看'], flower: ['來看今天的花', '想買一包種子回家'], ice: ['天氣冷也要吃冰淇淋', '在想要哪一個口味']};
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#stw .s2-fd'); if (!b) return;
+  const x = s2FrNow[+b.dataset.fd]; if (!x) return;
+  const mine = stwInDolls(stwIn)[0], L = S2_FR_SAY[stwIn] || ['來逛逛'];
+  stwSayEl(b, mine ? `${DOLL_NAME[mine]}和${x.f.name}家的${DOLL_NAME[x.d]}坐同一桌，聊得很開心` : `${x.f.name}家的${DOLL_NAME[x.d]}：${L[Math.floor(Math.random() * L.length)]}`);
+});
+// 遇到了：一個朋友一天記一筆紀念冊。shown：你正在店裡看（不另外跳一句，店裡的牌子就看得到）
+function s2FrMeet(s, fr, shown){
+  if (VISIT || typeof memoAdd !== 'function' || !fr.length) return;
+  const mine = stwInDolls(s); if (!mine.length) return;
+  fr.forEach(x => {
+    const ok = memoAdd('stwMeet', x.f.uid, x.f.name, {id: `stwMeet:${x.f.uid}:${todayStr()}`, d: mine[0], m: `${s}|${x.d}`});
+    if (ok && !shown) toast(`${DOLL_NAME[mine[0]]}在${STW_SHOPS[s].name}遇到${x.f.name}家的${DOLL_NAME[x.d]}`);
+  });
+}
+if (typeof MEMO_ICON !== 'undefined') MEMO_ICON.stwMeet = STW_ICON;
+{ const prev = memoText; memoText = function(e){
+  if (e && e.k === 'stwMeet'){ const [s, fd] = String(e.m || '').split('|'); return `${e.d ? DOLL_NAME[e.d] : '娃娃'}在${STW_SHOPS[s] ? STW_SHOPS[s].name : '街上'}遇到${txSlot(e.n)}家的${DOLL_NAME[fd] || '娃娃'}`; }
+  return prev.apply(this, arguments);
+}; }
+// 自己的娃娃自己出門在外：每一輪看一下那間店有沒有朋友的娃娃
+{ const prev = stwTick; stwTick = function(){
+  const r = prev.apply(this, arguments);
+  try { if (!VISIT){ const out = stwOut(), ks = Object.keys(out).filter(d => out[d] && !out[d].w);
+    if (ks.length){ s2FrLoad(); if (s2Fr) [...new Set(ks.map(d => out[d].s))].forEach(s => s2FrMeet(s, s2FrIn(s), stwOpenNow() && stwIn === s)); } } } catch (e) {}
+  return r;
 }; }
 
 // 全部的店都載入了：重新整理前出門去後面才有的店（市集、第二段）的娃娃，現在再對一次（js/street.js 的 stwFix）
