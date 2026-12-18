@@ -12,6 +12,26 @@
 
 /* 書房牆上的書架：書店買的書畫在原本的書架上面，不擋點 */
 .st-bk{pointer-events:none}
+/* 12/19 起書架可以點（js/s2read.js）：只有畫著書的那個按鈕吃點，右上角的粉紅點跟史努比的稿紙同一種 */
+button.fx.st-bk{pointer-events:auto;cursor:pointer;padding:0;border:0;background:none;display:block}
+.st-bk .st-new{position:absolute;right:-3%;top:-4%;width:7%;aspect-ratio:1;border-radius:50%;background:#ff6fb0;box-shadow:0 0 0 2px #fff;display:none}
+.st-bk .st-new.on{display:block}
+/* 書架上的書、讀一本 */
+.rd-l{list-style:none;margin:2px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rd-it{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #eadfcf;border-radius:12px;background:#fffdf8;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rd-it svg{width:26px;height:26px;flex:none}
+.rd-it b{flex:1;font-weight:600;line-height:1.3}
+.rd-new{flex:none;font-size:.78em;color:#e0609d;white-space:nowrap}
+.rd-book{background:linear-gradient(color-mix(in srgb,var(--c) 14%,#fffdf8),#fffdf8)}
+.rd-pg{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 10px}
+.rd-cv{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rd-cv svg{width:110px;filter:drop-shadow(0 3px 0 color-mix(in srgb,var(--d) 40%,transparent))}
+.rd-cv b{font-size:1.15em;letter-spacing:.06em}
+.rd-tx{margin:0;font-size:1.12em;line-height:2;max-width:22em}
+.rd-end{margin:14px 0 0;color:var(--d);font-weight:600}
+.rd-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.rd-nav span{opacity:.7;font-size:.9em}
+.rd-nav .btn[disabled]{opacity:.35}
 
 /* 常客卡：在店的小卡最下面，6 個章 */
 .s2-cc{margin:10px 0 2px;padding:8px 10px 6px;border:1.5px dashed #e6cfa6;border-radius:12px;background:#fffaf0}

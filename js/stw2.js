@@ -325,7 +325,7 @@ function s2BookPanel(ds){
   const li = b => `<li${own.includes(b.id) ? ' class="got"' : ''}>${s2BookIc(b)}<b>${b.name}</b>${own.includes(b.id) ? '<small class="stw-full">有了</small>' : s2Buy(b.id, S2_BOOK_P, '買一本' + b.name)}</li>`;
   return `${s2Who(ds)}${rec ? `<div class="stw-rec">${s2BookIc(rec)}<span><small>今天的推薦</small><b>${rec.name}</b></span>${s2Buy(rec.id, S2_BOOK_P, '買一本' + rec.name)}</div>` : ''}
     <ul class="stw-menu g2">${S2_BOOKS.filter(b => b !== rec).map(li).join('')}</ul>
-    <p class="bk-note">${own.length >= S2_BOOKS.length ? '店裡的書都買齊了，書房的書架滿滿的。' : `買的書放到書房牆上的書架，一本一本變多。${s2HasStudy() ? '' : '還沒有書房的話先收著，開了書房就擺上去。'}`}有 ${own.length}／${S2_BOOKS.length} 本。</p>`;
+    <p class="bk-note">${own.length >= S2_BOOKS.length ? '店裡的書都買齊了，書房的書架滿滿的。' : `買的書放到書房牆上的書架，一本一本變多，點書架就能讀。${s2HasStudy() ? '' : '還沒有書房的話先收著，開了書房就擺上去。'}`}有 ${own.length}／${S2_BOOKS.length} 本。</p>`;
 }
 { const prev = stwPanel; stwPanel = function(s, ds, trip){ return s === 'book' ? s2BookPanel(ds) : prev.apply(this, arguments); }; }
 const s2Pay = p => { if (S.coins < p){ toast(`還差 ${p - S.coins} 枚幣`); return false; } S.coins -= p; return true; };
@@ -335,7 +335,7 @@ function s2BuyBook(id){
   if (!s2Pay(S2_BOOK_P)) return;
   own.push(id);
   save(); stwAfterBuy();
-  toast(`買了《${b.name}》，${s2HasStudy() ? '放到書房的書架上了' : '先收著，開了書房就擺上去'}`);
+  toast(`買了《${b.name}》，${s2HasStudy() ? '放到書房的書架上了，點書架就能讀' : '先收著，開了書房就擺上去'}`);
   const ds = stwInDolls('book'); if (ds.length){ const d = ds.includes('snoopy') ? 'snoopy' : ds[0]; stwSays(d, S2_READ_D[d] && Math.random() < .6 ? S2_READ_D[d] : S2_READ[Math.floor(Math.random() * S2_READ.length)]); }
 }
 /* 花店：今天的種子（花園還沒有的花，每天挑 3 種，5 枚，買了花園就多一種可以種）、花的營養液（2 枚，一天一次，花園裡還在長的花都快 2 小時） */
@@ -549,10 +549,16 @@ function s2ShelfPaint(){
   if (typeof roomId === 'undefined' || roomId !== 'study' || VISIT) return;
   room.querySelectorAll('.st-bk').forEach(e => e.remove());
   const ids = s2Books(); if (!ids.length) return;
-  const el = document.createElement('div');
-  el.className = 'fx st-bk'; el.setAttribute('aria-hidden', 'true');
+  // 12/19 起點了打開「書架上的書」可以讀（js/s2read.js）；還有沒看完的書，右上角一個粉紅點
+  const rd = !VISIT && typeof s2ShelfOpen === 'function';   // 去朋友家照舊只是畫
+  const el = document.createElement(rd ? 'button' : 'div');
+  el.className = 'fx st-bk';
+  if (rd) el.type = 'button'; else el.setAttribute('aria-hidden', 'true');
+  const un = rd ? s2Unread().length : 0;
+  el.setAttribute('aria-label', `書架上的書，${ids.length} 本${un ? `，${un} 本還沒看` : ''}`);
   el.setAttribute('style', 'left:22%;width:24%;top:calc(var(--wh,52%)*.2)');
-  el.innerHTML = typeof stPz === 'function' ? stPz(s2ShelfSVG(ids), 'st-bk-' + ids.join('.')) : s2ShelfSVG(ids);
+  el.innerHTML = (typeof stPz === 'function' ? stPz(s2ShelfSVG(ids), 'st-bk-' + ids.join('.')) : s2ShelfSVG(ids)) + `<i class="st-new ph-no ${un ? 'on' : ''}"></i>`;
+  if (rd) el.addEventListener('click', s2ShelfOpen); else el.removeAttribute('aria-label');
   const sh = room.querySelector('.st-shelf');
   if (sh && sh.nextSibling) room.insertBefore(el, sh.nextSibling); else room.appendChild(el);
 }
