@@ -2,7 +2,7 @@
 const SPR = {sloth:'img/sloth.png',egg:'img/egg.png',dog:'img/dog.png',moodeng:'img/moodeng.png',nyanko:'img/nyanko.png',dino:'img/dino.png?v=1128-08',snoopy:'img/snoopy.png',piggy:'img/piggy.png?v=1203-59',platy:'img/platy.png?v=1203-61'};
 const DOLLS = ['sloth','egg','dog','moodeng','nyanko','dino','snoopy','piggy','platy'];
 /* 娃娃在房間裡的大小（1203-105，2026-12-13 使用者：「玩偶都太大了而且個別比例不對」）
-   - DOLL_BASE：k 是 1 的娃娃最前面那一排的寬（房間寬的百分比）。以前每一隻都是 22；照比例以後先試 17（使用者：「不要那麽大」），
+   - DOLL_BASE：k 是 1 的娃娃最前面那一排的寬（房間寬的百分比）。以前每一隻都是 22；照比例以後先試 17（使用者：「不要那麼大」），
      看了說「既然都照著比例了就可以放大一些不然有些太小了」，改 21（整體放大 1.24 倍）。
    - k：每一隻各自放大縮小（1 是照原本的圖）。娃娃本來就不一樣大（使用者：「我不要他們全部一樣大 他們明明就不同大小」），
      照使用者 12/13 給的三張真的娃娃照片量的（「貓咪老師跟火腿差不多」）。量的是從正面看的寬（史努比當 1）：
