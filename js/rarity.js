@@ -27,6 +27,7 @@ function furnSrc(id){
   if (f.collab) return f.collab === 'egg' ? '蛋蛋島聯名' : '聯名';   // 蛋蛋島過關送的（js/eggdata.js，collab: 'egg'）
   if (f.season) return '節日';
   if (/^tvs_/.test(id)) return '旅行';
+  if (f.buddy) return '陪伴';   // 娃娃陪伴滿幾天送的（js/buddy.js，1203-114）；也有 gift，要排在前面
   if (f.gift) return '集齊';
   const ds = typeof FURN_SERIES !== 'undefined' && FURN_SERIES.dollset;
   return ds && ds.ids.includes(id) ? '專屬' : '';

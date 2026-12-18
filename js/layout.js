@@ -26,7 +26,8 @@ function laySnap(){
   return {wall: rm.wall, floor: rm.floor, ...(rm.light === false ? {light: false} : {}), its};
 }
 // 比較用：一樣的擺法得到一樣的字
-const layKey = L => [L.wall || '', L.floor || '', L.light === false ? 'off' : '', ...L.its.map(o => `${o.id}@${Math.round(o.x)},${Math.round(o.y)}`).sort()].join('|');
+// 配色（FUR-04）也算：同樣的擺法換了配色，算沒存過（1203-114）
+const layKey = L => [L.wall || '', L.floor || '', L.light === false ? 'off' : '', ...L.its.map(o => `${o.id}${o.cv ? '~' + o.cv : ''}@${Math.round(o.x)},${Math.round(o.y)}`).sort()].join('|');
 const layNowSaved = () => { const k = layKey(laySnap()); return layOf(roomId).some(L => layKey(L) === k); };
 const layLab = r => (typeof ROOM_LABEL !== 'undefined' && ROOM_LABEL[r]) || '別間';
 // 存：i 是第幾套（覆蓋），沒有就新增
@@ -74,6 +75,13 @@ function layApply(L){
   if (P.wall) rm.wall = P.wall;
   if (P.floor) rm.floor = P.floor;
   if (L.light === false) rm.light = false; else delete rm.light;
+  // 配色跟著那一套換回來（1203-114）：存的時候有寫 cv 的換成那一種（還有解鎖才換），沒寫的是原版。
+  // 配色是一件家具一種（S.album.fcv），一件家具同時只擺在一間，所以換了不會影響別間
+  if (typeof FURN_CV !== 'undefined' && typeof furnCvPref === 'function') P.put.forEach(o => {
+    if (!FURN_CV[o.id] || isSouv(o.id)) return;
+    const k = typeof o.cv === 'string' ? o.cv : '', Pf = furnCvPref();
+    if (!k) delete Pf[o.id]; else if (furnCvOk(o.id, k)) Pf[o.id] = k;
+  });
   if (typeof furnDedupe === 'function') furnDedupe();
   save();
   if (typeof paintRoom === 'function') paintRoom();
@@ -85,7 +93,7 @@ let layRes = null;   // 剛換完、有跳過的：{n 名字, skip}，列在布�
 function layOpen(){
   const l = layOf(roomId), saved = layNowSaved();
   const row = (L, i) => {
-    const ic = L.its.slice(0, 5).filter(o => FURN[o.id]).map(o => `<span class="tile">${furnSVG(o.id)}</span>`).join('');
+    const ic = L.its.slice(0, 5).filter(o => FURN[o.id]).map(o => `<span class="tile">${furnSVG(o.id, typeof FURN_CV !== 'undefined' && FURN_CV[o.id] ? (typeof o.cv === 'string' && FURN[o.id].cvs && FURN[o.id].cvs[o.cv] ? o.cv : '') : undefined)}</span>`).join('');
     const ask = layAsk && layAsk.i === i ? layAsk.k : '';
     let act = `<button class="btn sm y" data-lay="go" data-i="${i}">換成這套</button><button class="btn sm" data-lay="over" data-i="${i}">存到這裡</button><button class="btn sm" data-lay="del" data-i="${i}">刪掉</button>`;
     if (ask === 'go') act = `<p class="lay-q">現在的擺法還沒存，換了之後就不會留下。</p>${l.length < LAY_MAX ? `<button class="btn sm y" data-lay="savego" data-i="${i}">先存現在的再換</button>` : ''}<button class="btn sm" data-lay="gook" data-i="${i}">直接換</button><button class="btn sm" data-lay="no">取消</button>`;

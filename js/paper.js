@@ -606,6 +606,61 @@ if (PAPER_ON) (() => {
         + star(60, 52, 2.4, 1)(C.sun) + star(84, 56, 2, .9)(C.sun) + star(100, 50, 1.8, .8)(C.sun),
     },
   };
+  /* FUR-04 擴大（2026-12-18，NEST_V 1203-114）：雲朵床以外再六件，都是一開始就有、常擺的：沙發、時鐘（客廳）、地毯、檯燈、衣櫃（臥室）、毛巾架（浴室）。
+     做法：照原版那一件的畫法（PF）畫，只是畫的時候把幾個色票換掉（cvSwap），再疊上草莓的籽、葉子或星光的星星。
+     所以外框、坐的位置、每一塊的形狀都跟原版一模一樣；換掉的顏色一樣跟著天色混一點色票。 */
+  const cvBerry = () => ({red: mix('#ef6f7e', C.a1, .2), redd: mix('#c94a5c', C.a1d, .2), pink: mix('#ff9fb2', C.a1, .2), pinkl: mix('#ffd0da', C.a1l, .2),
+    seed: mix('#fff1c9', C.paper, .3), leaf: mix('#6fbf73', C.leaf, .3)});
+  // 星光比雲朵床的深藍亮一點：晚上的牆、地板也是深藍紫，太深會看不出形狀（12/18 晚上的截圖看過）
+  const cvStar = () => ({navy: mix('#4b54b4', C.a2, .08), navyd: mix('#3c4398', C.a2, .08), blue: mix('#6c75d2', C.a2, .1), bluel: mix('#a0a8ec', C.a2l, .1), gold: C.sun});
+  // 用換過的色票畫原版那一件：over(色) 回傳 {色票名: 顏色}；deco(色) 疊在上面
+  const cvSwap = (id, pal, over, deco) => () => {
+    const p = pal(), o = over(p), keep = {};
+    Object.keys(o).forEach(k => { keep[k] = C[k]; C[k] = o[k]; });
+    let base; try { base = PF[id](); } finally { Object.assign(C, keep); }
+    return base + (deco ? deco(p) : '');   // 疊上去的用原本的色票（C.paper 是米白）
+  };
+  const seeds = (L, c, s = 1) => L.map(([x, y]) => ell(x, y, 1.5 * s, 2.2 * s)(c)).join('');
+  const stars = (L, c) => L.map(([x, y, R]) => star(x, y, R, R * .44)(c)).join('');
+  const sprig = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${L(path('M0 0c-5-5-11-4-13 0 5 2 9 2 13 0zM0 0c4-6 10-6 12-2-4 3-8 3-12 2z'), c, .5)}</g>`;
+  Object.assign(CV, {
+    sofa: {
+      berry: cvSwap('sofa', cvBerry, p => ({a1d: p.red, a1: p.pink, a1l: p.pinkl, a2: p.seed}),
+        p => seeds([[22, 15], [36, 11], [74, 11], [88, 15], [28, 27], [82, 27], [20, 50], [92, 50]], p.seed) + sprig(55, 8, p.leaf, .9)),
+      star: cvSwap('sofa', cvStar, p => ({a1d: p.navy, a1: p.blue, a1l: p.bluel, a2: p.gold}),
+        p => stars([[24, 17, 3.6], [40, 11, 2.6], [72, 12, 3], [88, 18, 3.6], [30, 29, 2], [80, 29, 2.2]], p.gold) + circ(56, 12, 1.1)(C.paper) + circ(16, 30, 1)(C.paper) + circ(96, 30, 1)(C.paper)),
+    },
+    clock: {
+      berry: cvSwap('clock', cvBerry, p => ({a2: p.red, a1: p.leaf}),
+        p => seeds([[10, 14], [38, 14], [8, 34], [40, 34], [24, 4.5]], p.seed, .8) + sprig(24, 3, p.leaf, .7)),
+      star: cvSwap('clock', cvStar, p => ({a2: p.navy, a1: p.gold}),
+        p => stars([[9, 11, 2.2], [39, 12, 2], [10, 38, 1.8], [38, 37, 2.2]], p.gold)),
+    },
+    rug: {
+      berry: cvSwap('rug', cvBerry, p => ({a2: p.red, a2l: p.pink}),
+        p => seeds([[12, 19], [108, 19], [26, 9], [94, 9], [28, 29.5], [92, 29.5], [45, 6], [75, 6], [60, 32.5]], p.seed) + sprig(60, 15, p.leaf, 1)),
+      star: cvSwap('rug', cvStar, p => ({a2: p.navy, a2l: p.blue}),
+        p => stars([[12, 19, 3], [108, 19, 3], [27, 9.5, 2.2], [93, 9.5, 2.2], [30, 29, 2.2], [90, 29, 2.2], [60, 19, 3.6]], p.gold) + circ(46, 6.5, 1)(C.paper) + circ(74, 31.5, 1)(C.paper)),
+    },
+    lamp: {
+      berry: cvSwap('lamp', cvBerry, p => ({a1: p.red, paper: p.seed}), p => sprig(20, 5, p.leaf, .8)),
+      star: () => { const p = cvStar(); return L(ell(20, 90, 14, 5), C.paperd, .8) + rect(16.5, 34, 7, 56, 3.5)(mix(p.gold, C.paper, .35))
+        + L(path('M3 34C3 14 11 4 20 4s17 10 17 30z'), p.navy, 1.3)
+        + stars([[13, 20, 3.4], [26, 13, 2.6], [27, 27, 3]], p.gold) + circ(9, 29, .9)(C.paper) + circ(20, 9, .9)(C.paper); },
+    },
+    closet: {
+      berry: cvSwap('closet', cvBerry, p => ({a1l: p.pinkl, a1: p.red, sun: p.leaf, paper: p.seed}),
+        p => seeds([[16, 24], [22, 38], [16, 54], [22, 64], [38, 52], [44, 64], [36, 22]], p.seed) + sprig(30, 7, p.leaf, .8)),
+      star: cvSwap('closet', cvStar, p => ({a1l: p.navyd, a1: p.blue, sun: p.gold, paper: p.gold}),
+        p => stars([[18, 24, 2.4], [22, 58, 2], [40, 60, 2.4]], p.gold) + circ(16, 40, 1)(C.paper) + circ(44, 46, 1)(C.paper)),
+    },
+    towel: {
+      berry: cvSwap('towel', cvBerry, p => ({a1: p.red, paper: p.pinkl}),
+        p => seeds([[18, 16], [30, 21], [42, 15], [22, 27], [38, 28]], p.seed) + sprig(30, 8, p.leaf, .7)),
+      star: cvSwap('towel', cvStar, p => ({a1: p.navy, paper: p.gold}),
+        p => stars([[19, 18, 2.6], [36, 15, 2], [41, 26, 2.4], [25, 27, 1.8]], p.gold)),
+    },
+  });
   Object.keys(CV).forEach(id => { if (FURN[id]) FURN[id].cvs = CV[id]; });
   const PAPER_FURN = Object.keys(PF);      // 手畫的那幾件
   if (typeof FURN !== 'undefined') Object.keys(FURN).forEach(id => {
