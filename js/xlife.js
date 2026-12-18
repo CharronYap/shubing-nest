@@ -56,7 +56,7 @@ function xlOpenGift(x, y, k, col, rib, c){
     + `<path d="M${f(x - 2.4 * k)} ${f(y)}l${f(1 * k)} ${f(-1.1 * k)} ${f(1.3 * k)} ${f(.4 * k)}z" fill="${c.dk('#ff8fbf')}"/><path d="M${f(x + w + 3.6 * k)} ${f(y)}l${f(.7 * k)} ${f(-.9 * k)} ${f(1 * k)} ${f(.5 * k)}z" fill="${c.dk('#8fc6ff')}"/>`;
 }
 const XL_GIFT_COL = [['#e8564a', '#ffd75e'], ['#4fa35a', '#fbf6ea'], ['#5b7fc4', '#ff8fbf'], ['#c95f86', '#ffd75e'], ['#e0a020', '#e8564a'], ['#8a5ab0', '#fbf6ea'], ['#2f9a9a', '#ffd75e']];
-// 街上一天多一堆的位置（大樹旁、攤位旁的空隙，人行道上緣），和 12/25 拆開的樣子
+// 街上一天多一堆的位置（大樹旁、攤位旁的空位，人行道上緣），和 12/25 拆開的樣子
 const XL_GIFT_AT = [[480.5, .8], [507, .66], [556.5, .68], [605.5, .62], [644.5, .66], [676.5, .58], [434.6, .55]];
 function xlStreetGifts(c){
   const st = xlStage(), n = st === 'xmas' ? XL_GIFT_AT.length : xlGiftN();
