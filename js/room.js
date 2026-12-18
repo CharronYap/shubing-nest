@@ -348,6 +348,7 @@ function trayHow(kind,id){
   const f=FURN[id]||{};
   if(f.collab==='egg'&&f.egL)return [`蛋蛋島第${f.egL}關`,`在薯餅蛋蛋島過第 ${f.egL} 關（${f.egCh}的最後一關）。小窩連上同一個蛋蛋島帳號，就會寄過來`];   // js/eggdata.js
   if(f.souv){const sv=typeof TV_SOUV!=='undefined'&&TV_SOUV[id.replace(/^tvs_/,'')],pl=sv&&typeof TV_PLACES!=='undefined'&&TV_PLACES[sv.from];const n=pl?(pl.short||pl.name.replace('山上的','')):'旅行';return [n,`娃娃去${pl?(pl.abroad?pl.country:pl.name):'旅行'}會帶回來`];}
+  if(f.buddy&&typeof buddyHow==='function'){const h=buddyHow(id);if(h)return h;}   // 陪伴解鎖（js/buddy.js，1203-114）
   if(f.season){const n=TRAY_SEASON[f.season]||'節日';return [n,`${n}的時候會出現在這裡`];}
   if(f.gift){const sr=typeof FURN_SERIES!=='undefined'?Object.values(FURN_SERIES).find(x=>x.gift&&x.gift.kind==='furn'&&x.gift.id===id):null;return ['湊齊系列',sr?`湊齊${sr.name}送你`:'湊齊一個系列送你'];}
   return ['娃娃機・小店','娃娃機夾得到，小店也買得到'];

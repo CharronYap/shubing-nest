@@ -4,9 +4,13 @@
    - 選哪一種存在 S.album.fcv = {家具: 配色}；原版不存。選了之後房間裡、收納架、拍照都用那一種。
    - 朋友看得到：存檔時（js/save.js）把配色寫進房間裡那一件的 it.cv，公開房間、明信片、合照的擺法都帶著；朋友那邊照 it.cv 畫，舊版遊戲不認得就畫原版。
    - 在家具收藏那一頁（js/furnbook.js）點那一件，多一行「配色」可以換。 */
-const FURN_CV = {
-  bed: [{k: '', name: '原版'}, {k: 'berry', name: '草莓', ser: 'sweet'}, {k: 'star', name: '星光', ser: 'space'}],
-};
+/* 2026-12-18 擴大（NEST_V 1203-114，使用者：「擴大」，細節交給 Claude）：雲朵床以外再六件，都是一開始就有、常擺、形狀單純的：
+   沙發、時鐘（客廳）、地毯、檯燈、衣櫃（臥室）、毛巾架（浴室）。解鎖照雲朵床：草莓＝湊齊甜點系列，星光＝湊齊太空系列，
+   湊齊一次七件一起多一種。畫法在 js/paper.js 的 CV（用原版的畫法換色票，再疊籽、葉子或星星）。
+   布置存檔（js/layout.js）存的那一套帶著每一件的配色，換回來時配色也換回來（還有解鎖的才換）。 */
+const FURN_CV_SETS = [{k: '', name: '原版'}, {k: 'berry', name: '草莓', ser: 'sweet'}, {k: 'star', name: '星光', ser: 'space'}];
+const FURN_CV = {};
+['bed', 'sofa', 'clock', 'rug', 'lamp', 'closet', 'towel'].forEach(id => { FURN_CV[id] = FURN_CV_SETS; });
 const furnCvSer = k => (typeof FURN_SERIES !== 'undefined' && FURN_SERIES[k]) || null;
 function furnCvOk(id, k){
   const o = (FURN_CV[id] || []).find(x => x.k === k); if (!o) return false;
