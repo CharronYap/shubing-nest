@@ -8,11 +8,15 @@
    - 「減少動態效果」：不轉，只放正面那一格。
    - 放大鏡跟著那隻走（牠自己走動的時候）；點放大鏡、換房間、離開房間那一頁、切到別的分頁就收起來。同時只有一個。
    - 去朋友家（VISIT）不跳。只在記憶體，不存檔。
-   1203-117（2026-12-19）使用者覺得怪：晚上點睡著的貓咪老師，夢的視窗打開了，放大鏡也一起跳出來，被壓在暗色底下。看過樣張選了 B「放大泡泡」：
+   1203-119（2026-12-19）使用者覺得怪：晚上點睡著的貓咪老師，夢的視窗打開了，放大鏡也一起跳出來，被壓在暗色底下。看過樣張選了 B「放大泡泡」：
    - 打開視窗時不跳：點這一下打開了夢、信、今天的小事或其他蓋住房間的視窗（magBlocked），就不跳；放大鏡已經在的時候，有視窗打開馬上收起來。
    - 小一點：房間寬的兩成二（css 最大 150px）。
    - 拿掉手柄，改成像說話泡泡一樣，邊上一個小三角尾巴指著那一隻（泡泡在右邊尾巴在左側，反過來也一樣），顏色同外框（紙雕的木頭色）；泡泡和娃娃中間多留尾巴的空間。
-   - 穿衣服、戴帽子：用平常那張圖（連衣服帽子），以腳為軸左右輕輕晃（±6 度，1.6 秒一來回），3.2 秒後收起來。沒穿衣服照舊轉一圈。
+   - 穿衣服、戴帽子：也轉一圈（使用者 12/19 改需求，原本的左右晃作廢）。畫法照房間裡娃娃轉身（js/spin.js）：
+     泡泡裡放平常那張連衣服帽子的圖，用 spinMount 把旋轉圖疊在身體上，每一格叫 spinDraw，衣服、帽子照 spinWear 的規則跟著走
+     （頭離轉軸遠的衣服跟帽子一樣繞轉軸走、衣服轉過 30 度淡出、60 度不見，轉回來再出現；墨鏡、腮紅跟著臉、轉到側面淡出）。
+     衣服、帽子跟身體是同一個框（.dz）裡的位置，放大後跟房間裡一樣對準身體。轉回正面停 1.6 秒再收，跟沒穿衣服一樣。
+     旋轉圖還沒載好（很少見：房間裡那隻通常已經載了）：先放正面不轉，3.2 秒後收。
    - 「減少動態效果」：不轉也不晃，只放正面。
    這個檔要放在 room.js、spin.js、xphono.js（MB_FIG）後面載入：包 room.js 的 react。 */
 const MAG_DOLLS = ['piggy', 'nyanko'];
@@ -21,7 +25,7 @@ const MAG_MAX = 150;
 const MAG_GAP = 4;           // 尾巴尖端和娃娃之間留幾像素
 const MAG_STEP = 125;        // 一格 125 毫秒，一圈 3 秒
 const MAG_HOLD = 1600;       // 轉回正面以後停多久
-const MAG_STILL = 3200;      // 不轉的時候（減少動態、穿衣服晃）停多久
+const MAG_STILL = 3200;      // 不轉的時候（減少動態）停多久
 // 蓋住房間的視窗：夢、信、拿到東西的卡（.over）、出門、明信片放大、音樂盒（role=dialog）、今天的小事（#sheet）。
 // 不一隻一隻特判：之後多了新的視窗，只要是 .over 或 role=dialog 就算
 const MAG_COVER = '.over, [role="dialog"], [aria-modal="true"]';
@@ -79,33 +83,42 @@ function magShow(it){
   if (magBlocked()) return;                      // 點這一下打開了夢、信……：不跳
   const d = it.id, C = magTone(), look = typeof lookOf === 'function' ? lookOf(d) : {};
   const dressed = !!((look.outfit && look.outfit !== 'none') || (look.hat && look.hat !== 'none'));
-  const spin = !dressed && typeof SPIN !== 'undefined' && SPIN[d];
+  const has3d = typeof SPIN !== 'undefined' && !!SPIN[d];
+  const wearSpin = dressed && has3d && !REDUCE && typeof spinMount === 'function' && typeof spinImg !== 'undefined';
+  if (wearSpin && spinImg[d] !== 2) spinLoad(d);   // 還沒載：這次不轉，下次就有
   const el = document.createElement('div'); el.className = 'mag'; el.setAttribute('aria-hidden', 'true');
   el.style.setProperty('--mg-rim', C.wood || '#8a5a45'); el.style.setProperty('--mg-rim2', C.sun || '#ffd36e'); el.style.setProperty('--mg-bg', C.paper || '#fbf6ea');
   el.style.width = MAG_W + '%';
   let inner;
-  if (spin){
+  if (!dressed && has3d){
     const b = magFigBox(d);
     inner = `<i class="mg-f" style="left:${(b.x * 100).toFixed(2)}%;top:${(b.y * 100).toFixed(2)}%;width:${(b.s * 100).toFixed(2)}%;height:${(b.s * 100).toFixed(2)}%;background-image:url('${SPIN[d].src}');background-position:${magPos(0)}"></i>`;
   } else inner = `<span class="mg-png">${typeof dollPic === 'function' ? dollPic(d) : `<img src="${SPR[d]}" alt="">`}</span>`;
   el.innerHTML = `<span class="mg-tl"><i></i></span><span class="mg-gl">${inner}<span class="mg-shine"></span></span>`;
-  if (!spin && !REDUCE) el.classList.add('sway');   // 穿衣服：左右輕輕晃
   el.addEventListener('pointerdown', e => { e.stopPropagation(); magHide(); });
   room.appendChild(el);
-  const m = magCur = {el, it, room: roomId, f: 0, still: !spin || REDUCE, t: 0, t0: Date.now()};
+  // 穿衣服：旋轉圖疊在那張圖的身體上（跟房間、相簿同一個 spinMount），衣服帽子由 spinDraw 跟著角度擺
+  let wear = null;
+  if (wearSpin && spinImg[d] === 2){
+    const host = el.querySelector('.mg-png'), st = host && spinMount(host, d);
+    if (st && spinSp(host)){ wear = {host, st}; st.f = st.t = 0; spinDraw(host, st); }
+  }
+  const spin = (!dressed && has3d) || !!wear;
+  const m = magCur = {el, it, room: roomId, f: 0, still: !spin || REDUCE, t: 0, t0: Date.now(), wear};
   magPlace(m);
   const alive = () => magCur === m && document.contains(el) && roomId === m.room && !document.hidden
     && (typeof page === 'undefined' || page === 'room') && items.includes(m.it);
   const tick = () => {
     if (!alive() || magBlocked()){ if (magCur === m) magHide(true); return; }
     magPlace(m);
-    if (m.still){   // 不轉（晃或停）：一直看還在不在（換房間、換頁、開視窗馬上收），時間到收起來。照實際經過的時間算，頁面忙的時候不會拖長
+    if (m.still){   // 不轉（減少動態、轉完停在正面）：一直看還在不在（換房間、換頁、開視窗馬上收），時間到收起來。照實際經過的時間算，頁面忙的時候不會拖長
       const left = MAG_STILL - (Date.now() - m.t0);
       m.t = setTimeout(left <= 250 ? () => { if (alive() && !magBlocked()) magHide(); else if (magCur === m) magHide(true); } : tick, Math.max(0, Math.min(250, left))); return;
     }
     m.f++;
     const f = m.f % 24, fig = el.querySelector('.mg-f');
     if (fig) fig.style.backgroundPosition = magPos(f);
+    if (m.wear){ m.wear.st.f = m.wear.st.t = f; spinDraw(m.wear.host, m.wear.st); }
     if (m.f >= 24){   // 轉回正面：停 MAG_HOLD 再收；停的時候照樣每 0.25 秒看一次（開視窗、換房間馬上收）
       m.still = true; m.t0 = Date.now() - (MAG_STILL - MAG_HOLD); m.t = setTimeout(tick, 250); return; }
     m.t = setTimeout(tick, MAG_STEP);
