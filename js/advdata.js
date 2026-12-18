@@ -6,7 +6,7 @@
    招式：t 屬性、c 類（p 力氣招、s 心思招、x 變化招）、pw 威力、ac 命中（0 = 一定中）、pp 次數、pri 先後（1 先出手），
      效果：st [狀態, 機率]（slp 睡著、wet 濕答答、stk 黏黏）、cf 分心機率、fl 嚇一跳機率、
      fs {對方能力: 升降} ＋ fsc 機率、ss {自己能力: 升降}（ssc 機率，沒寫 = 一定）、
-     dr 吸回打到的幾成、hits 打幾下、heal 回幾成體力、chg 兩回合招（'dig' 鑽到地下、'fly' 飛上去，第一回合打不到）、cr 容易打得特別準 */
+     dr 吸回打到的幾成、hits 打幾下、heal 回幾成體力、chg 兩回合招（'dig' 鑽到地下、'fly' 飛上去，第一回合打不到；cs 第一回合那句換掉）、cr 容易打得特別準 */
 
 const ADV_TYPES = {
   soft:  {n: '棉花', c: '#f39cc0'},
@@ -66,12 +66,22 @@ const ADV_MOVES = {
   readers:  {n: '各位讀者', t: 'dream', c: 'x', ac: 0, pp: 20, ss: {spa: 1}, d: '開場白，心思升一階。'},
   write:    {n: '寫一段', t: 'dream', c: 's', pw: 40, ac: 100, pp: 35, d: '寫一段故事給對方聽。'},
   act:      {n: '演一齣', t: 'dream', c: 's', pw: 25, ac: 100, pp: 15, hits: 2, d: '演兩段，打兩下。'},
+  dish:     {n: '飯碗飛盤', t: 'sweet', c: 's', pw: 50, ac: 100, pp: 20, d: '把晚餐的碗當飛盤丟出去。'},
   dinner:   {n: '晚餐最重要', t: 'sweet', c: 'x', ac: 0, pp: 10, heal: .5, d: '回一半體力。'},
   blanket:  {n: '毯子披風', t: 'soft', c: 's', pw: 60, ac: 100, pp: 20, d: '披著毯子撲過去。'},
   dance:    {n: '快樂舞', t: 'dream', c: 'x', ac: 0, pp: 15, ss: {spa: 1, spe: 1}, d: '心思、速度各升一階。'},
   pilot:    {n: '王牌飛行員', t: 'dream', c: 's', pw: 90, ac: 95, pp: 10, chg: 'fly', d: '第一回合飛上椅背（打不到），第二回合俯衝。'},
   tub:      {n: '浴缸號出航', t: 'water', c: 's', pw: 85, ac: 100, pp: 10, d: '浴缸變成船衝過去。'},
   finale:   {n: '小說大結局', t: 'dream', c: 's', pw: 130, ac: 90, pp: 5, ss: {spa: -2}, d: '寫完自己心思降兩階。'},
+  // 鴨比（1203-112：冒險初版做的時候還沒有鴨比，池塘邊加入）
+  bubble:   {n: '吐泡泡', t: 'water', c: 's', pw: 40, ac: 100, pp: 35, d: '咕嚕咕嚕吐一串泡泡。'},
+  huh:      {n: '咦？', t: 'water', c: 'x', ac: 100, pp: 30, fs: {spe: -1}, d: '慢半拍地問一聲，對方跟著慢下來，速度降一階。'},
+  beak:     {n: '軟嘴巴啄', t: 'water', c: 'p', pw: 50, ac: 100, pp: 25, d: '用軟軟的嘴巴啄一下。'},
+  nibble:   {n: '偷吃一口', t: 'sweet', c: 's', pw: 55, ac: 100, pp: 20, dr: .5, d: '偷吃對方的點心，打到的一半變成自己的體力。'},
+  dive:     {n: '潛到水底', t: 'water', c: 'p', pw: 80, ac: 100, pp: 10, chg: 'dig', cs: '潛到水底了', d: '第一回合潛下去（打不到），第二回合從水底衝上來。'},
+  footbath: {n: '泡腳時間', t: 'water', c: 'x', ac: 0, pp: 10, heal: .5, d: '把腳泡進水裡休息，回一半體力。'},
+  glowstone:{n: '河底發光石', t: 'dream', c: 's', pw: 80, ac: 100, pp: 10, cf: 20, d: '拿出夢裡撿到的石頭，20% 讓對方分心。'},
+  bathwave: {n: '浴缸大浪', t: 'water', c: 's', pw: 110, ac: 85, pp: 5, d: '整缸水一起潑出去。'},
   // 小怪
   roll:     {n: '滾過來', t: 'soft', c: 'p', pw: 40, ac: 100, pp: 35, d: '滾過來撞一下。'},
   dust:     {n: '揚灰塵', t: 'soft', c: 'x', ac: 100, pp: 15, fs: {acc: -1}, d: '對方命中降一階。'},
@@ -133,13 +143,17 @@ const ADV_SP = {
   // 初始三選一：元氣 ＞ 硬幣 ＞ 星星 ＞ 元氣
   dog:    {n: '皮蛋', doll: 1, t: ['wild'], b: [75, 90, 60, 50, 60, 115], ex: 64, rate: 45,
            d: '跑最快，衝第一個。力氣招很痛，可是不太耐打。',
-           ls: [[1, 'pounce'], [1, 'woof'], [7, 'zoom'], [11, 'hidenot'], [15, 'bonk'], [19, 'slipper'], [24, 'dig'], [30, 'found'], [37, 'guard'], [44, 'missile']]},
+           ls: [[1, 'pounce'], [1, 'woof'], [7, 'zoom'], [11, 'bonk'], [15, 'hidenot'], [19, 'slipper'], [24, 'dig'], [30, 'found'], [37, 'guard'], [44, 'missile']]},
   piggy:  {n: '火腿', doll: 1, t: ['hard'], b: [85, 60, 100, 90, 75, 40], ex: 64, rate: 45,
            d: '很硬，嘴也很硬。慢慢打，靠吐槽和存錢筒撐下去。',
            ls: [[1, 'bump'], [1, 'daydream'], [7, 'roast'], [11, 'bank'], [15, 'iknow'], [19, 'coin'], [24, 'scheme'], [30, 'lecture'], [37, 'candy'], [44, 'drham']]},
   snoopy: {n: '史努比', doll: 1, t: ['dream'], b: [70, 50, 55, 120, 70, 85], ex: 64, rate: 45,
            d: '心思最高，講故事最痛。又快又會演，可是不太經打。',
-           ls: [[1, 'write'], [1, 'readers'], [5, 'nose'], [9, 'act'], [13, 'dinner'], [17, 'blanket'], [22, 'dance'], [28, 'pilot'], [35, 'tub'], [44, 'finale']]},
+           ls: [[1, 'write'], [1, 'readers'], [5, 'nose'], [9, 'act'], [11, 'dish'], [13, 'dinner'], [17, 'blanket'], [22, 'dance'], [28, 'pilot'], [35, 'tub'], [44, 'finale']]},
+  // 鴨比：不在三選一裡，走到池塘邊會遇到，加入隊伍（js/adv.js 的 advPlaty）
+  platy:  {n: '鴨比', doll: 1, t: ['water'], b: [90, 65, 80, 85, 85, 45], ex: 64, rate: 45,
+           d: '慢半拍，可是很耐打。愛玩水，也很會偷吃。',
+           ls: [[1, 'bubble'], [1, 'huh'], [5, 'beak'], [9, 'soak'], [13, 'nibble'], [17, 'dive'], [22, 'footbath'], [28, 'rain'], [35, 'glowstone'], [44, 'bathwave']]},
   // 小怪（圖鑑照這個順序）
   dust:   {n: '灰塵毛球', no: 1, t: ['soft'], b: [45, 35, 40, 35, 40, 55], ex: 40, rate: 255,
            d: '沙發底下滾出來的。風一吹就跑，怎麼掃都掃不完。',
@@ -174,6 +188,12 @@ const ADV_SP = {
            ls: [[1, 'roll'], [1, 'snowball'], [6, 'curl'], [10, 'soak'], [14, 'fluff'], [19, 'tailslap'], [24, 'bigball']]},
 };
 const ADV_STARTERS = ['dog', 'piggy', 'snoopy'];
+/* 1203-112 調數值（12/18 從頭玩到枕頭山怪，模擬 3 隻隊伍對 13 級山怪各 30～40 場）：
+   - 皮蛋 13 級只贏 17%：13 級前只有 40 威力的招。「骨頭敲敲」（硬幣，打山怪兩倍）11 級學、「我什麼都沒藏」改 15 級 → 13 級約 63～85%。
+   - 史努比 12 級只贏 13～23%：星星招打山怪只有一半。11 級多學「飯碗飛盤」（點心，打山怪兩倍）→ 12 級約 73%。
+   - 火腿 12 級約 80～88%，不動。山怪本身不動（力氣 80 → 70 試過，勝率差不多）。
+   已經過了 11 級的皮蛋、史努比，下次升級補問一次（js/adv.js 的 advData、advExp）。 */
+const ADV_LEARN_112 = {dog: ['bonk', 11, 14], snoopy: ['dish', 11, 99]};
 const ADV_DEX = Object.keys(ADV_SP).filter(k => ADV_SP[k].no).sort((a, b) => ADV_SP[a].no - ADV_SP[b].no);
 
 /* ---------- 道具（價錢是小窩的幣） ---------- */
