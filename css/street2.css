@@ -1,0 +1,31 @@
+/* 出門逛街第二期（1203-115，js/stw2.js 等）：第二段街的店、常客卡、朋友的娃娃、夜市 */
+
+/* 站牌變多（第二段的店、夜市）：排不下就左右滑，不換行；排得下照舊置中 */
+.stw-stops{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding-bottom:3px}
+.stw-stops::-webkit-scrollbar{display:none}
+.stw-stop{flex:none}
+.stw-stop:first-child{margin-left:auto}
+.stw-stop:last-child{margin-right:auto}
+
+/* 書店的書：買過的那一格淡一點 */
+.stw-menu li.got{opacity:.62}
+
+/* 書房牆上的書架：書店買的書畫在原本的書架上面，不擋點 */
+.st-bk{pointer-events:none}
+
+/* 常客卡：在店的小卡最下面，6 個章 */
+.s2-cc{margin:10px 0 2px;padding:8px 10px 6px;border:1.5px dashed #e6cfa6;border-radius:12px;background:#fffaf0}
+.s2-cc-hd{display:flex;align-items:baseline;gap:8px}
+.s2-cc-hd small{color:#9a8577}
+.s2-cc-row{display:flex;gap:6px;margin:6px 0 2px}
+.s2-cc-row i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px dashed #d9c29c;display:grid;place-items:center;box-sizing:border-box}
+.s2-cc-row i.on{background:var(--c);border:1.5px solid var(--d)}
+.s2-cc-row i svg{width:62%;height:62%}
+.s2-cc-row i.new{animation:s2Stamp .5s ease-out}
+.s2-cc .bk-note{margin:4px 0 0}
+@keyframes s2Stamp{0%{transform:scale(1.8) rotate(-24deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.s2-cc-row i.new{animation:none}}
+
+/* 朋友的娃娃：店裡坐著，頭上一塊「○○家」的牌子（淡藍，跟店員的牌子分開）；點得到 */
+.stw-idoll.s2-fd{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.stw-tag.s2-fdt{background:#eef6ff;border-color:#7aa6d9;color:#2f4f7a;max-width:9em;overflow:hidden;text-overflow:ellipsis}

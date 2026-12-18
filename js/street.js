@@ -169,11 +169,13 @@ function stwBack(d){
   if (!VISIT && typeof nsPaint === 'function') nsPaint();
 }
 // 打開的時候對一次：已經在房間裡的不算出門；時間到了的、跟你出門的（重新打開就是回家了）都回來
-function stwFix(){
+// late：所有的店都載入以後再對一次（js/stw2.js 最後面）。這個檔載入時聖誕市集、第二期的店還沒接上，那些先留著，不當成壞掉的資料（1203-115）
+function stwFix(late){
   const out = stwOut(), now = Date.now(); let n = 0;
   Object.keys(out).forEach(d => {
     const o = out[d];
-    if (!o || typeof o !== 'object' || !STW_SHOPS[o.s] || !DOLL_N[d] || stwRoomOf(d)){ delete out[d]; n++; return; }
+    if (!o || typeof o !== 'object' || typeof o.s !== 'string' || !DOLL_N[d] || stwRoomOf(d)){ delete out[d]; n++; return; }
+    if (!STW_SHOPS[o.s]){ if (late){ stwBack(d); n++; } return; }
     if (o.w || !(now < o.t1)){ stwBack(d); n++; }
   });
   if (n){ save(); if (!VISIT) render(); }
