@@ -12,3 +12,16 @@
 
 /* 書房牆上的書架：書店買的書畫在原本的書架上面，不擋點 */
 .st-bk{pointer-events:none}
+
+/* 常客卡：在店的小卡最下面，6 個章 */
+.s2-cc{margin:10px 0 2px;padding:8px 10px 6px;border:1.5px dashed #e6cfa6;border-radius:12px;background:#fffaf0}
+.s2-cc-hd{display:flex;align-items:baseline;gap:8px}
+.s2-cc-hd small{color:#9a8577}
+.s2-cc-row{display:flex;gap:6px;margin:6px 0 2px}
+.s2-cc-row i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px dashed #d9c29c;display:grid;place-items:center;box-sizing:border-box}
+.s2-cc-row i.on{background:var(--c);border:1.5px solid var(--d)}
+.s2-cc-row i svg{width:62%;height:62%}
+.s2-cc-row i.new{animation:s2Stamp .5s ease-out}
+.s2-cc .bk-note{margin:4px 0 0}
+@keyframes s2Stamp{0%{transform:scale(1.8) rotate(-24deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.s2-cc-row i.new{animation:none}}

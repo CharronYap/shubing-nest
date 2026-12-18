@@ -1,5 +1,5 @@
 /* ================= 出門逛街第二期：第二段街（2026-12-18，企劃 ~/Desktop/GitHub收藏/薯餅小窩/出門逛街企劃_1205.md 第六節） =================
-   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街和三間新店。
+   使用者 12/18：「直接做，細節照企劃」。第二期剩下的：書店、花店、冰淇淋店、常客卡、朋友的娃娃、夜市。這個檔是第二段街、三間新店和常客卡（常客卡的說明在後面那一段）。
    - 位置：車站後面接著是第二段街。聖誕市集開市時（js/xmas.js 的 xmState），市集那一段在車站和第二段中間；收攤以後第二段直接接在車站後面。
      所以第二段的店 cx 不是固定的：s2Sync() 照「市集開了沒」重算每一間的位置和街的長度（STW_W），市集開收、重畫街的時候都會對一次。
    - 店照第一期的規矩（js/street.js）：店門、店名、站牌、帶娃娃出門、自己出門、多的娃娃去上班、晚上 23～7 點沒人顧店（投幣箱、紙條、一盞燈）。
@@ -473,6 +473,154 @@ if (typeof omOpen === 'function'){ const prev = omOpen; omOpen = function(){
     } catch (e) { console.info('[stw2] 地圖', e); }
     return r;
   }; }
+
+/* ---------- 常客卡（企劃第四節「去同一間店幾次蓋一個章，蓋滿有小獎勵」、第三節「每間店集滿常客卡送一件那間店的招牌家具」） ----------
+   - 哪幾間：咖啡店、麵包店、書店、花店、冰淇淋店（火腿的小店本來就是賣家具的，車站和聖誕市集不算）。
+   - 怎麼蓋：在那間店買了東西（幣有變少）就蓋一個章，一間店一天最多一個。晚上沒人顧店、自己投錢也算。
+   - 蓋滿 6 個：第一次送那間店的招牌家具（放進收納架，擺不擺自己決定）；之後每蓋滿一張送 5 枚幣，卡換新的。
+   - 招牌家具 gift: 1，不進扭蛋、小店不賣（js/rarity.js furnClawable、js/shop.js 本來就擋 gift）。家具收藏的來源寫「常客」。
+   - 存檔：S.album.street.cc = {店: {n: 這張蓋了幾個, d: 最後一次蓋章的日期, k: 蓋滿過幾張}}。兩台合併取蓋得多的那一份。 */
+const S2_CC_N = 6, S2_CC_COIN = 5;
+const S2_CC = {cafe: 's2_coffee', bakery: 's2_breadcase', book: 's2_bookcart', flower: 's2_flowerstand', ice: 's2_icecart'};
+const s2Id = {dk: x => x};   // 家具不跟著街上的晚上變暗（房間自己會暗）
+const S2_CC_FURN = {
+  // 咖啡店：珊瑚色的義式咖啡機，上面溫著兩個杯子，下面接著一杯，放在木頭小櫃上
+  s2_coffee: {room: 'kitchen', name: '咖啡店的咖啡機', vb: [64, 84], w: 16, svg: () => `
+    <rect x="6" y="64" width="52" height="17" rx="3" fill="#c98f56" ${st('#9a6431', 2)}/>
+    <path d="M8 72h48" ${st('#9a6431', 1.4)} fill="none"/><circle cx="20" cy="76.500" r="1.500" fill="#9a6431"/><circle cx="44" cy="76.500" r="1.500" fill="#9a6431"/>
+    <rect x="10" y="22" width="44" height="43" rx="6" fill="#ff9e7a" ${st('#d9673f', 2.200)}/>
+    <rect x="8" y="16" width="48" height="8" rx="3" fill="#e6ebf5" ${st('#9aa6c4', 1.800)}/>
+    <path d="M14 16v-5h8v5zM42 16v-5h8v5z" fill="#fff" ${st('#c98f56', 1.400)}/>
+    <path d="M18 8q-1.600-2.400 0-4.800M46 8q1.600-2.400 0-4.800" fill="none" ${st('#c9bdf2', 1.400)}/>
+    <circle cx="32" cy="32" r="6" fill="#fff6ea" ${st('#d9673f', 1.800)}/><path d="M32 32l3-3" ${st('#5a3020', 1.400)}/>
+    <rect x="21" y="42" width="22" height="5" rx="2" fill="#e6ebf5" ${st('#9aa6c4', 1.600)}/>
+    <path d="M43 44.500h9" ${st('#5a3020', 3)}/>
+    <path d="M15 38v15" ${st('#9aa6c4', 2)}/>
+    <path d="M32 47v3" ${st('#7a4a32', 1.400)}/>
+    <path d="M27 51h10v5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z" fill="#fff" ${st('#c98f56', 1.500)}/><path d="M37 52.500a2.400 2.400 0 0 1 0 4.800" fill="none" ${st('#c98f56', 1.300)}/>
+    <rect x="17" y="59" width="30" height="4" rx="1.600" fill="#e6ebf5" ${st('#9aa6c4', 1.400)}/>`},
+  // 麵包店：小遮雨棚的玻璃麵包櫃，上層菠蘿麵包、可頌、圓麵包，下層法國麵包和小餐包
+  s2_breadcase: {room: 'kitchen', name: '麵包店的麵包櫃', vb: [80, 88], w: 21, svg: () => `
+    <rect x="8" y="24" width="64" height="61" rx="4" fill="#e2b07a" ${st('#a8703f', 2.200)}/>
+    <rect x="13" y="29" width="54" height="36" rx="3" fill="#eef8fb" ${st('#a8703f', 1.800)}/>
+    <path d="M13 47h54" ${st('#a8703f', 1.600)} fill="none"/>
+    <circle cx="23" cy="40.500" r="5.200" fill="#ffcf7a" ${st('#c98f56', 1.400)}/><path d="M19.600 38l6.800 5M26.400 38l-6.800 5" ${st('#e0a85a', 1)}/>
+    <path d="M32 44q7-10 14 0q-3.500-2.200-7-2.200T32 44z" fill="#f0b060" ${st('#b9773f', 1.400)}/><path d="M37 37.600l1 4M41 37.600l-1 4" ${st('#b9773f', 1)}/>
+    <path d="M51 45v-3.600a6 5.400 0 0 1 12 0V45z" fill="#d9925a" ${st('#a8703f', 1.400)}/><path d="M54 40.400l2-2M58 40.400l2-2" ${st('#fff6ea', 1)}/>
+    <g transform="rotate(-8 30 58)"><rect x="17" y="55" width="27" height="6" rx="3" fill="#e0a85a" ${st('#a8703f', 1.400)}/><path d="M22 56.400l2 3.200M28 56.400l2 3.200M34 56.400l2 3.200" ${st('#fff6ea', 1)}/></g>
+    <circle cx="50" cy="60" r="3.400" fill="#f6c38f" ${st('#c98f56', 1.200)}/><circle cx="57.400" cy="60" r="3.400" fill="#f6c38f" ${st('#c98f56', 1.200)}/><circle cx="53.700" cy="55" r="3.400" fill="#f6c38f" ${st('#c98f56', 1.200)}/>
+    <path d="M18 33l6-3" ${st('#fff', 1.600)} opacity=".85"/>
+    <rect x="13" y="69" width="25" height="12" rx="2" fill="#d49a63" ${st('#a8703f', 1.600)}/><rect x="42" y="69" width="25" height="12" rx="2" fill="#d49a63" ${st('#a8703f', 1.600)}/>
+    <circle cx="34" cy="75" r="1.400" fill="#a8703f"/><circle cx="46" cy="75" r="1.400" fill="#a8703f"/>
+    <path d="M4 14h72l-4 10H8z" fill="#fff6ea" ${st('#d99a6a', 2)}/>
+    ${[0, 2, 4].map(i => { const x0 = 4 + i * 12, x1 = x0 + 12, b = x => 8 + (x - 4) * 64 / 72; return `<path d="M${x0} 14H${x1}L${b(x1).toFixed(2)} 24H${b(x0).toFixed(2)}z" fill="#ffb36b"/>`; }).join('')}
+    <path d="M4 14h72l-4 10H8z" fill="none" ${st('#d99a6a', 2)}/>`},
+  // 書店：綠色的小書推車（跟書店的招牌同一個綠），兩層站著的書，上面一塊打開的書的小牌子
+  s2_bookcart: {room: 'study', name: '書店的小書車', vb: [80, 78], w: 20, svg: () => `
+    <path d="M70 22v-9h6" fill="none" ${st('#3f7a5e', 2.600)}/>
+    <rect x="6" y="20" width="66" height="45" rx="4" fill="#68b08a" ${st('#3f7a5e', 2.200)}/>
+    <rect x="11" y="25" width="56" height="16" rx="2" fill="#2f5a46"/><rect x="11" y="45" width="56" height="15" rx="2" fill="#2f5a46"/>
+    ${[[13, 5, 13], [18.600, 6, 15], [25.200, 4.600, 12], [30.400, 6, 14], [37, 5, 15], [42.600, 5.600, 13], [48.800, 4.600, 15], [54, 6, 12], [60.600, 5, 14]].map(([x, w, h], i) => { const b = S2_BOOKS[i]; return `<rect x="${x}" y="${41 - h}" width="${w}" height="${h}" rx=".8" fill="${b.c}" ${st(b.d, 1)}/>`; }).join('')}
+    ${[[13, 6, 13], [19.600, 5, 11], [25.200, 6, 14], [32, 5, 12]].map(([x, w, h], i) => { const b = S2_BOOKS[i + 9] || S2_BOOKS[i]; return `<rect x="${x}" y="${60 - h}" width="${w}" height="${h}" rx=".8" fill="${b.c}" ${st(b.d, 1)}/>`; }).join('')}
+    <rect x="38" y="50" width="6" height="12" rx=".8" fill="${S2_BOOKS[4].c}" ${st(S2_BOOKS[4].d, 1)} transform="rotate(18 41 60)"/>
+    <rect x="50" y="53" width="15" height="7" rx="1" fill="${S2_BOOKS[1].c}" ${st(S2_BOOKS[1].d, 1)}/><rect x="51" y="48" width="13" height="5.400" rx="1" fill="${S2_BOOKS[3].c}" ${st(S2_BOOKS[3].d, 1)}/>
+    <circle cx="18" cy="69" r="6" fill="#7a5a44" ${st('#5a3e30', 2)}/><circle cx="18" cy="69" r="2" fill="#fff6ea"/>
+    <circle cx="60" cy="69" r="6" fill="#7a5a44" ${st('#5a3e30', 2)}/><circle cx="60" cy="69" r="2" fill="#fff6ea"/>
+    <rect x="10" y="5" width="24" height="15" rx="3" fill="#fff6ea" ${st('#3f7a5e', 1.600)}/>
+    <path d="M22 10q-4-2-8 0v6q4-2 8 0q4-2 8 0v-6q-4-2-8 0zM22 10v6" fill="#fff" ${st('#3f7a5e', 1.300)}/>`},
+  // 花店：三層的木頭花架，每層放幾桶花（跟花店門口的花桶一樣）
+  s2_flowerstand: {room: 'balcony', name: '花店的花桶架', vb: [84, 92], w: 21, svg: () => {
+    const bk = (x, y, w, h, k) => { let f = ''; for (let i = 0; i < 3; i++){ const [a, m] = S2_FL_COL[(k + i) % S2_FL_COL.length]; f += `<path d="M${x + w * (.25 + i * .25)} ${y}v${-h * .55}" ${st('#4c9a78', 1.300)}/>` + s2Bloom(x + w * (.22 + i * .28), y - h * (.55 + (i % 2) * .25), w * .19, a, m, s2Id); }
+      return `<path d="M${x + w * .5} ${y}q-4-4-6-1M${x + w * .5} ${y}q4-4 6-1" fill="none" ${st('#4c9a78', 1.300)}/>` + f + `<path d="M${x} ${y}h${w}l${-w * .1} ${h}h${-w * .8}z" fill="${['#9fb4ea', '#d9b48a', '#f3c6d8'][k % 3]}" ${st(['#6a80c0', '#a8703f', '#d98aa8'][k % 3], 1.400)}/>`; };
+    return `<path d="M12 89L30 22M72 89L54 22" ${st('#a8703f', 3)} fill="none"/>
+    ${bk(34, 29, 16, 9, 0)}
+    <rect x="25" y="38" width="34" height="5" rx="2" fill="#e2b07a" ${st('#a8703f', 1.800)}/>
+    ${bk(22, 49, 16, 9, 1)}${bk(46, 49, 16, 9, 2)}
+    <rect x="17" y="58" width="50" height="5" rx="2" fill="#e2b07a" ${st('#a8703f', 1.800)}/>
+    ${bk(12, 69, 16, 9, 3)}${bk(34, 69, 16, 9, 4)}${bk(56, 69, 16, 9, 5)}
+    <rect x="8" y="78" width="68" height="5" rx="2" fill="#e2b07a" ${st('#a8703f', 1.800)}/>`; }},
+  // 冰淇淋店：薄荷綠的推車，粉紅條紋陽傘，車上一支三球甜筒，車身畫一排冰淇淋球
+  s2_icecart: {room: 'living', name: '冰淇淋店的推車', vb: [84, 100], w: 22, svg: () => `
+    <path d="M40 24v28" ${st('#c9bdf2', 2.400)}/>
+    ${[0, 1, 2, 3, 4].map(i => { const x0 = 8 + i * 12.8, x1 = x0 + 12.8; return `<path d="M40 7L${x0.toFixed(1)} 26Q${((x0 + x1) / 2).toFixed(1)} 31 ${x1.toFixed(1)} 26z" fill="${i % 2 ? '#fff6ea' : '#ff9cc8'}" ${st('#e0609d', 1.800)}/>`; }).join('')}
+    <circle cx="40" cy="6" r="2.400" fill="#ffd66b" ${st('#d99a1c', 1.200)}/>
+    <rect x="8" y="52" width="64" height="30" rx="5" fill="#bfe8d8" ${st('#5fae94', 2.200)}/>
+    <rect x="6" y="48" width="68" height="7" rx="3" fill="#fff6ea" ${st('#5fae94', 1.800)}/>
+    ${[['#fff6ea', 18], ['#f6a6c1', 30], ['#8a5a44', 42], ['#a8e0a0', 54], ['#ffcf7a', 66]].map(([f, x]) => `<circle cx="${x - 2}" cy="66" r="4.400" fill="${f}" ${st('#5fae94', 1.200)}/>`).join('')}
+    <path d="M72 58h8v-4" fill="none" ${st('#5fae94', 2.400)}/>
+    <circle cx="20" cy="88" r="7" fill="#ff9cc8" ${st('#e0609d', 2)}/><circle cx="20" cy="88" r="2.400" fill="#fff"/>
+    <circle cx="60" cy="88" r="7" fill="#ff9cc8" ${st('#e0609d', 2)}/><circle cx="60" cy="88" r="2.400" fill="#fff"/>
+    <path d="M58 48l-5-13h10z" fill="#e0a85a" ${st('#c98f56', 1.400)}/><path d="M55.400 38.600l5.600 4M56.600 36l5 3.600" ${st('#c98f56', 1)}/>
+    <circle cx="55.600" cy="34.200" r="3.800" fill="#f6a6c1" ${st('#d9709a', 1.200)}/><circle cx="61" cy="34.400" r="3.800" fill="#a8e0a0" ${st('#5ea33c', 1.200)}/><circle cx="58.300" cy="29.600" r="3.800" fill="#fff6ea" ${st('#d9c29c', 1.200)}/>
+    <circle cx="58.300" cy="25.400" r="1.300" fill="#f0707a"/>`},
+};
+Object.keys(S2_CC_FURN).forEach(id => {
+  if (FURN[id]) { console.warn('[stw2] 家具 id 已經有了，跳過', id); return; }
+  FURN[id] = Object.assign({gift: 1, stwcc: 1}, S2_CC_FURN[id]);
+  const l = ROOM_FURN[FURN[id].room] = ROOM_FURN[FURN[id].room] || [];
+  if (!l.includes(id)) l.push(id);
+});
+const S2_CC_OF = Object.fromEntries(Object.entries(S2_CC).map(([s, id]) => [id, s]));
+// 這間店的卡（壞掉的照 0 算）
+function s2Cc(s){
+  const st = stwData(); if (!st.cc || typeof st.cc !== 'object' || Array.isArray(st.cc)) st.cc = {};
+  let o = st.cc[s]; if (!o || typeof o !== 'object' || Array.isArray(o)) o = st.cc[s] = {n: 0, d: '', k: 0};
+  if (!Number.isInteger(o.n) || o.n < 0 || o.n >= S2_CC_N) o.n = 0;
+  if (!Number.isInteger(o.k) || o.k < 0) o.k = 0;
+  if (typeof o.d !== 'string') o.d = '';
+  return o;
+}
+const s2CcGift = s => S2_CC[s] && FURN[S2_CC[s]];
+// 卡上的章：一個小圓，蓋過的是那間店的顏色＋一顆愛心
+const S2_CC_COL = {cafe: ['#ff9e7a', '#d9673f'], bakery: ['#ffcf7a', '#c98f56'], book: ['#8fd0b0', '#3f7a5e'], flower: ['#f6a6c1', '#d9709a'], ice: ['#a8e0d0', '#5fae94']};
+function s2CcHTML(s, fresh){
+  const o = s2Cc(s), [f, d] = S2_CC_COL[s], g = s2CcGift(s), had = g && FURN_OWN[S2_CC[s]], today = o.d === todayStr();
+  const dot = i => i < o.n ? `<i class="on${fresh && i === o.n - 1 ? ' new' : ''}" style="--c:${f};--d:${d}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.600S4 12 4 8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.600-6 7.600z" fill="#fff"/></svg></i>` : '<i></i>';
+  const prize = had || !g ? `蓋滿送 ${S2_CC_COIN} 枚幣` : `蓋滿送${g.name}`;
+  return `<div class="s2-cc" aria-label="常客卡，${o.n} / ${S2_CC_N}"><div class="s2-cc-hd"><b>常客卡</b><small>${o.n} / ${S2_CC_N}${o.k ? `・蓋滿過 ${o.k} 張` : ''}</small></div>
+    <div class="s2-cc-row">${Array.from({length: S2_CC_N}, (_, i) => dot(i)).join('')}</div>
+    <p class="bk-note">${today ? (o.n === 0 && o.k ? '今天剛蓋滿一張，明天開始蓋新的。' : '今天蓋過了，明天再來。') : '今天買東西就蓋一個章，一天一個。'}${prize}${had || !g ? '' : '（擺不擺自己決定）'}。</p></div>`;
+}
+// 蓋一個章；蓋滿就送東西、換一張新的卡
+function s2CcStamp(s){
+  const o = s2Cc(s), t = todayStr(); if (o.d === t) return false;
+  o.d = t; o.n++;
+  let msg = '';
+  if (o.n >= S2_CC_N){
+    o.n = 0; o.k++;
+    const id = S2_CC[s], g = s2CcGift(s);
+    if (g && !FURN_OWN[id]){ FURN_OWN[id] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(id); if (typeof renderTray === 'function' && !VISIT) renderTray(); msg = `${STW_SHOPS[s].name}的常客卡蓋滿了，送你${g.name}，放在收納架`; }
+    else { S.coins += S2_CC_COIN; if (typeof renderHud === 'function') renderHud(); const n = $('#stw .stw-n'); if (n) n.textContent = S.coins; msg = `${STW_SHOPS[s].name}的常客卡蓋滿了，送你 ${S2_CC_COIN} 枚幣`; }
+  }
+  save();
+  const el = $('#stw .stw-card .s2-cc'); if (el) el.outerHTML = s2CcHTML(s, 1);
+  if (msg) setTimeout(() => toast(msg), 1200);   // 買東西的那一句先講完
+  return true;
+}
+{ const prev = stwPanel; stwPanel = function(s){ const h = prev.apply(this, arguments); return S2_CC[s] && !VISIT ? h + s2CcHTML(s) : h; }; }
+{ const prev = stwBuy; stwBuy = function(id){
+  const s = stwIn, c0 = S.coins, r = prev.apply(this, arguments);
+  if (S2_CC[s] && !VISIT && S.coins < c0) try { s2CcStamp(s); } catch (e) { console.info('[stw2] 常客卡', e); }
+  return r;
+}; }
+// 收納架、家具收藏：怎麼拿、來源
+{ const prev = trayHow; trayHow = function(kind, id){ const s = kind === 'furn' && S2_CC_OF[id]; return s ? ['常客卡', `在${STW_SHOPS[s] ? STW_SHOPS[s].name : '街上的店'}買東西蓋章，常客卡第一次蓋滿送的`] : prev.apply(this, arguments); }; }
+{ const prev = furnSrc; furnSrc = function(id){ return S2_CC_OF[id] ? '常客' : prev.apply(this, arguments); }; }
+if (typeof FB_SRC !== 'undefined' && !FB_SRC.includes('常客')) FB_SRC.push('常客');
+if (typeof fbGroups === 'function'){ const prev = fbGroups; fbGroups = function(){ const L = prev.apply(this, arguments); L.push({name: '常客卡送的', ids: Object.keys(S2_CC_OF).filter(id => FURN[id])}); return L; }; }
+// 兩台合併（js/account.js 會叫 xmMerge(帳號的 street, 這台的 street)）：書取聯集、冰淇淋取大的、營養液取比較晚的日期、常客卡每間取蓋得多的
+{ const prev = typeof xmMerge === 'function' ? xmMerge : null; xmMerge = function(st, g){
+  if (prev) prev.apply(this, arguments);
+  if (!st || !g || typeof g !== 'object') return;
+  if (Array.isArray(g.bks)) st.bks = [...new Set([...(Array.isArray(st.bks) ? st.bks : []), ...g.bks.filter(x => S2_BOOK_N[x])])];
+  if (Number.isInteger(g.ic) && g.ic >= 0 && !(st.ic >= g.ic)) st.ic = g.ic;
+  if (typeof g.fz === 'string' && !(typeof st.fz === 'string' && st.fz >= g.fz)) st.fz = g.fz;
+  if (g.cc && typeof g.cc === 'object' && !Array.isArray(g.cc)){
+    const cc = st.cc && typeof st.cc === 'object' && !Array.isArray(st.cc) ? st.cc : (st.cc = {});
+    const sc = o => o && typeof o === 'object' && Number.isInteger(o.k) && Number.isInteger(o.n) ? o.k * S2_CC_N + o.n : -1;
+    Object.keys(S2_CC).forEach(s => { if (sc(g.cc[s]) > sc(cc[s])) cc[s] = Object.assign({}, g.cc[s]); });
+  }
+}; }
 
 // 全部的店都載入了：重新整理前出門去後面才有的店（市集、第二段）的娃娃，現在再對一次（js/street.js 的 stwFix）
 try { stwFix(true); } catch (e) { console.info('[stw2] 對出門的娃娃時出錯，先跳過', e); }
