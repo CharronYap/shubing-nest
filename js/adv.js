@@ -230,6 +230,8 @@ function advData(){
   if (!a.dex || typeof a.dex !== 'object') a.dex = {};
   if (!Array.isArray(a.pos) || !advWalk(a.pos[0], a.pos[1])) a.pos = ADV_START.slice();
   a.n = a.n || 1; a.boss = a.boss || 0;
+  // 1203-112 學招等級調過：已經過了那一級、還沒會的，下次升級補問一次（m.lx）
+  if (!a.m112){ a.m112 = 1; for (const m of [...a.p, ...a.box]){ const x = ADV_LEARN_112[m.s]; if (x && m.l >= x[1] && m.l <= x[2] && !m.m.includes(x[0])) m.lx = x[0]; } }
   if (a.d !== todayStr()){ a.d = todayStr(); a.w = 0; }
   return a;
 }
@@ -261,7 +263,7 @@ const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 
 // 聖誕市集期間（12/11～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
 const advXm = () => { try { return typeof xmOn === 'function' && xmOn(); } catch (e) { return false; } };
 // 第一次遇到滾滾雪球，隊伍第一隻說一句（從花園換上來的小怪不說）
-const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。'};
+const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。', platy: '雪球……泡進池塘裡會不會化掉？'};
 const advRain = () => { try { return typeof ydC === 'function' && !!ydC().wet; } catch (e) { return false; } };
 const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const advTile = (x, y) => (ADV_MAP[y] || '')[x] || 'T';
@@ -410,6 +412,14 @@ function advDraw(){
     const X = x0 * 10 + .5, Y = y0 * 10 + .5, W = (x1 - x0 + 1) * 10 - 1, H = (y1 - y0 + 1) * 10 - 1;
     water += `<rect class="am-we" x="${X}" y="${Y}" width="${W}" height="${H}" rx="3.6"/><rect class="am-wt" x="${X + .9}" y="${Y + 1}" width="${W - .9}" height="${H - 1}" rx="3"/>
       <path class="am-wv" d="M${X + 3} ${Y + H * .38}q1.6 -1.2 3.2 0t3.2 0M${X + W - 9} ${Y + H * .7}q1.6 -1.2 3.2 0t3.2 0"/>`;
+    // 鴨比還沒加入：在池塘裡探出頭，旁邊冒泡泡（點池塘或走到旁邊就會說話）
+    if (!a.platy && typeof SPR !== 'undefined' && SPR.platy){
+      const cx = X + W / 2, cy = Y + H / 2, cid = 'advpc' + (++advUid);
+      water += `<clipPath id="${cid}"><rect x="${cx - 9}" y="${cy - 13}" width="18" height="14.6"/></clipPath>
+        <image href="${SPR.platy}" x="${cx - 7.5}" y="${cy - 11.5}" width="15" height="15" preserveAspectRatio="xMidYMax meet" clip-path="url(#${cid})"/>
+        <ellipse class="am-wv" cx="${cx}" cy="${cy + 1.6}" rx="7" ry="1.4"/>
+        <g class="am-bb"><circle cx="${cx + 6.4}" cy="${cy - 6}" r=".9"/><circle cx="${cx + 7.6}" cy="${cy - 8.6}" r=".6"/><circle cx="${cx + 6.8}" cy="${cy - 10.6}" r=".4"/></g>`;
+    }
   }));
   // 樹：上面的先畫，下面的疊在前面；每一叢下面一塊影子、左上一塊亮的
   trees.sort((p, q) => p.y - q.y);
@@ -457,8 +467,13 @@ function advStep(dx, dy){
   if (c === 'H'){ advPath = null; clearInterval(advHold); advRest(); return false; }
   if (c === 'S'){ advPath = null; clearInterval(advHold); advTip('小窩後面的小路：草叢裡有野生的小怪。最上面住著枕頭山怪。'); return false; }
   if (c === 'B'){ advPath = null; clearInterval(advHold); advBossAsk(); return false; }
+  if (c === 'w' && !a.platy){ advPath = null; clearInterval(advHold); advHold = null; advPlaty(); return false; }
   if (!advWalk(nx, ny)){ advMe(); const me = advQ('.adv-me'); me.classList.remove('bump'); me.offsetWidth; me.classList.add('bump'); return false; }
   a.pos = [nx, ny]; advMe(); save();
+  // 第一次走到池塘邊：鴨比冒出來（1203-112）
+  if (!a.platy && !a.pm && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => advTile(nx + ex, ny + ey) === 'w')){
+    advPath = null; clearInterval(advHold); advHold = null; advBusy = true; setTimeout(() => { advBusy = false; advPlaty(); }, 200); return true;
+  }
   if (c === 'g' && Math.random() < 1 / 9){ advPath = null; clearInterval(advHold); advHold = null; advBusy = true; setTimeout(() => { advBusy = false; advWild(ny); }, 200); }
   return true;
 }
@@ -466,7 +481,7 @@ function advMapTap(ev){
   const a = advData(); if (advBusy || advBt || !a.p.length) return;
   const r = advQ('.adv-map').getBoundingClientRect();
   const tx = Math.floor((ev.clientX - r.left) / r.width * 11), ty = Math.floor((ev.clientY - r.top) / r.height * 16);
-  const c = advTile(tx, ty), special = 'HSB'.includes(c);
+  const c = advTile(tx, ty), special = 'HSB'.includes(c) || (c === 'w' && !a.platy);
   if (!special && !advWalk(tx, ty)) return;
   // 找路（BFS）；點的是門、牌子、枕頭山怪就走到旁邊再碰一下
   const key = (x, y) => y * 11 + x, prev = new Map([[key(...a.pos), null]]), q = [a.pos.slice()];
@@ -683,6 +698,28 @@ async function advBossAsk(){
   if (k === 'go') advBattle(advNew('pillow', ADV_BOSS_LV), {boss: 1});
 }
 
+/* ---------- 鴨比（1203-112）：冒險初版做的時候還沒有鴨比。三選一不動，走到池塘邊會遇到牠，加入隊伍 ---------- */
+// 等級：隊伍最高的減 2，最少 5、最多 12（池塘在中間那段草叢旁邊，那裡的小怪 4～7 級）
+const advPlatyLv = () => { const a = advData(); return Math.max(5, Math.min(12, Math.max(0, ...[...a.p, ...a.box].map(m => m.l)) - 2)); };
+async function advPlaty(){
+  const a = advData(); if (a.platy || advBt) return;
+  a.pm = 1; save();
+  const lv = advPlatyLv(), full = a.p.length >= 6;
+  const k = await advPick(`<div class="adv-big">${advPic('platy')}</div>
+    <p class="adv-say">池塘冒出一串泡泡……咕嚕咕嚕，是鴨比！<br>「咦，你們也在這裡？我出來玩水，游著游著就到這裡了。」<br>「我也可以一起去嗎？我會吐泡泡，也會潛水。」</p>
+    <p class="adv-note">鴨比 ${lv} 級，${ADV_TYPES.water.n}屬性。${ADV_TYPES.water.n}打${Object.keys(ADV_CHART.water).filter(t => ADV_CHART.water[t] === 2).map(t => ADV_TYPES[t].n).join('、')}很有效。${full ? '隊伍已經 6 隻了，鴨比會先去花園。' : ''}</p>
+    <div class="adv-btns"><button type="button" class="btn" data-pick="no">再等一下</button><button type="button" class="btn y" data-pick="go">一起走</button></div>`);
+  if (k !== 'go'){ advTip('鴨比潛回池塘裡了。想帶牠走，再到池塘邊碰一下。', 2600); return; }
+  if (a.platy) return;
+  const m = advNew('platy', lv);
+  (full ? a.box : a.p).push(m); a.platy = 1;
+  save(); advDraw();
+  await advPick(`<h3>鴨比加入了</h3><div class="adv-big">${advPic('platy')}</div>
+    <p class="adv-say">鴨比甩了甩身上的水，${full ? '先去花園等你。要帶牠出門，回小窩後門換。' : '跟在隊伍最後面。'}</p>
+    ${full ? '' : '<p class="adv-note">想讓鴨比先上場，打開「隊伍」按「排第一」。</p>'}
+    <button type="button" class="btn" data-pick="ok">好</button>`, true);
+}
+
 /* ---------- 對戰 ---------- */
 const advStg = () => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0});
 const advSide = m => ({m, stg: advStg(), cf: 0, fl: 0, chg: null, inv: '', hit: 0});
@@ -895,7 +932,7 @@ async function advUse(u, t, x){
     u.chg = x.id; u.inv = v.chg;
     await advSay(`${who}用了「${v.n}」！`);
     await advAnim(k, v.chg === 'dig' ? 'dig' : 'fly', 400);
-    await advSay(v.chg === 'dig' ? `${who}鑽到地下了！` : `${who}飛得高高的！`);
+    await advSay(v.cs ? `${who}${v.cs}！` : v.chg === 'dig' ? `${who}鑽到地下了！` : `${who}飛得高高的！`);
     return;
   }
   if (x.forced) advStop(u);
@@ -1017,6 +1054,7 @@ async function advExp(foe, coin){
       advLvPop(m === B.me.m);
       await advSay(`${advName(m)}升到 ${m.l} 級了！\n` + ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map(k => `${ADV_STAT[k]} +${s1[k] - s0[k]}`).join('　'), 2000);
       for (const [lv, id] of ADV_SP[m.s].ls) if (lv === m.l && !m.m.includes(id)) await advLearn(m, id);
+      if (m.lx){ const id = m.lx; delete m.lx; if (!m.m.includes(id)) await advLearn(m, id); }
     }
     if (m === B.me.m) advPaint(false);
   }

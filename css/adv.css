@@ -47,6 +47,11 @@
 .adv-bg .am-we{fill:color-mix(in srgb,var(--a-sea) 55%,var(--a-ink))}
 .adv-bg .am-wt{fill:color-mix(in srgb,var(--a-sea) 70%,var(--a-paper))}
 .adv-bg .am-wv{fill:none;stroke:color-mix(in srgb,var(--a-sea) 25%,var(--a-paper));stroke-width:.7;stroke-linecap:round}
+/* 鴨比在池塘冒泡泡（1203-112） */
+.adv-bg .am-bb circle{fill:color-mix(in srgb,var(--a-sea) 18%,#fff);opacity:.9;animation:advBb 2.4s ease-in-out infinite}
+.adv-bg .am-bb circle:nth-child(2){animation-delay:.4s}.adv-bg .am-bb circle:nth-child(3){animation-delay:.8s}
+@keyframes advBb{0%,100%{opacity:.25}50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.adv-bg .am-bb circle{animation:none}}
 .adv-bg .am-sh{fill:color-mix(in srgb,var(--a-ink) 22%,transparent)}
 .adv-bg .am-fl{fill:var(--a-a1)}.adv-bg .am-fc{fill:var(--a-sun)}
 .adv-bg .am-rk{fill:color-mix(in srgb,var(--a-paperd) 70%,var(--a-hill2))}.adv-bg .am-rkl{fill:none;stroke:var(--a-card);stroke-width:.6;stroke-linecap:round}
