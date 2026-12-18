@@ -2585,7 +2585,7 @@ span.yd-kind{cursor:default}
 @keyframes phStare{0%,30%,100%{transform:translateX(0)}45%,62%{transform:translateX(calc(var(--phd,1) * 3%))}}
 @keyframes phBounce{0%,60%,100%{transform:translateY(0)}28%{transform:translateY(-7%)}}
 @keyframes phWaddle{0%,100%{transform:translateX(-2%) rotate(-6deg)}50%{transform:translateX(2%) rotate(6deg)}}
-/* 在音樂盒旁邊打瞌睡：跟晚上睡覺一樣兩個 z 輪流飄（點一下就醒） */
+/* 在音樂盒旁邊打盹：跟晚上睡覺一樣兩個 z 輪流飄（點一下就醒） */
 .doll.ph-doze .body{animation:none!important}
 .doll.ph-doze::before,.doll.ph-doze::after{content:"z";position:absolute;left:68%;top:calc(var(--dg,0%) - 2%);width:auto;aspect-ratio:auto;background:none;transform:none;pointer-events:none;
   font:900 17px/1 var(--f-head);color:#7d6ed6;text-shadow:-2px 0 #fff,2px 0 #fff,0 -2px #fff,0 2px #fff,0 3px 0 rgba(90,60,140,.18);animation:zz 3.2s ease-in-out infinite}
