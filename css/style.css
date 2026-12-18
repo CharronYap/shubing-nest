@@ -2747,18 +2747,24 @@ span.yd-kind{cursor:default}
 @keyframes ppSteam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-16px)}}
 .fmv-off .stw-pp .pp-body,.fmv-off .stw-pp .pp-steam{animation:none}
 @media (prefers-reduced-motion:reduce){.stw-pp .pp-body,.stw-pp .pp-steam{animation:none}}
-/* 1203-108 放大鏡（js/mag.js）：點火腿、貓咪老師，旁邊跳出一個圓形放大鏡，裡面用旋轉圖慢慢轉一圈。紙雕的樣子：木頭框、裡面一圈淡黃、往下錯開的影子 */
-.mag{position:absolute;aspect-ratio:1;max-width:200px;transform:translate(-50%,-50%);z-index:440;cursor:pointer;animation:magIn .34s cubic-bezier(.3,1.45,.5,1);-webkit-tap-highlight-color:transparent}
+/* 1203-108 放大鏡（js/mag.js）：點火腿、貓咪老師，旁邊跳出一個圓形放大鏡，裡面用旋轉圖慢慢轉一圈。紙雕的樣子：木頭框、裡面一圈淡黃、往下錯開的影子
+   1203-117 改成「放大泡泡」（使用者 12/19 選的樣張 B）：小一點（最大 150px），沒有手柄，邊上一個小三角尾巴指著那一隻，顏色同外框；穿衣服時左右輕輕晃 */
+.mag{position:absolute;aspect-ratio:1;max-width:150px;transform:translate(-50%,-50%);z-index:440;cursor:pointer;animation:magIn .34s cubic-bezier(.3,1.45,.5,1);-webkit-tap-highlight-color:transparent}
 .mag.out{opacity:0;transform:translate(-50%,-50%) scale(.7);transition:opacity .3s ease-in,transform .3s ease-in}
 @keyframes magIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .mag .mg-gl{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-sizing:border-box;border:5px solid var(--mg-rim,#8a5a45);
   background:radial-gradient(circle at 46% 40%,#fff 0,var(--mg-bg,#fbf6ea) 68%);box-shadow:inset 0 0 0 2.5px var(--mg-rim2,#ffd36e),0 4px 0 rgba(20,22,45,.24)}
-.mag .mg-hd{position:absolute;left:82%;top:80%;width:13%;height:36%;border-radius:8px;background:var(--mg-rim,#8a5a45);box-shadow:0 4px 0 rgba(20,22,45,.24);
-  transform:rotate(-45deg);transform-origin:50% 0;z-index:-1}
-.mag.l .mg-hd{left:5%;transform:rotate(45deg)}
+/* 尾巴：外層畫往下錯開的影子（drop-shadow 要放在 clip-path 外面一層才不會被切掉），裡面那一層切成三角形。泡泡在右邊時尾巴在左側往左指，.l 反過來 */
+.mag .mg-tl{position:absolute;top:var(--mg-ty,50%);left:-12%;width:16%;height:22%;transform:translateY(-50%);filter:drop-shadow(0 4px 0 rgba(20,22,45,.24));pointer-events:none}
+.mag .mg-tl i{position:absolute;inset:0;background:var(--mg-rim,#8a5a45);clip-path:polygon(100% 0,0 50%,100% 100%)}
+.mag.l .mg-tl{left:auto;right:-12%}
+.mag.l .mg-tl i{clip-path:polygon(0 0,100% 50%,0 100%)}
 .mag .mg-f{position:absolute;display:block;background-repeat:no-repeat;background-size:600% 400%}
 .mag .mg-png{position:absolute;left:14%;right:14%;bottom:12%;display:block}
 .mag .mg-png img,.mag .mg-png .dz{display:block;width:100%}
+/* 穿衣服、戴帽子：以腳為軸左右輕輕晃，±6 度，1.6 秒一來回（從正中間開始、兩圈後回到正中間） */
+.mag.sway .mg-png{transform-origin:50% 100%;animation:magSway 1.6s ease-in-out infinite}
+@keyframes magSway{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
 .mag .mg-shine{position:absolute;left:15%;top:11%;width:36%;height:22%;border-radius:50%;border-top:3px solid rgba(255,255,255,.75);transform:rotate(-28deg);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.mag{animation:none}.mag.out{transition:none}}
+@media (prefers-reduced-motion:reduce){.mag{animation:none}.mag.out{transition:none}.mag.sway .mg-png{animation:none}}
 

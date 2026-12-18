@@ -8,12 +8,31 @@
    - 「減少動態效果」：不轉，只放正面那一格。
    - 放大鏡跟著那隻走（牠自己走動的時候）；點放大鏡、換房間、離開房間那一頁、切到別的分頁就收起來。同時只有一個。
    - 去朋友家（VISIT）不跳。只在記憶體，不存檔。
+   1203-117（2026-12-19）使用者覺得怪：晚上點睡著的貓咪老師，夢的視窗打開了，放大鏡也一起跳出來，被壓在暗色底下。看過樣張選了 B「放大泡泡」：
+   - 打開視窗時不跳：點這一下打開了夢、信、今天的小事或其他蓋住房間的視窗（magBlocked），就不跳；放大鏡已經在的時候，有視窗打開馬上收起來。
+   - 小一點：房間寬的兩成二（css 最大 150px）。
+   - 拿掉手柄，改成像說話泡泡一樣，邊上一個小三角尾巴指著那一隻（泡泡在右邊尾巴在左側，反過來也一樣），顏色同外框（紙雕的木頭色）；泡泡和娃娃中間多留尾巴的空間。
+   - 穿衣服、戴帽子：用平常那張圖（連衣服帽子），以腳為軸左右輕輕晃（±6 度，1.6 秒一來回），3.2 秒後收起來。沒穿衣服照舊轉一圈。
+   - 「減少動態效果」：不轉也不晃，只放正面。
    這個檔要放在 room.js、spin.js、xphono.js（MB_FIG）後面載入：包 room.js 的 react。 */
 const MAG_DOLLS = ['piggy', 'nyanko'];
-const MAG_W = 30;            // 放大鏡多寬（房間寬的百分比）；css 另外限制最大 200px
+const MAG_W = 22;            // 放大泡泡多寬（房間寬的百分比）；css 另外限制最大 150px（MAG_MAX）
+const MAG_MAX = 150;
+const MAG_GAP = 4;           // 尾巴尖端和娃娃之間留幾像素
 const MAG_STEP = 125;        // 一格 125 毫秒，一圈 3 秒
 const MAG_HOLD = 1600;       // 轉回正面以後停多久
-const MAG_STILL = 3200;      // 不轉的時候（減少動態、穿衣服）停多久
+const MAG_STILL = 3200;      // 不轉的時候（減少動態、穿衣服晃）停多久
+// 蓋住房間的視窗：夢、信、拿到東西的卡（.over）、出門、明信片放大、音樂盒（role=dialog）、今天的小事（#sheet）。
+// 不一隻一隻特判：之後多了新的視窗，只要是 .over 或 role=dialog 就算
+const MAG_COVER = '.over, [role="dialog"], [aria-modal="true"]';
+function magBlocked(){
+  const sh = document.getElementById('sheet'); if (sh && !sh.hidden) return true;
+  for (const e of document.querySelectorAll(MAG_COVER)){
+    if (e.hidden || e.closest('.mag')) continue;
+    if (e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden') return true;
+  }
+  return false;
+}
 let magCur = null;           // {el, it, room, t, f, still}
 
 function magTone(){
@@ -36,21 +55,28 @@ function magFigBox(d){
   const cy = .5 + g.m * s / 2;                   // 腳踩的地方：讓整隻的中間在鏡子中間
   return {x: .5 - 192 * s, y: cy - g.ay * s, s: cs};
 }
-// 放大鏡放在娃娃旁邊（右邊放得下就右邊，不然左邊），中間大概在娃娃身體的高度；超出房間就往裡面挪
+// 放大泡泡放在娃娃旁邊（右邊放得下就右邊，不然左邊），中間大概在娃娃身體的高度；超出房間就往裡面挪。
+// 泡泡和娃娃中間留尾巴的長度（泡泡寬的 14%）再多幾像素；尾巴上下的位置對著娃娃身體（泡泡被擠到房間邊上時也指得到）
 function magPlace(m){
   const el = m.el, de = typeof elFor === 'function' ? elFor(m.it) : null;
   let x = m.it.x, y = roomY(m.it.y);
   if (de && de.style.left){ x = parseFloat(de.style.left); y = parseFloat(de.style.top); }   // 自己在走的時候，元素的位置比存檔新
-  const [dw, dh] = sizeOf(m.it), mh = MAG_W * RATIO;
-  const side = x + dw / 2 + 1.5 + MAG_W <= 99 ? 1 : -1;
-  const cx = Math.max(MAG_W / 2 + 1, Math.min(99 - MAG_W / 2, x + side * (dw / 2 + 1.5 + MAG_W / 2)));
-  const cy = Math.max(mh / 2 + 1, Math.min(99 - mh / 2, y - dh * .45));
+  const rw = (m.room && room.clientWidth) || 400;
+  const w = Math.min(MAG_W, MAG_MAX / rw * 100), mh = w * RATIO;   // 真正的寬（css 最大 150px）
+  const [dw, dh] = sizeOf(m.it), gap = w * .14 + MAG_GAP / rw * 100;
+  const side = x + dw / 2 + gap + w <= 99 ? 1 : -1;
+  const cx = Math.max(w / 2 + 1, Math.min(99 - w / 2, x + side * (dw / 2 + gap + w / 2)));
+  const by = y - dh * .45;                       // 娃娃身體的高度
+  const cy = Math.max(mh / 2 + 1, Math.min(99 - mh / 2, by));
+  const ty = Math.max(28, Math.min(72, 50 + (by - cy) / mh * 100));
   el.style.left = cx + '%'; el.style.top = cy + '%';
+  el.style.setProperty('--mg-ty', ty.toFixed(1) + '%');
   el.classList.toggle('l', side < 0);
 }
 function magShow(it){
   if (!it || VISIT || !MAG_DOLLS.includes(it.id) || typeof room === 'undefined') return;
   magHide(true);
+  if (magBlocked()) return;                      // 點這一下打開了夢、信……：不跳
   const d = it.id, C = magTone(), look = typeof lookOf === 'function' ? lookOf(d) : {};
   const dressed = !!((look.outfit && look.outfit !== 'none') || (look.hat && look.hat !== 'none'));
   const spin = !dressed && typeof SPIN !== 'undefined' && SPIN[d];
@@ -62,7 +88,8 @@ function magShow(it){
     const b = magFigBox(d);
     inner = `<i class="mg-f" style="left:${(b.x * 100).toFixed(2)}%;top:${(b.y * 100).toFixed(2)}%;width:${(b.s * 100).toFixed(2)}%;height:${(b.s * 100).toFixed(2)}%;background-image:url('${SPIN[d].src}');background-position:${magPos(0)}"></i>`;
   } else inner = `<span class="mg-png">${typeof dollPic === 'function' ? dollPic(d) : `<img src="${SPR[d]}" alt="">`}</span>`;
-  el.innerHTML = `<span class="mg-hd"></span><span class="mg-gl">${inner}<span class="mg-shine"></span></span>`;
+  el.innerHTML = `<span class="mg-tl"><i></i></span><span class="mg-gl">${inner}<span class="mg-shine"></span></span>`;
+  if (!spin && !REDUCE) el.classList.add('sway');   // 穿衣服：左右輕輕晃
   el.addEventListener('pointerdown', e => { e.stopPropagation(); magHide(); });
   room.appendChild(el);
   const m = magCur = {el, it, room: roomId, f: 0, still: !spin || REDUCE, t: 0};
@@ -70,7 +97,7 @@ function magShow(it){
   const alive = () => magCur === m && document.contains(el) && roomId === m.room && !document.hidden
     && (typeof page === 'undefined' || page === 'room') && items.includes(m.it);
   const tick = () => {
-    if (!alive()){ if (magCur === m) magHide(true); return; }
+    if (!alive() || magBlocked()){ if (magCur === m) magHide(true); return; }
     magPlace(m);
     if (m.still){   // 不轉：一直看還在不在（換房間、換頁馬上收），時間到收起來
       m.f += 250; m.t = setTimeout(m.f >= MAG_STILL ? () => { if (alive()) magHide(); else if (magCur === m) magHide(true); } : tick, 250); return;
