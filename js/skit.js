@@ -119,6 +119,7 @@ async function skitRun(run, steps){
       continue;
     }
     const sp = s.indexOf(' '), t = sp < 0 ? s : s.slice(0, sp), rest = sp < 0 ? '' : s.slice(sp + 1);
+    if (typeof skitFxStep === 'function' && await skitFxStep(run, t, rest)) continue;   // 特效、道具、跳時間的卡片（js/skitfx.js，1203-125）
     if (t === 'w'){ await skitSleep(900); continue; }
     if (t === 'n'){ skitCap(rest); await skitSleep(1500); continue; }
     const sp2 = rest.indexOf(' '), who = rest.slice(0, sp2), arg = rest.slice(sp2 + 1), it = skitDoll(who);

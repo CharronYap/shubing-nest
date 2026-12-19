@@ -8,6 +8,7 @@
      'a 誰 動作'      原地小動作：jump、yawn、spin、look
      'n 旁白'         上面那條顯示一句旁白
      'w'              停一下
+     'e 誰 表情'、'o 誰 道具'、'fx 效果'：特效（1203-125，寫法在 js/skitfx.js 開頭）。沒寫也會照台詞自動加。
    要玩家選的地方寫成 {q:'問什麼', o:[['選項', [接下來的步驟…], '選這個時相簿裡那一句'], …]}
    連續劇多寫 serial（哪一條）和 ep（第幾集）：前一集看過、而且不是同一天，才會排下一集。 */
 const SKITS = [];
@@ -21,11 +22,11 @@ SK('sloth-slow', '慢動作', ['sloth'], {}, ['m sloth c', 's sloth 我要去那
 SK('egg-turn', '今天的大事', ['egg'], {}, ['s egg 今天要完成一件大事。', 's egg 翻身。', 'a egg yawn', 's egg 完成了。收工。'], '蛋黃哥完成了今天的大事：翻身。');
 SK('egg-shell', '蛋殼裡', ['egg'], {}, ['s egg 蛋殼裡最安全。',
   {q: '要叫牠出來嗎？', o: [['拿點心哄牠', ['s egg ……點心放門口就好。'], '蛋黃哥沒出來，但點心被拿進去了。'], ['不吵牠', ['s egg 你人真好。晚安。'], '你沒有吵蛋黃哥，牠說你人真好。']]}], '');
-SK('dog-hide', '藏拖鞋', ['dog'], {}, ['m dog l', 's dog 藏這裡，沒人知道。', 'm dog r', 's dog 咦，我藏到哪裡去了？', 'a dog spin', 's dog 汪！找到了！在嘴裡！'], '皮蛋找了半天的拖鞋，一直在自己嘴裡。');
+SK('dog-hide', '藏拖鞋', ['dog'], {}, ['o dog slipper', 'm dog l', 's dog 藏這裡，沒人知道。', 'm dog r', 'e dog sweat', 's dog 咦，我藏到哪裡去了？', 'a dog spin', 'e dog idea', 's dog 汪！找到了！在嘴裡！'], '皮蛋找了半天的拖鞋，一直在自己嘴裡。');
 SK('dog-home', '歡迎回來', ['dog'], {}, ['m dog c', 'a dog jump', 's dog 你回來了你回來了！', 's dog 你才出去一下下嗎？', 's dog 還是很想你！'], '你才出去一下下，皮蛋還是很想你。');
 SK('moodeng-high', '跳到天花板', ['moodeng'], {}, ['s moodeng 看我跳到天花板！！', 'a moodeng jump', 's moodeng 差一點！！再來！！', 'a moodeng jump', 's moodeng 天花板太高！！不公平！！'], '彈跳豬想跳到天花板，天花板太高了。');
-SK('moodeng-mad', '氣噗噗', ['moodeng'], {}, ['s moodeng 我生氣了！！',
-  {q: '怎麼辦？', o: [['給牠一點水', ['s moodeng 水！！', 's moodeng ……好，不氣了！！'], '彈跳豬看到水就不氣了。'], ['等牠氣完', ['w', 's moodeng ……我忘記在氣什麼！！'], '彈跳豬氣到忘記自己在氣什麼。']]}], '');
+SK('moodeng-mad', '氣噗噗', ['moodeng'], {}, ['fx shake', 's moodeng 我生氣了！！',
+  {q: '怎麼辦？', o: [['給牠一點水', ['o moodeng cocoa', 's moodeng 水！！', 'e moodeng heart', 's moodeng ……好，不氣了！！'], '彈跳豬看到水就不氣了。'], ['等牠氣完', ['w', 's moodeng ……我忘記在氣什麼！！'], '彈跳豬氣到忘記自己在氣什麼。']]}], '');
 SK('nyanko-patrol', '巡邏', ['nyanko'], {}, ['m nyanko l', 's nyanko 這裡沒有可疑的東西。', 'm nyanko r', 's nyanko 這裡也沒有點心。可惜。', 's nyanko 巡邏結束。回去睡。'], '貓咪老師巡邏了一圈，沒有找到點心。');
 SK('nyanko-taste', '試毒', ['nyanko'], {}, ['s nyanko 這個點心看起來有問題。', 's nyanko 本大爺幫你試一口。', 'a nyanko look', 's nyanko 再試一口，確定一下。', 's nyanko 沒問題。也沒有了。'], '貓咪老師幫你試毒，試到整個吃完。');
 SK('dino-seek', '躲貓貓', ['dino'], {}, ['m dino l', 's dino 我躲好了，來找我！', 'w', 's dino ……有人在找嗎？',
@@ -34,11 +35,11 @@ SK('dino-leaf', '最慢的人', ['dino'], {}, ['s dino 這片葉子要給最慢�
 SK('snoopy-fly', '起飛', ['snoopy'], {}, ['s snoopy 塔台，請求起飛。', 'a snoopy jump', 's snoopy 高度三公分，天氣良好。', 's snoopy 降落。任務成功。'], '王牌飛行員飛了三公分高，任務成功。');
 SK('snoopy-line', '第一句', ['snoopy'], {}, ['s snoopy 那是一個黑漆漆的晚上。', 's snoopy 不對。太普通了。', 's snoopy 那是一個很亮的晚上。',
   {q: '哪一句比較好？', o: [['黑漆漆的晚上', ['s snoopy 經典。就用這句。'], '史努比的小說決定從黑漆漆的晚上開始。'], ['很亮的晚上', ['s snoopy 創新。編輯會喜歡。'], '史努比的小說決定從很亮的晚上開始。']]}], '');
-SK('piggy-count', '數錢', ['piggy'], {}, ['s piggy 一枚、兩枚、三枚。', 's piggy 等一下，剛剛數到幾了？', 's piggy 都是你在旁邊看害的。', 's piggy 重來。一枚。'], '火腿數錢數到一半忘了，說是你害的。');
+SK('piggy-count', '數錢', ['piggy'], {}, ['o piggy coin', 's piggy 一枚、兩枚、三枚。', 's piggy 等一下，剛剛數到幾了？', 's piggy 都是你在旁邊看害的。', 's piggy 重來。一枚。'], '火腿數錢數到一半忘了，說是你害的。');
 SK('piggy-review', '擺設講評', ['piggy'], {}, ['m piggy c', 's piggy 今天的擺設，我講評一下。', 's piggy 沙發，可以。地板，普通。', 's piggy 我，滿分。散會。'], '火腿講評房間的擺設，只有牠自己滿分。');
 
 /* ---------- 兩隻一組（16 段） ---------- */
-SK('p-leafhat', '頭上的葉子', ['dino', 'sloth'], {}, ['m dino sloth', 'n （龍龍把葉子放上去）', 's sloth 我頭上是不是有東西呀？', 's dino 沒有喔。', 's sloth 好吧，那就當帽子囉。'], '龍龍在薯餅頭上放葉子，薯餅把它當帽子。');
+SK('p-leafhat', '頭上的葉子', ['dino', 'sloth'], {}, ['m dino sloth', 'n （龍龍把葉子放上去）', 'o sloth leaf', 's sloth 我頭上是不是有東西呀？', 's dino 沒有喔。', 's sloth 好吧，那就當帽子囉。'], '龍龍在薯餅頭上放葉子，薯餅把它當帽子。');
 SK('p-script', '講稿', ['piggy', 'dino'], {}, ['n 龍龍把火腿的講稿換成了白紙', 'm piggy c', 's piggy 各位，今天我要講的是——', 's piggy ……怎麼是白的？',
   {q: '要怎麼做？', o: [['告訴火腿', ['s piggy 龍龍！', 's dino 被發現了，快跑。', 'm dino l'], '你告訴火腿講稿是龍龍換的，龍龍跑掉了。'], ['幫龍龍保密', ['s piggy 沒關係，我用背的。', 's dino 嘿嘿。'], '你幫龍龍保密，火腿憑記憶把講稿背完了。'], ['假裝沒看到', ['s piggy 那今天改成即興演出。', 'a dino jump'], '你假裝沒看到，火腿改成即興演出。']]}], '');
 SK('p-mess', '誰比較亂', ['dino', 'moodeng'], {}, ['m dino moodeng', 's dino 比賽誰弄得比較亂。', 's moodeng 我一定贏！！', 'a moodeng jump', 'a dino jump', 's dino 平手。那誰收？', 's moodeng 不是我！！'], '龍龍和彈跳豬比誰弄得亂，沒有人要收。');

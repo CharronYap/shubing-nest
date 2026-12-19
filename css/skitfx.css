@@ -1,0 +1,96 @@
+/* 小劇場的特效和動畫（js/skitfx.js，1203-125，2026-12-20）。表情、道具都是剪下來的紙片：白邊、下面一條淡淡的影子 */
+.skfx,.skfx-prop{position:absolute;pointer-events:none;font-style:normal;z-index:4;filter:drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 2px 0 rgba(35,38,74,.22))}
+.skfx svg,.skfx-prop svg{display:block;width:100%;height:100%}
+.skfx b{font-family:var(--f-head,inherit);font-weight:900;color:#23264a;line-height:1}
+/* 頭上的表情 */
+.skfx.mk{left:50%;top:-16%;width:30px;height:30px;margin-left:-15px;animation:skfxPop .35s cubic-bezier(.3,1.6,.5,1) both}
+.skfx.mk.heart,.skfx.mk.note,.skfx.mk.spark{width:22px;height:22px;margin-left:-11px;animation:skfxFloat 1.9s ease-out both}
+.skfx.mk.heart.n0,.skfx.mk.note.n0{--fx:-16px}.skfx.mk.heart.n1,.skfx.mk.note.n1{--fx:4px;animation-delay:.25s}.skfx.mk.heart.n2,.skfx.mk.note.n2{--fx:20px;animation-delay:.5s}
+.skfx.mk.spark{animation:skfxTwinkle 1.8s ease-in-out both}
+.skfx.mk.spark.n0{left:18%;top:-6%}.skfx.mk.spark.n1{left:84%;top:-12%;width:14px;height:14px;animation-delay:.2s}.skfx.mk.spark.n2{left:66%;top:-30%;width:12px;height:12px;animation-delay:.45s}
+.skfx.mk.angry{left:72%;top:-8%;width:28px;height:28px;animation:skfxPop .3s cubic-bezier(.3,1.6,.5,1) both,skfxThrob .42s ease-in-out .3s 3}
+.skfx.mk.steam{left:50%;top:-4%;width:20px;height:14px;animation:skfxSteam 1.4s ease-out both}
+.skfx.mk.steam.n0{--fx:-22px}.skfx.mk.steam.n1{--fx:18px;animation-delay:.3s}
+.skfx.mk.sweat{left:14%;top:0;width:15px;height:21px;animation:skfxSweat 1.8s ease-in both}
+.skfx.mk.tear{left:36%;top:30%;width:9px;height:12px;animation:skfxTear 1s ease-in 2 both}
+.skfx.mk.tear.n1{left:64%;animation-delay:.2s}
+.skfx.mk.idea{left:50%;top:-34%;width:34px;height:36px;margin-left:-17px;animation:skfxPop .35s cubic-bezier(.3,1.6,.5,1) both,skfxGlow .5s ease-in-out .35s 2}
+.skfx.mk.shock{left:50%;top:-22%;width:62px;height:62px;margin-left:-31px;animation:skfxBurst .8s ease-out both}
+.skfx.mk.swirl{left:50%;top:40%;width:110%;height:auto;margin-left:-55%;aspect-ratio:44/20;animation:skfxSwirl .9s linear both}
+.skfx.mk.q,.skfx.mk.zzz,.skfx.mk.dots{width:auto;height:auto;margin-left:0;transform:translateX(-50%)}
+.skfx.mk.q b{display:block;font-size:30px;color:#3f9aa5;animation:skfxWob .9s ease-in-out .3s 2}
+.skfx.mk.zzz{left:68%;top:-10%;transform:none;animation:none}
+.skfx.mk.zzz b{position:absolute;font-size:17px;color:#6f7bd0;opacity:0;animation:skfxZ 1.8s ease-out both}
+.skfx.mk.zzz b:nth-child(2){left:12px;top:-14px;font-size:21px;animation-delay:.35s}.skfx.mk.zzz b:nth-child(3){left:26px;top:-30px;font-size:14px;animation-delay:.7s}
+.skfx.mk.dots{top:-10%;display:flex;gap:1px;padding:2px 6px;border-radius:9px;background:#fffaf0;animation:skfxPop .3s ease-out both}
+.skfx.mk.dots b{font-size:14px;opacity:0;animation:skfxIn .2s ease-out forwards}
+.skfx.mk.dots b:nth-child(2){animation-delay:.3s}.skfx.mk.dots b:nth-child(3){animation-delay:.6s}
+/* 腳下的灰塵 */
+.skfx.dust{bottom:-4%;width:26px;height:17px;animation:skfxDust .75s ease-out both}
+.skfx.dust.n0{left:8%;--fx:-14px}.skfx.dust.n1{right:8%;--fx:14px}
+/* 道具 */
+.skfx-prop{z-index:3;animation:skfxPop .35s cubic-bezier(.3,1.6,.5,1) both}
+.skfx-prop.hand{right:-14%;top:46%;width:34%;max-width:40px;aspect-ratio:36/22}
+.skfx-prop.hand.coin{width:22%;max-width:24px;aspect-ratio:1}
+.skfx-prop.hand.paper{width:26%;max-width:28px;aspect-ratio:24/28;rotate:12deg}
+.skfx-prop.hand.cocoa{width:28%;max-width:30px;aspect-ratio:26/24}
+.skfx-prop.head{left:50%;top:-4%;width:46%;max-width:46px;margin-left:-23%;aspect-ratio:34/22;rotate:-10deg}
+/* 娃娃身體：講話彈一下、生氣抖、嚇一跳 */
+.doll .body.skfx-talk{animation:skfxTalk .32s ease-out}
+.doll .body.skfx-shake{animation:skfxShake .5s linear}
+.doll .body.skfx-hop{animation:skfxHop .45s ease-out}
+/* 泡泡：一個字一個字；大聲、小聲 */
+.say .skfx-ch{opacity:0;transition:opacity .08s}
+.say .skfx-ch.on{opacity:1}
+.say.skfx-loud{font-size:17px!important;font-weight:700;animation:sayin .18s ease-out,skfxQuake .32s linear .18s 2}
+.screen.ppon .say.skfx-loud{background:#fff3dc;box-shadow:0 2px 0 #e9a86a,0 0 0 2px #ffb98f}
+.screen.ppon .say.skfx-loud::after{background:#fff3dc}
+.say.skfx-soft{font-size:13px!important;opacity:.92;color:color-mix(in srgb,var(--p-ink,#23264a) 72%,#fff)}
+/* 舞台：暗一點、打光跟著講話的人 */
+@property --sx{syntax:'<percentage>';inherits:false;initial-value:50%}
+@property --sy{syntax:'<percentage>';inherits:false;initial-value:60%}
+.skfx-spot{position:absolute;inset:0;z-index:455;pointer-events:none;background:radial-gradient(circle at var(--sx) var(--sy),rgba(255,244,214,.16) 0,rgba(255,244,214,0) 16%,rgba(30,28,60,.12) 34%,rgba(30,28,60,.28) 80%);transition:--sx .6s ease,--sy .6s ease;animation:skfxIn .6s ease-out both}
+.room.skfx-on .say{z-index:466}
+.room.skfx-on .skit-q{z-index:480}
+.room.skfx-dim .skfx-spot{background:rgba(30,28,60,.5);transition:background .3s}
+/* 中間的紙卡 */
+.skfx-card{position:absolute;left:50%;top:44%;z-index:475;pointer-events:none;display:grid;justify-items:center;gap:2px;padding:12px 22px 14px;min-width:150px;background:#fbf6ea;color:#23264a;border-radius:10px;box-shadow:0 3px 0 #ddd3c0,0 10px 18px rgba(35,38,74,.22);transform:translate(-50%,-50%);animation:skfxCard 1.7s ease-in-out both}
+.skfx-card small{font-size:11px;font-weight:800;letter-spacing:.3em;color:#ff8a66}
+.skfx-card b{font-family:var(--f-head,inherit);font-size:21px;font-weight:900;line-height:1.25}
+.skfx-card span{font-size:12px;color:#6b6f8f}
+.skfx-card.open::before,.skfx-card.open::after{content:"";position:absolute;top:-7px;width:34px;height:14px;background:rgba(255,211,110,.75);rotate:-8deg}
+.skfx-card.open::before{left:12px}.skfx-card.open::after{right:12px;rotate:8deg}
+.skfx-card.time{grid-auto-flow:column;align-items:center;gap:10px;animation-duration:2s}
+.skfx-card.time .ck{width:38px;height:38px}
+.skfx-card.time .ck svg{display:block;width:100%;height:100%}
+.skfx-card.time b{font-size:19px}
+.skfx-hh,.skfx-mh{transform-origin:20px 20px}
+.skfx-mh{animation:skfxSpin .8s linear 2}
+.skfx-hh{animation:skfxSpin 1.6s linear}
+.skfx-card.fin{min-width:0;padding:0;background:none;box-shadow:none;animation:skfxStamp 1.5s ease-out both}
+.skfx-card.fin b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:4px solid #e5484d;color:#e5484d;font-size:32px;background:rgba(251,246,234,.9);rotate:-12deg}
+.skfx-flash{position:absolute;inset:0;z-index:476;background:#fff;pointer-events:none;animation:skfxFlash .55s ease-out both}
+.room.skfx-quake{animation:skfxQuake .12s linear 4}
+@keyframes skfxPop{0%{opacity:0;scale:.3}100%{opacity:1;scale:1}}
+@keyframes skfxIn{from{opacity:0}to{opacity:1}}
+@keyframes skfxFloat{0%{opacity:0;translate:0 6px;scale:.4}18%{opacity:1;scale:1}100%{opacity:0;translate:var(--fx,0) -46px;scale:.9}}
+@keyframes skfxTwinkle{0%,100%{opacity:0;scale:.2;rotate:0deg}30%,70%{opacity:1;scale:1}50%{scale:.7;rotate:45deg}}
+@keyframes skfxThrob{50%{scale:1.3}}
+@keyframes skfxSteam{0%{opacity:0;translate:0 0;scale:.4}30%{opacity:1}100%{opacity:0;translate:var(--fx) -24px;scale:1.2}}
+@keyframes skfxSweat{0%{opacity:0;translate:0 -4px}15%{opacity:1}80%{opacity:1;translate:0 12px}100%{opacity:0;translate:0 16px}}
+@keyframes skfxTear{0%{opacity:0;translate:0 0}20%{opacity:1}100%{opacity:0;translate:0 26px}}
+@keyframes skfxGlow{50%{filter:drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 0 8px #ffe27a)}}
+@keyframes skfxBurst{0%{opacity:0;scale:.5}30%{opacity:1}100%{opacity:0;scale:1.35}}
+@keyframes skfxSwirl{0%{opacity:0;rotate:-20deg}30%{opacity:1}100%{opacity:0;rotate:200deg}}
+@keyframes skfxWob{25%{rotate:-14deg}75%{rotate:14deg}}
+@keyframes skfxZ{0%{opacity:0;translate:0 6px}30%{opacity:1}100%{opacity:0;translate:6px -14px}}
+@keyframes skfxDust{0%{opacity:0;scale:.4;translate:0 0}25%{opacity:.95}100%{opacity:0;scale:1.25;translate:var(--fx) -6px}}
+@keyframes skfxTalk{40%{scale:1.04 .95}75%{scale:.98 1.03}}
+@keyframes skfxShake{10%,50%,90%{translate:-3px 0}30%,70%{translate:3px 0}}
+@keyframes skfxHop{35%{translate:0 -12%;scale:.96 1.05}70%{translate:0 0;scale:1.05 .95}}
+@keyframes skfxQuake{25%{translate:-2px 1px}50%{translate:2px -1px}75%{translate:-1px -1px}}
+@keyframes skfxCard{0%{opacity:0;transform:translate(-50%,-30%) rotate(-4deg)}14%{opacity:1;transform:translate(-50%,-50%) rotate(1deg)}22%,82%{opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{opacity:0;transform:translate(-50%,-62%)}}
+@keyframes skfxStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}26%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes skfxSpin{to{transform:rotate(360deg)}}
+@keyframes skfxFlash{0%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.skfx,.skfx b,.skfx-prop,.skfx-card,.skfx-spot,.skfx-hh,.skfx-mh,.say.skfx-loud{animation:none!important}}
