@@ -289,3 +289,73 @@
   .adv-spr .adv-sp>*,.adv .adv-mep,.afx-fx.afx-hard{animation:none!important}
   .afx-iris{width:0;height:0}
 }
+
+/* ================= 1219 大改版：新狀態、天氣、訓練家、閃亮亮、看一隻、背包分類、長大 ================= */
+.adv-st-brn{background:#ffe0d2;color:#c2542c}.adv-st-frz{background:#e2f3ff;color:#3f86b8}.adv-st-tox{background:#f3e0ff;color:#8a3fb0}
+/* 看一隻：個性、特性、帶著 */
+.adv-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+.adv-tags span{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:12px;background:var(--p-card,#fffdf8);box-shadow:0 2px 0 var(--p-edge,#ead9c4);text-align:left;min-width:0}
+.adv-tags small{font-size:10.5px;color:var(--a-soft);font-weight:800;line-height:1.35}
+.adv-tags b{font-size:13.5px}
+.adv-stats span.up b{color:#d9608f}.adv-stats span.dn b{color:#6c84c8}
+.adv-stats em{position:absolute;left:0;bottom:-3px;height:2px;border-radius:2px;background:#f2b33d;opacity:.85}
+.adv-hold{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--a-soft);font-weight:800;margin-right:4px}
+.adv-hold svg{width:16px;height:16px}
+.adv-bagh{margin:10px 0 4px;font-size:13px;color:var(--a-soft);text-align:left}
+/* 訓練家：對方還有幾隻 */
+.adv-balls{float:right;display:inline-flex;gap:3px;margin:3px 0 0 6px}
+.adv-balls i{width:9px;height:9px;border-radius:50%;background:#f39cc0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.adv-balls i.ko{background:#d8d2cc}
+/* 閃亮亮：換顏色、出場閃一下 */
+.adv-shiny{filter:hue-rotate(150deg) saturate(1.25)}
+.adv-shn{font-style:normal;color:#f2b33d;font-weight:900}
+.adv-spr.in .adv-sp .adv-shiny{animation:advShiny 1s ease-out}
+@keyframes advShiny{0%,100%{filter:hue-rotate(150deg) saturate(1.25)}30%{filter:hue-rotate(150deg) saturate(1.25) brightness(1.8) drop-shadow(0 0 10px #ffd36e)}}
+/* 天氣：左上角的字，場景上蓋一層 */
+.adv-wxn{position:absolute;z-index:4;right:10px;top:10px;padding:1px 9px;border-radius:9px;background:rgba(255,253,248,.9);font-size:11px;font-weight:900;color:var(--a-soft);box-shadow:0 2px 0 rgba(160,130,110,.25)}
+.adv-wxl{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s}
+.adv-field.wx-rain .adv-wxl{opacity:1;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(120,170,220,.35) 14px 15.5px,transparent 15.5px 31px);background-size:100% 160px;animation:advRain .5s linear infinite}
+.adv-field.wx-rain .adv-scene{filter:saturate(.75) brightness(.92)}
+.adv-field.wx-sun .adv-wxl{opacity:1;background:radial-gradient(circle at 85% 6%,rgba(255,230,140,.75),rgba(255,230,140,0) 55%)}
+.adv-field.wx-snow .adv-wxl{opacity:1;background-image:radial-gradient(circle,#fff 0 2px,transparent 2.5px),radial-gradient(circle,#fff 0 1.4px,transparent 2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;animation:advSnow 3s linear infinite}
+@keyframes advRain{to{background-position:-30px 160px}}
+@keyframes advSnow{to{background-position:20px 46px,0 46px}}
+@media (prefers-reduced-motion:reduce){.adv-field .adv-wxl{animation:none!important}}
+/* 長大：舊的圖和新的圖輪流閃 */
+.adv-evo{position:relative}
+.adv-evo>.adv-svg,.adv-evo>.adv-img{animation:advEvoA 2.4s ease-in-out infinite}
+.adv-evo2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:advEvoB 2.4s ease-in-out infinite}
+.adv-evo2>*{width:100%;height:100%}
+.adv-evo.done>*{animation:advHappy .6s}
+@keyframes advEvoA{0%,40%{opacity:1;filter:brightness(1)}50%{opacity:0;filter:brightness(3)}90%{opacity:0}100%{opacity:1}}
+@keyframes advEvoB{0%,40%{opacity:0;filter:brightness(3)}50%,90%{opacity:1;filter:brightness(1)}100%{opacity:0}}
+/* 1219 地圖：休息站、小店、館的屋頂；館裡的地板、牆、棉花堆；地上的東西；站著的小怪和訓練家；說話卡；徽章 */
+.adv-bg .am-hr.c{fill:#e8687c}.adv-bg .am-hr.m{fill:#6cb8e6}.adv-bg .am-hr.g{fill:#9d8fe0}
+.adv-bg .am-in{fill:color-mix(in srgb,var(--a-card) 70%,var(--a-sand))}
+.adv-bg .am-wall{fill:color-mix(in srgb,var(--a-wood) 55%,var(--a-card))}.adv-bg .am-walls{fill:color-mix(in srgb,var(--a-ink) 25%,transparent)}
+.adv-bg .am-x{fill:#fff4f8}.adv-bg .am-x.water{fill:#cfeafb}.adv-bg .am-x.sweet{fill:#ffe7b0}.adv-bg .am-x.wild{fill:#bfe3a8}
+.adv-bg .am-xl{fill:#fff;opacity:.7}
+.adv-bg .am-pa{fill:var(--a-path)}
+.adv-bg .am-it{fill:#f39cc0}.adv-bg .am-itb{stroke:#c4567c}
+.adv-map.warp{animation:advWarp .45s ease-out}
+@keyframes advWarp{0%{opacity:0;filter:brightness(1.6)}100%{opacity:1;filter:none}}
+.adv-npcs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.adv-npc{position:absolute;transition:left .18s linear,top .18s linear}
+.adv-npc::before{content:"";position:absolute;left:10%;right:10%;bottom:2%;height:28%;border-radius:50%;background:color-mix(in srgb,var(--a-ink) 22%,transparent)}
+.adv-npc .adv-mep{animation:none}
+.adv-npc.f-l .adv-mep>*{transform:scaleX(-1)}
+.adv-npc.tr::after{content:"";position:absolute;left:50%;bottom:-6%;width:24%;height:14%;transform:translateX(-50%);border-radius:3px;background:#e8687c;opacity:.85}
+.adv-npc.ld .adv-mep{filter:drop-shadow(0 0 4px #ffd36e)}
+.adv-npc.alert .adv-mep::before{content:"！";position:absolute;left:50%;top:-34%;transform:translateX(-50%);padding:0 5px;border-radius:7px;background:#fff;color:#e8687c;font-weight:900;font-size:13px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.15);animation:advHappy .5s}
+.adv-talk{display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:10px}
+.adv-tp{flex:none;width:78px;height:78px;display:flex;align-items:flex-end;justify-content:center}
+.adv-tp>*{width:100%;height:100%;object-fit:contain}
+.adv-talk b{font-size:14px}
+.adv-badge svg{width:120px;height:120px}
+/* 洞窟：暗暗的地板、石頭牆 */
+.adv-map[data-theme=cave] .am-in{fill:color-mix(in srgb,var(--a-hill2) 45%,#4a4458)}
+.adv-map[data-theme=cave] .am-wall{fill:color-mix(in srgb,var(--a-paperd) 60%,#6c6680)}
+.adv-map[data-theme=cave]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,80%),transparent 0,rgba(25,22,45,.42) 62%);pointer-events:none;z-index:3}
+.adv-map[data-theme=water] .am-in{fill:color-mix(in srgb,#cfeafb 55%,var(--a-card))}
+.adv-map[data-theme=sweet] .am-in{fill:color-mix(in srgb,#ffe7b0 45%,var(--a-card))}
+.adv-map[data-theme=wild] .am-in{fill:color-mix(in srgb,#cfeab4 50%,var(--a-card))}
