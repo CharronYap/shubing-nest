@@ -329,6 +329,14 @@ function advData(){
   // 1203-112 學招等級調過：已經過了那一級、還沒會的，下次升級補問一次（m.lx）
   if (!a.m112){ a.m112 = 1; for (const m of [...a.p, ...a.box]){ const x = ADV_LEARN_112[m.s]; if (x && m.l >= x[1] && m.l <= x[2] && !m.m.includes(x[0])) m.lx = x[0]; } }
   if (a.d !== todayStr()){ a.d = todayStr(); a.w = 0; }
+  // 樹墩小桌補送（12/20 除錯）：打贏樹墩爺爺時如果家具還沒載到（開著上線前的舊分頁），只記了 fb 沒拿到桌子，之後也打不到第二次。
+  // ft = 桌子給過了，給過就不再補（之後送人、收掉都不會再冒出來）
+  if (typeof FURN_OWN !== 'undefined' && FURN_OWN.stumptable) a.ft = 1;
+  else if (a.fb && !a.ft && typeof VISIT !== 'undefined' && !VISIT && typeof FURN !== 'undefined' && FURN.stumptable){
+    a.ft = 1; FURN_OWN.stumptable = 1;
+    if (typeof newFurnAdd === 'function') try { newFurnAdd('stumptable'); } catch (e) {}
+    if (typeof renderTray === 'function') try { renderTray(); } catch (e) {}
+  }
   return a;
 }
 const advLvExp = l => l * l * l;
@@ -1346,8 +1354,9 @@ async function advBossWin(){
   // 樹墩爺爺送冒險限定的家具「樹墩小桌」（js/advfurn.js；小店、扭蛋都沒有）
   let gift = false;
   if (id === 'stump' && typeof FURN !== 'undefined' && FURN.stumptable && typeof FURN_OWN !== 'undefined' && !FURN_OWN.stumptable){
-    FURN_OWN.stumptable = 1; gift = true;
+    FURN_OWN.stumptable = 1; a.ft = 1; gift = true;
     if (typeof newFurnAdd === 'function') try { newFurnAdd('stumptable'); } catch (e) {}
+    if (typeof renderTray === 'function') try { renderTray(); } catch (e) {}   // 回家打開收納架就看得到（12/20 除錯）
   }
   save();
   if (id === 'stump'){

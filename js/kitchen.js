@@ -166,7 +166,7 @@ function kcEat(who){
     return;
   }
   const it = kcDolls().find(x => x.id === who);
-  if (!it){ kcFridge(); return; }
+  if (!it){ toast(`${DOLL_NAME[who] || '牠'}剛剛走開了，換一隻吧`); kcFridge(); return; }
   k.f.splice(i, 1); kcPick = -1;
   const pal = f.by && f.by !== who && typeof palBump === 'function';
   if (pal) palBump(f.by, who, 2);   // 吃別隻煮的：兩隻交情多一點
@@ -201,7 +201,7 @@ if (typeof shopStock === 'function'){
   const prev = typeof onFurnTap === 'function' ? onFurnTap : null;
   onFurnTap = function(it){
     if (!VISIT && it.id === 'stove'){ kcStove(); return true; }
-    if (!VISIT && it.id === 'fridge'){ kcPick = -1; kcFridge(); return true; }
+    if (!VISIT && it.id === 'fridge'){ kcPick = -1; if (typeof flPick !== 'undefined') flPick = -1; kcFridge(); return true; }   // flPick：js/foodlog.js 買回來的那一格（12/20 除錯）
     return prev ? prev(it) : false;
   };
 }

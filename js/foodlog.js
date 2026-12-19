@@ -11,14 +11,15 @@ const FL_BAG_MAX = 6;
 const FL_STAT = {atk: '力氣', def: '耐打', spa: '心思', spd: '定力', spe: '速度', hp: '體力'};
 const FL_WHERE = {k: '廚房', c: '咖啡店', i: '冰淇淋店', nm: '夜市', x: '聖誕市集'};
 const FL_SHOP_KEY = {cafe: 'c', ice: 'i', night: 'nm', xhot: 'x'};   // 店 → 東西的開頭
-let flMode = 'eat', flPick = -1, flMe = false, flAteNow = false;
+let flMode = 'eat', flPick = -1, flMe = false, flAteNow = false, flQuiet = false;
 
 /* ---------- 全部吃得到的東西（相簿那一頁照這個排） ---------- */
 function flAll(){
   const L = [];
   const add = (key, ic, where, season) => { if (FED_FX[key]) L.push({key, ic, where, season, name: fedName(key)}); };
   for (const id of Object.keys(KC_DISH)) add('k.' + id, KC_DISH[id].svg, '廚房的爐台');
-  for (const x of STW_DRINKS) add('c.' + x.id, stwCupIc(x.c), '咖啡店');
+  // 聖誕期間 xmas.js 會把薑餅拿鐵推進 STW_DRINKS，這裡跳過，下一行單獨列（標聖誕節期間），不然會出現兩格（12/20 除錯）
+  for (const x of STW_DRINKS) if (typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id) add('c.' + x.id, stwCupIc(x.c), '咖啡店');
   if (typeof XM_LATTE !== 'undefined') add('c.' + XM_LATTE.id, stwCupIc(XM_LATTE.c), '咖啡店（聖誕節期間）', 1);
   if (typeof S2_ICE !== 'undefined') for (const x of S2_ICE) add('i.' + x.id, s2IceIc(x.c), '冰淇淋店');
   if (typeof S2_NM !== 'undefined') for (const x of S2_NM) add('nm.' + x.id, s2NmIc(x.id), '夜市（晚上 6～11 點）');
@@ -54,10 +55,15 @@ const flWho = w => w === 'me' ? '你' : DOLL_NAME[w] || '';
     const r = prev.apply(this, arguments);
     if (!VISIT && DOLL_NAME[d] && FED_FX[key]){
       flMark(key, flMe ? 'me' : d);
-      if (!flMe) flPop(d, key, n);
+      if (!flMe && !flQuiet) flPop(d, key, n);
     }
     return r;
   };
+}
+// 鴨比趁你不在偷吃（fedSteal(false)）：照 food.js 的意思不出聲，回來打開冰箱才看到紙條（12/20 除錯：以前會冒「鴨比吃飽飽了」）
+if (typeof fedSteal === 'function'){
+  const prev = fedSteal;
+  fedSteal = function(show){ flQuiet = !show; try { return prev.apply(this, arguments); } finally { flQuiet = false; } };
 }
 function flPop(d, key, n){
   const it = typeof items !== 'undefined' && items.find(i => i.kind === 'doll' && i.id === d && !i.guest);
@@ -114,6 +120,8 @@ function flTakeHome(key){
   else if (s === 'nm') st.nm = (Number.isInteger(st.nm) ? st.nm : 0) + 1;
   b.push(`${key}|${flSpecial(key) ? 2 : 1}`);
   save(); stwAfterBuy();
+  // 外帶也是在店裡買東西，常客卡照樣蓋章（12/20 除錯：外帶會直接 return，原本 stw2.js 那一層蓋章沒跑到）
+  if (typeof S2_CC !== 'undefined' && S2_CC[stwIn] && typeof s2CcStamp === 'function') try { s2CcStamp(stwIn); } catch (e) { console.info('[foodlog] 常客卡', e); }
   toast(`外帶${fedName(key)}，放進家裡的冰箱了（${b.length}／${FL_BAG_MAX}）`);
 }
 // 店裡上面那一排：內用／外帶
@@ -176,7 +184,7 @@ function flFeed(who){
     toast(`你${fedDrink(f.key) ? '喝' : '吃'}了${nm}`);
     return;
   }
-  const it = kcDolls().find(x => x.id === who); if (!it){ kcFridge(); return; }
+  const it = kcDolls().find(x => x.id === who); if (!it){ toast(`${DOLL_NAME[who] || '牠'}剛剛走開了，換一隻吧`); kcFridge(); return; }
   b.splice(i, 1); flPick = -1;
   fedSet(who, f.key, '', f.n);
   save(); $('#sheet').hidden = true;
@@ -221,7 +229,8 @@ fedTapTag = function(it){
 
 /* ---------- 相簿「吃過的東西」 ---------- */
 function flAlbumTab(on){
-  const L = flAll(), m = flAte(), n = L.filter(x => m[x.key]).length;
+  // 分母跟那一頁一樣：聖誕的東西只在聖誕期間或吃過才算（12/20 除錯：以前分頁鈕和頁面裡的數字對不上）
+  const m = flAte(), xm = typeof xmOn === 'function' && xmOn(), L = flAll().filter(x => !x.season || xm || m[x.key]), n = L.filter(x => m[x.key]).length;
   return `<button type="button" class="al-ydb fl-tab ${on ? 'on' : ''}" data-al="food" aria-pressed="${!!on}"><span class="yd-phg">${FED_BOWL}</span><span>吃過的東西</span><small>${n} / ${L.length}</small></button>`;
 }
 function flAlbum(){
@@ -256,6 +265,15 @@ $('#sheet').addEventListener('pointerup', e => { if (alOpen && alCur === 'food')
   fedMerge = function(m, g){
     prev.apply(this, arguments);
     const ok = x => x && typeof x === 'object' && !Array.isArray(x);
+    // 冰箱「買回來的」（kitchen.b）：付過錢的不能因為兩台合併不見（12/20 除錯：以前直接用雲端那份）。
+    // 同一樣東西（含升幾階）取兩邊份數多的那一邊，最多 FL_BAG_MAX 份
+    if (ok(g.kitchen) && Array.isArray(g.kitchen.b) && g.kitchen.b.length){
+      if (!ok(m.kitchen)) m.kitchen = {};
+      const mb = (Array.isArray(m.kitchen.b) ? m.kitchen.b : []).filter(s => typeof s === 'string'), cnt = {};
+      mb.forEach(s => cnt[s] = (cnt[s] || 0) + 1);
+      g.kitchen.b.forEach(s => { if (typeof s !== 'string') return; if (cnt[s] > 0) cnt[s]--; else mb.push(s); });
+      m.kitchen.b = mb.slice(0, FL_BAG_MAX);
+    }
     if (!ok(g.ate)) return;
     if (!ok(m.ate)) m.ate = {};
     for (const [k, s] of Object.entries(g.ate)){

@@ -859,6 +859,8 @@ function stwTick(force){
     }
   });
   if (!force && (now < stwNext || document.hidden || (typeof roamOn !== 'undefined' && !roamOn))) return;
+  // 打開冰箱、爐台這類視窗的時候先不出門（12/20 除錯）：不然選好要給誰吃，那隻剛好走掉，點下去沒反應。關掉視窗後下一輪（20 秒）再抽
+  if (!force && (!$('#sheet').hidden || document.querySelector('.over:not(.phov)'))) return;
   stwNext = now + (6 + Math.random() * 10) * 6e4;
   if (!force && Math.random() > .45) return;
   if (Object.keys(out).filter(d => !out[d].w).length >= 2) return;
