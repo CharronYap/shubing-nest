@@ -58,6 +58,25 @@
 .adv-bg .am-w1{fill:color-mix(in srgb,var(--a-sand) 60%,var(--a-wood))}.adv-bg .am-w2{fill:var(--a-wood2)}.adv-bg .am-wl{fill:none;stroke:var(--a-wood2);stroke-width:.5;stroke-linecap:round}
 .adv-bg .am-hw{fill:var(--a-card)}.adv-bg .am-hr{fill:var(--a-a1)}.adv-bg .am-hd{fill:var(--a-wood)}.adv-bg .am-hwin{fill:var(--a-sun)}
 .adv-bg .am-tx{fill:var(--a-wood2);font-weight:900}
+/* 1203-124 水彩地圖（js/adv.js 的 awSvg）：底下一張圖，上面一層會變的。紙的顆粒已經畫在圖裡，外面那層纖維淡一點 */
+.adv-bg img.am-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.adv-map::before{opacity:.22}
+.adv-bg .am-tx{font-family:var(--f-body)}
+.adv-bg .am-hi{animation:advHi 1.6s ease-in-out infinite}
+@keyframes advHi{0%,100%{transform:translate(4px,-6px)}50%{transform:translate(4px,-7.2px)}}
+.adv-bg .am-ff{fill:#fff3a8;filter:drop-shadow(0 0 1.2px #fff3a8);animation:advBb 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.adv-bg .am-hi,.adv-bg .am-ff{animation:none}}
+/* 六角形能力值（js/adv.js 的 advRadar） */
+.adv-radar{display:block;width:100%;max-width:320px;margin:6px auto 0}
+.adv-radar .adv-rbg{fill:color-mix(in srgb,var(--a-paper) 70%,var(--a-ink) 12%);stroke:color-mix(in srgb,var(--a-ink) 30%,transparent);stroke-width:1.2}
+.adv-radar .adv-rin{fill:none;stroke:color-mix(in srgb,var(--a-ink) 14%,transparent);stroke-width:1}
+.adv-radar .adv-rln{stroke:color-mix(in srgb,var(--a-ink) 16%,transparent);stroke-width:1}
+.adv-radar text{text-anchor:middle;font-family:var(--f-body)}
+.adv-radar .adv-rk{font-size:13px;font-weight:800;fill:var(--a-soft)}.adv-radar .adv-rk.up{fill:#d9735a}
+.adv-radar .adv-rv{font-size:14px;font-weight:900;fill:var(--a-ink)}
+.adv-tb{width:100%;border-collapse:separate;border-spacing:0 4px;margin:2px 0 6px;font-size:13px;text-align:left}
+.adv-tb th{width:5.2em;padding:5px 8px;border-radius:8px 0 0 8px;background:color-mix(in srgb,var(--a-ink) 10%,var(--a-paper));font-weight:800;white-space:nowrap}
+.adv-tb td{padding:5px 10px;border-radius:0 8px 8px 0;background:var(--a-card)}
 .adv.night .adv-map::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,80%),transparent 30%,color-mix(in srgb,var(--a-ink) 22%,transparent) 85%);pointer-events:none;z-index:3}
 .adv-me{position:absolute;width:calc(100% / 11);height:calc(100% / 16);z-index:2;transition:left .17s linear,top .17s linear;pointer-events:none}
 .adv-me::before{content:"";position:absolute;left:8%;right:8%;bottom:2%;height:30%;border-radius:50%;background:color-mix(in srgb,var(--a-ink) 26%,transparent)}

@@ -187,6 +187,65 @@ const ADV_SP = {
            d: '只有冬天才出現。滾過的地方會留下一條白白的路，滾得太快會自己停不下來。',
            ls: [[1, 'roll'], [1, 'snowball'], [6, 'curl'], [10, 'soak'], [14, 'fluff'], [19, 'tailslap'], [24, 'bigball']]},
 };
+/* ---------- 第二區：花園外面的森林（1203-124，2026-12-20） ----------
+   打贏枕頭山怪以後，小路最上面通到森林。一張地圖只遇到一隻娃娃：小路是鴨比（池塘），森林是薯餅（樹上）。
+   新的小怪 6 種＋樹墩爺爺（圖鑑 11～17），小路的落葉刺蝟、夜光蘑菇、聖誕期間的滾滾雪球在森林也會遇到。 */
+Object.assign(ADV_MOVES, {
+  // 薯餅
+  hug:      {n: '抱一下', t: 'soft', c: 'p', pw: 40, ac: 100, pp: 35, d: '慢慢伸手抱住對方。'},
+  calm:     {n: '慢慢來就好', t: 'soft', c: 'x', ac: 0, pp: 20, ss: {def: 1, spd: 1}, d: '不急，耐打、定力各升一階。'},
+  cloud:    {n: '雲變成兔子', t: 'dream', c: 's', pw: 45, ac: 100, pp: 30, d: '指著天上的雲講給對方聽。'},
+  zoneout:  {n: '一起發呆', t: 'dream', c: 'x', ac: 75, pp: 15, st: ['slp', 100], d: '對方看著看著也放空，睡著了。'},
+  slowhug:  {n: '慢慢抱緊', t: 'soft', c: 'p', pw: 60, ac: 100, pp: 20, dr: .5, d: '抱很久，打到的一半變成自己的體力。'},
+  hang:     {n: '倒掛休息', t: 'soft', c: 'x', ac: 0, pp: 10, heal: .5, d: '找根樹枝掛著休息，回一半體力。'},
+  fluffy:   {n: '毛毛滾', t: 'soft', c: 'p', pw: 75, ac: 100, pp: 15, d: '整團毛滾過去。'},
+  think:    {n: '想事情', t: 'dream', c: 'x', ac: 0, pp: 15, ss: {spa: 1, spd: 1}, d: '想著想著，心思、定力各升一階。'},
+  dropdown: {n: '從樹上掉下來', t: 'soft', c: 'p', pw: 100, ac: 90, pp: 10, d: '手一鬆，整隻掉下來。'},
+  longnap:  {n: '長長的午覺', t: 'dream', c: 's', pw: 110, ac: 90, pp: 5, d: '做了一個很長的夢，夢到哪裡打到哪裡。'},
+  // 森林的小怪
+  conedrop: {n: '松果掉下來', t: 'hard', c: 'p', pw: 50, ac: 95, pp: 25, d: '從樹上掉下來砸一下。'},
+  downhill: {n: '滾下坡', t: 'wild', c: 'p', pw: 65, ac: 100, pp: 20, d: '縮成一團往下滾。'},
+  capdown:  {n: '帽子蓋住', t: 'hard', c: 'x', ac: 90, pp: 20, fs: {acc: -1}, d: '把大帽子蓋到對方頭上，命中降一階。'},
+  acornshot:{n: '橡實彈', t: 'hard', c: 'p', pw: 55, ac: 100, pp: 25, d: '彈一顆橡實出去。'},
+  flowerpop:{n: '小白花開了', t: 'soft', c: 's', pw: 65, ac: 100, pp: 15, cf: 20, d: '頭上的花一開，20% 讓對方分心。'},
+  freeze:   {n: '裝成樹枝', t: 'wild', c: 'x', ac: 0, pp: 20, ss: {eva: 1}, d: '一動也不動，閃避升一階。'},
+  clack:    {n: '喀喀戳', t: 'wild', c: 'p', pw: 45, ac: 100, pp: 30, d: '用細細的腳戳。'},
+  whip:     {n: '樹枝鞭', t: 'wild', c: 'p', pw: 70, ac: 95, pp: 15, d: '整根甩過來。'},
+  sting:    {n: '小針戳', t: 'wild', c: 'p', pw: 40, ac: 100, pp: 35, d: '用屁股的小針戳一下。'},
+  buzz:     {n: '嗡嗡嗡', t: 'wild', c: 'x', ac: 100, pp: 30, fs: {spd: -1}, d: '在耳邊一直飛，定力降一階。'},
+  honey:    {n: '蜂蜜棒', t: 'sweet', c: 's', pw: 55, ac: 100, pp: 20, st: ['stk', 30], d: '30% 讓對方黏黏。'},
+  lantern:  {n: '照路小燈', t: 'dream', c: 's', pw: 80, ac: 100, pp: 10, d: '整片亮起來。'},
+  roots:    {n: '樹根抓抓', t: 'wild', c: 'p', pw: 60, ac: 100, pp: 20, fs: {spe: -1}, d: '樹根從地下抓住對方，速度降一階。'},
+  rings:    {n: '數年輪', t: 'hard', c: 'x', ac: 0, pp: 15, ss: {def: 1, spd: 1}, d: '數著數著，耐打、定力各升一階。'},
+  oldtree:  {n: '百年老樹', t: 'hard', c: 'p', pw: 90, ac: 90, pp: 5, d: '整個樹墩壓下來。'},
+});
+Object.assign(ADV_SP, {
+  // 薯餅：森林的樹上遇到（js/adv.js 的 advSloth）。數值加起來 450，跟其他娃娃一樣
+  sloth:   {n: '薯餅', doll: 1, t: ['soft'], b: [110, 55, 75, 65, 105, 40], ex: 64, rate: 45,
+            d: '很能撐，定力最高。會讓對方一起放空，可是走得很慢。',
+            ls: [[1, 'hug'], [1, 'calm'], [5, 'cloud'], [9, 'zoneout'], [13, 'slowhug'], [17, 'hang'], [22, 'fluffy'], [28, 'think'], [35, 'dropdown'], [44, 'longnap']]},
+  cone:    {n: '松果球', no: 11, t: ['hard', 'wild'], b: [55, 75, 90, 35, 50, 45], ex: 70, rate: 170,
+            d: '整顆縮起來滾下坡。停下來的時候常常不知道自己在哪裡。',
+            ls: [[1, 'bump'], [1, 'shell'], [11, 'conedrop'], [15, 'downhill'], [19, 'pin']]},
+  acorn:   {n: '橡實小帽', no: 12, t: ['hard'], b: [50, 65, 85, 45, 65, 55], ex: 68, rate: 180,
+            d: '帽子太大，一直蓋到眼睛，所以常常撞到樹。',
+            ls: [[1, 'bump'], [1, 'capdown'], [11, 'acornshot'], [16, 'shell'], [20, 'coin']]},
+  moss:    {n: '青苔糰子', no: 13, t: ['soft', 'wild'], b: [85, 50, 70, 55, 80, 30], ex: 70, rate: 170,
+            d: '在石頭上待太久，長成一團。頭上的小白花是牠最驕傲的地方。',
+            ls: [[1, 'roll'], [1, 'curl'], [11, 'fluff'], [15, 'leafbed'], [18, 'flowerpop']]},
+  twig:    {n: '樹枝竹節蟲', no: 14, t: ['wild'], b: [50, 80, 60, 40, 50, 90], ex: 72, rate: 160,
+            d: '一動也不動的時候，就是一根樹枝。走路時會發出喀喀聲。',
+            ls: [[1, 'clack'], [1, 'freeze'], [13, 'knot'], [16, 'whip'], [20, 'leaves']]},
+  bee:     {n: '蜂蜜小蜂', no: 15, t: ['sweet', 'wild'], b: [55, 60, 50, 75, 55, 95], ex: 74, rate: 150,
+            d: '抱著一根蜂蜜棒到處飛，走過的地方都甜甜的。',
+            ls: [[1, 'sting'], [1, 'buzz'], [13, 'honey'], [17, 'web'], [21, 'frost']]},
+  firefly: {n: '螢火小燈', no: 16, t: ['dream'], b: [60, 40, 55, 95, 80, 90], ex: 90, rate: 60, rare: 1,
+            d: '只有晚上才出來。屁股的小燈會幫迷路的人照路。很少見。',
+            ls: [[1, 'glow'], [1, 'nightlight'], [14, 'spores'], [18, 'lantern']]},
+  stump:   {n: '樹墩爺爺', no: 17, t: ['wild', 'hard'], b: [130, 85, 110, 60, 90, 35], ex: 180, rate: 3, boss: 1,
+            d: '森林最裡面的老樹墩。睡了好幾百年，被吵醒就會想比賽。',
+            ls: [[1, 'rings'], [1, 'acornshot'], [1, 'roots'], [16, 'leafbed'], [20, 'oldtree']]},
+});
 const ADV_STARTERS = ['dog', 'piggy', 'snoopy'];
 /* 1203-112 調數值（12/18 從頭玩到枕頭山怪，模擬 3 隻隊伍對 13 級山怪各 30～40 場）：
    - 皮蛋 13 級只贏 17%：13 級前只有 40 威力的招。「骨頭敲敲」（硬幣，打山怪兩倍）11 級學、「我什麼都沒藏」改 15 級 → 13 級約 63～85%。
@@ -237,3 +296,41 @@ const ADV_ZONES = [
 ];
 const ADV_BOSS_LV = 13;
 const ADV_WIN_COINS = 2, ADV_WIN_COIN_TOP = 5, ADV_BOSS_COINS = 20;
+
+/* ---------- 第二區：花園外面的森林（11 × 16 格） ----------
+   沿用：T 樹、g 草叢、. 路、f 花、w 水、r 石頭、S 牌子、B 樹墩爺爺
+   新的：L 木頭橋、k 落葉堆、m 蘑菇（這三種可以走）、O 樹洞小屋（休息、小店、隊伍、回小窩）、E 回小路的出口 */
+const FOREST_MAP = [
+  'TTTTTBTTTTT',
+  'TTgg...ggTT',
+  'Tgggm.mgggT',
+  'TggT...TggT',
+  'Tk...r...kT',
+  'Tgg.ggg.ggT',
+  'TwwwwLwwwwT',
+  'T.......m.T',
+  'Tggg.T.gggT',
+  'Tggg...gggT',
+  'Tm..k....kT',
+  'TT.ggggg.TT',
+  'Tg.ggggg.gT',
+  'Tg.......gT',
+  'Tk.O...S.kT',
+  'TTTTTETTTTT',
+];
+const FOREST_START = [5, 14];
+const FOREST_SLOTH = [1, 11];   // 薯餅掛在哪一棵樹
+// 溪的下面一段、上面一段：上面比較強
+const FOREST_ZONES = [
+  {rows: [8, 13], lv: [11, 14], mons: {cone: 30, acorn: 30, moss: 20, hog: 20}, night: {firefly: 6, shroom: 10}, xmas: {snow: 15}},
+  {rows: [0, 5],  lv: [14, 17], mons: {twig: 30, bee: 30, moss: 15, cone: 15, hog: 10}, night: {firefly: 10}, xmas: {snow: 15}},
+];
+// 每一張地圖：名字、地圖、起點、草叢、大隻的、打贏給幾枚、休息的地方、牌子上寫的
+const ADV_AREAS = {
+  path:   {k: 'path', n: '小窩後面的小路', map: ADV_MAP, start: ADV_START, zones: ADV_ZONES, zn: ['小路下面的草叢', '小路中間的草叢', '小路上面的草叢'],
+           boss: 'pillow', blv: ADV_BOSS_LV, bc: ADV_BOSS_COINS, rest: '小窩後門', restSay: '大家在門口休息了一下',
+           sign: '小窩後面的小路：草叢裡有野生的小怪。最上面住著枕頭山怪。'},
+  forest: {k: 'forest', n: '花園外面的森林', map: FOREST_MAP, start: FOREST_START, zones: FOREST_ZONES, zn: ['森林下面的草叢', '森林上面的草叢'],
+           boss: 'stump', blv: 20, bc: 30, rest: '樹洞小屋', restSay: '大家在樹洞裡休息了一下',
+           sign: '花園外面的森林：溪的兩邊都有小怪，過了木頭橋比較強。最裡面住著樹墩爺爺。往下走回小路。'},
+};
