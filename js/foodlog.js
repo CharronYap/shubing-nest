@@ -1,7 +1,7 @@
 /* ================= 買的東西不會一吃就沒了（2026-12-20，使用者：「目前買東西吃進去之後就沒了」） =================
    接在 js/food.js（吃飽飽）、js/kitchen.js（冰箱）、js/street.js／js/stw2.js／js/xmas.js（咖啡店、冰淇淋店、夜市、熱飲攤）後面。
-   一、可以帶回家：店裡上面多一排「在這裡吃／帶回家」。選帶回家，買的東西放進冰箱「買回來的」那一格（最多 FL_BAG_MAX 份，不會壞），
-      之後點冰箱拿給想給的娃娃吃，效果跟在店裡吃一樣（今日推薦、今天的口味帶回家也是升兩階）。家裡還沒有冰箱就不出現，只寫一句怎麼才能帶回家。
+   一、可以帶回家：店裡上面多一排「內用／外帶」（12/20 使用者改名，原本叫在這裡吃／帶回家）。選外帶，買的東西放進冰箱「買回來的」那一格（最多 FL_BAG_MAX 份，不會壞），
+      之後點冰箱拿給想給的娃娃吃，效果跟在店裡吃一樣（今日推薦、今天的口味外帶也是升兩階）。家裡還沒有冰箱就不出現，只寫一句怎麼才能帶回家。
    二、吃過留下紀錄：相簿多一頁「吃過的東西」，每一樣第一次是誰、哪天吃的，吃過幾次；還沒吃過的灰灰的，寫在哪裡買得到、吃了有什麼用。
    三、效果看得出來：吃完娃娃頭上冒一下「心思↑」；身邊的小碗可以點，打開「今天吃飽飽」：誰吃了什麼、出門冒險哪一項升高、到今天結束。
    存檔（都在相簿裡，雲端規則不用改；不用清單包清單）：
@@ -114,15 +114,15 @@ function flTakeHome(key){
   else if (s === 'nm') st.nm = (Number.isInteger(st.nm) ? st.nm : 0) + 1;
   b.push(`${key}|${flSpecial(key) ? 2 : 1}`);
   save(); stwAfterBuy();
-  toast(`${fedName(key)}帶回家了，放在冰箱裡（${b.length}／${FL_BAG_MAX}）`);
+  toast(`外帶${fedName(key)}，放進家裡的冰箱了（${b.length}／${FL_BAG_MAX}）`);
 }
-// 店裡上面那一排：在這裡吃／帶回家
+// 店裡上面那一排：內用／外帶
 function flModeBar(){
-  if (!flCanHome()) return `<p class="fl-note">家裡的廚房有冰箱的話，買的東西可以帶回家，晚一點再給娃娃吃。</p>`;
+  if (!flCanHome()) return `<p class="fl-note">家裡的廚房有冰箱的話，可以外帶回家，晚一點再給娃娃吃。</p>`;
   const n = flBag().length;
-  return `<div class="fl-mode" role="group" aria-label="在這裡吃還是帶回家">
-    <button type="button" data-flmode="eat" aria-pressed="${flMode === 'eat'}" class="${flMode === 'eat' ? 'on' : ''}">在這裡吃</button>
-    <button type="button" data-flmode="home" aria-pressed="${flMode === 'home'}" class="${flMode === 'home' ? 'on' : ''}">帶回家<small>冰箱 ${n}／${FL_BAG_MAX}</small></button></div>`;
+  return `<div class="fl-mode" role="group" aria-label="內用還是外帶">
+    <button type="button" data-flmode="eat" aria-pressed="${flMode === 'eat'}" class="${flMode === 'eat' ? 'on' : ''}">內用</button>
+    <button type="button" data-flmode="home" aria-pressed="${flMode === 'home'}" class="${flMode === 'home' ? 'on' : ''}">外帶<small>放冰箱 ${n}／${FL_BAG_MAX}</small></button></div>`;
 }
 {
   const prev = stwPanel;
@@ -136,7 +136,7 @@ document.addEventListener('click', e => {
   flMode = b.dataset.flmode === 'home' ? 'home' : 'eat';
   if (typeof stwInPaint === 'function') stwInPaint();
 });
-// 出門再回來，從「在這裡吃」開始
+// 出門再回來，從「內用」開始
 if (typeof stwClose === 'function'){ const prev = stwClose; stwClose = function(){ flMode = 'eat'; return prev.apply(this, arguments); }; }
 
 // 冰箱：多一格「買回來的」
