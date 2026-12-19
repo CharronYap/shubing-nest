@@ -52,8 +52,12 @@ function save(){
   if(typeof furnCvSync==='function')furnCvSync();   // FUR-04：房間裡那一件寫上配色（js/furncolor.js）
   S.t = Date.now();
   clearTimeout(saveT);
-  saveT = setTimeout(()=>{writeLocal();if(window.onNestSave)window.onNestSave();},250);
+  saveT = setTimeout(()=>{saveT=0;writeLocal();if(window.onNestSave)window.onNestSave();},250);
 }
+// 離開頁面、切到背景時：還排著的存檔馬上寫（12/20 除錯：存檔會等 0.25 秒才寫，這段時間剛好關掉、重新整理或被手機收掉，最後那一步就沒存到）
+function saveFlush(){if(!saveT||saveLock)return;clearTimeout(saveT);saveT=0;writeLocal();if(window.onNestSave)window.onNestSave();}
+addEventListener('pagehide',saveFlush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush();});
 // 換帳號或拿雲端的存檔來用之前：停掉還排著的存檔，免得舊的內容蓋回去
 function lockSave(){saveLock=true;clearTimeout(saveT);}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
