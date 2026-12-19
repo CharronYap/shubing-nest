@@ -7,7 +7,7 @@
      講到想你、謝謝、好暖冒愛心；生氣、不公平冒生氣符號；睡、晚安冒 Z；想起來、找到了冒燈泡；成功、滿分冒星星；嗚掉眼淚。
    - 動作：跳完腳下有灰塵、轉圈有旋轉線、打哈欠冒 Z、東張西望冒問號；走位起跳有灰塵。
    - 旁白寫「（……後）」的：畫面暗下來，一張紙卡寫「三分鐘後」，時鐘的針轉兩圈。
-   - 演完：中間蓋一個「完」的章。
+   - 演的時候，房間裡沒演的娃娃退到演員後面、變淡，不會擋住演員；演完回來。（12/20 使用者說最後不要蓋「完」的章，沒有做。）
    劇本裡可以多寫（加在 js/skitdata.js 的步驟裡）：
      'e 誰 表情'   heart 愛心、angry 生氣、sweat 冒汗、spark 星星、note 音符、zzz 想睡、idea 燈泡、q 問號、shock 驚嚇、tear 眼淚、dots 點點點
                    寫了的那一句台詞就不再自動加表情（劇本寫的優先）。
@@ -87,13 +87,22 @@ function skfxSpot(d){
   const [x, y] = roamPos(it);
   s.style.setProperty('--sx', x + '%'); s.style.setProperty('--sy', Math.max(10, roomY(y) - 8) + '%');
 }
-function skfxStage(on){
+/* 沒演的娃娃（使用者 12/20：「原本在那個空間的娃娃會把劇場的娃娃擋住」）：演的時候退到演員後面、變淡，演完回來。
+   來過夜的客人（.st-guest）也一樣；有時會整個重畫，所以每 0.4 秒再看一次 */
+let skfxAsideT = 0;
+function skfxAside(cast){
+  const keep = new Set(cast.map(d => { const it = skitDoll(d); return it && elFor(it); }).filter(Boolean));
+  room.querySelectorAll('.it.doll,.st-guest').forEach(el => el.classList.toggle('skfx-aside', !keep.has(el)));
+}
+function skfxStage(on, cast){
   room.querySelectorAll('.skfx-spot').forEach(e => e.remove());
   room.classList.toggle('skfx-on', !!on);
-  if (!on){ skfxPropsOff(); return; }
+  clearInterval(skfxAsideT);
+  if (!on){ skfxPropsOff(); room.querySelectorAll('.skfx-aside').forEach(e => e.classList.remove('skfx-aside')); return; }
   const s = document.createElement('div'); s.className = 'skfx-spot'; s.setAttribute('aria-hidden', 'true'); room.appendChild(s);
+  if (cast){ skfxAside(cast); skfxAsideT = setInterval(() => { if (room.classList.contains('skfx-on')) skfxAside(cast); }, 400); }
 }
-// 中間的紙卡：開場、跳時間、完
+// 中間的紙卡：開場、跳時間
 function skfxCard(html, cls, ms){
   room.querySelectorAll('.skfx-card').forEach(e => e.remove());
   const c = document.createElement('div'); c.className = 'skfx-card ' + (cls || ''); c.innerHTML = html; c.setAttribute('aria-hidden', 'true');
@@ -173,7 +182,7 @@ async function skitFxStep(run, t, rest){
   skitRun = async function(run, steps){
     if (run && run.sc && steps === run.sc.steps && !run.fxOpen && !run.sc.xm){
       run.fxOpen = true;
-      skfxStage(true); skfxSpot(run.sc.cast[0]);
+      skfxStage(true, run.sc.cast); skfxSpot(run.sc.cast[0]);
       const c = skfxCard('<small>小劇場</small><b></b><span></span>', 'open', 1700);
       c.querySelector('b').textContent = run.sc.title;
       c.querySelector('span').textContent = run.sc.cast.map(d => DOLL_NAME[d]).join('・');
@@ -182,13 +191,11 @@ async function skitFxStep(run, t, rest){
     return prev(run, steps);
   };
 }
-// 演完：蓋「完」的章；中途換房間就直接收
+// 演完：收掉舞台（12/20 使用者說最後不要蓋「完」的章，拿掉了）；中途換房間就直接收
 {
   const prev = skitEnd;
   skitEnd = function(run){
-    const xm = run && run.sc && run.sc.xm;
     skfxStage(false); room.classList.remove('skfx-dim');
-    if (!xm && !run.skip) skfxCard('<b>完</b>', 'fin', 1500);
     return prev(run);
   };
 }
