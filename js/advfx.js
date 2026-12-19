@@ -196,7 +196,7 @@
     else if (!r && t0 - lastStep >= 150){
       // 撞到樹、石頭才咚一聲；池塘、山怪、告示牌那些格子是去做事，不出聲
       const nx = p0[0] + dx, ny = p0[1] + dy, c = advTile(nx, ny);
-      if (!'HSBw'.includes(c) && !advWalk(nx, ny)) play('bump');
+      if (!(typeof advSpecial === 'function' ? advSpecial(nx, ny) : 'HSBw'.includes(c)) && !advWalk(nx, ny)) play('bump');
     }
     return r;
   };

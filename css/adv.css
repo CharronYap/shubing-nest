@@ -329,3 +329,26 @@
 .adv-evo.done>*{animation:advHappy .6s}
 @keyframes advEvoA{0%,40%{opacity:1;filter:brightness(1)}50%{opacity:0;filter:brightness(3)}90%{opacity:0}100%{opacity:1}}
 @keyframes advEvoB{0%,40%{opacity:0;filter:brightness(3)}50%,90%{opacity:1;filter:brightness(1)}100%{opacity:0}}
+/* 1219 地圖：休息站、小店、館的屋頂；館裡的地板、牆、棉花堆；地上的東西；站著的小怪和訓練家；說話卡；徽章 */
+.adv-bg .am-hr.c{fill:#e8687c}.adv-bg .am-hr.m{fill:#6cb8e6}.adv-bg .am-hr.g{fill:#9d8fe0}
+.adv-bg .am-in{fill:color-mix(in srgb,var(--a-card) 70%,var(--a-sand))}
+.adv-bg .am-wall{fill:color-mix(in srgb,var(--a-wood) 55%,var(--a-card))}.adv-bg .am-walls{fill:color-mix(in srgb,var(--a-ink) 25%,transparent)}
+.adv-bg .am-x{fill:#fff4f8}.adv-bg .am-x.water{fill:#cfeafb}.adv-bg .am-x.sweet{fill:#ffe7b0}.adv-bg .am-x.wild{fill:#bfe3a8}
+.adv-bg .am-xl{fill:#fff;opacity:.7}
+.adv-bg .am-pa{fill:var(--a-path)}
+.adv-bg .am-it{fill:#f39cc0}.adv-bg .am-itb{stroke:#c4567c}
+.adv-map.warp{animation:advWarp .45s ease-out}
+@keyframes advWarp{0%{opacity:0;filter:brightness(1.6)}100%{opacity:1;filter:none}}
+.adv-npcs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.adv-npc{position:absolute;transition:left .18s linear,top .18s linear}
+.adv-npc::before{content:"";position:absolute;left:10%;right:10%;bottom:2%;height:28%;border-radius:50%;background:color-mix(in srgb,var(--a-ink) 22%,transparent)}
+.adv-npc .adv-mep{animation:none}
+.adv-npc.f-l .adv-mep>*{transform:scaleX(-1)}
+.adv-npc.tr::after{content:"";position:absolute;left:50%;bottom:-6%;width:24%;height:14%;transform:translateX(-50%);border-radius:3px;background:#e8687c;opacity:.85}
+.adv-npc.ld .adv-mep{filter:drop-shadow(0 0 4px #ffd36e)}
+.adv-npc.alert .adv-mep::before{content:"！";position:absolute;left:50%;top:-34%;transform:translateX(-50%);padding:0 5px;border-radius:7px;background:#fff;color:#e8687c;font-weight:900;font-size:13px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.15);animation:advHappy .5s}
+.adv-talk{display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:10px}
+.adv-tp{flex:none;width:78px;height:78px;display:flex;align-items:flex-end;justify-content:center}
+.adv-tp>*{width:100%;height:100%;object-fit:contain}
+.adv-talk b{font-size:14px}
+.adv-badge svg{width:120px;height:120px}
