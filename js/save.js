@@ -45,7 +45,8 @@ const LAST_T = S.t || 0;   // 這次打開前，最後一次存檔的時間（js
 const home = S.home, DOLL_N = S.dollN, FURN_OWN = S.furnOwn, WALL_OWN = S.wallOwn, FLOOR_OWN = S.floorOwn;
 let saveT, saveLock = false;
 // S.t：最後一次改動的時間。S.base：這份存檔上一次跟雲端對上的時間（js/account.js 用來判斷誰比較新）
-function writeLocal(){S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));}catch(e){}}
+let saveWrote=(()=>{try{return localStorage.getItem(saveKeyFor(acctUid()))!==null;}catch(e){return false;}})();   // 打開時就有存檔，或這一頁寫過了（saveFlush 用）
+function writeLocal(){S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));saveWrote=true;}catch(e){}}
 function save(){
   if(saveLock)return;
   if(typeof furnAtCheck==='function')furnAtCheck();   // FUR-01：新拿到的家具記下日期（js/furnbook.js）
@@ -55,7 +56,8 @@ function save(){
   saveT = setTimeout(()=>{saveT=0;writeLocal();if(window.onNestSave)window.onNestSave();},250);
 }
 // 離開頁面、切到背景時：還排著的存檔馬上寫（12/20 除錯：存檔會等 0.25 秒才寫，這段時間剛好關掉、重新整理或被手機收掉，最後那一步就沒存到）
-function saveFlush(){if(!saveT||saveLock)return;clearTimeout(saveT);saveT=0;writeLocal();if(window.onNestSave)window.onNestSave();}
+// 這一頁寫過、現在卻找不到存檔：是被刻意清掉的（清除網站資料、測試先清再重新整理），不要在離開時又寫回去
+function saveFlush(){if(!saveT||saveLock)return;clearTimeout(saveT);saveT=0;try{if(saveWrote&&localStorage.getItem(saveKeyFor(acctUid()))===null)return;}catch(e){}writeLocal();if(window.onNestSave)window.onNestSave();}
 addEventListener('pagehide',saveFlush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush();});
 // 換帳號或拿雲端的存檔來用之前：停掉還排著的存檔，免得舊的內容蓋回去
