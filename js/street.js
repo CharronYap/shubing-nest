@@ -763,7 +763,7 @@ function stwPanel(s, ds, trip){
     const to = (id, n) => (typeof fedToBtn === 'function' ? fedToBtn(id, n) : '');   // 外帶（js/food.js）：熱可可、檸檬氣泡水放進出門冒險的背包
     return `${who}<div class="stw-rec">${stwCupIc(r.c)}<span><small>今日推薦</small><b>${r.name}</b></span>${to(r.id, r.name)}${buy(r.id, r.p, '點一杯' + r.name)}</div>
       <ul class="stw-menu g2">${STW_DRINKS.filter(x => x.id !== r.id).map(x => `<li${typeof FED_TO !== 'undefined' && FED_TO[x.id] ? ' class="to"' : ''}>${stwCupIc(x.c)}<b>${x.name}</b>${to(x.id, x.name)}${buy(x.id, x.p, '點一杯' + x.name)}</li>`).join('')}</ul>
-      <p class="bk-note">點一杯在這裡喝。帶娃娃來，就是牠喝。熱可可、檸檬氣泡水可以外帶，放進出門冒險的背包。</p>`;
+      <p class="bk-note">內用：帶娃娃來，就是牠喝。熱可可、檸檬氣泡水按「冒險包」，會放進出門冒險的背包。</p>`;
   }
   if (s === 'bakery'){
     const t = typeof tvData === 'function' ? tvData() : null, nb = t && typeof tvHaveN === 'function' ? tvHaveN('bun') : 0, nr = stwData().bread;

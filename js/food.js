@@ -137,7 +137,7 @@ async function fedAdv(side){
   await advSay(`${advName(m)}${verb}${f.name}，${ADV_STAT[f.stat]}${f.n > 1 ? '升高了很多' : '升高了'}！`);
 }
 
-/* ---------- 咖啡店外帶：放進出門冒險的背包 ---------- */
+/* ---------- 咖啡店「冒險包」（原本叫外帶，12/20 外帶改成帶回家放冰箱，這顆改名）：放進出門冒險的背包 ---------- */
 function fedTakeaway(id){
   const k = FED_TO[id], x = STW_DRINKS.find(z => z.id === id); if (!k || !x) return;
   if (S.coins < FED_TO_P){ toast(`還差 ${FED_TO_P - S.coins} 枚幣`); return; }
@@ -147,9 +147,9 @@ function fedTakeaway(id){
   bag[k] = (bag[k] >= 0 ? bag[k] : 0) + 1;
   stwData().dk++;
   save(); stwAfterBuy();
-  toast(`外帶一杯${x.name}，放進出門冒險的背包了`);
+  toast(`一杯${x.name}放進出門冒險的背包了`);
 }
-const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="外帶一杯${label}，${FED_TO_P} 枚幣">外帶${COIN}${FED_TO_P}</button>` : '';
+const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="買一杯${label}放進出門冒險的背包，${FED_TO_P} 枚幣">冒險包${COIN}${FED_TO_P}</button>` : '';
 
 /* ---------- 鴨比貪吃：偷吃冰箱 ---------- */
 const fedFridgeAt = () => (typeof RIDS !== 'undefined' ? RIDS : []).find(r => home[r] && home[r].items.some(i => i.kind === 'furn' && i.id === 'fridge')) || '';
