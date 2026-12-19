@@ -179,3 +179,98 @@ if (ADV_WORLD.r2){
 }
 // 河邊步道：月亮石（晚上才看得到的小包包，之後再做；先放在河邊步道右上角）
 if (ADV_WORLD.r2) ADV_WORLD.r2.items.push({k: 'r2-moon', x: 9, y: 1, id: 'moon'});
+
+/* ---------- 第六期：浴缸港、鈕扣洞窟、點心街的小怪 ---------- */
+Object.assign(ADV_ART, {
+  // 鑰匙蝙蝠：頭是一把鑰匙的圓圈，翅膀是兩片紫色的布，尾巴是鑰匙的齒
+  keybat: () => advGround(22) + advPaper([
+    {d: 'M40 50Q22 30 6 38Q12 44 10 52Q18 50 22 58Q28 54 36 60Z', c: '#7a6aa8', sh: 1, clip: [{d: 'M0 46L40 52V60H0Z', c: '#6a5a98'}]},
+    {d: 'M60 50Q78 30 94 38Q88 44 90 52Q82 50 78 58Q72 54 64 60Z', c: '#7a6aa8', sh: 1, clip: [{d: 'M100 46L60 52V60H100Z', c: '#6a5a98'}]},
+    {d: 'M50 62V86', c: '#c3c0da', w: 6, sh: 1},
+    {d: 'M50 76h7v4h-4v4h3v3h-6Z', c: '#c3c0da', sh: 1},
+    {d: advEll(50, 48, 17, 16), c: '#d4d1e8', sh: 1, hl: [43, 40, 5, 3, -30], clip: [{d: advEll(50, 37, 5, 3.4), c: '#aeaacb'}]},
+    {d: advEll(39, 33, 4.4, 6, -20) + advEll(61, 33, 4.4, 6, 20), c: '#d4d1e8', sh: 1},
+  ]) + `${advEye(44, 50, 3.4, 4.2, '#7a5ea8')}${advEye(56, 50, 3.4, 4.2, '#7a5ea8')}${advBlush(39, 61, 57, 2.6)}<path d="M47 58l1.4 2.4l1.6 -2.4l1.6 2.4l1.4 -2.4" fill="none" stroke="${ADV_INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  // 鑰匙圈蝙蝠：長大了，身上掛著一整串鑰匙
+  keyring: () => advScale(1.12, ADV_ART.keybat(), 50, 56) + advPaper([
+    {d: 'M24 70Q30 80 40 84M76 70Q70 80 60 84', c: '#f2b33d', w: 2},
+    {d: 'M22 70h-6v3h3v3h-4M78 70h6v3h-3v3h4', c: '#f2b33d', w: 2.4},
+    {d: advEll(50, 14, 7, 5), c: '#f2b33d', sh: 1, clip: [{d: advEll(50, 14, 3.4, 2), c: '#fffdf8'}]},
+  ]),
+  // 迴紋針小蛇：一根迴紋針彎成的蛇，頭是圓的，舌頭是紅色的線頭
+  clip: () => advGround(30) + advPaper([
+    {d: 'M22 86H72Q86 86 86 74Q86 62 72 62H32Q20 62 20 50Q20 40 32 40H62', c: '#9a98ad', w: 7.4, sh: 1},
+    {d: 'M22 86H72Q86 86 86 74Q86 62 72 62H32Q20 62 20 50Q20 40 32 40H62', c: '#d4d1e8', w: 4.4},
+    {d: advEll(68, 36, 13, 11), c: '#c3c0da', sh: 1, hl: [63, 30, 4, 2.4, -20]},
+    {d: 'M80 40L88 42L85 44L90 46', c: '#e8687c', w: 1.6},
+  ]) + `${advEye(64, 35, 3.2, 4, '#6c84c8')}${advEye(73, 35, 3.2, 4, '#6c84c8')}${advBlush(60, 77, 41, 2.6)}${advLine('M66.6 42q2 1.6 4 0')}`,
+  // 布丁史萊姆：一顆會晃的布丁，頭上淋焦糖
+  pudding: () => advGround(32) + advPaper([
+    {d: 'M22 86Q18 60 28 42Q36 30 50 30Q64 30 72 42Q82 60 78 86Q50 92 22 86Z', c: '#ffe7b0', sh: 1, hl: [33, 50, 5, 9, 10],
+      clip: [{d: 'M10 30H90V46Q84 52 80 46Q76 54 70 47Q66 55 60 48Q55 56 50 48Q45 55 40 48Q34 54 30 47Q25 53 20 46Q16 50 10 46Z', c: '#c9832a'}, {d: advEll(50, 92, 32, 8), c: '#f2d28a'}]},
+    {d: advEll(50, 88, 32, 4), c: '#fffdf8', sh: 1},
+  ]) + `${advEye(42, 62, 3.8, 4.8, '#c9832a')}${advEye(58, 62, 3.8, 4.8, '#c9832a')}${advBlush(35, 65, 70, 3.4)}<path d="M46.6 70q3.4 3.6 6.8 0z" fill="${ADV_INK}"/>
+    <g fill="#fff6e2"><circle cx="16" cy="40" r="1.6"/><circle cx="84" cy="56" r="1.3"/></g>`,
+  // 焦糖布丁：布丁長大了，上面多一坨奶油和一顆櫻桃，坐在盤子上
+  caramel: () => advScale(1.14, ADV_ART.pudding(), 50, 70) + advPaper([
+    {d: advBlob(50, 25, 12, 9, 2.4), c: '#fffdf8', sh: 1},
+    {d: 'M52 14Q56 6 62 4', c: '#5a8a3a', w: 1.6},
+    {d: advEll(51, 14, 5, 5), c: '#e2504f', sh: 1, hl: [49.4, 12.4, 1.6, 1.1]},
+  ]),
+  // 餅乾小兵：一塊薑餅人，拿著硬幣當盾牌
+  biscuit: () => advGround(28) + advPaper([
+    {d: 'M38 40H62Q76 40 80 52Q82 60 74 60H66V84Q66 90 60 90H56L50 78L44 90H40Q34 90 34 84V60H26Q18 60 20 52Q24 40 38 40Z', c: '#d9984f', sh: 1, hl: [40, 50, 5, 3],
+      clip: [{d: 'M38 66h4M44 66h4M50 66h4', c: '#fffdf8'}]},
+    {d: 'M40 66h3M48 66h3M56 66h3', c: '#fffdf8', w: 1.6},
+    {d: advEll(50, 30, 15, 14), c: '#d9984f', sh: 1, hl: [44, 22, 4, 2.4, -20]},
+    {d: 'M36 28Q50 18 64 28', c: '#fffdf8', w: 1.8},
+    {d: advEll(80, 64, 12, 12), c: '#f2b33d', sh: 1, hl: [76, 58, 3.4, 2], clip: [{d: advStar(80, 64, 6, 2.6), c: '#ffd36e'}]},
+  ]) + `${advEye(45, 32, 2.8, 3.4, '#6a3a1a')}${advEye(55, 32, 2.8, 3.4, '#6a3a1a')}${advBlush(40, 60, 37, 2.6)}${advLine('M47 38q3 2.4 6 0', '#fffdf8')}`,
+  // 浴缸艦長鴨：洗澡小鴨長大了，戴著船長帽、拿著船錨
+  captain: () => advScale(1.06, ADV_ART.duck(), 50, 62) + advPaper([
+    {d: 'M44 22Q46 10 62 10Q78 10 80 22Q62 18 44 22Z', c: '#fffdf8', sh: 1},
+    {d: 'M42 24Q62 18 82 24L80 28Q62 22 44 28Z', c: '#2b3a6a', sh: 1},
+    {d: advEll(62, 15, 3, 3), c: '#f2b33d'},
+    {d: 'M18 50V80M10 72Q18 84 26 72M13 56H23', c: '#7a8cae', w: 2.6},
+    {d: advEll(18, 47, 3.4, 3.4), c: '#7a8cae'},
+  ]),
+  // 抱枕羊：棉花羊長大了，抱著一個軟軟的抱枕
+  pillowsheep: () => advScale(1.12, ADV_ART.sheep(), 50, 66) + advPaper([
+    {d: 'M28 64Q26 56 34 56H52Q60 56 58 64V78Q60 86 52 86H34Q26 86 28 78Z', c: '#c7bcf5', sh: 1, hl: [34, 62, 4, 2],
+      clip: [{d: advStar(43, 71, 5, 2.2), c: '#fff7c2'}]},
+  ]),
+});
+Object.assign(ADV_SP, {
+  keybat:  {n: '鑰匙蝙蝠', t: ['hard', 'dream'], b: [45, 50, 45, 45, 45, 75], ex: 58, rate: 190, ab: ['float', 'peek'], y: {spe: 1},
+            d: '掉在洞窟裡的鑰匙，倒掛著睡覺。牠打不開任何一扇門，但是很努力。',
+            ls: [[1, 'button'], [1, 'stare'], [6, 'quickhit'], [11, 'bounceback'], [16, 'ironcoin'], [22, 'nightshade'], [28, 'stardust']], evo: [{lv: 24, to: 'keyring'}]},
+  keyring: {n: '鑰匙圈蝙蝠', t: ['hard', 'dream'], b: [75, 80, 70, 70, 75, 110], ex: 150, rate: 80, ab: ['float', 'peek'], y: {spe: 2},
+            d: '鑰匙蝙蝠撿到很多鑰匙，串成一串掛在身上。走路叮叮噹噹，躲不起來。',
+            ls: [[1, 'button'], [1, 'stare'], [6, 'quickhit'], [11, 'bounceback'], [16, 'ironcoin'], [22, 'nightshade'], [24, 'coinflip'], [28, 'stardust'], [30, 'headslam']]},
+  clip:    {n: '迴紋針小蛇', t: ['hard'], b: [55, 75, 80, 40, 50, 70], ex: 85, rate: 150, ab: ['sturdy', 'tech'], y: {def: 1},
+            d: '抽屜裡的迴紋針，自己彎成一條蛇。最喜歡把東西纏在一起。',
+            ls: [[1, 'wrap'], [1, 'shell'], [7, 'pin'], [13, 'quickhit'], [19, 'ironcoin'], [25, 'headslam']]},
+  pudding: {n: '布丁史萊姆', t: ['sweet', 'soft'], b: [70, 40, 50, 55, 60, 30], ex: 58, rate: 180, ab: ['sticky', 'thick'], y: {hp: 1},
+            d: '冰箱裡忘了吃的布丁。走路的時候一直晃，晃久了自己會頭暈。',
+            ls: [[1, 'lick'], [1, 'yum'], [6, 'curl'], [11, 'goo'], [16, 'seed'], [22, 'snackshelf']], evo: [{lv: 26, to: 'caramel'}]},
+  caramel: {n: '焦糖布丁', t: ['sweet', 'soft'], b: [110, 60, 80, 90, 95, 35], ex: 150, rate: 80, ab: ['sticky', 'thick'], y: {hp: 2},
+            d: '布丁長大以後，頭上多了一坨奶油和一顆櫻桃。很得意，但是不太動。',
+            ls: [[1, 'lick'], [1, 'yum'], [6, 'curl'], [11, 'goo'], [16, 'seed'], [22, 'snackshelf'], [26, 'hotcocoa'], [32, 'marshmallow'], [38, 'sugarrush']]},
+  biscuit: {n: '餅乾小兵', t: ['sweet', 'hard'], b: [65, 85, 85, 40, 55, 60], ex: 90, rate: 140, ab: ['sturdy', 'pinch_sweet'], y: {atk: 1, def: 1},
+            d: '點心街的餅乾，拿著硬幣當盾牌守著店門口。被咬一口也不會哭。',
+            ls: [[1, 'bump'], [1, 'shell'], [8, 'sneaksnack'], [14, 'coin'], [20, 'ironcoin'], [26, 'sugarrush']]},
+  captain: {n: '浴缸艦長鴨', t: ['water', 'hard'], b: [85, 80, 90, 85, 75, 60], ex: 150, rate: 80, ab: ['swim', 'sturdy'], y: {def: 2},
+            d: '洗澡小鴨長大以後，當上了浴缸的艦長。船錨是牙刷架改的。',
+            ls: advLs('duck', [[25, 'ironcoin'], [31, 'raindance'], [37, 'bathwave']])},
+  pillowsheep: {n: '抱枕羊', t: ['soft'], b: [100, 60, 90, 70, 90, 40], ex: 140, rate: 80, ab: ['cure', 'absorb'], y: {hp: 2},
+            d: '棉花羊長大以後，一直抱著一個抱枕。抱枕不是牠的，牠也不還。',
+            ls: advLs('sheep', [[20, 'cottonwall'], [28, 'yawn'], [34, 'pillowwar']])},
+});
+Object.assign(ADV_SP.duck, {evo: [{lv: 25, to: 'captain'}]});
+Object.assign(ADV_SP.sheep, {evo: [{lv: 20, to: 'pillowsheep'}]});
+['captain', 'soapfish', 'sheep', 'pillowsheep', 'keybat', 'keyring', 'clip', 'pudding', 'caramel', 'biscuit'].forEach(k => { if (!ADV_DEX_ORDER.includes(k)) ADV_DEX_ORDER.push(k); });
+// duck 後面接 captain、sheep 後面接 pillowsheep
+ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('captain'), 1); ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('duck') + 1, 0, 'captain');
+ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('pillowsheep'), 1); ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('sheep') + 1, 0, 'pillowsheep');
+ADV_DEX_ORDER.forEach((k, i) => { if (ADV_SP[k]) ADV_SP[k].no = i + 1; });
+ADV_DEX.length = 0; ADV_DEX.push(...ADV_DEX_ORDER.filter(k => ADV_SP[k]));

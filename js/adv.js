@@ -421,7 +421,7 @@ function advDraw(){
   const a = advData(), bg = advQ('.adv-bg');
   const is = (x, y, c) => advTile(x, y) === c, ROWS = advRows(), MW = advW(), MH = advH(), HERE = advHere();
   const ttl = advQ('.adv-ttl span'); if (ttl) ttl.textContent = HERE.n;
-  advQ('.adv-map').classList.toggle('inside', !!HERE.inside);
+  advQ('.adv-map').classList.toggle('inside', !!HERE.inside); advQ('.adv-map').dataset.theme = HERE.theme || '';
   let gpS = '', gp = '', tuftS = '', tuft = '', ground = '', deco = '', water = '';
   const trees = [];
   // 房子：小窩後門（珊瑚色屋頂）、休息站（紅屋頂）、小店（藍屋頂）、館（紫屋頂、大一點）
@@ -514,6 +514,8 @@ function advMe(instant){
   if (instant) me.style.transition = 'none';
   me.style.left = (a.pos[0] / advW() * 100) + '%'; me.style.top = (a.pos[1] / advH() * 100) + '%';
   me.style.width = (100 / advW()) + '%'; me.style.height = (100 / advH()) + '%';
+  // 洞窟、晚上：光跟著帶頭的走
+  const mp = advQ('.adv-map'); if (mp){ mp.style.setProperty('--mx', ((a.pos[0] + .5) / advW() * 100).toFixed(1) + '%'); mp.style.setProperty('--my', ((a.pos[1] + .5) / advH() * 100).toFixed(1) + '%'); }
   const key = lead ? lead.s + (lead.sh ? '*' : '') : '';
   if (me.dataset.s !== key){ me.dataset.s = key; me.innerHTML = lead ? `<span class="adv-mep">${advPicM(lead)}</span>` : ''; }
   me.classList.toggle('flip', advFace < 0);
@@ -557,7 +559,7 @@ function advStep(dx, dy){
   }
   // 訓練家看到你：頭上冒「！」，走過來
   const seer = advSeen(); if (seer){ stop(); advBusy = true; setTimeout(() => advSpotted(seer), 150); return true; }
-  if (c === 'g' && Math.random() < 1 / 9 && !advSprayOk(ny)){ stop(); advBusy = true; setTimeout(() => { advBusy = false; advWild(ny); }, 200); }
+  if ((c === 'g' || (H.cave && c === ',')) && Math.random() < (c === 'g' ? 1 / 9 : 1 / 14) && !advSprayOk(ny)){ stop(); advBusy = true; setTimeout(() => { advBusy = false; advWild(ny); }, 200); }
   return true;
 }
 // 香包：帶頭那隻比這一段草叢最強的還高級，就不會遇到
@@ -617,7 +619,7 @@ function advSayCard(pic, name, lines, lock){
 }
 async function advTalk(n){
   const a = advData(), s = advSOf(n), name = n.tr ? n.tr.n : ADV_SP[s].n;
-  if (n.rival){ advEvent('rival1'); return; }
+  if (n.rival){ advEvent('rival' + n.rival); return; }
   if (n.tr && !a.tr[n.id]){
     if (n.leader){ await advSayCard(advPic(s), name, [n.tr.hi || '來比賽吧。']); }
     advTrainer(n); return;
@@ -671,16 +673,27 @@ const advBadgeSvg = k => { const c = ADV_TYPES[k] ? ADV_TYPES[k].c : '#ffd36e';
 // 劇情
 async function advEvent(k){
   const a = advData();
-  if (k === 'rival1'){
-    if (a.ev.rival1) return;
-    const s = advRivalS(), T = ADV_RIVAL_TALK[s], el = advQ('.adv-npc[data-id="r2-rival"]');
+  // 對手：rival1、rival2……（js/advworld.js 的 ADV_RIVAL_TEAMS、ADV_RIVAL_TALK）
+  const rm = /^rival(\d)$/.exec(k);
+  if (rm){
+    if (a.ev[k]) return;
+    const i = rm[1], s = advRivalS(), T = ADV_RIVAL_TALK[s], n = advNpcs().find(x => x.rival == i), el = n && advQ(`.adv-npc[data-id="${n.id}"]`);
     if (el) el.classList.add('alert');
     await advWait(500);
-    await advSayCard(advPic(s), ADV_SP[s].n, [`咦，是你！`, T.hi1]);
-    const team = advTeam(ADV_RIVAL_TEAMS.rival1(s), true);
-    advBattle(team[0], {tr: {id: 'rival1', n: ADV_SP[s].n, pic: s, team, ai: 2, heal: 0, prize: 10, lose: T.lose1, win: T.win1,
-      done: async win => { if (!win){ advDraw(); return; } a.ev.rival1 = Date.now(); save(); await advSayCard(advPic(s), ADV_SP[s].n, [T.after1]); advDraw(); }}});
+    await advSayCard(advPic(s), ADV_SP[s].n, [i === '1' ? '咦，是你！' : '又見面了！', T['hi' + i]]);
+    const team = advTeam(ADV_RIVAL_TEAMS[k](s), true);
+    advBattle(team[0], {tr: {id: k, n: ADV_SP[s].n, pic: s, team, ai: +i >= 3 ? 3 : 2, heal: +i - 1, prize: 10 * +i, lose: T['lose' + i], win: T['win' + i],
+      done: async win => { if (!win){ advDraw(); return; } a.ev[k] = Date.now(); save(); await advSayCard(advPic(s), ADV_SP[s].n, [T['after' + i]]); advDraw(); if (T['join' + i]) await advRivalJoin(s); }}});
   }
+}
+// 對手最後一次打完：跟你走
+async function advRivalJoin(s){
+  const a = advData(); if ([...a.p, ...a.box].some(m => m.s === s)) return;
+  const lv = Math.max(5, ...a.p.map(m => m.l)) - 2, m = advNew(s, lv); m.t = todayStr();
+  const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[s] = 2; save(); advDraw();
+  await advPick(`<h3>${advName(m)}加入了</h3><div class="adv-big">${advPic(s)}</div>
+    <p class="adv-say">${advName(m)}說要跟你一起走。以後一起練習。</p>
+    <p class="adv-note">${advName(m)} ${m.l} 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
 }
 // 休息站：回滿、花園
 async function advCenter(){

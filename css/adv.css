@@ -352,3 +352,10 @@
 .adv-tp>*{width:100%;height:100%;object-fit:contain}
 .adv-talk b{font-size:14px}
 .adv-badge svg{width:120px;height:120px}
+/* 洞窟：暗暗的地板、石頭牆 */
+.adv-map[data-theme=cave] .am-in{fill:color-mix(in srgb,var(--a-hill2) 45%,#4a4458)}
+.adv-map[data-theme=cave] .am-wall{fill:color-mix(in srgb,var(--a-paperd) 60%,#6c6680)}
+.adv-map[data-theme=cave]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,80%),transparent 0,rgba(25,22,45,.42) 62%);pointer-events:none;z-index:3}
+.adv-map[data-theme=water] .am-in{fill:color-mix(in srgb,#cfeafb 55%,var(--a-card))}
+.adv-map[data-theme=sweet] .am-in{fill:color-mix(in srgb,#ffe7b0 45%,var(--a-card))}
+.adv-map[data-theme=wild] .am-in{fill:color-mix(in srgb,#cfeab4 50%,var(--a-card))}
