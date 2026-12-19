@@ -33,21 +33,21 @@ SK('dino-seek', '躲貓貓', ['dino'], {}, ['m dino l', 's dino 我躲好了，�
   {q: '要怎麼找？', o: [['假裝找不到', ['s dino 嘿嘿，我最會躲！'], '你假裝找不到，龍龍覺得自己最會躲。'], ['直接說找到了', ['s dino 太快了！再一次！'], '你一下就找到龍龍，牠要再玩一次。']]}], '');
 SK('dino-leaf', '最慢的人', ['dino'], {}, ['s dino 這片葉子要給最慢的人。', 'm dino c', 's dino 可是大家都不在這裡。', 's dino 那先放自己頭上。'], '龍龍找不到人放葉子，先放在自己頭上。');
 SK('snoopy-fly', '起飛', ['snoopy'], {}, ['s snoopy 塔台，請求起飛。', 'a snoopy jump', 's snoopy 高度三公分，天氣良好。', 's snoopy 降落。任務成功。'], '王牌飛行員飛了三公分高，任務成功。');
-SK('snoopy-line', '第一句', ['snoopy'], {}, ['s snoopy 那是一個黑漆漆的晚上。', 's snoopy 不對。太普通了。', 's snoopy 那是一個很亮的晚上。',
+SK('snoopy-line', '第一句', ['snoopy'], {}, ['s snoopy 那是一個黑漆漆的晚上。', 'e snoopy sweat', 's snoopy 不對。太普通了。', 's snoopy 那是一個很亮的晚上。',
   {q: '哪一句比較好？', o: [['黑漆漆的晚上', ['s snoopy 經典。就用這句。'], '史努比的小說決定從黑漆漆的晚上開始。'], ['很亮的晚上', ['s snoopy 創新。編輯會喜歡。'], '史努比的小說決定從很亮的晚上開始。']]}], '');
 SK('piggy-count', '數錢', ['piggy'], {}, ['o piggy coin', 's piggy 一枚、兩枚、三枚。', 's piggy 等一下，剛剛數到幾了？', 's piggy 都是你在旁邊看害的。', 's piggy 重來。一枚。'], '火腿數錢數到一半忘了，說是你害的。');
 SK('piggy-review', '擺設講評', ['piggy'], {}, ['m piggy c', 's piggy 今天的擺設，我講評一下。', 's piggy 沙發，可以。地板，普通。', 's piggy 我，滿分。散會。'], '火腿講評房間的擺設，只有牠自己滿分。');
 
 /* ---------- 兩隻一組（16 段） ---------- */
 SK('p-leafhat', '頭上的葉子', ['dino', 'sloth'], {}, ['m dino sloth', 'n （龍龍把葉子放上去）', 'o sloth leaf', 's sloth 我頭上是不是有東西呀？', 's dino 沒有喔。', 's sloth 好吧，那就當帽子囉。'], '龍龍在薯餅頭上放葉子，薯餅把它當帽子。');
-SK('p-script', '講稿', ['piggy', 'dino'], {}, ['n 龍龍把火腿的講稿換成了白紙', 'm piggy c', 's piggy 各位，今天我要講的是——', 's piggy ……怎麼是白的？',
+SK('p-script', '講稿', ['piggy', 'dino'], {}, ['n 龍龍把火腿的講稿換成了白紙', 'o piggy paper', 'm piggy c', 's piggy 各位，今天我要講的是——', 's piggy ……怎麼是白的？',
   {q: '要怎麼做？', o: [['告訴火腿', ['s piggy 龍龍！', 's dino 被發現了，快跑。', 'm dino l'], '你告訴火腿講稿是龍龍換的，龍龍跑掉了。'], ['幫龍龍保密', ['s piggy 沒關係，我用背的。', 's dino 嘿嘿。'], '你幫龍龍保密，火腿憑記憶把講稿背完了。'], ['假裝沒看到', ['s piggy 那今天改成即興演出。', 'a dino jump'], '你假裝沒看到，火腿改成即興演出。']]}], '');
 SK('p-mess', '誰比較亂', ['dino', 'moodeng'], {}, ['m dino moodeng', 's dino 比賽誰弄得比較亂。', 's moodeng 我一定贏！！', 'a moodeng jump', 'a dino jump', 's dino 平手。那誰收？', 's moodeng 不是我！！'], '龍龍和彈跳豬比誰弄得亂，沒有人要收。');
 SK('p-ignore', '九千公尺', ['dog', 'snoopy'], {}, ['m dog snoopy', 's dog 下來玩嘛。', 's snoopy 我在九千公尺的高空。', 's dog 你明明在地上。', 's snoopy ……等我降落再說。'], '皮蛋找史努比玩，史努比說牠還在天上。');
 SK('p-roast', '互相吐槽', ['piggy', 'nyanko'], {}, ['m piggy nyanko', 's piggy 你今天吃第幾份了？', 's nyanko 關你這顆撲滿什麼事。', 's piggy 我是關心你的腰。', 's nyanko 我沒有腰。我是圓的。'], '火腿和貓咪老師一見面就互相吐槽。');
 SK('p-still', '一動也不動', ['sloth', 'egg'], {}, ['m sloth egg', 's sloth 我坐你旁邊喔。', 's egg 嗯。', 'n （過了很久）', 's sloth 我們今天有做什麼嗎？', 's egg 有。我們坐著。'], '薯餅和蛋黃哥坐了一整天，這就是今天做的事。');
 SK('p-walk', '散步', ['dog', 'sloth'], {}, ['m dog sloth', 's dog 我們去散步！', 's sloth 好啊。', 'm dog l', 's dog 你怎麼還在原地！', 's sloth 我出發了喔，在心裡。'], '皮蛋找薯餅散步，薯餅在心裡出發了。');
-SK('p-stomp', '踩到計畫', ['piggy', 'moodeng'], {}, ['s piggy 這是我的秘密計畫，別碰。', 'm moodeng piggy', 'a moodeng jump', 's piggy ……你踩在上面。', 's moodeng 這是紙嗎！！滑滑的！！'], '火腿的秘密計畫被彈跳豬踩在腳下。');
+SK('p-stomp', '踩到計畫', ['piggy', 'moodeng'], {}, ['o piggy paper', 's piggy 這是我的秘密計畫，別碰。', 'm moodeng piggy', 'a moodeng jump', 's piggy ……你踩在上面。', 's moodeng 這是紙嗎！！滑滑的！！'], '火腿的秘密計畫被彈跳豬踩在腳下。');
 SK('p-sun', '那塊太陽', ['nyanko', 'sloth'], {}, ['m nyanko sloth', 's nyanko 這塊太陽是我的。', 's sloth 好，那我曬旁邊那塊。', 's nyanko ……過來一點也可以。'], '貓咪老師佔了太陽，又叫薯餅靠過來一點。');
 SK('p-spot', '起不來', ['nyanko', 'egg'], {}, ['m nyanko egg', 's nyanko 喂，這是我的位置。', 's egg 我起不來。', 's nyanko 哼。那我躺你旁邊。', 's egg 好擠。可是好暖。'], '蛋黃哥佔了位置起不來，貓咪老師躺在牠旁邊。');
 SK('p-chase', '換你追我', ['dog', 'moodeng'], {}, ['s dog 來追我！', 'm dog r', 'm moodeng dog', 's moodeng 抓到了！！', 'm moodeng l', 'm dog moodeng', 's dog 汪！換你追我！'], '皮蛋和彈跳豬追來追去，誰也不想停。');
@@ -60,7 +60,7 @@ SK('p-wake', '最認真的姿勢', ['moodeng', 'egg'], {}, ['m moodeng egg', 's 
 
 /* ---------- 三隻以上（4 段） ---------- */
 SK('g-clean', '大掃除', ['piggy', 'dino', 'moodeng'], {}, ['s piggy 今天大掃除，聽我指揮。', 'a dino jump', 'a moodeng jump', 's piggy 不是叫你們弄更亂。', 's dino 我們在暖身。', 's moodeng 掃完了！！（沒有）'], '火腿指揮大掃除，房間比掃之前更亂。');
-SK('g-nap', '午睡大會', ['nyanko', 'sloth', 'egg'], {}, ['s nyanko 午睡時間，都不准吵。', 's sloth 好喔。', 's egg 我已經開始了。', 'n （三隻都睡著了）', 's nyanko ……點心……別跑……'], '午睡大會開始，貓咪老師在說夢話。');
+SK('g-nap', '午睡大會', ['nyanko', 'sloth', 'egg'], {}, ['s nyanko 午睡時間，都不准吵。', 's sloth 好喔。', 's egg 我已經開始了。', 'n （三隻都睡著了）', 'e nyanko zzz', 's nyanko ……點心……別跑……'], '午睡大會開始，貓咪老師在說夢話。');
 SK('g-explore', '探險隊', ['snoopy', 'dog', 'dino'], {}, ['s snoopy 探險隊，出發。', 'm dog l', 'm dino r', 's dog 汪！這邊有餅乾屑！', 's dino 這邊有另一隻拖鞋！', 's snoopy 重大發現。寫進日誌。'], '探險隊在房間裡找到餅乾屑和一隻拖鞋。');
 SK('g-smart', '誰最聰明', ['piggy', 'nyanko', 'sloth'], {}, ['s piggy 我最聰明，沒意見吧？', 's nyanko 活了幾百年的是我。', 's sloth 我覺得你們都很厲害。', 's piggy ……牠這樣講，吵不下去。'], '火腿和貓咪老師比誰聰明，被薯餅一句話講到吵不下去。');
 
@@ -73,7 +73,7 @@ SK('f-sofa', '沙發是誰的', ['nyanko', 'dog'], {furn: 'sofa'}, ['m nyanko so
 /* ---------- 連續劇：點心櫃失竊案 ---------- */
 SK('ep-snack-1', '點心櫃失竊案（一）', ['nyanko', 'snoopy'], {}, ['s nyanko 我的點心少了一塊！', 'm snoopy nyanko', 's snoopy 名偵探到。現場不要動。', 's nyanko 我一直都在這裡。', 's snoopy 很好。嫌疑犯是所有人。'], '貓咪老師的點心少了一塊，史努比開始辦案。', {serial: 'snack', ep: 1});
 SK('ep-snack-2', '點心櫃失竊案（二）', ['snoopy', 'dog', 'nyanko'], {}, ['s snoopy 第一位嫌疑犯，皮蛋。', 's dog 汪？我只藏拖鞋。', 's snoopy 嘴邊有沒有屑屑？', 's dog 那是泥土！', 's snoopy 暫時排除。暫時。'], '皮蛋嘴邊的是泥土，暫時排除嫌疑。', {serial: 'snack', ep: 2});
-SK('ep-snack-3', '點心櫃失竊案（三）', ['snoopy', 'piggy', 'nyanko'], {}, ['s snoopy 第二位，火腿。', 's piggy 我是撲滿，肚子裡只有錢。', 's nyanko 搖搖看就知道。', 's piggy 不准搖！', 's snoopy 聲音是硬幣。排除。'], '火腿肚子裡只有硬幣，也排除了。', {serial: 'snack', ep: 3});
+SK('ep-snack-3', '點心櫃失竊案（三）', ['snoopy', 'piggy', 'nyanko'], {}, ['s snoopy 第二位，火腿。', 's piggy 我是撲滿，肚子裡只有錢。', 's nyanko 搖搖看就知道。', 'e piggy shock', 's piggy 不准搖！', 's snoopy 聲音是硬幣。排除。'], '火腿肚子裡只有硬幣，也排除了。', {serial: 'snack', ep: 3});
 SK('ep-snack-4', '點心櫃失竊案（四）', ['snoopy', 'nyanko'], {}, ['s snoopy 我找到犯人了。', 's nyanko 是誰！', 's snoopy 你昨天半夜自己吃的。', 's nyanko ……本大爺想起來了。',
   {q: '要說什麼？', o: [['笑牠', ['s nyanko 哼！不准說出去！', 's snoopy 本案結案。'], '犯人是貓咪老師自己，牠叫大家不准說出去。'], ['說沒關係', ['s nyanko ……下一塊分你。', 's snoopy 本案結案。'], '犯人是貓咪老師自己，牠說下一塊要分你。']]}], '', {serial: 'snack', ep: 4});
 
@@ -100,9 +100,9 @@ SK('ep-bed-4', '薯餅找床（四）', ['sloth'], {}, ['m sloth c', 's sloth �
 SK('sloth-count', '數到三', ['sloth'], {}, ['s sloth 我數到三就起來。', 's sloth 一。', 'w', 's sloth 二。', 'n （過了很久）', 's sloth 三是明天的事。'], '薯餅數到二就停了，三是明天的事。');
 SK('sloth-wave', '打招呼', ['sloth'], {}, ['s sloth 你剛剛是不是跟我揮手？', 's sloth 我現在揮回去喔。', 'a sloth look',
   {q: '要揮回去嗎？', o: [['也揮回去', ['s sloth 嗯，我們打過招呼了。', 's sloth 下次我會快一點。'], '薯餅慢了半天才揮手，你們還是順利打了招呼。'], ['等牠揮完', ['w', 's sloth 揮完了，手有一點酸。'], '薯餅認真把手揮完，說手有點酸。']]}], '');
-SK('sloth-race', '比誰慢', ['sloth'], {}, ['s sloth 我們來比誰比較慢。', 's sloth 預備……開始。', 'w', 'n （誰都沒有動）', 's sloth 你好厲害喔，平手。'], '薯餅跟你比誰比較慢，最後平手。');
+SK('sloth-race', '比誰慢', ['sloth'], {}, ['s sloth 我們來比誰比較慢。', 's sloth 預備……開始。', 'w', 'n （誰都沒有動）', 'e sloth spark', 's sloth 你好厲害喔，平手。'], '薯餅跟你比誰比較慢，最後平手。');
 SK('egg-blanket', '棉被', ['egg'], {}, ['s egg 這條棉被黏住我了。', 's egg 不是我不起來。', 'a egg yawn', 's egg 是它不讓我走。'], '蛋黃哥說不是牠不起來，是棉被黏住牠。');
-SK('egg-plan', '明天的行程', ['egg'], {}, ['s egg 我在排明天的行程。', 's egg 早上躺著。下午也是。',
+SK('egg-plan', '明天的行程', ['egg'], {}, ['s egg 我在排明天的行程。', 'e egg zzz', 's egg 早上躺著。下午也是。',
   {q: '晚上呢？', o: [['晚上也躺著', ['s egg 你懂我。', 's egg 行程排滿了。好累。'], '蛋黃哥明天的行程排滿了：全部都是躺著。'], ['晚上陪你玩', ['s egg ……好麻煩。', 's egg 躺著玩可以嗎。'], '蛋黃哥答應晚上陪你玩，條件是躺著玩。']]}], '');
 SK('egg-roll', '滾過去', ['egg'], {}, ['s egg 餅乾掉在那邊。', 's egg 走過去太累。', 'm egg c', 'n （牠是滾過去的）', 's egg 到了。先休息再吃。'], '蛋黃哥滾去撿餅乾，到了先休息。');
 SK('dog-tail', '尾巴', ['dog'], {}, ['s dog 後面有東西跟著我！', 'a dog spin', 's dog 汪！它也跟著轉！', 'a dog spin', 's dog ……是我的尾巴。'], '皮蛋追了半天，發現那是自己的尾巴。');
@@ -157,7 +157,7 @@ SK('f-snackcab', '看守點心櫃', ['nyanko'], {furn: 'snackcab'}, ['m nyanko s
 SK('g-photo', '大合照', ['dog', 'egg', 'moodeng'], {}, ['s dog 來拍大合照！', 'm dog c', 'm moodeng dog', 's moodeng 我要站中間！！', 's egg 我躺前面就好。', 's dog 一、二、三！', 'a moodeng jump', 's egg 牠跳出去了。重拍。'], '拍大合照的時候彈跳豬跳出去了，要重拍。');
 SK('g-class', '第一課', ['nyanko', 'dino', 'dog'], {}, ['s nyanko 今天本大爺教你們。', 's nyanko 第一課：怎麼要點心。', 's dog 汪！我會！坐下！', 's dino 我會！直接拿走！', 's nyanko ……你們都不及格。', 's nyanko 正確答案是裝可憐。'], '貓咪老師教大家怎麼要點心：裝可憐。');
 SK('g-story', '念小說', ['snoopy', 'sloth', 'egg'], {}, ['s snoopy 我來念我的小說。', 's snoopy 第一章。', 'n （念了很久）', 's snoopy 完。有什麼感想？', 's sloth 第一句寫得很好喔。', 's egg 後面我睡著了。'], '史努比念小說給大家聽，蛋黃哥睡著了。');
-SK('g-vote', '晚餐表決', ['piggy', 'dog', 'egg'], {}, ['s piggy 現在表決晚餐吃什麼。', 's dog 汪！都可以！', 's egg 不用嚼的。', 's piggy 這樣沒辦法統計。',
+SK('g-vote', '晚餐表決', ['piggy', 'dog', 'egg'], {}, ['s piggy 現在表決晚餐吃什麼。', 's dog 汪！都可以！', 's egg 不用嚼的。', 'e piggy sweat', 's piggy 這樣沒辦法統計。',
   {q: '你投哪一個？', o: [['都可以', ['s dog 汪！我們一樣！', 's piggy 兩票。通過。吃都可以。'], '晚餐表決的結果是：都可以。'], ['不用嚼的', ['s egg 有品味。', 's piggy 兩票。通過。喝湯。'], '晚餐表決的結果是不用嚼的，喝湯。']]}], '');
 
 /* ================= 家具第二、三批和天氣（2026-11-27，12 段） =================

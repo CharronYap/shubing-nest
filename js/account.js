@@ -512,6 +512,7 @@ function mergeSave(remote, guest) {
     }
   }
   if (ga.skit && ga.skit.s) { ma.skit = ma.skit || {}; ma.skit.s = Object.assign({}, ga.skit.s, ma.skit.s || {}); }
+  if (ga.skit && ga.skit.s2) { ma.skit = ma.skit || {}; ma.skit.s2 = Object.assign({}, ga.skit.s2, ma.skit.s2 || {}); }   // 小劇場第二輪看過的（1203-125）
   if (Array.isArray(ga.hideGot)) ma.hideGot = [...new Set([...(ma.hideGot || []), ...ga.hideGot])].slice(-30);
   if (ga.tour && !ma.tour) ma.tour = ga.tour;
   // 旅行：行李、明信片、土產、在外面的旅程（js/travel.js 的 tvMerge；同一隻在兩台各出門一趟，留比較早出門的那一趟）

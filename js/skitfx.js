@@ -9,7 +9,7 @@
    - 旁白寫「（……後）」的：畫面暗下來，一張紙卡寫「三分鐘後」，時鐘的針轉兩圈。
    - 演的時候，房間裡沒演的娃娃退到演員後面、變淡，不會擋住演員；演完回來。（12/20 使用者說最後不要蓋「完」的章，沒有做。）
    劇本裡可以多寫（加在 js/skitdata.js 的步驟裡）：
-     'e 誰 表情'   heart 愛心、angry 生氣、sweat 冒汗、spark 星星、note 音符、zzz 想睡、idea 燈泡、q 問號、shock 驚嚇、tear 眼淚、dots 點點點
+     'e 誰 表情'   heart 愛心、angry 生氣、huff 哼一口氣、sweat 冒汗、spark 星星、note 音符、zzz 想睡、idea 燈泡、q 問號、shock 驚嚇、tear 眼淚、dots 點點點
                    寫了的那一句台詞就不再自動加表情（劇本寫的優先）。
      'o 誰 道具'   拿著或頂著一樣東西：slipper 拖鞋、leaf 葉子（頂在頭上）、coin 幣、paper 紙、cocoa 杯子。'o 誰 -' 收掉。演完全部收掉。
      'fx 效果'     shake 畫面晃一下、flash 閃一下白光。
@@ -38,10 +38,11 @@ const SKFX_PROP = {
 // 台詞 → 表情（第一個對到的；「！！」另外會加大聲）
 const SKFX_AUTO = [
   ['tear', /嗚/],
-  ['angry', /生氣|氣噗噗|不公平|害的|可惡|哼/, /不氣|不生氣/],
-  ['heart', /想你|喜歡|謝謝|好暖|人真好|最好了|好可愛|陪你/],
-  ['zzz', /睡|晚安|午覺|好睏|收工/],
-  ['idea', /想起來|找到了|成交|知道了|對了|有了/],
+  ['angry', /生氣|氣噗噗|不公平|害的|可惡/, /不氣|不生氣/],
+  ['huff', /^哼|哼[！。，]/],   // 貓咪老師嘴硬的「哼」：從旁邊噴一口氣，不是生氣
+  ['heart', /想你|喜歡|謝謝|好暖|人真好|最好了|好可愛|陪你/, /不喜歡/],
+  ['zzz', /睡|晚安|午覺|好睏|收工/, /寂寞|睡不著|先睡著|[？！]$/],   // 問句、大叫的交給問號和大聲
+  ['idea', /想起來|找到了|成交|知道了|對了|有了！/],
   ['spark', /完成|成功|滿分|好漂亮|好棒|贏|好亮/],
   ['note', /啦啦|唱歌|～$/]
 ];
@@ -63,6 +64,7 @@ function skfxMark(d, k){
   else if (k === 'q') skfxAdd(el, 'mk q', '<b>？</b>', 1700);
   else if (k === 'dots') skfxAdd(el, 'mk dots', '<b>・</b><b>・</b><b>・</b>', 1900);
   else if (k === 'angry'){ skfxAdd(el, 'mk angry', svg, 1900); [0, 1].forEach(i => skfxAdd(el, `mk steam n${i}`, SKFX_SVG.puff, 1600)); skfxBody(el, 'skfx-shake'); }
+  else if (k === 'huff') skfxAdd(el, 'mk huff', SKFX_SVG.puff, 1200);
   else if (k === 'shock'){ skfxAdd(el, 'mk shock', svg, 900); skfxBody(el, 'skfx-hop'); }
   else if (svg) skfxAdd(el, 'mk ' + k, svg, 1900);
 }
@@ -141,6 +143,15 @@ async function skitFxStep(run, t, rest){
   if (t === 'o'){ skfxProp(who, arg); await skitSleep(arg === '-' ? 150 : 500); return true; }
   if (t === 's'){ skfxSpot(who); const el = skfxEl(who); if (el) skfxBody(el, 'skfx-talk'); }
   if (t === 'm'){ skfxDust(who); }
+  // 小動作：跳完有灰塵、轉圈有旋轉線、打哈欠冒 Z、東張西望冒問號。
+  // 在這裡加、不包 roamIdle：js/spin.js 會轉身的娃娃東張西望、轉圈是自己轉，不會走到 roamIdle 原本那一段
+  if (t === 'a'){
+    const el = skfxEl(who); if (!el) return false;
+    if (arg === 'jump' && !REDUCE){ setTimeout(() => skfxDust(who), 480); setTimeout(() => skfxDust(who), 980); }
+    if (arg === 'spin') skfxAdd(el, 'mk swirl', SKFX_SVG.swirl, 1000);
+    if (SKFX_ACT[arg] && run.fxE !== who) skfxMark(who, SKFX_ACT[arg]);
+    if (run.fxE === who) run.fxE = null;
+  }
   return false;
 }
 /* ---------- 接到 js/skit.js ---------- */
@@ -156,23 +167,10 @@ async function skitFxStep(run, t, rest){
       if (/！！/.test(text)) skfxAdd(elFor(it), 'mk shock', SKFX_SVG.shock, 900);
       if (own) return;
       let k = (SKFX_AUTO.find(([, re, no]) => re.test(text) && !(no && no.test(text))) || [])[0];
+      if (!k && /^……$/.test(text)) k = 'dots';
       if (!k && /^……/.test(text)) k = 'sweat';
       if (!k && /？$/.test(text)) k = 'q';
       if (k) setTimeout(() => { if (skitOn === run) skfxMark(it.id, k); }, 250);
-    } catch (e) { console.info('[skitfx]', e); }
-  };
-}
-// 小動作：跳完有灰塵、轉圈有旋轉線、打哈欠冒 Z、東張西望冒問號
-{
-  const prev = roamIdle;
-  roamIdle = function(it, kind){
-    prev(it, kind);
-    if (!skitOn || !it) return;
-    try {
-      const el = elFor(it); if (!el) return;
-      if (kind === 'jump'){ setTimeout(() => skfxDust(it.id), 480); setTimeout(() => skfxDust(it.id), 980); }
-      if (kind === 'spin') skfxAdd(el, 'mk swirl', SKFX_SVG.swirl, 1000);
-      if (SKFX_ACT[kind] && skitOn.fxE !== it.id) skfxMark(it.id, SKFX_ACT[kind]);
     } catch (e) { console.info('[skitfx]', e); }
   };
 }

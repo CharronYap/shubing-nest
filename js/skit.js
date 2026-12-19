@@ -6,7 +6,8 @@
    - 看完記進相簿（那幾隻的頁面都有），可以重看；每一段第一次看完給 1 枚幣。
    - 連續劇：前一集看過、隔天才會排下一集。
    - 「今天的小事」照舊在清單裡；做完一件時，有關的娃娃會在房間裡跳一下，上面顯示那件事的結果。
-   存檔都放在相簿裡的一格（不改雲端規則）：S.album.skit = {d:'今天', q:[今天準備的], done:[今天演過的], s:{代號:第幾個結局}, ep:{連續劇:{n:看到第幾集, d:'哪天看的'}}}
+   存檔都放在相簿裡的一格（不改雲端規則）：S.album.skit = {d:'今天', q:[今天準備的], done:[今天演過的], s:{代號:第幾個結局}, ep:{連續劇:{n:看到第幾集, d:'哪天看的'}},
+     s2:{第二輪看過的代號:1}, r2:'哪天換成第二輪', ep0:第一輪的連續劇進度}（第二輪見 skitData，1203-125）
    演的時候娃娃走到哪裡跟平常亂晃一樣不存檔，演完各自回家。 */
 const SKIT_COIN = 1;
 let skitOn = null, skitReady = {};   // skitOn：正在演的那一段；skitReady：{娃娃: 準備好的那一段}
@@ -14,9 +15,15 @@ const skitById = id => SKITS.find(s => s.id === id);
 function skitData(){
   const a = S.album.skit = S.album.skit || {};
   a.q = Array.isArray(a.q) ? a.q : []; a.done = Array.isArray(a.done) ? a.done : []; a.s = a.s || {}; a.ep = a.ep || {};
+  // 第二輪（1203-125，使用者 12/20：小劇場有了特效和動畫，「可以全部重置，讓玩家可以重新看一次劇情」）：
+  //   s2 = 第二輪看過的。排哪幾段、冒「！」、第一次看給幣都改看 s2，所以每一段都會再排一次、再給一次 1 枚。
+  //   s（看過、選了哪個結局）不清，相簿照舊列得出來，也照舊可以重看；連續劇從第一集重新排（舊的進度留在 ep0）。
+  //   今天已經排好的那幾段重排。r2 = 哪天換的，換過就不再換
+  a.s2 = a.s2 || {};
+  if (!a.r2){ a.r2 = todayStr(); a.ep0 = a.ep; a.ep = {}; a.d = ''; a.q = []; a.done = []; }
   return a;
 }
-const skitSeen = id => id in skitData().s;
+const skitSeen = id => id in skitData().s2;
 // 這一段現在排不排得進來：演員都有、要的家具有、連續劇輪到這一集
 function skitCan(sc, t){
   if (!sc.cast.every(d => DOLL_N[d])) return false;
@@ -204,13 +211,15 @@ function skitEnd(run){
   if (!run.replay){
     if (!a.done.includes(sc.id)) a.done.push(sc.id);
     if (sc.xm){ a.xs = a.xs || {}; a.xs[sc.id] = todayStr(); }   // 聖誕市集的小劇場（js/xskit.js）：記哪天看的，同一年市集排兩天的，看過就不再冒「！」
+    const again = sc.id in a.s;   // 第一輪看過、這次是第二輪
     if (!(sc.id in a.s) || !run.skip) a.s[sc.id] = run.end | 0;
+    a.s2[sc.id] = 1;
     if (sc.serial) a.ep[sc.serial] = {n: Math.max(sc.ep, (a.ep[sc.serial] || {}).n || 0), d: todayStr()};
     for (let i = 0; i < sc.cast.length; i++) for (let j = i + 1; j < sc.cast.length; j++) if (typeof palBump === 'function') palBump(sc.cast[i], sc.cast[j], 3);
     if (first){ S.coins += SKIT_COIN; renderHud(); }
     save();
-    toast(first ? `「${sc.title}」收進相簿了，+${SKIT_COIN} 枚幣` : `「${sc.title}」演完了`);
-  }
+    toast(first ? (again ? `重新看了「${sc.title}」，+${SKIT_COIN} 枚幣` : `「${sc.title}」收進相簿了，+${SKIT_COIN} 枚幣`) : `「${sc.title}」演完了`);
+  } else if (!run.skip && !(sc.id in a.s2)){ a.s2[sc.id] = 1; save(); }   // 從相簿重看完一次也算第二輪看過了（重看不給幣）
   skitScan();
 }
 function skitAbort(){
@@ -231,7 +240,8 @@ function skitRows(d){
   const a = skitData(), seen = SKITS.filter(sc => sc.cast.includes(d) && sc.id in a.s);
   const total = SKITS.filter(sc => sc.cast.includes(d)).length;
   if (!seen.length) return '';
-  return `<div class="al-sec">小劇場 ${seen.length}/${total}</div>${seen.map(sc => `<div class="al-sk"><div><b>${sc.title}</b><p>${skitEndText(sc)}</p></div><button class="btn sm" data-skit="${sc.id}">重看</button></div>`).join('')}`;
+  // 第一輪看過、第二輪還沒看的，標題後面標「新特效」（1203-125）
+  return `<div class="al-sec">小劇場 ${seen.length}/${total}</div>${seen.map(sc => `<div class="al-sk"><div><b>${sc.title}</b>${sc.id in a.s2 || sc.xm ? '' : '<small class="sk-new">新特效</small>'}<p>${skitEndText(sc)}</p></div><button class="btn sm" data-skit="${sc.id}">重看</button></div>`).join('')}`;
 }
 // 重看：演員都在現在這間就再演一次（不給幣、不改紀錄）；不在的話把台詞列出來
 function skitReplay(id){
