@@ -129,7 +129,7 @@ function xbPages(b){
   // 最後一頁
   const who = ds.slice(0, 4).map(nm), names = ds.length > 4 ? `${who.join('、')}和另外 ${ds.length - 4} 隻` : andJoin(who);
   P.push(`<div class="xb-pg xb-last"><p class="xb-end">市集收起來了，<br>冬天的回憶留在小窩裡。</p><p class="xb-tx">${Y} 年的冬天，${names}陪你逛了聖誕市集。</p>
-    <p class="xb-sign">—— 薯餅</p><button type="button" class="btn sm" data-xb="replay">重看收攤小劇場</button></div>`);
+    <p class="xb-sign">—— 薯餅</p><button type="button" class="btn sm" data-xb="replay">再看一次收攤那天</button></div>`);
   return P;
 }
 function xbOpen(Y){

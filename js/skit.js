@@ -66,7 +66,7 @@ function skitScan(){
   room.querySelectorAll('.it.doll').forEach(el => {
     const it = items.find(i => String(i.uid) === el.dataset.u), on = !!it && !!ready[it.id];
     let b = el.querySelector('.skit-bang');
-    if (on && !b){ b = document.createElement('i'); b.className = 'skit-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有小劇場'); el.appendChild(b); }
+    if (on && !b){ b = document.createElement('i'); b.className = 'skit-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有事情發生'); el.appendChild(b); }
     else if (!on && b) b.remove();
   });
 }
@@ -218,7 +218,7 @@ function skitEnd(run){
     for (let i = 0; i < sc.cast.length; i++) for (let j = i + 1; j < sc.cast.length; j++) if (typeof palBump === 'function') palBump(sc.cast[i], sc.cast[j], 3);
     if (first){ S.coins += SKIT_COIN; renderHud(); }
     save();
-    toast(first ? (again ? `重新看了「${sc.title}」，+${SKIT_COIN} 枚幣` : `「${sc.title}」收進相簿了，+${SKIT_COIN} 枚幣`) : `「${sc.title}」演完了`);
+    toast(first ? (again ? `重新看了「${sc.title}」，+${SKIT_COIN} 枚幣` : `「${sc.title}」收進相簿了，+${SKIT_COIN} 枚幣`) : `「${sc.title}」看完了`);
   } else if (!run.skip && !(sc.id in a.s2)){ a.s2[sc.id] = 1; save(); }   // 從相簿重看完一次也算第二輪看過了（重看不給幣）
   skitScan();
 }
@@ -241,7 +241,7 @@ function skitRows(d){
   const total = SKITS.filter(sc => sc.cast.includes(d)).length;
   if (!seen.length) return '';
   // 第一輪看過、第二輪還沒看的，標題後面標「新特效」（1203-125）
-  return `<div class="al-sec">小劇場 ${seen.length}/${total}</div>${seen.map(sc => `<div class="al-sk"><div><b>${sc.title}</b>${sc.id in a.s2 || sc.xm ? '' : '<small class="sk-new">新特效</small>'}<p>${skitEndText(sc)}</p></div><button class="btn sm" data-skit="${sc.id}">重看</button></div>`).join('')}`;
+  return `<div class="al-sec">日常 ${seen.length}/${total}</div>${seen.map(sc => `<div class="al-sk"><div><b>${sc.title}</b>${sc.id in a.s2 || sc.xm ? '' : '<small class="sk-new">有新畫面</small>'}<p>${skitEndText(sc)}</p></div><button class="btn sm" data-skit="${sc.id}">重看</button></div>`).join('')}`;
 }
 // 重看：演員都在現在這間就再演一次（不給幣、不改紀錄）；不在的話把台詞列出來
 function skitReplay(id){
@@ -255,7 +255,7 @@ function skitReplay(id){
     else if (p[0] === 'n') out.push(`<p class="sk-n">${pad}${p.slice(1).join(' ')}</p>`);
   });
   walk(sc.steps, '');
-  openSheet(`<div class="hd"><span>${sc.title}</span></div><div class="sk-box">${out.join('')}<p class="bk-note">${sc.cast.map(d => DOLL_NAME[d]).join('、')}都在同一間的時候按「重看」，牠們會再演一次。</p></div>
+  openSheet(`<div class="hd"><span>${sc.title}</span></div><div class="sk-box">${out.join('')}<p class="bk-note">${sc.cast.map(d => DOLL_NAME[d]).join('、')}都在同一間的時候按「重看」，可以再看一次那天的樣子。</p></div>
     <div class="ml-ft"><button class="btn" data-skback="${sc.cast[0]}">返回</button></div>`);
 }
 $('#sheet').addEventListener('click', e => {

@@ -181,7 +181,8 @@ async function skitFxStep(run, t, rest){
     if (run && run.sc && steps === run.sc.steps && !run.fxOpen && !run.sc.xm){
       run.fxOpen = true;
       skfxStage(true, run.sc.cast); skfxSpot(run.sc.cast[0]);
-      const c = skfxCard('<small>小劇場</small><b></b><span></span>', 'open', 1700);
+      const c = skfxCard('<small></small><b></b><span></span>', 'open', 1700);
+      c.querySelector('small').textContent = skfxWhen();   // 12/20 使用者：不是演戲，是牠們生活的日常。卡片上面寫哪一天、什麼時候，像日記
       c.querySelector('b').textContent = run.sc.title;
       c.querySelector('span').textContent = run.sc.cast.map(d => DOLL_NAME[d]).join('・');
       await skitSleep(1700);
@@ -189,6 +190,8 @@ async function skitFxStep(run, t, rest){
     return prev(run, steps);
   };
 }
+// 日記卡上面那一行：12月20日・下午
+function skfxWhen(){ const d = new Date(), h = d.getHours(); return `${d.getMonth() + 1}月${d.getDate()}日・${h < 5 ? '半夜' : h < 11 ? '早上' : h < 13 ? '中午' : h < 17 ? '下午' : h < 19 ? '傍晚' : '晚上'}`; }
 // 演完：收掉舞台（12/20 使用者說最後不要蓋「完」的章，拿掉了）；中途換房間就直接收
 {
   const prev = skitEnd;
