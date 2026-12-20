@@ -8,7 +8,7 @@
    第一次進遊戲：薯餅帶三步（拖娃娃、夾一次、看信）。可以跳過，之後在指南最上面可以重看。
    看過沒有記在 S.album.tour（放在 album 裡面，不用改雲端規則）。 */
 const GUIDE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 9.2a3.6 3.6 0 1 1 5.6 3c-1.1.7-2 1.4-2 2.8"/><circle cx="12" cy="18.8" r="1.3" fill="currentColor" stroke="none"/></svg>';
-const GUIDE_CAT = [['room', '房間和佈置'], ['doll', '娃娃'], ['coin', '賺幣和買東西'], ['pal', '朋友']];
+const GUIDE_CAT = [['room', '房間和佈置'], ['doll', '娃娃'], ['out', '出門'], ['coin', '賺幣和買東西'], ['pal', '朋友']];   // 1203-130 加「出門」：街上的店、冒險、市集
 const gdIn = () => !!(window.nestNet && window.nestNet.me);
 const gdShut = () => { $('#sheet').hidden = true; };
 // 回房間那一頁；有指定房間、而且那一間有開，就走過去
@@ -19,6 +19,7 @@ const gdNeedLogin = () => gdIn() ? '' : '登入之後才有。帳號在封面左
 const gdKey = r => () => home[r] ? '' : `還沒開。${ROOM_KEY[r].price} 枚幣可以打開。`;
 const gdAsk = r => () => roomAsk(r, guideOpen);   // 直接問要不要打開（js/rooms.js）
 const gdShop = () => { if (typeof shopOpen === 'function') shopOpen(); };
+const gdStw = (sh, t) => () => { gdShut(); setPage('room'); if (typeof streetOpen === 'function') streetOpen(sh, {jump: 1, enter: 1}); };   // 1203-130：直接走到那間店門口、進去
 const gdTab = t => { gdRoom(roomId === 'yard' ? 'living' : null); tab = t; if (typeof setTray === 'function') setTray(false); renderTray(); if (typeof layout === 'function') layout(); };
 
 const GUIDE = [
@@ -29,11 +30,16 @@ const GUIDE = [
   {c: 'room', ic: '<span class="sw w-dots"></span>', t: '壁紙和地板', s: '收納架第三個分頁，點一下就換。', go: () => gdTab('deco')},
   {c: 'room', ic: gdDoll('sloth'), t: '開燈和關燈', s: '牆上的開關。關了燈，房間暗下來，燈會亮。', go: () => gdRoom(roomId === 'yard' ? 'living' : null)},
   {c: 'room', ic: ICON.yard, t: '咕嚕嚕秘密花園', s: '客廳的門走出去。可以帶娃娃去、擺家具；種花、搖樹、招待小客人，都是點一下。', go: () => gdRoom('yard')},
-  {c: 'room', ic: ICON.kitchen, t: '廚房', s: '多一間可以佈置的房間。', go: () => gdRoom('kitchen'), lock: gdKey('kitchen'), lockGo: gdAsk('kitchen'), lockBtn: '打開'},
+  {c: 'room', ic: ICON.kitchen, t: '廚房', s: '多一間可以佈置的房間。擺了爐台，娃娃會煮東西放進冰箱；有冰箱的話，街上店裡吃的也能外帶回家。', go: () => gdRoom('kitchen'), lock: gdKey('kitchen'), lockGo: gdAsk('kitchen'), lockBtn: '打開'},
   {c: 'room', ic: ICON.attic, t: '閣樓', s: '晚上從天窗看得到流星。', go: () => gdRoom('attic'), lock: gdKey('attic'), lockGo: gdAsk('attic'), lockBtn: '打開'},
   {c: 'room', ic: ICON.balcony, t: '陽台', s: '晚上看星星，下雨天看雨。可以擺盆栽。薯餅和貓咪老師很喜歡待在這裡。', go: () => gdRoom('balcony'), lock: gdKey('balcony'), lockGo: gdAsk('balcony'), lockBtn: '打開'},
   {c: 'room', ic: ICON.study, t: '書房', s: '史努比在這裡寫小說，待在書房的日子每天多寫一句，牆上的稿紙點了看得到。蛋黃哥喜歡在這裡睡。', go: () => gdRoom('study'), lock: gdKey('study'), lockGo: gdAsk('study'), lockBtn: '打開'},
   {c: 'room', ic: CAM_ICON, t: '拍照', s: '右上角的相機。把現在的房間拍下來，可以存到手機。', go: () => { gdRoom(roomId === 'yard' ? 'living' : null); toast('右上角的相機，按一下就拍'); }},
+  // 1203-130 補上後來加的
+  {c: 'room', ic: typeof CAL_ICON !== 'undefined' ? CAL_ICON : ICON.living, t: '月曆', s: '客廳牆上的小月曆。節日、娃娃的生日、哪天做了什麼都記在上面，左右翻。', go: () => { gdShut(); if (typeof calOpen === 'function') calOpen(); }, btn: '打開'},
+  {c: 'room', ic: ICON.living, t: '存幾套擺法', s: '每一間可以存幾套擺法，例如「聖誕節」「下午茶」，之後一鍵換回來。收納架家具那一頁的「存、換布置」。', go: () => { if (typeof layOpen === 'function'){ gdRoom(roomId === 'yard' ? 'living' : null); layOpen(); } }, btn: '打開'},
+  {c: 'room', ic: gdDoll('nyanko'), t: '放大鏡', s: '火腿和貓咪老師很小，點一下牠，旁邊會跳出放大鏡，慢慢轉一圈給你看。'},
+  {c: 'room', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M8 4.5v4.5h7V4.5"/><rect x="8" y="13" width="8" height="5.5" rx="1"/></svg>', t: '存檔備份', s: '封面右上角的「備份」。把進度存成一個檔案，換手機或清瀏覽器之前先存一份；沒登入的人特別需要。', go: () => { gdShut(); const b = $('#coverBackup'); if (b) b.click(); }, btn: '打開'},
   {c: 'room', ic: gdDoll('moodeng'), t: '窗外和季節', s: '窗外跟著時間、天氣、月份變。過節那幾天，收納架的紀念那一頁會多出節日的東西。'},
   // ---- 娃娃
   {c: 'doll', ic: CLAW_ICON, t: '娃娃機', s: '夾娃娃、家具和扭蛋。每天第一次不用幣，不喜歡這一批可以換。', go: () => { gdShut(); setPage('claw'); }},
@@ -47,6 +53,17 @@ const GUIDE = [
   {c: 'doll', ic: gdDoll('dog'), t: '你不在的時候', s: '隔一陣子回來，地上會有牠們留下的小東西，撿起來有幣。'},
   {c: 'doll', ic: typeof TV_BAG_ICON !== 'undefined' ? TV_BAG_ICON : ICON.living, t: '旅行', s: '客廳門邊的背包放點心、護身符、道具，放好就不用管。誰想出門會自己背走，路上寄明信片，回家帶土產。', go: () => { gdRoom('living'); if (typeof tvBagOpen === 'function') setTimeout(tvBagOpen, 300); }},
   {c: 'doll', ic: gdDoll('snoopy'), t: '旅行相簿', s: '主畫面相簿旁邊那一疊書，點「旅行」。上面點一隻娃娃，看牠在每個地方收到的 3 張明信片；最後一格是合照。', go: () => { if (typeof tvAlbumOpen === 'function') tvAlbumOpen(); }},
+  // ---- 出門（1203-130）
+  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門地圖', s: '左邊那排的地圖鈕。小窩、冒險小路、街上每一間店都在上面，點一個就過去。', go: () => { gdShut(); setPage('room'); if (typeof omOpen === 'function') omOpen(); }, btn: '打開'},
+  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門逛街', s: '客廳左邊的大門走出去就是街。點娃娃選「帶牠出門」可以一起去；娃娃也會自己去喜歡的店，過一陣子回來。', go: gdStw('cafe')},
+  {c: 'out', ic: gdDoll('sloth'), t: '咖啡店和麵包店', s: '飲料 1～2 枚，每天一杯今日推薦。菠蘿麵包放進背包出門帶著吃，小餐包放花園的點心盤，會來新的小客人。', go: gdStw('cafe')},
+  {c: 'out', ic: gdDoll('snoopy'), t: '書店、花店、冰淇淋店', s: '書買了擺到書房的書架，點書架就能讀。花店賣花園還沒有的種子。冰淇淋每天有一種口味效果兩倍。', go: gdStw('book')},
+  {c: 'out', ic: gdDoll('platy'), t: '車站', s: '售票窗口賣機票和船票，放進背包下一趟就出國或去蛋蛋島。也看得到現在誰在旅行。', go: gdStw('station')},
+  {c: 'out', ic: gdDoll('piggy'), t: '夜市', s: '晚上 6 點到 11 點才開：雞蛋糕、糖葫蘆、烤玉米。', go: gdStw('night')},
+  {c: 'out', ic: WANT_STAR, t: '常客卡', s: '街上每一間店，那天買東西就蓋一個章，一天一個。蓋滿 6 格送那間店的招牌家具，擺不擺自己決定。'},
+  {c: 'out', ic: gdDoll('egg'), t: '吃飽飽和外帶', s: '帶娃娃去店裡吃，牠那天就「吃飽飽」，比較想出門旅行，冒險時能力也會升一點。家裡廚房有冰箱，可以外帶回家晚點再給。', go: () => { gdShut(); if (typeof flFedSheet === 'function') flFedSheet(); }, btn: '今天誰吃了'},
+  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」。在草叢遇到小怪，送點心交朋友；打贏最上面大隻的，就能去下一區，路上還會遇到新的娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
+  ...(typeof xmOn === 'function' && xmOn() ? [{c: 'out', ic: gdDoll('dino'), t: '聖誕市集', s: '12/11～1/1 車站後面開市：吊飾、薑餅、熱飲、冬衣、卡片，還有拍照區和聖誕小遊戲。', go: gdStw('xtree')}] : []),
   // ---- 賺幣和買東西
   {c: 'coin', ic: COIN, t: '現在可以賺幣的事', s: '點上面的幣就會列出來，點了直接過去。', go: () => earnOpen(false)},
   ...(typeof DAILY_COINS !== 'undefined' && DAILY_COINS > 0 ? [{c: 'coin', ic: COIN, t: '每天的幣', s: `每天第一次打開送 ${DAILY_COINS} 枚，沒來也不會被扣。`}] : []),   // 1203-101 每天的幣取消了：這一條不列

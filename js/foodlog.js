@@ -21,11 +21,12 @@ function flAll(){
   // 聖誕期間 xmas.js 會把薑餅拿鐵推進 STW_DRINKS，這裡跳過，下一行單獨列（標聖誕節期間），不然會出現兩格（12/20 除錯）
   for (const x of STW_DRINKS) if (typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id) add('c.' + x.id, stwCupIc(x.c), '咖啡店');
   if (typeof XM_LATTE !== 'undefined') add('c.' + XM_LATTE.id, stwCupIc(XM_LATTE.c), '咖啡店（聖誕節期間）', 1);
-  if (typeof S2_ICE !== 'undefined') for (const x of S2_ICE) add('i.' + x.id, s2IceIc(x.c), '冰淇淋店');
-  if (typeof S2_NM !== 'undefined') for (const x of S2_NM) add('nm.' + x.id, s2NmIc(x.id), '夜市（晚上 6～11 點）');
+  if (typeof S2_ICE !== 'undefined') for (const x of S2_ICE) add('i.' + x.id, s2IceIc(x.c), x.sz ? `冰淇淋店（${x.sz}才有）` : '冰淇淋店');
+  if (typeof S2_NM !== 'undefined') for (const x of S2_NM) add('nm.' + x.id, s2NmIc(x.id), x.sp ? '夜市（今晚限定，每天換一種）' : '夜市（晚上 6～11 點）');
   if (typeof XM_HOT !== 'undefined'){
     add('x.xcocoa', stwCupIc('#8a5a45'), '熱飲攤', 1);
     add('x.xmallow', FL_MALLOW, '熱飲攤', 1);
+    for (const o of XM_HOT) if (!['xcocoa', 'xmallow'].includes(o.id) && typeof xmHotIc === 'function') add('x.' + o.id, xmHotIc(o), o.at === 'xgin' ? '薑餅攤' : '熱飲攤', 1);   // 1203-130 多的四樣
   }
   if (typeof TV_GOODS !== 'undefined' && TV_GOODS.ginger) add('x.gman', TV_GOODS.ginger.ic, '薑餅攤（帶娃娃去）', 1);
   return L;

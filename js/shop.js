@@ -66,6 +66,20 @@ const shopPic = x => (x.kind === 'furn' ? furnSVG(x.id) : x.kind === 'wall' ? `<
 const FURN_NAME = {bed:'床', rug:'地毯', lamp:'檯燈', eggchair:'蛋椅', frame:'相框', toybox:'玩具箱', closet:'衣櫃', sofa:'沙發', tv:'電視', table:'茶几', shelf:'櫃子', plant:'盆栽', clock:'時鐘', tub:'浴缸', sink:'洗手台', mat:'踏墊', towel:'毛巾架', duck:'小鴨'};
 const shopName = x => (x.kind === 'furn' ? FURN[x.id].name || FURN_NAME[x.id] || '家具' : x.kind === 'wall' ? (typeof decoName === 'function' ? decoName('wall', x.id) : '') + '壁紙' : x.kind === 'floor' ? (typeof decoName === 'function' ? decoName('floor', x.id) : '') + '地板' : (typeof shopKeyName === 'function' ? shopKeyName(x.id) : ''));
 let shopQuip = '';
+// 小店賣的全部有幾樣（有沒有買都算）：家具、壁紙、地板，排除的跟 shopPool 一樣
+function shopAllN(){
+  return Object.keys(FURN).filter(id => !FURN[id].season && !FURN[id].gift && !FURN[id].collab && !SHOP_NO.furn.includes(id) && !shopRare(id)).length
+    + WALLS.filter(id => !SHOP_NO.wall.includes(id) && !(typeof GIFT_WALL !== 'undefined' && GIFT_WALL[id])).length
+    + FLOORS.filter(id => !SHOP_NO.floor.includes(id) && !(typeof GIFT_FLOOR !== 'undefined' && GIFT_FLOOR[id])).length;
+}
+const SHOP_DONE_QUIPS = ['店裡的東西你全買了。我是很高興，倉庫是很空。', '全部賣完了。下次進貨要等我想到再說。', '你是我最好的客人。這句話我只說一次。'];
+// 買齊了：一張卡寫件數，下面是幣還能用的地方（娃娃機的稀有家具、街上的店、下面的行李用品）
+function shopDoneHTML(){
+  const go = (k, t) => `<button type="button" class="btn sm" data-spdone="${k}">${t}</button>`;
+  return `<div class="sp-done"><b>小店的 ${shopAllN()} 樣東西，你全部都有了</b>
+    <small>家具、壁紙、地板都買齊了。稀有家具只能在娃娃機用碎片拼；幣也可以帶去街上的店，或買下面的車票和點心，讓娃娃出門。</small>
+    <div class="sp-done-go">${go('claw', '去娃娃機')}${go('street', '出門逛街')}</div></div>`;
+}
 function shopOpen(keep){
   if (VISIT) return;
   setPage('room');
@@ -85,11 +99,14 @@ function shopOpen(keep){
   const bag = earnBagN();
   // 還有沒擺出來、可以買的，才給「換一批」；能買的都有了就說今天沒有新東西
   const more = shopPool().length > 0, none = !more && !list.some(x => !shopOwned(x));
+  // 1203-130：小店賣的家具、壁紙、地板全部都有了（買齊了）。火腿換一句話，告訴你幣還能拿去哪裡
+  const done = !more && shopAllN() > 0 && !list.some(x => x.kind !== 'key' && !shopOwned(x));   // 房間鑰匙還沒買也算（鑰匙照樣列在上面）
+  if (done && !SHOP_DONE_QUIPS.includes(shopQuip)) shopQuip = SHOP_DONE_QUIPS[Math.floor(Math.random() * SHOP_DONE_QUIPS.length)];
   const rr = more ? `<button class="btn sm sp-rr" data-sp="rr" aria-label="換一批"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8.5A7.5 7.5 0 0 0 5.3 7.8M5 15.5a7.5 7.5 0 0 0 13.7.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4.5 3.8v4.6h4.6M19.5 20.2v-4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>換一批</button>` : '';
   openSheet(`<div class="hd">${SHOP_ICON}<span>火腿的小店</span><small class="pc-left">${COIN}${S.coins}</small></div>
     <div class="sp-box"><div class="yd-pg sp-pg"><img src="${SPR.piggy}" alt=""><p>${shopQuip}</p>${rr}</div>
       ${list.length ? `<div class="sp-grid">${cards}</div>` : ''}
-      ${none ? '<p class="al-em">今天沒有新東西了。能買的你都有了，明天再來看看。</p>' : ''}
+      ${done ? shopDoneHTML() : none ? '<p class="al-em">今天沒有新東西了。能買的你都有了，明天再來看看。</p>' : ''}
       ${typeof tvShopHTML === 'function' ? tvShopHTML() : ''}
       <div class="er-it sp-sell ${bag ? '' : 'off'}"><span class="ic">${EARN_FLOWER}</span><span class="tx2"><b>收花和果子</b><small>${bag ? `你有 ${e.bag.flower} 朵花、${e.bag.fruit} 顆果子，一個 1 枚` : '花園的花圃每天可以摘花，樹兩天掉一顆果子'}</small></span>${bag ? `<button class="btn y sm" data-sp="sell">換 ${bag} 枚</button>` : ''}</div>
       <small class="bk-note">每天換一批，不喜歡也可以自己換。娃娃機的扭蛋也夾得到家具；稀有家具小店不賣，只能在娃娃機用碎片拼。</small></div>`);
@@ -113,6 +130,8 @@ function shopBuy(i){
 }
 $('#sheet').addEventListener('click', e => {
   const g = e.target.closest('[data-spgo]'); if (g){ furnGo(g.dataset.spgo); return; }
+  const dn = e.target.closest('[data-spdone]');
+  if (dn){ $('#sheet').hidden = true; if (dn.dataset.spdone === 'claw') setPage('claw'); else if (typeof streetOpen === 'function') streetOpen('cafe', {jump: 1}); return; }
   const b = e.target.closest('[data-sp]'); if (!b) return;
   if (b.dataset.sp === 'rr') shopReroll();
   else if (b.dataset.sp === 'sell'){ const n = earnSellBag(); if (n) toast(`換了 ${n} 枚幣`); shopOpen(true); }

@@ -18,6 +18,7 @@ const FED_FX = {
   'c.latte': 'spd', 'c.ginger': 'spd',
   'k.toast': 'spe', 'k.jelly': 'spe', 'c.lemon': 'spe', 'x.gman': 'spe',
   'c.berry': 'hp',
+  'x.xapple': 'spd', 'x.xgtea': 'def', 'x.gstar': 'spa', 'x.ghouse': 'atk',   // 1203-130 聖誕市集多的四樣（js/xmas.js 的 XM_HOT）
 };
 const FED_HP = 10;          // 草莓牛奶：開場多 10 體力
 const FED_HOUR = 36e5;      // 吃完一小時內走路輕快、偶爾講吃飽的話
@@ -51,7 +52,7 @@ function fedName(key){
   if (src === 'x') return id === 'gman' ? '薑餅人' : ((typeof XM_HOT !== 'undefined' ? XM_HOT : []).find(x => x.id === id) || {}).name || '';
   return '';
 }
-const fedDrink = key => /^c\.|^x\.xcocoa$/.test(key);
+const fedDrink = key => /^c\.|^x\.xcocoa$/.test(key) || (/^x\./.test(key) && typeof XM_HOT !== 'undefined' && !!(XM_HOT.find(x => 'x.' + x.id === key) || {}).dr);
 function fedSet(d, key, by, n){
   if (VISIT || !DOLL_NAME[d] || !FED_FX[key]) return;
   fedData().w[d] = `${key}|${DOLL_NAME[by] ? by : ''}|${n > 1 ? 2 : 1}|${Date.now()}`;

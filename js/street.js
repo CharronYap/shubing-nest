@@ -708,6 +708,8 @@ function stwScene(s, c, H, wy){
     spot: spot([[16, .62], [34, .84], [44, .6], [22, .96]]), clerk: [58, by + 1], box: shut ? [81, by - 42] : null, light: [81, by - 30]};
 }
 const STW_MENU_T = {cafe: '菜單', bakery: '今天的麵包', station: '售票窗口'};
+const STW_TICKETS = ['ticket', 'boat'];   // 車站賣的票（js/abroad.js、js/eggtrip.js 的 TV_GOODS）
+const STW_TICKET_TIP = {ticket: '出國，兩三天回來', boat: '坐船去蛋蛋島，一兩天回來'};
 const STW_TAP = '<svg viewBox="0 0 24 24"><path d="M9.5 11.5V4.6a1.6 1.6 0 0 1 3.2 0v5.8l4.6 1a2.2 2.2 0 0 1 1.7 2.4l-.6 4.8A3 3 0 0 1 15.4 21h-4a3 3 0 0 1-2.4-1.2l-3.4-4.4a1.6 1.6 0 0 1 2.5-2z" fill="#fff" stroke="#6b2d4a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const STW_X = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function stwInPaint(){
@@ -773,7 +775,12 @@ function stwPanel(s, ds, trip){
       <p class="bk-note">今天出爐的，香香的。</p>`;
   }
   const rows = trip.map(o => `<li>${typeof tvOutLine === 'function' ? tvOutLine(o) : ''}</li>`).join('');
-  return `${who}<div class="al-sec">現在在旅行的</div>${rows ? `<ul class="stw-trip">${rows}</ul>` : '<p class="bk-note">現在沒有人去旅行。背包整理好，大家就會自己出發。</p>'}
+  // 1203-130：售票窗口賣機票和船票（火腿的小店照舊也賣）。一趟用一張，放進背包下一趟就出國或去蛋蛋島
+  const tk = typeof TV_GOODS === 'undefined' ? '' : STW_TICKETS.filter(id => TV_GOODS[id]).map(id => {
+    const g = TV_GOODS[id], n = typeof tvHaveN === 'function' ? tvHaveN(id) : 0;
+    return `<li>${g.ic}<span class="stw-bt"><b>${g.name}</b><small>${STW_TICKET_TIP[id] || g.tip}・有 ${n} 張</small></span>${n >= TV_INV_MAX ? '<small class="stw-full">放不下了</small>' : buy(id, g.price, '買' + g.name)}</li>`;
+  }).join('');
+  return `${who}${tk ? `<div class="al-sec">車票</div><ul class="stw-menu">${tk}</ul><p class="bk-note">買了點客廳門邊的背包放進去，下一趟就出發。一趟用一張，不管幾隻一起去。</p>` : ''}<div class="al-sec">現在在旅行的</div>${rows ? `<ul class="stw-trip">${rows}</ul>` : '<p class="bk-note">現在沒有人去旅行。背包整理好，大家就會自己出發。</p>'}
     <div class="ml-ft"><button type="button" class="btn" data-stwbag="1">打開背包</button></div>`;
 }
 // 店裡的娃娃說一句話
@@ -804,6 +811,12 @@ function stwBuy(id){
     if (d && typeof fedSet === 'function'){ fedSet(d, 'c.' + x.id, '', x.id === stwToday().id ? 2 : 1); save(); }   // 吃飽飽（js/food.js）：今日推薦升兩階
     if (d){ stwSays(d, STW_SIP_D[d] && Math.random() < .5 ? STW_SIP_D[d] : STW_SIP[Math.floor(Math.random() * STW_SIP.length)]); toast(`${DOLL_NAME[d]}喝了一杯${x.name}`); }
     else toast(`點了一杯${x.name}，坐在窗邊慢慢喝完了`);
+    return;
+  }
+  if (s === 'station'){
+    if (!STW_TICKETS.includes(id) || typeof tvBuy !== 'function') return;
+    const before = S.coins; tvBuy(id);
+    if (S.coins < before){ stwAfterBuy(); if (ds.length) stwSays(ds[0], id === 'boat' ? '船上風很大，帽子要戴好' : '記得帶護照喔'); }
     return;
   }
   if (s === 'bakery'){

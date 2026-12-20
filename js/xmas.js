@@ -36,7 +36,18 @@ const XM_DOLL_ORN = {dino: 'sock'};   // 龍龍自己來掛，一定掛襪子
 const XM_HOT = [
   {id: 'xcocoa', name: '熱可可', p: 1, say: ['捧著熱可可，呼呼吹了好久', '喝了一口，嘴邊一圈咖啡色'], me: '你喝了一杯熱可可，手暖暖的', did: '喝了一杯熱可可'},
   {id: 'xmallow', name: '烤棉花糖', p: 1, say: ['棉花糖烤得焦焦的，一口吃掉', '棉花糖黏在嘴邊，拉得好長'], me: '你吃了一串烤棉花糖，甜甜的', did: '吃了一串烤棉花糖'},
+  // 1203-130：熱飲攤多兩杯、薑餅攤多兩樣當場吃的（at：哪一攤；dr：是喝的）。吃飽飽的效果在 js/food.js 的 FED_FX
+  {id: 'xapple', name: '熱蘋果汁', p: 1, dr: 1, c: '#d9893f', say: ['蘋果的香味飄得好遠', '喝完還捧著杯子取暖'], me: '你喝了一杯熱蘋果汁，肚子暖暖的', did: '喝了一杯熱蘋果汁'},
+  {id: 'xgtea', name: '黑糖薑茶', p: 1, dr: 1, c: '#7a4a2a', say: ['辣辣的，吐了一下舌頭', '喝完臉紅紅的'], me: '你喝了一杯黑糖薑茶，手腳都熱起來了', did: '喝了一杯黑糖薑茶'},
+  {id: 'gstar', at: 'xgin', name: '糖霜星星餅乾', p: 1, say: ['先把上面的糖霜舔掉', '捨不得咬星星的角'], me: '你吃了一片星星餅乾，糖霜沾到手指', did: '吃了一片星星餅乾'},
+  {id: 'ghouse', at: 'xgin', name: '薑餅屋的屋頂', p: 2, say: ['一口咬掉煙囪', '先把屋頂上的糖果拔下來吃'], me: '你吃了一塊薑餅屋的屋頂，硬硬脆脆的', did: '吃了一塊薑餅屋的屋頂'},
 ];
+const xmAt = o => o.at || 'xhot';
+// 熱飲攤、薑餅攤上當場吃喝的東西的圖
+const XM_GSTAR_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.4l-5.4 2.9 1.1-6.1L3.2 9l6.1-.8z" fill="#d9944a" stroke="#a86a32" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 5.6l1.8 3.7 4 .5-3 2.8.7 4L12 14.7l-3.5 1.9.7-4-3-2.8 4-.5z" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>';
+const XM_GHOUSE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L12 4.5 20 12v8.5H4z" fill="#d9944a" stroke="#a86a32" stroke-width="1.1" stroke-linejoin="round"/><path d="M2.6 12.6L12 4l9.4 8.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="14.5" width="4" height="6" rx="1.6" fill="#7a4a2a"/><circle cx="7.4" cy="15" r="1.2" fill="#f0505a"/><circle cx="16.6" cy="15" r="1.2" fill="#7fc28a"/><rect x="15.4" y="5" width="2.4" height="4" fill="#a86a32"/></svg>';
+const xmHotIc = o => o.id === 'xmallow' ? XM_MALLOW_IC : o.id === 'gstar' ? XM_GSTAR_IC : o.id === 'ghouse' ? XM_GHOUSE_IC : stwCupIc(o.c || '#8a5a45');
+const xmHotLi = (o, buy) => `<li>${xmHotIc(o)}<b>${o.name}</b>${buy(o.id, o.p, (o.dr || o.id === 'xcocoa' ? '點一杯' : o.id === 'xmallow' ? '點一串' : '買一份') + o.name)}</li>`;
 const XM_LATTE = {id: 'ginger', name: '薑餅拿鐵', p: 2, c: '#b9773f'};
 const XM_XB_P = 1, XM_XB_MAX = 9;   // 聖誕麵包：1 枚，手上最多 9 個（跟小餐包一樣）
 const XM_GIN_P = 1;
@@ -446,9 +457,10 @@ function xmPanel(s, ds){
   if (s === 'xgin'){
     const nb = typeof tvHaveN === 'function' ? tvHaveN('ginger') : 0, w = typeof fedSet === 'function' ? stwWith()[0] : '';   // 帶娃娃來：可以讓牠在這裡吃（吃飽飽，js/food.js）
     return `${who}<ul class="stw-menu"><li>${TV_GOODS.ginger.ic}<span class="stw-bt"><b>薑餅人</b><small>放進背包，出門帶著吃（去近的地方）・有 ${nb} 個</small></span>${nb >= TV_INV_MAX ? '<small class="stw-full">放不下了</small>' : buy('ginger', XM_GIN_P, '買薑餅人')}</li>${w ? `<li>${TV_GOODS.ginger.ic}<span class="stw-bt"><b>在這裡吃</b><small>${DOLL_NAME[w]}當場吃一個</small></span>${buy('gman', XM_GIN_P, DOLL_NAME[w] + '在這裡吃一個薑餅人')}</li>` : ''}</ul>
-      <p class="bk-note">剛烤好的，還有一點溫溫的。</p>`;
+      <div class="al-sec">在這裡吃</div><ul class="stw-menu">${XM_HOT.filter(o => xmAt(o) === 'xgin').map(o => xmHotLi(o, buy)).join('')}</ul>
+      <p class="bk-note">剛烤好的，還有一點溫溫的。在這裡吃的，帶娃娃來就是牠吃。</p>`;
   }
-  return `${who}<ul class="stw-menu">${XM_HOT.map(o => `<li>${o.id === 'xcocoa' ? stwCupIc('#8a5a45') : XM_MALLOW_IC}<b>${o.name}</b>${buy(o.id, o.p, (o.id === 'xcocoa' ? '點一杯' : '點一串') + o.name)}</li>`).join('')}</ul>
+  return `${who}<ul class="stw-menu g2">${XM_HOT.filter(o => xmAt(o) === 'xhot').map(o => xmHotLi(o, buy)).join('')}</ul>
     <p class="bk-note">在這裡吃。帶娃娃來，就是牠吃。</p>`;
 }
 const XM_MALLOW_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21L15 8" stroke="#c98f56" stroke-width="1.6" stroke-linecap="round"/><rect x="11" y="3" width="7" height="6" rx="2.4" transform="rotate(40 14.5 6)" fill="#fff" stroke="#e0a85a" stroke-width="1.2"/><rect x="7.5" y="8" width="7" height="6" rx="2.4" transform="rotate(40 11 11)" fill="#f3dcc0" stroke="#c9853f" stroke-width="1.2"/></svg>';
@@ -482,7 +494,8 @@ function xmBuy(id){
     save(); stwAfterBuy(); toast(`買了${XM_ORN_N[id]}，到大聖誕樹點空的位置掛上去`);
     return;
   }
-  if (s === 'xgin'){
+  const eat = XM_HOT.find(z => z.id === id && xmAt(z) === s);   // 熱飲攤、薑餅攤當場吃喝的（1203-130 起薑餅攤也有）
+  if (s === 'xgin' && !eat){
     if (id === 'gman'){   // 帶來的娃娃當場吃一個：吃飽飽，速度升一階（js/food.js）
       const w = stwWith()[0]; if (!w || typeof fedSet !== 'function' || !xmCanBuy(XM_GIN_P)) return;
       S.coins -= XM_GIN_P; st.dk++; fedSet(w, 'x.gman', '', 1);
@@ -497,8 +510,8 @@ function xmBuy(id){
     if (ds.length) stwSays(ds[0], '薑餅人在對我笑');
     return;
   }
-  if (s === 'xhot'){
-    const o = XM_HOT.find(z => z.id === id); if (!o || !xmCanBuy(o.p)) return;
+  if (eat){
+    const o = eat; if (!xmCanBuy(o.p)) return;
     S.coins -= o.p; st.dk++;
     save(); stwAfterBuy();
     const d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];

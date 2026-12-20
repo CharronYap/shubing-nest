@@ -41,7 +41,17 @@ const S2_BOOKS = [
   {id: 'map', name: '寶藏地圖', c: '#e9c28a', d: '#a8714a'},
   {id: 'nap', name: '貓咪的午覺', c: '#ffcf7a', d: '#c98f56'},
   {id: 'pie', name: '蘋果派食譜', c: '#f0707a', d: '#b84a52'},
+  // 1203-130：多 8 本。前 4 本現在就有；後 4 本一個禮拜到一本（at：哪一天上架），書店會先寫下一本什麼時候到
+  {id: 'lamp', name: '路燈的晚班', c: '#ffe08a', d: '#c9a23a'},
+  {id: 'kite', name: '風箏去旅行', c: '#9fd8e8', d: '#4a9ab8'},
+  {id: 'bath', name: '河馬的泡泡澡', c: '#b9c4f0', d: '#6a78c0'},
+  {id: 'socks', name: '不見的襪子', c: '#f7b6a0', d: '#c9735a'},
+  {id: 'tea', name: '下午三點的茶會', c: '#d8e8b0', d: '#86a84a', at: '2026-12-27'},
+  {id: 'post', name: '寄給明年的信', c: '#f28a8a', d: '#b84a4a', at: '2027-01-03'},
+  {id: 'bus', name: '最後一班公車', c: '#a8b8c8', d: '#5a6e84', at: '2027-01-10'},
+  {id: 'seed', name: '種子的冬天', c: '#c8e0c0', d: '#6a9a5a', at: '2027-01-17'},
 ];
+const s2BookOut = b => !b.at || todayStr() >= b.at;   // 上架了沒
 const S2_BOOK_N = Object.fromEntries(S2_BOOKS.map(b => [b.id, b]));
 const S2_HI = {book: ['歡迎光臨，新書在架子上', '慢慢看，看完再決定'], flower: ['歡迎光臨，種子在後面的小抽屜', '今天的花很新鮮喔'], ice: ['歡迎光臨，今天想吃什麼口味？', '冰櫃裡的都可以挑']};
 const S2_READ = ['翻開一本，看得好認真', '找到一本有圖的，一直翻', '把書抱在懷裡不放', '小聲念出第一行'];
@@ -320,18 +330,20 @@ const s2Who = ds => (ds.length ? `<p class="stw-who">${andJoin(ds.map(d => DOLL_
 const s2Hash = t => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
 const s2HasStudy = () => !!(home && home.study);
 function s2BookPanel(ds){
-  const own = s2Books(), left = S2_BOOKS.filter(b => !own.includes(b.id));
+  const own = s2Books(), out = S2_BOOKS.filter(s2BookOut), left = out.filter(b => !own.includes(b.id));
+  const soon = S2_BOOKS.find(b => !s2BookOut(b)), soonTx = soon ? `下一本新書《${soon.name}》${+soon.at.slice(5, 7)} 月 ${+soon.at.slice(8)} 日到。` : '';
   const rec = left.length ? left[s2Hash(todayStr() + 'bk') % left.length] : null;
   const li = b => `<li${own.includes(b.id) ? ' class="got"' : ''}>${s2BookIc(b)}<b>${b.name}</b>${own.includes(b.id) ? '<small class="stw-full">有了</small>' : s2Buy(b.id, S2_BOOK_P, '買一本' + b.name)}</li>`;
   return `${s2Who(ds)}${rec ? `<div class="stw-rec">${s2BookIc(rec)}<span><small>今天的推薦</small><b>${rec.name}</b></span>${s2Buy(rec.id, S2_BOOK_P, '買一本' + rec.name)}</div>` : ''}
-    <ul class="stw-menu g2">${S2_BOOKS.filter(b => b !== rec).map(li).join('')}</ul>
-    <p class="bk-note">${own.length >= S2_BOOKS.length ? '店裡的書都買齊了，書房的書架滿滿的。' : `買的書放到書房牆上的書架，一本一本變多，點書架就能讀。${s2HasStudy() ? '' : '還沒有書房的話先收著，開了書房就擺上去。'}`}有 ${own.length}／${S2_BOOKS.length} 本。</p>`;
+    <ul class="stw-menu g2">${out.filter(b => b !== rec).map(li).join('')}</ul>
+    <p class="bk-note">${soonTx}${!left.length ? (soon ? '架上的書你都有了。' : '店裡的書都買齊了，書房的書架滿滿的。') : `買的書放到書房牆上的書架，一本一本變多，點書架就能讀。${s2HasStudy() ? '' : '還沒有書房的話先收著，開了書房就擺上去。'}`}有 ${own.length}／${out.length} 本。</p>`;
 }
 { const prev = stwPanel; stwPanel = function(s, ds, trip){ return s === 'book' ? s2BookPanel(ds) : prev.apply(this, arguments); }; }
 const s2Pay = p => { if (S.coins < p){ toast(`還差 ${p - S.coins} 枚幣`); return false; } S.coins -= p; return true; };
 function s2BuyBook(id){
   const b = S2_BOOK_N[id], own = s2Books(); if (!b) return;
   if (own.includes(id)){ toast(`《${b.name}》已經有了`); return; }
+  if (!s2BookOut(b)) return;
   if (!s2Pay(S2_BOOK_P)) return;
   own.push(id);
   save(); stwAfterBuy();
@@ -394,11 +406,18 @@ const S2_ICE = [
   {id: 'matcha', name: '抹茶', p: 2, c: '#a8d08a'},
   {id: 'mango', name: '芒果', p: 2, c: '#ffc94a'},
   {id: 'taro', name: '芋頭', p: 2, c: '#c9b5e6'},
+  // 1203-130：每一季多一種季節口味（m：哪幾個月有，0 是 1 月）
+  {id: 'yam', name: '烤地瓜', p: 2, c: '#e8a86a', m: [11, 0, 1], sz: '冬天'},
+  {id: 'sakura', name: '櫻花', p: 2, c: '#ffc4d6', m: [2, 3, 4], sz: '春天'},
+  {id: 'melon', name: '西瓜', p: 2, c: '#ff8a8a', m: [5, 6, 7], sz: '夏天'},
+  {id: 'chestnut', name: '栗子', p: 2, c: '#c4935e', m: [8, 9, 10], sz: '秋天'},
 ];
+const s2IceOn = x => !x.m || x.m.includes(new Date().getMonth());   // 這個月有沒有賣
+const s2IceNow = () => S2_ICE.filter(s2IceOn);
 const S2_ICE_N = Object.fromEntries(S2_ICE.map(x => [x.id, x]));
-if (typeof FED_FX === 'object') Object.assign(FED_FX, {'i.vanilla': 'spa', 'i.berry': 'spe', 'i.choco': 'atk', 'i.matcha': 'spd', 'i.mango': 'spe', 'i.taro': 'def'});
+if (typeof FED_FX === 'object') Object.assign(FED_FX, {'i.vanilla': 'spa', 'i.berry': 'spe', 'i.choco': 'atk', 'i.matcha': 'spd', 'i.mango': 'spe', 'i.taro': 'def', 'i.yam': 'def', 'i.sakura': 'spa', 'i.melon': 'spe', 'i.chestnut': 'atk'});
 if (typeof fedName === 'function'){ const prev = fedName; fedName = function(key){ const [src, id] = String(key).split('.'); return src === 'i' ? (S2_ICE_N[id] ? S2_ICE_N[id].name + '冰淇淋' : '') : prev.apply(this, arguments); }; }
-const s2IceToday = () => S2_ICE[s2Hash(todayStr() + 'ice') % S2_ICE.length];
+const s2IceToday = () => { const l = s2IceNow(); return l[s2Hash(todayStr() + 'ice') % l.length]; };
 const s2Cold = () => [11, 0, 1].includes(new Date().getMonth());   // 冬天（12～2 月）
 const S2_LICK = ['一口咬下去，冰到眼睛瞇起來', '舔得好認真，滴到手上了', '吃得嘴邊一圈', '慢慢吃，捨不得吃完'];
 const S2_LICK_D = {platy: '一口吃掉一半，還想再來一支', egg: '吃一口就躺下來，冰淇淋快融化了', moodeng: '吃完跳了好幾下！！', nyanko: '說這個口味勉強可以'};
@@ -407,11 +426,11 @@ const s2IceIc = col => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12
 function s2IcePanel(ds){
   const r = s2IceToday();
   return `${s2Who(ds)}<div class="stw-rec">${s2IceIc(r.c)}<span><small>今天的口味</small><b>${r.name}</b></span>${s2Buy(r.id, r.p, '買一支' + r.name + '冰淇淋')}</div>
-    <ul class="stw-menu g2">${S2_ICE.filter(x => x !== r).map(x => `<li>${s2IceIc(x.c)}<b>${x.name}</b>${s2Buy(x.id, x.p, '買一支' + x.name + '冰淇淋')}</li>`).join('')}</ul>
+    <ul class="stw-menu g2">${s2IceNow().filter(x => x !== r).map(x => `<li${x.sz ? ' class="sz"' : ''}>${s2IceIc(x.c)}<b>${x.name}${x.sz ? `<small>${x.sz}限定</small>` : ''}</b>${s2Buy(x.id, x.p, '買一支' + x.name + '冰淇淋')}</li>`).join('')}</ul>
     <p class="bk-note">在店裡吃。帶娃娃來，就是牠吃。${s2Cold() ? '冬天也開，吃完記得喝點熱的。' : ''}</p>`;
 }
 function s2BuyIce(id){
-  const x = S2_ICE_N[id]; if (!x || !s2Pay(x.p)) return;
+  const x = S2_ICE_N[id]; if (!x || !s2IceOn(x) || !s2Pay(x.p)) return;
   const st = stwData(); st.ic = (Number.isInteger(st.ic) ? st.ic : 0) + 1;
   const ds = stwInDolls('ice'), d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
   save(); stwAfterBuy();
@@ -435,7 +454,13 @@ const S2_NM = [
   {id: 'egg', name: '雞蛋糕', p: 2, fx: 'def', say: ['一口一個，燙燙的', '小小一顆，吃了好幾個']},
   {id: 'tang', name: '糖葫蘆', p: 2, fx: 'spe', say: ['咬下去喀滋一聲', '糖衣黏在嘴邊了']},
   {id: 'corn', name: '烤玉米', p: 2, fx: 'atk', say: ['啃得好認真，一排一排吃', '醬香醬香的，好好吃']},
+  // 1203-130：今晚限定的攤子，每天晚上換一種（sp）。三個固定的攤子照舊畫在前三個位置
+  {id: 'cotton', sp: 1, name: '棉花糖', p: 3, fx: 'spa', tip: '比臉還大一團', say: ['整張臉埋進去了', '吃到鼻子黏黏的']},
+  {id: 'qq', sp: 1, name: '地瓜球', p: 3, fx: 'def', tip: '外面脆脆，裡面QQ', say: ['一顆一顆數著吃', '咬下去是空心的！']},
+  {id: 'tako', sp: 1, name: '章魚燒', p: 3, fx: 'atk', tip: '上面的柴魚片會跳舞', say: ['燙到在原地跳', '盯著柴魚片看它動']},
+  {id: 'boba', sp: 1, name: '珍珠奶茶', p: 3, fx: 'spd', tip: '大杯的，珍珠沉在底下', say: ['吸得好用力，臉頰都凹進去了', '最後一顆珍珠吸不上來']},
 ];
+const s2NmSp = () => { const l = S2_NM.filter(x => x.sp); return l[s2Hash(todayStr() + 'nm') % l.length]; };   // 今晚是哪一攤
 const S2_NM_N = Object.fromEntries(S2_NM.map(x => [x.id, x]));
 if (typeof FED_FX === 'object') S2_NM.forEach(x => { FED_FX['nm.' + x.id] = x.fx; });
 if (typeof fedName === 'function'){ const prev = fedName; fedName = function(key){ const [src, id] = String(key).split('.'); return src === 'nm' ? (S2_NM_N[id] ? S2_NM_N[id].name : '') : prev.apply(this, arguments); }; }
@@ -447,6 +472,12 @@ const S2_NM_IC = {
   tang: '<path d="M12 22V3" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/>' + [5.6, 10.4, 15.2].map(y => `<circle cx="12" cy="${y}" r="3.4" fill="#f0505a" stroke="#b83a44" stroke-width="1.1"/><circle cx="10.8" cy="${y - 1.2}" r=".9" fill="#fff" opacity=".85"/>`).join(''),
   corn: '<path d="M7 21q-3-9 2-17q2 8 3 17z" fill="#8fd08a" stroke="#4c9a5e" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 4q5 1 5 8t-5 9q-4-1-4-9t4-8z" fill="#ffd34e" stroke="#d99a1c" stroke-width="1.1"/><path d="M9.6 9h5M9.4 12.4h5.4M9.6 15.8h5M12 5v15" stroke="#e0a83a" stroke-width=".8"/><path d="M17 21q3-9-1.4-16" fill="none" stroke="#4c9a5e" stroke-width="1.1"/>',
 };
+Object.assign(S2_NM_IC, {
+  cotton: '<path d="M12 22V13" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 11a4 4 0 0 1 2.4-6.2a4 4 0 0 1 6.4-.2a4 4 0 0 1 2.2 6.6a4.4 4.4 0 0 1-5.5 2.6a4.4 4.4 0 0 1-5.5-2.8z" fill="#ffc4dc" stroke="#e58aae" stroke-width="1.1" stroke-linejoin="round"/><circle cx="9.6" cy="7.6" r="1.2" fill="#fff" opacity=".8"/>',
+  qq: '<path d="M5 9h14l-2 12H7z" fill="#fff6ea" stroke="#c98f56" stroke-width="1.1" stroke-linejoin="round"/>' + [[9, 8, 2.8], [14, 7.4, 2.8], [11.6, 4.4, 2.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f2b24c" stroke="#c98f56" stroke-width="1"/><circle cx="${x - .8}" cy="${y - .9}" r=".7" fill="#fff" opacity=".7"/>`).join(''),
+  tako: '<path d="M3.5 13h17l-1.6 7H5.1z" fill="#d8b884" stroke="#a8814a" stroke-width="1.1" stroke-linejoin="round"/>' + [7, 12, 17].map(x => `<circle cx="${x}" cy="11.4" r="3" fill="#d9944a" stroke="#a86a32" stroke-width="1"/><path d="M${x - 1.8} 10.4q1.8 -1.2 3.6 0" stroke="#5a3a2a" stroke-width=".9" fill="none"/>`).join('') + '<path d="M9 7.4l1.6-1.4M13.4 7.2l1.2-1.8" stroke="#e8c49a" stroke-width="1.2" stroke-linecap="round"/>',
+  boba: '<path d="M14 2.5l-1.2 5" stroke="#f0505a" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 7.5h11l-1.4 13.5a1.4 1.4 0 0 1-1.4 1.2H9.3a1.4 1.4 0 0 1-1.4-1.2z" fill="#e8c9a0" stroke="#a8814a" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.3 7.5h11.4" stroke="#a8814a" stroke-width="1.4"/>' + [[9.4, 19], [12, 19.6], [14.6, 19], [10.6, 16.8], [13.4, 16.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#4a3228"/>`).join(''),
+});
 const s2NmIc = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${S2_NM_IC[id]}</svg>`;
 // 燈籠串：從 (x0, y) 到 (x1, y)，中間垂下 sag，n 顆
 function s2Lanterns(x0, x1, y, sag, n, k, on, c){
@@ -509,12 +540,16 @@ function s2NightScene(c, H, wy){
 S2_SCENE.night = s2NightScene;
 function s2NightPanel(ds){
   if (!s2NightOpen()) return `${s2Who(ds)}<p class="bk-note">${stwShut() ? '夜市收攤了，大家都回家睡了。' : `夜市晚上 ${S2_NM_OPEN - 12} 點到 ${S2_NM_CLOSE - 12} 點才開，現在攤子還蓋著帆布。`}</p>`;
-  return `${s2Who(ds)}<ul class="stw-menu">${S2_NM.map(x => `<li>${s2NmIc(x.id)}<span class="stw-bt"><b>${x.name}</b><small>${['熱熱的，一包好幾顆', '一串三顆，酸酸甜甜', '刷了醬烤的'][S2_NM.indexOf(x)]}</small></span>${s2Buy(x.id, x.p, '買' + x.name)}</li>`).join('')}</ul>
+  const sp = s2NmSp();
+  return `${s2Who(ds)}<div class="stw-rec">${s2NmIc(sp.id)}<span><small>今晚限定</small><b>${sp.name}</b></span>${s2Buy(sp.id, sp.p, '買' + sp.name)}</div>
+    <ul class="stw-menu">${S2_NM.filter(x => !x.sp).map(x => `<li>${s2NmIc(x.id)}<span class="stw-bt"><b>${x.name}</b><small>${['熱熱的，一包好幾顆', '一串三顆，酸酸甜甜', '刷了醬烤的'][S2_NM.indexOf(x)]}</small></span>${s2Buy(x.id, x.p, '買' + x.name)}</li>`).join('')}</ul>
+    <p class="bk-note">今晚限定的攤子每天晚上換一種：${S2_NM.filter(x => x.sp).map(x => x.name).join('、')}。</p>
     <p class="bk-note">在夜市吃。帶娃娃來，就是牠吃。</p>`;
 }
 function s2BuyNight(id){
   const x = S2_NM_N[id]; if (!x) return;
   if (!s2NightOpen()){ toast('夜市還沒開'); return; }
+  if (x.sp && x !== s2NmSp()) return;
   if (!s2Pay(x.p)) return;
   const st = stwData(); st.nm = (Number.isInteger(st.nm) ? st.nm : 0) + 1;
   const ds = stwInDolls('night'), d = stwWith()[0] || ds[Math.floor(Math.random() * ds.length)];
@@ -538,7 +573,9 @@ let s2NmWas = s2NightOpen();
 /* ---------- 書房牆上的書架：書店買的書（畫在原本的書架上面，空的位置一本一本放） ----------
    原本的書架是 120×64：上層底在 y=24、下層底在 y=56。直的放在空的地方，放滿了橫著疊在下層的白盒子上和上層時鐘右邊。 */
 const S2_SLOT = [[48, 24, 17], [70, 24, 18], [76.5, 24, 16], [83, 24, 15], [44, 56, 16], [50.5, 56, 15], [88.5, 56, 15], [94.5, 56, 14],
-  [14, 44, 24, 'l'], [16, 41.2, 21, 'l'], [106, 24, 10, 'l'], [107, 21.2, 9, 'l']];
+  [14, 44, 24, 'l'], [16, 41.2, 21, 'l'], [106, 24, 10, 'l'], [107, 21.2, 9, 'l'],
+  [17, 38.4, 19, 'l'], [18.5, 35.6, 16, 'l'], [106.5, 18.4, 8.4, 'l'], [107.2, 15.6, 7.2, 'l'],   // 1203-130：多 4 個橫的，往上疊
+  [19.5, 32.8, 14, 'l'], [20.5, 30, 12, 'l'], [107.6, 12.8, 6.4, 'l'], [106.8, 10, 7.6, 'l']];   // 再多就兩堆再疊高
 function s2ShelfSVG(ids){
   const bk = ids.map(id => S2_BOOK_N[id]).filter(Boolean).slice(0, S2_SLOT.length);
   return `<svg viewBox="0 0 120 64">${bk.map((b, i) => { const [x, y, h, l] = S2_SLOT[i];

@@ -2787,3 +2787,9 @@ span.yd-kind{cursor:default}
 .tab-away .ta-t{margin:0 0 8px;font-family:var(--f-head);font-size:19px}
 .tab-away .ta-s{margin:0 0 16px;font-size:14px;line-height:1.5;opacity:.8}
 .tab-away .ta-go{border:0;border-radius:10px;padding:10px 22px;font:inherit;font-size:16px;background:var(--p-ink,#4a3346);color:var(--p-paper,#fffaf2);cursor:pointer}
+/* 1203-130 火腿的小店買齊了 */
+.sp-done{margin:2px 0 12px;padding:12px 14px;border-radius:16px;background:#fff7e6;border:2px dashed #f0d49a;display:flex;flex-direction:column;gap:4px}
+.sp-done b{font-size:15px}
+.sp-done small{font-size:12.5px;color:var(--soft);line-height:1.5}
+.sp-done-go{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.look-paper .sp-done{background:var(--p-card);border-color:#e3cfa8}
