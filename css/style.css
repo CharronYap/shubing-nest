@@ -2781,3 +2781,9 @@ span.yd-kind{cursor:default}
 .mag .mg-shine{position:absolute;left:15%;top:11%;width:36%;height:22%;border-radius:50%;border-top:3px solid rgba(255,255,255,.75);transform:rotate(-28deg);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.mag{animation:none}.mag.out{transition:none}}
 
+/* 12/20 小窩在別的分頁打開了（js/save.js nestTabAway）：整個畫面蓋住，按「在這裡繼續」重新整理 */
+.tab-away{position:absolute;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb,var(--p-ink,#4a3346) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tab-away .ta-card{max-width:300px;padding:22px 20px 18px;border-radius:14px;text-align:center;background:var(--p-paper,#fffaf2);color:var(--p-ink,#4a3346);font-family:var(--f-body);box-shadow:0 4px 0 color-mix(in srgb,var(--p-ink,#4a3346) 30%,transparent),0 12px 24px rgba(0,0,0,.25)}
+.tab-away .ta-t{margin:0 0 8px;font-family:var(--f-head);font-size:19px}
+.tab-away .ta-s{margin:0 0 16px;font-size:14px;line-height:1.5;opacity:.8}
+.tab-away .ta-go{border:0;border-radius:10px;padding:10px 22px;font:inherit;font-size:16px;background:var(--p-ink,#4a3346);color:var(--p-paper,#fffaf2);cursor:pointer}

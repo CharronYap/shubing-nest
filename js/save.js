@@ -43,10 +43,10 @@ function loadGame(){
 const S = loadGame();
 const LAST_T = S.t || 0;   // 這次打開前，最後一次存檔的時間（js/away.js 用來算隔了多久）
 const home = S.home, DOLL_N = S.dollN, FURN_OWN = S.furnOwn, WALL_OWN = S.wallOwn, FLOOR_OWN = S.floorOwn;
-let saveT, saveLock = false;
+let saveT, saveLock = false, nestAway = false;   // nestAway：別的分頁打開了小窩，這一頁停下來不再寫（下面 nestTabs）
 // S.t：最後一次改動的時間。S.base：這份存檔上一次跟雲端對上的時間（js/account.js 用來判斷誰比較新）
 let saveWrote=(()=>{try{return localStorage.getItem(saveKeyFor(acctUid()))!==null;}catch(e){return false;}})();   // 打開時就有存檔，或這一頁寫過了（saveFlush 用）
-function writeLocal(){S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));saveWrote=true;}catch(e){}}
+function writeLocal(){if(nestAway)return;S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));saveWrote=true;}catch(e){}}
 function save(){
   if(saveLock)return;
   if(typeof furnAtCheck==='function')furnAtCheck();   // FUR-01：新拿到的家具記下日期（js/furnbook.js）
@@ -63,3 +63,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveFlush()
 // 換帳號或拿雲端的存檔來用之前：停掉還排著的存檔，免得舊的內容蓋回去
 function lockSave(){saveLock=true;clearTimeout(saveT);}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// 12/20：同一台電腦開兩個分頁玩，兩邊會互相蓋存檔（舊分頁的進度把新分頁的蓋回去，登入的話雲端也跟著）。
+// 新分頁一打開就在 localStorage 寫一個記號，其他分頁收到 storage 事件就停下來：不再寫存檔、不再傳雲端，
+// 蓋一層「小窩在別的分頁打開了」。按「在這裡繼續」重新整理：讀進最新的存檔，換成另一頁停下來。
+const NEST_TAB_K = 'shubingNest.tab', NEST_TAB_ID = Math.random().toString(36).slice(2);
+function nestTabAway(){
+  if(nestAway)return;
+  lockSave();nestAway=true;
+  if(typeof pushT!=='undefined')try{clearTimeout(pushT);}catch(e){}
+  document.querySelectorAll('audio,video').forEach(a=>{try{a.pause();}catch(e){}});
+  const d=document.createElement('div');d.className='tab-away';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML='<div class="ta-card"><p class="ta-t">小窩在別的分頁打開了</p><p class="ta-s">兩邊一起玩會互相蓋掉進度，這一頁先停下來。</p><button class="ta-go">在這裡繼續</button></div>';
+  d.querySelector('.ta-go').onclick=()=>location.reload();
+  (document.getElementById('screen')||document.body).appendChild(d);
+}
+try{localStorage.setItem(NEST_TAB_K,NEST_TAB_ID+' '+Date.now());}catch(e){}
+addEventListener('storage',e=>{if(e.key===NEST_TAB_K&&e.newValue&&e.newValue.split(' ')[0]!==NEST_TAB_ID)nestTabAway();});

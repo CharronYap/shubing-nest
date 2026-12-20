@@ -244,7 +244,7 @@ Object.assign(ADV_SP, {
             ls: [[1, 'glow'], [1, 'nightlight'], [14, 'spores'], [18, 'lantern']]},
   stump:   {n: '樹墩爺爺', no: 17, t: ['wild', 'hard'], b: [130, 85, 110, 60, 90, 35], ex: 180, rate: 3, boss: 1,
             d: '森林最裡面的老樹墩。睡了好幾百年，被吵醒就會想比賽。',
-            ls: [[1, 'rings'], [1, 'acornshot'], [1, 'roots'], [16, 'leafbed'], [20, 'oldtree']]},
+            ls: [[1, 'rings'], [1, 'roots'], [16, 'leafbed'], [20, 'oldtree']]},
 });
 const ADV_STARTERS = ['dog', 'piggy', 'snoopy'];
 /* 1203-112 調數值（12/18 從頭玩到枕頭山怪，模擬 3 隻隊伍對 13 級山怪各 30～40 場）：

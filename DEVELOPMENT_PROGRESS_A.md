@@ -2070,6 +2070,15 @@ FUR-02 當時沒做的兩樣，這次補上。
 
 - 12/20 使用者說「推」：除錯和小劇場特效在 `claude/rel2-1220` 合併，衝突只有字型和 NEST_V，NEST_V 改 1203-126、字型重切，predeploy.sh「可以上線」；合併版上 fx1 12/12、skfx2 12/12、手機白天晚上全區巡一遍。
 
+## 兩個分頁互蓋存檔、樹墩爺爺的數年輪（2026-12-20，NEST_V 1203-127，分支 `claude/tabs-1220`，還沒上線）
+
+使用者 12/20 對全面除錯留下的兩件事說「兩個都修」。
+
+- **兩個分頁**（`js/save.js` 最後一段 nestTabAway）：小窩一打開就在 localStorage 寫 `shubingNest.tab`（這一頁的亂數 id＋時間）。別的分頁收到 storage 事件：lockSave、`nestAway = true`（writeLocal 直接跳過，所以 saveFlush、版本更新鈕、account.js 裡直接呼叫的 writeLocal 都寫不進去）、清掉排著的雲端上傳、暫停 audio／video，蓋一層 `.tab-away`「小窩在別的分頁打開了／在這裡繼續」（css/style.css 最後）。按「在這裡繼續」重新整理：讀進最新的存檔，同時換成另一頁停下來。`js/account.js` push() 開頭多擋 nestAway。
+- **樹墩爺爺**（`js/advdata.js` stump.ls）：拿掉 1 級的「橡實彈」，20 級帶 數年輪、樹根抓抓、落葉被子、百年老樹。橡實彈這招還在，別的小怪照用。
+- 字型重切（蓋層的新字），predeploy.sh「可以上線」。
+- **測試**：`f10/tabs.mjs`（本機 8783）11/11 連跑三次：一個分頁照常存、開第二頁舊的停下來並蓋層、舊頁 save／saveFlush／writeLocal／pagehide 都蓋不掉新頁、按繼續讀到新進度並換另一頁停、樹墩爺爺 20 級有數年輪、console 沒錯誤。另外 debug-tests 的 fx1 12/12、tour 手機白天晚上 90 項、skfx2 12/12。
+
 ## 附錄：104 件物品 ID 分級對照（2026-11-28 使用者確認）
 
 小店價照 `shopPrice()`（有 `price` 用 `price`，否則依寬度）。等級只套在娃娃機家具扭蛋；小店照舊可直接買。

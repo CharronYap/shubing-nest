@@ -293,7 +293,7 @@ function withLocal(remote, acct) {
 
 // 寫上雲端。寫之前先看一下雲端那份：別台裝置後來改過，就換成那份（不拿舊的蓋掉新的）
 async function push() {
-  if (!me || pushing) return pushing;
+  if (!me || pushing || (typeof nestAway !== 'undefined' && nestAway)) return pushing;   // 別的分頁打開了：這一頁不傳（js/save.js nestTabAway）
   clearTimeout(pushT); pushT = 0;
   const who = me.uid;
   pushing = (async () => {
