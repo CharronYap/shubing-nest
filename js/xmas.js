@@ -66,6 +66,7 @@ const xmOn = () => xmYear() !== null;
 function xmLit(c){
   if (!c || !c.dark) return false;
   const h = new Date().getHours(), md = todayStr().slice(5);
+  if (nyeLate()) return true;   // 跨年：倒數完再亮半小時，娃娃也還沒睡
   if (h >= 23) return md === '12-24' || md === '12-31';
   return h >= WAKE_AT;
 }

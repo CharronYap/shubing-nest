@@ -48,7 +48,7 @@ const CAL_NEW = {
   hnight: {name: '萬聖夜', ic: 'candy', does: '皮蛋到每間房間敲門要糖，點牠給糖。'},
   dongzhi: {name: '冬至', ic: 'bowl', does: '大家圍著吃湯圓，薯餅吃到睡著。'},
   eve: {name: '平安夜', ic: 'bell', does: '晚上小松樹的燈會一閃一閃；隔天早上每隻娃娃的床邊多一顆小糖。'},
-  nye: {name: '跨年', ic: 'fire', does: '晚上十二點前還醒著的娃娃會一起倒數，窗外放煙火。'},
+  nye: {name: '跨年', ic: 'fire', does: '這天晚上大家都不睡，十二點一起倒數，窗外放煙火。'},
 };
 const CAL_YEAR = {};
 // 小窩開始的那一天：album.met 裡最早的那一天
@@ -258,7 +258,7 @@ function calWinKey(night){
   if (calIs('ny', t) && !night && h >= 5 && h < 11) return '-ny';
   if (night && calIs('lantern', t)) return '-lantern';
   if (night && calIs('qixi', t)) return '-qixi';
-  if (night && calIs('nye', t)) return '-nye';
+  if (night && (calIs('nye', t) || nyeLate())) return '-nye';   // 倒數完，煙火再放半小時
   return '';
 }
 function calWin(night){
@@ -304,14 +304,39 @@ function calXmasCandy(){
   seasonMark(`cal-candy-${y}`); save();
   if (typeof seasonToast === 'function') seasonToast(['早上起來，每隻娃娃的床邊都多了一顆小糖']); else toast('早上起來，每隻娃娃的床邊都多了一顆小糖');
 }
-// 跨年：十二點前十秒，這間醒著的娃娃一起倒數
-let calNyeSaid = -1;
+// 跨年：十二點前十秒，這間醒著的娃娃一起倒數；十二點一到大家跳起來，再一隻一隻說一句
+const CAL_NY_SAY = {
+  sloth: '新年快樂，今年也一起慢慢過吧。', egg: '我撐到十二點了，可以躺下了嗎？', dog: '汪！新年第一個抱抱給你！',
+  moodeng: '新年快樂！！今年我也最大聲！！', nyanko: '哼，本大爺勉強陪你跨年。', dino: '嘿嘿，今年第一個嚇到你的是我！',
+  snoopy: '新的一年，故事從這一頁開始。', piggy: '新年快樂，今年也要好好存錢。', platy: '咦，已經是明年了嗎？',
+};
+const calAwake = () => items.filter(i => i.kind === 'doll' && SPR[i.id] && !(typeof asleep === 'function' && asleep(i.id)));
+// 大家一起講：每隻頭上一個泡泡（say() 一次只留一個）
+function calSayAll(list, text, ms){
+  room.querySelectorAll('.say').forEach(e => e.remove());
+  list.forEach(it => {
+    if (!elFor(it) || getComputedStyle(elFor(it)).display === 'none') return;
+    const [x, y] = roamPos(it), o = {kind: 'doll', id: it.id, x, y, sit: null}, h = sizeOf(o)[1], b = document.createElement('div');
+    b.className = 'say cal-all'; b.textContent = text;
+    b.style.left = Math.max(5, Math.min(95, x)) + '%'; b.style.top = Math.max(6, roomY(y) - h - 2) + '%';
+    room.appendChild(b);
+    try { if (window.fontFix) fontFix(b); sayFit(b, o, h); } catch (e) {}
+    setTimeout(() => b.remove(), ms);
+  });
+}
+function calNyeHappy(){
+  const L = calAwake(); if (!L.length) return;
+  room.querySelectorAll('.say').forEach(e => e.remove());
+  L.forEach((it, i) => setTimeout(() => { try { roamIdle(it, 'jump'); if (typeof skfxMark === 'function') skfxMark(it.id, 'spark'); } catch (e) {} }, i * 90));
+  L.forEach((it, i) => setTimeout(() => { if (items.includes(it) && nyeLate() && !drag && !(typeof skitOn !== 'undefined' && skitOn)) try { roamSay(it, CAL_NY_SAY[it.id] || '新年快樂！'); } catch (e) {} }, 900 + i * 2300));
+}
+let calNyeSaid = -1, calNyeDone = false;
 function calNyeTick(){
+  if (calNyeSaid > 0 && nyeLate() && !calNyeDone){ calNyeDone = true; if (!VISIT) calNyeHappy(); return; }
   const n = new Date();
   if (n.getMonth() !== 11 || n.getDate() !== 31 || n.getHours() !== 23 || n.getMinutes() !== 59 || n.getSeconds() < 50 || VISIT || typeof roamSay !== 'function') return;
   const left = 60 - n.getSeconds(); if (left === calNyeSaid) return; calNyeSaid = left;
-  const awake = items.filter(i => i.kind === 'doll' && SPR[i.id] && !(typeof asleep === 'function' && asleep(i.id)));
-  awake.forEach(it => { try { roamSay(it, left === 1 ? '一！新年快樂' : String(left)); } catch (e) {} });
+  calSayAll(calAwake(), String(left), 960);
 }
 function calTick(){
   try { calMailCheck(); calXmasCandy(); calEveSync(); } catch (e) { console.info('[cal] 這一輪跳過', e); }

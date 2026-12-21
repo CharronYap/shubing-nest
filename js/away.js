@@ -151,7 +151,10 @@ room.addEventListener('click', e => {
 /* 睡覺：每隻從 SLEEP_FROM 的時間睡到早上 7 點。點一下跳一張夢卡，不叫醒、不扣東西
    S.album.night = {date:'那一晚的日期', d:{娃娃:第幾個夢}}：同一晚再點，看到的是同一個夢
    S.album.dreams = {娃娃:位元}：看過的夢，相簿那隻的頁面會列出來 */
-const asleep = d => { const h = new Date().getHours(), f = SLEEP_FROM[d]; return f !== undefined && (h >= f || h < WAKE_AT); };
+const asleep = d => { const h = new Date().getHours(), f = SLEEP_FROM[d]; return f !== undefined && !nyeUp() && (h >= f || h < WAKE_AT); };
+// 跨年那晚全部都不睡（2026-12-22 使用者：「讓全部娃娃那天不要那麼早睡」）：一起倒數完，過了 12 點半才去睡
+const nyeLate = (n = new Date()) => n.getMonth() === 0 && n.getDate() === 1 && n.getHours() === 0 && n.getMinutes() < 30;
+function nyeUp(n = new Date()){ return n.getMonth() === 11 && n.getDate() === 31 && n.getHours() >= WAKE_AT || nyeLate(n); }
 // 那一晚算哪一天：過了半夜、早上 7 點前，還算前一天晚上
 function nightKey(){ const t = new Date(); if (t.getHours() < WAKE_AT) t.setDate(t.getDate() - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 // 剛被抱起來吵醒、還沒走回去睡（js/wake.js）
