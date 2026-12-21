@@ -15,7 +15,7 @@
    主要音樂、市集的音樂、小音樂會照舊一直重複。
    2026-12-22（使用者：「我想要調整背景音樂跟音效的聲量大小」）：封面左上角的音樂圖示改成打開音量面板（js/setting.js），開關音樂也在裡面；兩個總音量記在這台裝置。
    - 背景音樂 musicVol 0～1：電腦和 Android 0.5 是原本的大小，拉到底是兩倍；音樂盒、市集小音樂會也跟著它，音樂盒自己的音量條再疊上去。
-   - iPhone、iPad 不准網頁改播放器的音量（一直是最大聲），所以 1 是原本的大小，只能調小。調過的人把播放器接到 AudioContext，用那裡的音量來調；
+   - iPhone 不准網頁改播放器的音量（一直是最大聲），所以 1 是原本的大小，只能調小。調過的人把播放器接到 AudioContext，用那裡的音量來調；
      沒調過的人照舊直接放，不繞路。
    - 音效 sfxVol 0～1：0.5 是原本的大小。家裡、冒險、叮一聲都用 sfxNode 接出去，各自設一個上限，拉到底也不破音。
    一直都只有一個播放器：主要音樂、市集的音樂、音樂盒的歌不會同時出聲。 */
@@ -27,8 +27,17 @@ const music = (() => {
   let cur = baseSrc(), box = null, ev = null;   // box：音樂盒正在放的那首；ev：市集小音樂會（js/xlife.js）正在放的那首（沒有就是 null）
   const a = new Audio(cur);
   a.loop = true; a.preload = 'none';
-  /* 音量：iPhone、iPad 不准網頁改（讀回來永遠是 1），這時候音樂盒不做音量條、不慢慢變小聲 */
-  const VOL_OK = (() => { try { const t = new Audio(); t.volume = .5; return Math.abs(t.volume - .5) < .01; } catch (e) { return false; } })();
+  /* 音量：iPhone 不准網頁改，這時候音樂盒不做音量條、不慢慢變小聲。
+     不能只看改了之後讀回來的數字（2026-12-22 使用者：「音樂的聲音控制完全沒有變化」）：iPhone 當下讀回來是新的值，馬上又被改回去，
+     以前就是剛好在中間檢查，以為可以直接改。所以先問瀏覽器音量是不是鎖住的（:volume-locked），再看是不是 iPhone，最後才看讀回來的數字（舊的 iPad）。 */
+  const VOL_OK = (() => {
+    try {
+      const t = new Audio();
+      try { if (t.matches(':volume-locked')) return false; } catch (e) {}   // 不認得這個寫法的瀏覽器
+      if (/iPhone|iPod/.test(navigator.userAgent)) return false;
+      t.volume = .5; return Math.abs(t.volume - .5) < .01;
+    } catch (e) { return false; }
+  })();
   const num = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); if (v >= 0 && v <= 1) return v; } catch (e) {} return d; };
   const MKEY = 'shubingNest.musicVol', MV0 = VOL_OK ? .5 : 1;   // MV0：原本的大小在哪一格
   let mv = num(MKEY, MV0), vb = VOL, mg = null;   // vb：現在這首本來該多大聲；mg：iPhone 調過音量才有的音量節點
@@ -81,10 +90,12 @@ const music = (() => {
     return ac;
   };
   // iPhone 調過音量的人：播放器接到 AudioContext 再出去（接了就拿不掉，重新打開才會回來，所以沒調過的不接）
+  // 接過去以後，手機的靜音鍵會連音樂一起關掉（直接放的時候不會）：跟手機說這是在放音樂，就跟以前一樣
+  const sess = () => { try { if (mg && navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {} };
   const route = () => {
     if (VOL_OK || (mv === MV0 && !mg)) return;
     const c = ctx(); if (!c || mg) return;
-    try { const g = c.createGain(); c.createMediaElementSource(a).connect(g); g.connect(c.destination); mg = g; setVol(vb); } catch (e) { console.info('[music] 接不上音量', e); }
+    try { const g = c.createGain(); c.createMediaElementSource(a).connect(g); g.connect(c.destination); mg = g; setVol(vb); sess(); } catch (e) { console.info('[music] 接不上音量', e); }
   };
   // 接過去以後，AudioContext 睡著就沒有音樂：每次碰畫面都順手叫醒（音效關著的人沒有別的地方會叫）
   if (!VOL_OK) ['pointerdown', 'pointerup', 'click'].forEach(t => document.addEventListener(t, () => { if (mg && on) ctx(); }, true));
@@ -97,7 +108,7 @@ const music = (() => {
     if (!!v === on){ if (on && !started) start(); return; }
     on = !!v;
     try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
-    paint();
+    paint(); sess();
     if (on){ started = true; play(); } else a.pause();
   };
   // 音效的總音量：各處的音效接到 sfxNode(原本的音量, 最大到多少) 給的節點
