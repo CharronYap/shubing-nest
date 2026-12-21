@@ -64,7 +64,7 @@ function slpQuilts(){
   });
   return pairs;
 }
-let slpNext = 0, slpLast = '';
+let slpNext = 0, slpLast = '', slpRoom = '';
 const slpPick = (L, key) => { const c = L.filter(s => s !== slpLast); return slpLast = c[Math.floor(Math.random() * c.length)] || L[0]; };
 function slpTalk(pairs){
   const beds = slpBeds(), alone = beds.filter(b => b.L.length === 1), P = pairs.length && Math.random() < (alone.length ? .7 : 1) ? pairs[Math.floor(Math.random() * pairs.length)] : null;
@@ -134,7 +134,7 @@ setInterval(() => {
   try {
     mornTick();
     const P = slpQuilts(), now = Date.now();
-    if (!slpNext) slpNext = now + rnd(8, 15) * 1000;
+    if (!slpNext || slpRoom !== roomId){ slpRoom = roomId; slpNext = now + rnd(30, 60) * 1000; }   // 剛進房間、剛打開：先安靜一陣子，不一進來就說夢話
     if (now >= slpNext && slpSee() && !mornList().length){ slpNext = now + rnd(22, 45) * 1000; slpTalk(P); }
   } catch (e) { console.info('[sleepy] 這一輪跳過', e); }
 }, 700);
