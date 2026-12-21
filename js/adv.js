@@ -323,7 +323,8 @@ function advData(){
   for (const k of ADV_ITEM_ORDER) if (!(a.bag[k] >= 0)) a.bag[k] = 0;
   if (!a.dex || typeof a.dex !== 'object') a.dex = {};
   // 在哪一張地圖（1203-124）：at 'path' 小路／'forest' 森林；森林要打贏枕頭山怪才開
-  if (!ADV_AREAS[a.at] || (a.at === 'forest' && !a.boss)) a.at = 'path';
+  // 1203-130 泥巴地（js/advmud.js）要打贏樹墩爺爺才開
+  if (!ADV_AREAS[a.at] || (a.at === 'forest' && !a.boss) || (a.at === 'mud' && !a.fb)) a.at = 'path';
   if (!Array.isArray(a.pos) || !advWalk(a.pos[0], a.pos[1])) a.pos = advArea().start.slice();
   a.n = a.n || 1; a.boss = a.boss || 0;
   // 1203-112 學招等級調過：已經過了那一級、還沒會的，下次升級補問一次（m.lx）
@@ -373,7 +374,7 @@ const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // 現在在哪一張地圖（js/advdata.js 的 ADV_AREAS）。直接讀存檔，advData 自己也會用到
 const advArea = () => { const a = S.album && S.album.adv; return ADV_AREAS[a && a.at] || ADV_AREAS.path; };
 const advTile = (x, y) => (advArea().map[y] || '')[x] || 'T';
-const advWalk = (x, y) => '.gfLkm'.includes(advTile(x, y));
+const advWalk = (x, y) => '.gfLkmJu'.includes(advTile(x, y));   // J 踏腳石、u 泥巴坑（泥巴地，1203-130）
 const advAt = (x, y, p) => x === p[0] && y === p[1];
 const advNear = (x, y, p) => Math.abs(x - p[0]) + Math.abs(y - p[1]) === 1;
 
@@ -669,7 +670,7 @@ function advStep(dx, dy){
   if (dx) advFace = dx;
   const nx = a.pos[0] + dx, ny = a.pos[1] + dy, c = advTile(nx, ny);
   const A = advArea(), stop = () => { advPath = null; clearInterval(advHold); advHold = null; };
-  if (c === 'H' || c === 'O'){ stop(); advRest(); return false; }
+  if (c === 'H' || c === 'O' || c === 'Q'){ stop(); advRest(); return false; }   // Q 河邊的小船屋（泥巴地）
   if (c === 'S'){ stop(); advTip(A.sign, 3200); return false; }
   if (c === 'E'){ stop(); advGoArea('path'); return false; }
   if (c === 'B'){ stop(); if (A.k === 'path' && a.boss) advGoArea('forest'); else advBossAsk(); return false; }
@@ -692,7 +693,7 @@ function advMapTap(ev){
   const a = advData(); if (advBusy || advBt || !a.p.length) return;
   const r = advQ('.adv-map').getBoundingClientRect();
   const tx = Math.floor((ev.clientX - r.left) / r.width * 11), ty = Math.floor((ev.clientY - r.top) / r.height * 16);
-  const A = advArea(), c = advTile(tx, ty), special = 'HSBOE'.includes(c) || (c === 'w' && A.k === 'path' && !a.platy) || (A.k === 'forest' && !a.sloth && advAt(tx, ty, FOREST_SLOTH));
+  const A = advArea(), c = advTile(tx, ty), special = 'HSBOEQ'.includes(c) || (c === 'w' && A.k === 'path' && !a.platy) || (A.k === 'forest' && !a.sloth && advAt(tx, ty, FOREST_SLOTH));
   if (!special && !advWalk(tx, ty)) return;
   // 找路（BFS）；點的是門、牌子、枕頭山怪就走到旁邊再碰一下
   const key = (x, y) => y * 11 + x, prev = new Map([[key(...a.pos), null]]), q = [a.pos.slice()];
@@ -807,7 +808,7 @@ function advParty(box){
     const B = a.box.map(m => advRow(m, `<span class="adv-rb"><button type="button" class="btn sm" data-see="${m.u}">看看</button>${box ? `<button type="button" class="btn sm" data-take="${m.u}" ${a.p.length >= 6 ? 'disabled' : ''}>帶上</button>` : ''}</span>`)).join('');
     return `<h3>隊伍 <small>${a.p.length} / 6</small></h3><div class="adv-list">${P}</div>
       <h3>花園 <small>${a.box.length} 隻</small></h3>${a.box.length ? `<div class="adv-list">${B}</div>` : '<p class="adv-note">交到朋友的小怪，隊伍滿了就會來花園玩。</p>'}
-      ${box ? '' : '<p class="adv-note">要帶花園的朋友出門，回小窩後門或樹洞小屋換。</p>'}`;
+      ${box ? '' : '<p class="adv-note">要帶花園的朋友出門，回小窩後門、樹洞小屋或河邊的小船屋換。</p>'}`;
   };
   const s = advSheet(paint());
   s.onclick = ev => {
@@ -930,7 +931,7 @@ const ADV_BOSS_SAY = {
 };
 async function advBossAsk(){
   const a = advData(), A = advArea(), sp = ADV_SP[A.boss];
-  if (A.k === 'forest' && a.fb){ advTip('樹墩爺爺後面的路還沒開，下一區還在準備中。'); return; }
+  if (A.k === 'forest' && a.fb){ advGoArea('mud'); return; }
   const k = await advPick(`<div class="adv-big">${advSvg(A.boss)}</div><p class="adv-say">${ADV_BOSS_SAY[A.boss]}</p>
     <p class="adv-note">${sp.n} ${A.blv} 級，${sp.t.map(t => ADV_TYPES[t].n).join('・')}。這一場不能逃跑，輸了也什麼都不會少。</p>
     <div class="adv-btns"><button type="button" class="btn" data-pick="no">再等一下</button><button type="button" class="btn y" data-pick="go">比賽</button></div>`);
@@ -976,7 +977,7 @@ async function advSloth(){
   (full ? a.box : a.p).push(m); a.sloth = 1;
   save(); advDraw();
   await advPick(`<h3>薯餅加入了</h3><div class="adv-big">${advPic('sloth')}</div>
-    <p class="adv-say">薯餅慢慢爬下樹，${full ? '先去花園等你。要帶牠出門，回小窩後門或樹洞小屋換。' : '跟在隊伍最後面。'}</p>
+    <p class="adv-say">薯餅慢慢爬下樹，${full ? '先去花園等你。要帶牠出門，回小窩後門、樹洞小屋或河邊的小船屋換。' : '跟在隊伍最後面。'}</p>
     ${full ? '' : '<p class="adv-note">想讓薯餅先上場，打開「隊伍」按「排第一」。</p>'}
     <button type="button" class="btn" data-pick="ok">好</button>`, true);
 }
@@ -1399,7 +1400,7 @@ function advEnd(k){
   setTimeout(() => {
     advBt = null; const el = advQ('.adv-bt'); el.hidden = true; el.innerHTML = '';
     advDraw(); advCoins();
-    if (k === 'win' && B.boss) advTip(B.foe.m.s === 'stump' ? '樹墩爺爺後面的路，下一區還在準備中。' : '枕頭山怪後面的路通到森林了。往最上面走就會到。', 3200);
+    if (k === 'win' && B.boss) advTip(B.foe.m.s === 'stump' ? '樹墩爺爺後面的路通到溪邊的泥巴地了。往最上面走就會到。' : '枕頭山怪後面的路通到森林了。往最上面走就會到。', 3200);
   }, 250);
 }
 

@@ -341,6 +341,8 @@ function furnDedupe(){
 }
 const TRAY_SEASON={lny:'過年',spring:'春天',summer:'夏天',moon:'中秋',hallo:'萬聖節',winter:'冬天',anniv:'週年'};
 // 還沒有的東西怎麼拿：格子裡的短字、點了的提示
+// 冒險送的家具（adv）：拿到以後才列出來，不然剪影和名字會先說出最上面是誰（使用者 12/21）
+const furnShown=id=>!(FURN[id]&&FURN[id].adv)||!!FURN_OWN[id];
 function trayHow(kind,id){
   if(kind==='doll')return ['娃娃機','娃娃機夾得到'];
   if(kind==='wall'){const g=typeof GIFT_WALL!=='undefined'&&GIFT_WALL[id];return g?['湊齊系列',g]:['娃娃機・小店','娃娃機夾得到，小店也買得到'];}
@@ -434,7 +436,7 @@ function renderTray(){
       const l=order(own.filter(is));if(!l.length)return;const shut=!!trayShut[k];
       h+=`<button class="grp grp-b ${shut?'shut':''}" data-traygrp="${k}" aria-expanded="${!shut}">${name}<small>${l.length} 件</small><i></i></button>`+(shut?'':l.map(tile).join(''));});
     if(!own.length)h+='<p class="al-em tray-em">還沒有家具。娃娃機夾得到，火腿的小店也有賣。</p>';
-    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
+    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]&&furnShown(id)),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else if(tab==='keep'){
     // 紀念品：旅行的土產、節日的東西。有了才列在上面；每一間都能擺
     const all=Object.keys(FURN).filter(id=>(FURN[id].souv||FURN[id].season)&&furnFits(id)),own=all.filter(id=>FURN_OWN[id]);

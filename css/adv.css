@@ -308,3 +308,15 @@
   .adv-spr .adv-sp>*,.adv .adv-mep,.afx-fx.afx-hard{animation:none!important}
   .afx-iris{width:0;height:0}
 }
+
+/* 溪邊的泥巴地（js/advmud.js，1203-130）：泥巴坑冒泡泡、彈跳豬在泥巴坑裡跳、晚上水面的月光 */
+.adv-bg .am-mb circle{fill:#e6cba4;animation-delay:var(--d,0s)}
+.adv-bg .am-spl{fill:#8f6240;opacity:.55;transform-box:fill-box;transform-origin:50% 50%;animation:advSpl .7s ease-in-out infinite alternate}
+.adv-bg .am-jump{transform-box:fill-box;transform-origin:50% 100%;animation:advJump .7s cubic-bezier(.3,0,.5,1) infinite alternate}
+.adv-bg .am-dr circle{fill:#a8744a;animation:advBb 1.4s ease-in-out infinite}.adv-bg .am-dr circle:nth-child(2){animation-delay:.3s}.adv-bg .am-dr circle:nth-child(3){animation-delay:.6s}
+.adv-bg .am-pf1{fill:#8f6240}.adv-bg .am-pf2{stroke:#c99a6a}
+.adv.night .adv-bg .am-pf1,.adv.night .adv-bg .am-spl{fill:#5c494d}.adv.night .adv-bg .am-dr circle{fill:#685252}.adv.night .adv-bg .am-pf2{stroke:#797074}.adv.night .adv-bg .am-mb circle{fill:#877d7f}
+.adv-bg .am-moon{fill:#eef3ff;filter:drop-shadow(0 0 1px #fff)}
+@keyframes advJump{0%{transform:translateY(.6px)}30%{transform:translateY(-1.4px)}100%{transform:translateY(-3px)}}
+@keyframes advSpl{0%{transform:scale(1.15,1)}100%{transform:scale(.7,.8);opacity:.25}}
+@media (prefers-reduced-motion:reduce){.adv-bg .am-jump,.adv-bg .am-spl,.adv-bg .am-dr circle{animation:none}}

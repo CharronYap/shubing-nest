@@ -55,14 +55,14 @@ const GUIDE = [
   {c: 'doll', ic: gdDoll('snoopy'), t: '旅行相簿', s: '主畫面相簿旁邊那一疊書，點「旅行」。上面點一隻娃娃，看牠在每個地方收到的 3 張明信片；最後一格是合照。', go: () => { if (typeof tvAlbumOpen === 'function') tvAlbumOpen(); }},
   // ---- 出門（1203-130）
   {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門地圖', s: '左邊那排的地圖鈕。小窩、冒險小路、街上每一間店都在上面，點一個就過去。', go: () => { gdShut(); setPage('room'); if (typeof omOpen === 'function') omOpen(); }, btn: '打開'},
-  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門逛街', s: '客廳左邊的大門走出去就是街。點娃娃選「帶牠出門」可以一起去；娃娃也會自己去喜歡的店，過一陣子回來。', go: gdStw('cafe')},
+  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門逛街', s: '客廳左邊的大門走出去就是街。點娃娃選「帶牠出門」可以一起去；娃娃也會自己去喜歡的店，過一陣子回來。店裡有街上的鄰居顧店，也會遇到來吃東西的客人。', go: gdStw('cafe')},
   {c: 'out', ic: gdDoll('sloth'), t: '咖啡店和麵包店', s: '飲料 1～2 枚，每天一杯今日推薦。菠蘿麵包放進背包出門帶著吃，小餐包放花園的點心盤，會來新的小客人。', go: gdStw('cafe')},
   {c: 'out', ic: gdDoll('snoopy'), t: '書店、花店、冰淇淋店', s: '書買了擺到書房的書架，點書架就能讀。花店賣花園還沒有的種子。冰淇淋每天有一種口味效果兩倍。', go: gdStw('book')},
   {c: 'out', ic: gdDoll('platy'), t: '車站', s: '售票窗口賣機票和船票，放進背包下一趟就出國或去蛋蛋島。也看得到現在誰在旅行。', go: gdStw('station')},
   {c: 'out', ic: gdDoll('piggy'), t: '夜市', s: '晚上 6 點到 11 點才開：雞蛋糕、糖葫蘆、烤玉米。', go: gdStw('night')},
   {c: 'out', ic: WANT_STAR, t: '常客卡', s: '街上每一間店，那天買東西就蓋一個章，一天一個。蓋滿 6 格送那間店的招牌家具，擺不擺自己決定。'},
   {c: 'out', ic: gdDoll('egg'), t: '吃飽飽和外帶', s: '帶娃娃去店裡吃，牠那天就「吃飽飽」，比較想出門旅行，冒險時能力也會升一點。家裡廚房有冰箱，可以外帶回家晚點再給。', go: () => { gdShut(); if (typeof flFedSheet === 'function') flFedSheet(); }, btn: '今天誰吃了'},
-  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」。在草叢遇到小怪，送點心交朋友；打贏最上面大隻的，就能去下一區，路上還會遇到新的娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
+  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」。在草叢遇到小怪，送點心交朋友；打贏最上面大隻的，就能去下一區，路上還會遇到新的娃娃。小怪朋友平常會去街上的店裡吃東西，家裡只住娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
   ...(typeof xmOn === 'function' && xmOn() ? [{c: 'out', ic: gdDoll('dino'), t: '聖誕市集', s: '12/11～1/1 車站後面開市：吊飾、薑餅、熱飲、冬衣、卡片，還有拍照區和聖誕小遊戲。', go: gdStw('xtree')}] : []),
   // ---- 賺幣和買東西
   {c: 'coin', ic: COIN, t: '現在可以賺幣的事', s: '點上面的幣就會列出來，點了直接過去。', go: () => earnOpen(false)},
