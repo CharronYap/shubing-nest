@@ -1,5 +1,6 @@
 /* 背景音樂：一打開就試著放；瀏覽器不准自己出聲（手機一定會擋）就等第一次碰畫面再放。
    音量放小；開或關記在這台裝置，關掉的人什麼都不做
+   2026-12-21：音效（家裡、出門冒險、娃娃機的叮一聲）另外有自己的開關 sfxOn，在小屋地圖最下面；封面的音符按鈕只管音樂。音效共用的 AudioContext 也在這裡（ctx）。
    1203-92（2026-12-11 使用者選曲）：聖誕市集那段時間（js/xmas.js 的 xmOn，12/11～1/1）主要音樂換成〈Frost Waltz〉，過了換回〈Apple Cider〉。
    木頭留聲機（js/xphono.js）可以換成十首音樂盒聖誕歌其中一首（1203-97），蓋上蓋子回到主要音樂；音樂盒那首不記，重新打開就是主要音樂。
    每一首都循環播放。來源和授權見 README「音樂」。
@@ -60,20 +61,30 @@ const music = (() => {
     else a.play().then(() => { started = true; }).catch(waitTouch);   // 被擋就安靜等
   }
 
-  /* 小音效（CL-08，2026-11-29）：夾到稀有家具時叮一下。跟音樂同一個開關，音樂關掉就沒有聲音。
+  /* 音效的開關（2026-12-21 使用者：音效和音樂「分開」）：小屋地圖最下面的「音效」（js/homefx.js 的 sfxToggleHTML），預設開，只記在這台裝置。
+     管三樣：家裡的音效（js/homefx.js）、出門冒險的音效（js/advfx.js）、下面夾到稀有的叮一聲。封面的音符按鈕從這一版起只管音樂。 */
+  const SKEY = 'shubingNest.sfx';
+  let sfx = true;
+  try { sfx = localStorage.getItem(SKEY) !== 'off'; } catch (e) {}
+  /* 音效共用的 AudioContext（2026-12-21）：原本這裡和 js/advfx.js 各開一個，加上家裡的音效會變三個。
+     改成全遊戲只開這一個，advfx.js、homefx.js 都來這裡拿：手機切到別的 App 再回來只要叫醒一個，也不用擔心瀏覽器對數量的上限。
+     各自接自己的音量（冒險 0.7、家裡 0.5）再接到輸出，互不影響。瀏覽器不支援、被擋就回 null，大家安靜跳過。 */
+  let ac = null;
+  const ctx = () => {
+    try {
+      if (!ac){ const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); }
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+    } catch (e) { return ac; }
+    return ac;
+  };
+  const setSfx = v => { sfx = !!v; try { localStorage.setItem(SKEY, sfx ? 'on' : 'off'); } catch (e) {} };
+  /* 小音效（CL-08，2026-11-29）：夾到稀有家具時叮一下。算音效，看上面那個開關（2026-12-21 以前是跟音樂同一個開關）。
      不用音檔，用瀏覽器現場合成。手機要在玩家按下去的那一下先叫醒（wake，按夾的時候呼叫），之後才放得出來；
      放不出來（瀏覽器不支援、被擋）就安靜跳過，不影響其他東西。 */
-  let ac = null;
-  const wake = () => {
-    if (!on) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume().catch(() => {});
-    } catch (e) { ac = null; }
-  };
+  const wake = () => { if (sfx) ctx(); };
   // n 個音往上走（碎片 2 個、拼好 4 個），音量小、半秒內收掉
   const chime = n => {
-    if (!on || !ac || ac.state !== 'running') return;
+    if (!sfx || !ac || ac.state !== 'running') return;
     try {
       const t0 = ac.currentTime + .02, notes = [1318.5, 1661.2, 1975.5, 2637].slice(0, Math.max(1, Math.min(4, n)));
       notes.forEach((f, i) => {
@@ -165,6 +176,6 @@ const music = (() => {
     const back = () => { ev = null; const fadeIn = !!(o && o.fade) && VOL_OK && started && on && !box; setVol(fadeIn ? 0 : VOL); tune(); if (fadeIn) fadeTo(VOL, 1200); else setVol(box ? volNow() : VOL); };
     if (o && o.fade && VOL_OK && !a.paused && !box) fadeTo(0, 700, back); else { fadeStop(); back(); }
   };
-  return { start, wake, chime, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+  return { start, wake, chime, ctx, sfxOn: () => sfx, setSfx, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
     boxVol: () => boxVol, setBoxVol, boxRepeat, boxRep: () => boxRep, onBoxEnd: f => { boxEnd = typeof f === 'function' ? f : null; }, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();

@@ -3,12 +3,13 @@
    js/advdoor.js 載完 js/adv.js 再載這個檔；這裡把 adv.js 的幾個函式包一層（跟 js/mag.js 包 react 一樣），adv.js 本身不用改：
      advStep 走路、advWild 遇到小怪、advBattle 開打、advDmg 算扣多少血、advAnim 對戰的動作、advPaint 血條、advSay 對話、advLvPop 升級。
    聲音：audio/sfx/ 的 35 個短音效，從 Kenney 的 RPG Audio、Impact Sounds、Interface Sounds 挑出來（CC0），轉成 m4a 讓 iPhone 也能播。
-     跟背景音樂共用封面的音符按鈕：音樂關掉就不出聲（跟娃娃機開到稀有的叮一聲一樣）。第一次碰畫面才開始下載、解碼（瀏覽器規定要碰過畫面才能出聲）。
+     開關是小屋地圖最下面的「音效」（js/music.js 的 sfxOn；2026-12-21 以前跟背景音樂共用封面的音符按鈕）。第一次碰畫面才開始下載、解碼（瀏覽器規定要碰過畫面才能出聲）。
+     AudioContext 跟 js/music.js、js/homefx.js 共用一個（music.ctx），這裡只接自己的音量。
      每次播放音高隨機差一點，連打同一招不會一模一樣。
    動畫：手機打開「減少動態效果」時不震、不衝、不噴東西，遇到小怪改成淡入淡出；聲音照樣有。樣式在 css/adv.css 最下面（.afx-*）。 */
 (() => {
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const soundOn = () => !document.hidden && (typeof music === 'undefined' || music.isOn());
+  const soundOn = () => !document.hidden && (typeof music === 'undefined' || !music.sfxOn || music.sfxOn());
 
   /* ---------- 聲音 ---------- */
   const FILES = ['step0', 'step1', 'step2', 'step3', 'step4', 'grass0', 'grass1', 'grass2', 'grass3', 'grass4', 'rustle0', 'rustle1', 'bump',
@@ -18,16 +19,18 @@
   let ac = null, out = null;
   function audio(){
     if (!ac){
-      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
-      ac = new A(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
+      const A = window.AudioContext || window.webkitAudioContext;
+      try { ac = typeof music !== 'undefined' && music.ctx ? music.ctx() : (A ? new A() : null); } catch (e) { ac = null; }
+      if (!ac) return null;
+      out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
       const v = '?v=' + (typeof NEST_V !== 'undefined' ? NEST_V : '');
       FILES.forEach(n => fetch('audio/sfx/' + n + '.m4a' + v).then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(x => { BUF[n] = x; }).catch(() => {}));
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac.state !== 'running') try { ac.resume().catch(() => {}); } catch (e) {}
     return ac;
   }
-  // 只在冒險打開時、音樂開著才準備聲音（音樂關掉的人什麼都不下載）
+  // 只在冒險打開時、音效開著才準備聲音（音效關掉的人什麼都不下載）
   const wake = () => { if (advOpenNow() && soundOn()) audio(); };
   ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, wake, true));
   const pick = a => a[Math.floor(Math.random() * a.length)];

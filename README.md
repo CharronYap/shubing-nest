@@ -179,7 +179,7 @@ docs/AI-LETTERS.md  AI 寫娃娃信的說明、上線步驟和花費上限
 docs/LETTERS.md     娃娃的信全部內容（給人看的版本，從 js/mail.js 整理出來）
 docs/gpt/           八隻娃娃的個性和寫信的規則（0 是總覽，1 到 8 是當初請 GPT 改寫時每隻貼的那一份）
 worker/         AI 寫信用的 Cloudflare Worker（保管 API 金鑰、檢查登入、限制一天幾封、請 Claude 寫）
-audio/          背景音樂（audio/sfx/ 是出門冒險的音效）
+audio/          背景音樂（audio/sfx/ 是出門冒險的音效，h_ 開頭的是家裡的音效）
 img/            八隻娃娃的圖（img/cover/ 是封面用的）
 fonts/          封面標題字型
 ```
@@ -220,7 +220,9 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
   - `audio/mbox_santa_claus.m4a`：〈聖誕老人進城來〉
   - `audio/mbox_angels_on_high.m4a`：〈天使歌唱在高天〉
 
-出門冒險的音效（1203-118，`js/advfx.js`）：`audio/sfx/` 的 35 個短音效，從 Kenney（kenney.nl）的 RPG Audio、Impact Sounds、Interface Sounds 三個音效包挑出來，CC0（公眾領域）。原檔是 ogg，轉成 m4a（AAC 96 kbps 單聲道），全部約 240 KB。跟背景音樂共用封面的音符按鈕，音樂關掉就不出聲。來源：https://kenney.nl/assets/rpg-audio 、https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds
+出門冒險的音效（1203-118，`js/advfx.js`）：`audio/sfx/` 的 35 個短音效，從 Kenney（kenney.nl）的 RPG Audio、Impact Sounds、Interface Sounds 三個音效包挑出來，CC0（公眾領域）。原檔是 ogg，轉成 m4a（AAC 96 kbps 單聲道），全部約 240 KB。開關是小屋地圖最下面的「音效」（2026-12-21 以前跟背景音樂共用封面的音符按鈕）。來源：https://kenney.nl/assets/rpg-audio 、https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds
+
+家裡的音效（2026-12-21，`js/homefx.js`）：`audio/sfx/` 裡 `h_` 開頭的 31 個短音效，同樣從 Kenney 的 RPG Audio、Impact Sounds、Interface Sounds 三包挑出來（CC0），轉成 m4a，全部約 200 KB；另外借用冒險的 `sparkle`、`grass0`～`4`、`swish0`、`swish1`、`weak`、`bump`。房間 15 種、娃娃機 11 種聲音，每一種都是使用者在樣張裡從兩三個候選聽過選的。音效和音樂是兩個開關：音效在小屋地圖最下面（`js/music.js` 的 `sfxOn`，預設開，只記在這台裝置），封面的音符按鈕只管音樂。家裡、冒險、娃娃機的音效共用一個 AudioContext（`music.ctx`）。
 
 所有音樂的作者和授權也列在遊戲裡「小窩指南」最下面的「音樂來源」（`js/guide.js` 的 `GUIDE_MUSIC`）。
 
