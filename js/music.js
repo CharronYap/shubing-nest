@@ -1,6 +1,6 @@
 /* 背景音樂：一打開就試著放；瀏覽器不准自己出聲（手機一定會擋）就等第一次碰畫面再放。
    音量放小；開或關記在這台裝置，關掉的人什麼都不做
-   2026-12-21：音效（家裡、出門冒險、娃娃機的叮一聲）另外有自己的開關 sfxOn，在小屋地圖最下面；封面的音符按鈕只管音樂。音效共用的 AudioContext 也在這裡（ctx）。
+   2026-12-21：音效（家裡、出門冒險、娃娃機的叮一聲）另外有自己的開關 sfxOn，在小屋地圖最下面；封面的音符按鈕只管音樂（12-22 起按了是打開音量面板，兩個都能調）。音效共用的 AudioContext 也在這裡（ctx）。
    1203-92（2026-12-11 使用者選曲）：聖誕市集那段時間（js/xmas.js 的 xmOn，12/11～1/1）主要音樂換成〈Frost Waltz〉，過了換回〈Apple Cider〉。
    木頭留聲機（js/xphono.js）可以換成十首音樂盒聖誕歌其中一首（1203-97），蓋上蓋子回到主要音樂；音樂盒那首不記，重新打開就是主要音樂。
    每一首都循環播放。來源和授權見 README「音樂」。
@@ -13,6 +13,11 @@
    1203-104（2026-12-13 使用者：「加上一個循環播放的按鈕」）：音樂盒的歌可以選「單曲循環」（同一首一直重複，原本的樣子、預設）或「全部循環」
    （一首放完接下一首，最後一首接回第一首）。boxRepeat('one'|'all') 設定；全部循環時播放器不重複（loop 關掉），放完叫 onBoxEnd 給的那個（js/xphono.js 換下一首）。
    主要音樂、市集的音樂、小音樂會照舊一直重複。
+   2026-12-22（使用者：「我想要調整背景音樂跟音效的聲量大小」）：封面左上角的音樂圖示改成打開音量面板（js/setting.js），開關音樂也在裡面；兩個總音量記在這台裝置。
+   - 背景音樂 musicVol 0～1：電腦和 Android 0.5 是原本的大小，拉到底是兩倍；音樂盒、市集小音樂會也跟著它，音樂盒自己的音量條再疊上去。
+   - iPhone、iPad 不准網頁改播放器的音量（一直是最大聲），所以 1 是原本的大小，只能調小。調過的人把播放器接到 AudioContext，用那裡的音量來調；
+     沒調過的人照舊直接放，不繞路。
+   - 音效 sfxVol 0～1：0.5 是原本的大小。家裡、冒險、叮一聲都用 sfxNode 接出去，各自設一個上限，拉到底也不破音。
    一直都只有一個播放器：主要音樂、市集的音樂、音樂盒的歌不會同時出聲。 */
 const music = (() => {
   const KEY = 'shubingNest.music';
@@ -21,7 +26,17 @@ const music = (() => {
   const baseSrc = () => (typeof xmOn === 'function' && xmOn() ? XMAS : BASE);
   let cur = baseSrc(), box = null, ev = null;   // box：音樂盒正在放的那首；ev：市集小音樂會（js/xlife.js）正在放的那首（沒有就是 null）
   const a = new Audio(cur);
-  a.loop = true; a.preload = 'none'; a.volume = VOL;
+  a.loop = true; a.preload = 'none';
+  /* 音量：iPhone、iPad 不准網頁改（讀回來永遠是 1），這時候音樂盒不做音量條、不慢慢變小聲 */
+  const VOL_OK = (() => { try { const t = new Audio(); t.volume = .5; return Math.abs(t.volume - .5) < .01; } catch (e) { return false; } })();
+  const num = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); if (v >= 0 && v <= 1) return v; } catch (e) {} return d; };
+  const MKEY = 'shubingNest.musicVol', MV0 = VOL_OK ? .5 : 1;   // MV0：原本的大小在哪一格
+  let mv = num(MKEY, MV0), vb = VOL, mg = null;   // vb：現在這首本來該多大聲；mg：iPhone 調過音量才有的音量節點
+  const setVol = v => {
+    vb = Math.max(0, Math.min(1, v));
+    try { if (VOL_OK) a.volume = Math.min(1, vb * mv / MV0); else if (mg) mg.gain.value = Math.min(1, vb / VOL * mv); } catch (e) {}
+  };
+  setVol(VOL);
   let on = true, started = false;
   try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
   // 先下載好，碰到畫面時馬上有聲音
@@ -29,29 +44,17 @@ const music = (() => {
 
   const paint = () => document.querySelectorAll('.mbtn').forEach(b => {
     b.classList.toggle('off', !on);
-    b.setAttribute('aria-pressed', on);
-    b.setAttribute('aria-label', on ? '關掉音樂' : '打開音樂');
   });
   let boxPaused = false;   // 音樂盒那首停一下（還沒蓋上蓋子）：不要自己接著放
-  const play = () => { if (on && !document.hidden && !(box && boxPaused)) a.play().catch(() => {}); };
+  const play = () => { if (on && !document.hidden && !(box && boxPaused)) { route(); a.play().catch(() => {}); } };
   const start = () => { started = true; play(); };
-  const toggle = () => {
-    // 還沒開始放時，第一次按就是開始放，不是關掉
-    if (on && !started){ start(); return; }
-    on = !on;
-    try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
-    paint();
-    if (on){ started = true; play(); } else a.pause();
-  };
-  document.querySelectorAll('.mbtn').forEach(b => b.addEventListener('click', toggle));
   // 切到別的分頁或鎖螢幕時先停，回來再接著放
   document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (started) play(); });
   paint();
 
-  // 第一次碰畫面任何地方（封面也算）就開始放；碰的是音樂按鈕就交給按鈕自己處理
+  // 第一次碰畫面任何地方（封面也算）就開始放
   const EVS = ['pointerdown', 'keydown'];
-  const first = e => {
-    if (!started && on && e.target.closest && e.target.closest('.mbtn')) return;
+  const first = () => {
     EVS.forEach(t => document.removeEventListener(t, first, true));
     if (!started && on) start();
   };
@@ -77,21 +80,52 @@ const music = (() => {
     } catch (e) { return ac; }
     return ac;
   };
+  // iPhone 調過音量的人：播放器接到 AudioContext 再出去（接了就拿不掉，重新打開才會回來，所以沒調過的不接）
+  const route = () => {
+    if (VOL_OK || (mv === MV0 && !mg)) return;
+    const c = ctx(); if (!c || mg) return;
+    try { const g = c.createGain(); c.createMediaElementSource(a).connect(g); g.connect(c.destination); mg = g; setVol(vb); } catch (e) { console.info('[music] 接不上音量', e); }
+  };
+  // 接過去以後，AudioContext 睡著就沒有音樂：每次碰畫面都順手叫醒（音效關著的人沒有別的地方會叫）
+  if (!VOL_OK) ['pointerdown', 'pointerup', 'click'].forEach(t => document.addEventListener(t, () => { if (mg && on) ctx(); }, true));
+  const setMusicVol = v => {
+    mv = Math.max(0, Math.min(1, +v || 0));
+    try { localStorage.setItem(MKEY, String(mv)); } catch (e) {}
+    route(); setVol(vb);
+  };
+  const setOn = v => {
+    if (!!v === on){ if (on && !started) start(); return; }
+    on = !!v;
+    try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+    paint();
+    if (on){ started = true; play(); } else a.pause();
+  };
+  // 音效的總音量：各處的音效接到 sfxNode(原本的音量, 最大到多少) 給的節點
+  const FKEY = 'shubingNest.sfxVol', nodes = [];
+  let sv = num(FKEY, .5);
+  const sfxNode = (base, max) => { const c = ctx(); if (!c) return null; const g = c.createGain(); nodes.push([g, base, max]); g.gain.value = Math.min(max, base * sv * 2); g.connect(c.destination); return g; };
+  const setSfxVol = v => {
+    sv = Math.max(0, Math.min(1, +v || 0));
+    try { localStorage.setItem(FKEY, String(sv)); } catch (e) {}
+    nodes.forEach(([g, base, max]) => { g.gain.value = Math.min(max, base * sv * 2); });
+  };
   const setSfx = v => { sfx = !!v; try { localStorage.setItem(SKEY, sfx ? 'on' : 'off'); } catch (e) {} };
   /* 小音效（CL-08，2026-11-29）：夾到稀有家具時叮一下。算音效，看上面那個開關（2026-12-21 以前是跟音樂同一個開關）。
      不用音檔，用瀏覽器現場合成。手機要在玩家按下去的那一下先叫醒（wake，按夾的時候呼叫），之後才放得出來；
      放不出來（瀏覽器不支援、被擋）就安靜跳過，不影響其他東西。 */
   const wake = () => { if (sfx) ctx(); };
   // n 個音往上走（碎片 2 個、拼好 4 個），音量小、半秒內收掉
+  let bell = null;
   const chime = n => {
     if (!sfx || !ac || ac.state !== 'running') return;
     try {
+      if (!bell) bell = sfxNode(1, 2);
       const t0 = ac.currentTime + .02, notes = [1318.5, 1661.2, 1975.5, 2637].slice(0, Math.max(1, Math.min(4, n)));
       notes.forEach((f, i) => {
         const o = ac.createOscillator(), v = ac.createGain(), t = t0 + i * .09;
         o.type = 'triangle'; o.frequency.value = f;
         v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.07, t + .015); v.gain.exponentialRampToValueAtTime(.0008, t + .5);
-        o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + .52);
+        o.connect(v); v.connect(bell); o.start(t); o.stop(t + .52);
       });
     } catch (e) {}
   };
@@ -105,20 +139,17 @@ const music = (() => {
   const tune = () => { try { swap(box || ev || baseSrc()); } catch (e) {} };   // 家裡的音樂盒最優先，再來是市集小音樂會，都沒有就是主要音樂
   setInterval(tune, 60000);   // 開市、收市那一刻換歌
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tune(); });
-  /* 音量：iPhone、iPad 不准網頁改（讀回來永遠是 1），這時候不做音量條、不慢慢變小聲 */
-  const VOL_OK = (() => { try { const t = new Audio(); t.volume = .5; return Math.abs(t.volume - .5) < .01; } catch (e) { return false; } })();
   const BKEY = 'shubingNest.boxVol', BOX_MAX = VOL * 2;   // 音樂盒的音量 0～1，0.5 跟主要音樂一樣大聲
   let boxVol = .5;
   try { const v = parseFloat(localStorage.getItem(BKEY)); if (v >= 0 && v <= 1) boxVol = v; } catch (e) {}
   const volNow = () => (box || ev ? BOX_MAX * boxVol : VOL);
   let fadeT = 0;
   const fadeStop = () => { clearInterval(fadeT); fadeT = 0; };
-  const setVol = v => { try { a.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
   // 慢慢把音量調到 v（ms 毫秒），好了叫 done；不能改音量的裝置直接跳到最後
   const fadeTo = (v, ms, done) => {
     fadeStop();
     if (!VOL_OK || ms <= 0 || a.paused){ setVol(v); if (done) done(); return; }
-    const v0 = a.volume, t0 = Date.now();
+    const v0 = vb, t0 = Date.now();
     fadeT = setInterval(() => {
       const k = Math.min(1, (Date.now() - t0) / ms);
       setVol(v0 + (v - v0) * k);
@@ -176,6 +207,6 @@ const music = (() => {
     const back = () => { ev = null; const fadeIn = !!(o && o.fade) && VOL_OK && started && on && !box; setVol(fadeIn ? 0 : VOL); tune(); if (fadeIn) fadeTo(VOL, 1200); else setVol(box ? volNow() : VOL); };
     if (o && o.fade && VOL_OK && !a.paused && !box) fadeTo(0, 700, back); else { fadeStop(); back(); }
   };
-  return { start, wake, chime, ctx, sfxOn: () => sfx, setSfx, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+  return { start, wake, chime, ctx, sfxOn: () => sfx, setSfx, setOn, musicVol: () => mv, setMusicVol, sfxVol: () => sv, setSfxVol, sfxNode, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
     boxVol: () => boxVol, setBoxVol, boxRepeat, boxRep: () => boxRep, onBoxEnd: f => { boxEnd = typeof f === 'function' ? f : null; }, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();

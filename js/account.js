@@ -166,8 +166,8 @@ const say = t => { try { toast(t); } catch (e) {} };
 /* ---------- 封面左上角的帳號按鈕 ---------- */
 function paintBtn() {
   if (!btn) return;
-  const name = me ? me.name : '登入';
-  btn.innerHTML = `${USER_ICON}<span>${esc(name)}</span>${me ? `<i class="st ${state}"></i>` : ''}`;
+  // 2026-12-22 使用者：「登入跟備份文字刪掉只留icon」。登入後的名字在點開的面板裡看，這裡只留同步狀態的小圓點
+  btn.innerHTML = `${USER_ICON}${me ? `<i class="st ${state}"></i>` : ''}`;
   btn.setAttribute('aria-label', me ? `雲端帳號：${me.name}${state === 'failed' ? '，雲端存檔沒有成功' : ''}` : '登入雲端帳號');
   // 遊戲裡看不到封面那顆鈕：存檔連續失敗時，「回封面」的鈕上也亮一個點
   const hb = document.getElementById('homeBtn');

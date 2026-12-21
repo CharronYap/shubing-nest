@@ -1,4 +1,4 @@
-/* 存檔備份（2026-12-20）：封面右上角「備份」，沒網路、沒登入也能用。
+/* 存檔備份（2026-12-20）：封面右上角的磁片圖示，沒網路、沒登入也能用。
    - 存一份備份：把現在用的這份存檔（訪客或帳號的都可以）存成一個 .json 檔。手機上叫出分享選單（存到「檔案」、傳 LINE、AirDrop），
      電腦直接下載。也可以複製成一段文字。
    - 從備份拿回來：選那個檔案，或貼上那段文字。先給玩家看備份是哪一天的、有多少幣，按「換成這份」才換。
@@ -20,7 +20,7 @@
   const btn = document.createElement('button');
   btn.className = 'cv-acct cv-bkp'; btn.id = 'coverBackup'; btn.type = 'button';
   btn.setAttribute('aria-label', '存檔備份');
-  btn.innerHTML = ICON + '<span>備份</span>';
+  btn.innerHTML = ICON;
   btnHost.appendChild(btn);
   btnHost.classList.add('has-bkp');
 

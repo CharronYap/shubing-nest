@@ -39,7 +39,7 @@ const GUIDE = [
   {c: 'room', ic: typeof CAL_ICON !== 'undefined' ? CAL_ICON : ICON.living, t: '月曆', s: '客廳牆上的小月曆。節日、娃娃的生日、哪天做了什麼都記在上面，左右翻。', go: () => { gdShut(); if (typeof calOpen === 'function') calOpen(); }, btn: '打開'},
   {c: 'room', ic: ICON.living, t: '存幾套擺法', s: '每一間可以存幾套擺法，例如「聖誕節」「下午茶」，之後一鍵換回來。收納架家具那一頁的「存、換布置」。', go: () => { if (typeof layOpen === 'function'){ gdRoom(roomId === 'yard' ? 'living' : null); layOpen(); } }, btn: '打開'},
   {c: 'room', ic: gdDoll('nyanko'), t: '放大鏡', s: '火腿和貓咪老師很小，點一下牠，旁邊會跳出放大鏡，慢慢轉一圈給你看。'},
-  {c: 'room', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M8 4.5v4.5h7V4.5"/><rect x="8" y="13" width="8" height="5.5" rx="1"/></svg>', t: '存檔備份', s: '封面右上角的「備份」。把進度存成一個檔案，換手機或清瀏覽器之前先存一份；沒登入的人特別需要。', go: () => { gdShut(); const b = $('#coverBackup'); if (b) b.click(); }, btn: '打開'},
+  {c: 'room', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M8 4.5v4.5h7V4.5"/><rect x="8" y="13" width="8" height="5.5" rx="1"/></svg>', t: '存檔備份', s: '封面右上角的磁片圖示。把進度存成一個檔案，換手機或清瀏覽器之前先存一份；沒登入的人特別需要。', go: () => { gdShut(); const b = $('#coverBackup'); if (b) b.click(); }, btn: '打開'},
   {c: 'room', ic: gdDoll('moodeng'), t: '窗外和季節', s: '窗外跟著時間、天氣、月份變。過節那幾天，收納架的紀念那一頁會多出節日的東西。'},
   // ---- 娃娃
   {c: 'doll', ic: CLAW_ICON, t: '娃娃機', s: '夾娃娃、家具和扭蛋。每天第一次不用幣，不喜歡這一批可以換。', go: () => { gdShut(); setPage('claw'); }},

@@ -405,3 +405,24 @@
 .hfx-bit{position:absolute;width:6px;height:5px;border-radius:1px;pointer-events:none;box-shadow:0 1px 0 rgba(60,40,30,.22)}
 .hfx-drop{position:absolute;width:7%;padding:1.4%;box-sizing:content-box;pointer-events:none;transform:translate(-50%,-100%)}
 .hfx-drop svg{display:block;width:100%;height:auto}
+/* 音量面板（js/setting.js，2026-12-22）：封面音樂圖示角落的小齒輪、兩排音量 */
+.cover .cv-cb .set-gear{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--p-a1);color:var(--p-paper);opacity:1}
+.cover .cv-cb .set-gear svg{width:15px;height:15px}
+.set-row{padding:12px 0 10px}
+.set-row+.set-row{border-top:2px dashed var(--p-edge)}
+.set-h{display:flex;align-items:center;gap:8px;font-size:16px}
+.set-h svg{flex:none;width:22px;height:22px}
+.set-h b{flex:1}
+.set-v{display:flex;align-items:center;gap:10px;margin-top:6px}
+.set-v input{flex:1;min-width:0;height:36px;margin:0;touch-action:pan-y;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,var(--p-a1) var(--v,50%),var(--p-edge) var(--v,50%)) center/100% 8px no-repeat}
+.set-v input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:8px;background:var(--p-a1);border:3px solid var(--p-paper);box-shadow:0 2px 0 var(--p-edge),0 0 0 1.5px var(--p-edge)}
+.set-v input::-moz-range-thumb{width:18px;height:18px;border-radius:8px;background:var(--p-a1);border:3px solid var(--p-paper);box-shadow:0 2px 0 var(--p-edge),0 0 0 1.5px var(--p-edge)}
+.set-v input:focus-visible{outline:2px solid var(--p-ink);outline-offset:2px;border-radius:8px}
+.set-v output{flex:none;width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.set-row.off .set-v{opacity:.45}
+.set-h .roam-tg{min-height:36px}
+/* 封面上排四顆一樣大、只有圖示（2026-12-22 使用者：登入跟備份的字拿掉） */
+.look-paper .cover .cv-acct,.look-paper .cover.has-bkp .cv-acct:not(.cv-bkp){top:calc(14px + var(--sat,0px));left:74px;width:50px;height:50px;max-width:none;padding:0;justify-content:center;border-radius:12px;box-shadow:0 4px 0 var(--p-edge),0 8px 9px var(--p-shadow)}
+.look-paper .cover .cv-acct.cv-bkp{left:auto;right:74px}
+.look-paper .cover .cv-acct svg{width:26px;height:26px;color:var(--p-ink)}
+.look-paper .cover .cv-acct .st{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border:2px solid var(--p-paper)}

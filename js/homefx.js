@@ -77,7 +77,8 @@
       const A = window.AudioContext || window.webkitAudioContext;
       try { ac = hasMusic() && music.ctx ? music.ctx() : (A ? new A() : null); } catch (e) { ac = null; }
       if (!ac) return null;
-      out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+      if (hasMusic() && music.sfxNode) out = music.sfxNode(.5, 1);   // 0.5 是原本的大小，音量面板的音效滑桿會一起調
+      else { out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); }
       load(ROOM_FILES);
     }
     if (typeof page !== 'undefined' && page === 'claw') load(CLAW_FILES);
@@ -337,6 +338,7 @@
     const on = music.sfxOn();
     return `<div class="roam-sw"><span>音效</span><button class="roam-tg ${on ? 'on' : ''}" data-sfx="${on ? 0 : 1}" role="switch" aria-checked="${on}" aria-label="音效">${on ? '開' : '關'}</button></div>`;
   };
+  window.sfxTry = () => { if (soundOn()) { audio(); play('coinUp'); } };   // 音量面板放開音效滑桿時試聽一聲（js/setting.js）
   part('toggle', () => {
     el('sheet').addEventListener('click', e => {
       const b = e.target.closest('[data-sfx]'); if (!b || !hasMusic() || !music.setSfx) return;

@@ -22,7 +22,8 @@
       const A = window.AudioContext || window.webkitAudioContext;
       try { ac = typeof music !== 'undefined' && music.ctx ? music.ctx() : (A ? new A() : null); } catch (e) { ac = null; }
       if (!ac) return null;
-      out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
+      if (typeof music !== 'undefined' && music.sfxNode) out = music.sfxNode(.7, 1);   // 0.7 是原本的大小，音量面板的音效滑桿會一起調
+      else { out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination); }
       const v = '?v=' + (typeof NEST_V !== 'undefined' ? NEST_V : '');
       FILES.forEach(n => fetch('audio/sfx/' + n + '.m4a' + v).then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(x => { BUF[n] = x; }).catch(() => {}));
