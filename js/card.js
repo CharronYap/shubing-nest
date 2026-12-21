@@ -61,7 +61,7 @@ function cardSnap(){
   // 從別間來串門子的（js/roam2.js）：是自己的娃娃，衣服照自己的
   if (typeof RV !== 'undefined' && !VISIT) Object.values(RV).forEach(v => {
     if (v.to !== roomId || !SPR[v.id]) return;
-    snap.room.items.push({uid: u++, kind: 'doll', id: v.id, x: Math.round(v.x), y: Math.round(v.y), sit: null, seat: 0});
+    snap.room.items.push({uid: u++, kind: 'doll', id: v.id, x: Math.round(v.x), y: Math.round(v.y), sit: v.nap ? v.nap.f : null, seat: v.nap ? v.nap.k : 0});
     if (S.look && S.look[v.id]) snap.look[v.id] = JSON.parse(JSON.stringify(S.look[v.id]));
   });
   // 來過夜的客人（js/stay.js，只會在客廳）：當成一隻娃娃放進去，位置照現在畫面上的、衣服帶在那一筆上（look），

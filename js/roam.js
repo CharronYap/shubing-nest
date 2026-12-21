@@ -106,7 +106,8 @@ function roamHopTo(it, tx, ty, done){
   };
   step();
 }
-const roamSeatTaken = (f, k, me) => roamEvery().some(o => o.uid !== me && ((o.sit === f.uid && o.seat === k) || (RS[o.uid] && RS[o.uid].sit === f.uid && RS[o.uid].seat === k)));
+const roamSeatTaken = (f, k, me) => roamEvery().some(o => o.uid !== me && ((o.sit === f.uid && o.seat === k) || (RS[o.uid] && RS[o.uid].sit === f.uid && RS[o.uid].seat === k)))
+  || (typeof bunkTaken === 'function' && bunkTaken(f, k));   // 別間來睡的（js/bunk.js）
 // 晚上睡哪裡：這件家具對這隻有多適合睡（js/roamdata.js），越大越好；0 是不睡那裡
 function roamSleepScore(it, f){
   const base = typeof ROAM_SLEEP_SPOT !== 'undefined' && f.id in ROAM_SLEEP_SPOT ? ROAM_SLEEP_SPOT[f.id] : (f.id === 'bed' ? 10 : 1);
@@ -357,6 +358,7 @@ function roamTick(){
       if (st.woke){ st.woke = false; if (typeof paintSleep === 'function') paintSleep(); }   // 被吵醒的回到位子上了：又睡著
       st.slept = true; continue;
     }
+    if (st.morn || (st.slept && typeof mornCatch === 'function' && mornCatch(it, st))) continue;   // 早上還在床上，等 js/sleepy.js 一隻一隻叫起來
     st.awake = true;   // 在這一間醒著被看過：之後天黑了照舊自己走去睡
     st.nap = null; st.woke = false;
     if (st.slept){ st.slept = false; st.sleepTo = null; st.trips = st.tripMax || 3; }   // 睡醒：下一個動作是回家

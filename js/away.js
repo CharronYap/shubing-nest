@@ -159,11 +159,14 @@ function nyeUp(n = new Date()){ return n.getMonth() === 11 && n.getDate() === 31
 function nightKey(){ const t = new Date(); if (t.getHours() < WAKE_AT) t.setDate(t.getDate() - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 // 剛被抱起來吵醒、還沒走回去睡（js/wake.js）
 const awayWoke = it => typeof RS !== 'undefined' && !!RS[it.uid] && !!RS[it.uid].woke;
+// 早上還在床上、還沒輪到牠起來（js/sleepy.js）
+const awayMorn = it => typeof RS !== 'undefined' && !!RS[it.uid] && !!RS[it.uid].morn;
 function paintSleep(){
   room.querySelectorAll('.doll').forEach(el => {
     const it = items.find(i => String(i.uid) === el.dataset.u);
     const gd = !it && el.classList.contains('st-guest') ? el.dataset.pd : '';   // 來過夜的客人（js/stay.js）晚上也睡
-    el.classList.toggle('sleep', it ? asleep(it.id) && !awayWoke(it) : !!gd && asleep(gd));
+    const nap = !it && el.dataset.rv && typeof RV !== 'undefined' && RV[el.dataset.rv] && RV[el.dataset.rv].nap;   // 別間來睡的（js/bunk.js）
+    el.classList.toggle('sleep', it ? (asleep(it.id) && !awayWoke(it)) || awayMorn(it) : nap ? el.classList.contains('sleep') : !!gd && asleep(gd));
   });
 }
 function dreamOf(d){

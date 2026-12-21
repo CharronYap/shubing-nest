@@ -314,9 +314,10 @@ const calAwake = () => items.filter(i => i.kind === 'doll' && SPR[i.id] && !(typ
 // 大家一起講：每隻頭上一個泡泡（say() 一次只留一個）
 function calSayAll(list, text, ms){
   room.querySelectorAll('.say').forEach(e => e.remove());
-  list.forEach(it => {
-    if (!elFor(it) || getComputedStyle(elFor(it)).display === 'none') return;
-    const [x, y] = roamPos(it), o = {kind: 'doll', id: it.id, x, y, sit: null}, h = sizeOf(o)[1], b = document.createElement('div');
+  const rv = typeof RV === 'undefined' ? [] : Object.values(RV).filter(v => v.to === roomId && !v.nap).map(v => ({id: v.id, at: [v.x, v.y]}));   // 從別間來串門子的也一起
+  [...list, ...rv].forEach(it => {
+    if (!it.at && (!elFor(it) || getComputedStyle(elFor(it)).display === 'none')) return;
+    const [x, y] = it.at || roamPos(it), o = {kind: 'doll', id: it.id, x, y, sit: null}, h = sizeOf(o)[1], b = document.createElement('div');
     b.className = 'say cal-all'; b.textContent = text;
     b.style.left = Math.max(5, Math.min(95, x)) + '%'; b.style.top = Math.max(6, roomY(y) - h - 2) + '%';
     room.appendChild(b);

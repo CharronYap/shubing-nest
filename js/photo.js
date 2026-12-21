@@ -225,7 +225,7 @@ function drawDoll(ctx, D){
 // 這一間看得到的娃娃都要入鏡（2026-11-27 使用者說朋友帶來過夜的玩偶拍不到）：自己的、朋友家來過夜的客人（.gst.st-guest，穿著牠出門時的衣服）、
 // 從隔壁房間來串門子的（.rv）。客人頭上的名牌、紙條不畫
 function phSnapAll(R){
-  return [...room.querySelectorAll('.it,.drop,.gst.st-guest,.rv,.fx-bag')].filter(e => e.offsetParent !== null)
+  return [...room.querySelectorAll('.it,.drop,.gst.st-guest,.rv,.fx-bag,.slp-quilt')].filter(e => e.offsetParent !== null)
     .map((e, i) => ({e, i, z: +getComputedStyle(e).zIndex || 0})).sort((a, b) => a.z - b.z || a.i - b.i)
     .map(({e}) => {
       const it = items.find(o => String(o.uid) === e.dataset.u), other = !it && e.dataset.pd && SPR[e.dataset.pd] ? {id: e.dataset.pd} : null;
@@ -236,7 +236,7 @@ function phSnapAll(R){
         return {D, who, guest, pn: e.dataset.pn, pu: e.dataset.pu};
       }
       const svg = e.querySelector('svg'); if (!svg) return null;
-      return {svg, b: boxIn(svg, R), name: it ? it.id : e.classList.contains('fx-bag') ? 'fx-bag' : 'drop'};
+      return {svg, b: boxIn(svg, R), name: it ? it.id : e.classList.contains('fx-bag') ? 'fx-bag' : e.classList.contains('slp-quilt') ? 'quilt' : 'drop'};
     }).filter(Boolean);
 }
 

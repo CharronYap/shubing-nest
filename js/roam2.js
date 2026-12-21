@@ -209,10 +209,10 @@ function rvPaws(){
       el = document.createElement('button'); el.className = 'rvp'; el.dataset.door = door; el.innerHTML = RV_PAW;
       const x = door === 'l' ? 5.5 : door === 'r' ? 94.5 : rvDoor(door)[0];   // 門口正下方的地板上
       el.setAttribute('style', `position:absolute;left:${x}%;top:${roomY(52.6)}%;width:12%;padding:1.5%;transform:translateX(-50%);background:none;border:0;cursor:pointer;z-index:300;-webkit-tap-highlight-color:transparent`);
-      el.addEventListener('click', e => { e.stopPropagation(); const L = Object.values(RV).filter(v => v.from === roomId && v.out === el.dataset.door); if (L.length) toast(L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}玩了`).join('，')); });
+      el.addEventListener('click', e => { e.stopPropagation(); const L = Object.values(RV).filter(v => v.from === roomId && v.out === el.dataset.door); if (L.length) toast(L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}${v.nap ? '睡' : '玩'}了`).join('，')); });
       room.appendChild(el);
     }
-    el.setAttribute('aria-label', L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}玩了`).join('，'));
+    el.setAttribute('aria-label', L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}${v.nap ? '睡' : '玩'}了`).join('，'));
   });
 }
 // 來串門子的娃娃：畫成另外的元素（不是這間的東西，不進存檔）
@@ -224,17 +224,26 @@ function rvEl(uid, v){
   el.style.cssText = dollFitCss(v.id);
   el.innerHTML = `<span class="body">${dollPic(v.id)}</span>`;
   el.addEventListener('click', () => {
+    if (v.nap && asleep(v.id)){ dreamCard(v.id, dreamOf(v.id)); return; }   // 來睡覺的（js/bunk.js）：看牠的夢
     const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]);
     const b = el.querySelector('.body'); b.classList.remove('r-heart'); void b.offsetWidth; b.classList.add('r-heart');
   });
   const [dx, dy] = rvDoor(v.side);
   el.style.left = dx + '%'; el.style.top = roomY(dy) + '%';
   room.appendChild(el);
+  if (v.nap && (v.still || REDUCE || Date.now() - v.t0 > 4000)){ v.still = true; rvPlace(el, v); return el; }   // 已經睡在那裡了
   // 從門口跳進來
-  setTimeout(() => { if (!el.isConnected) return; el.style.transition = 'left .9s linear, top .9s linear'; rvPlace(el, v); const b = el.querySelector('.body'); b.style.setProperty('--hopt', '.45s'); b.classList.add('roam-hop'); setTimeout(() => { b.classList.remove('roam-hop'); el.style.transition = ''; }, 950); }, 40);
+  setTimeout(() => { if (!el.isConnected) return; el.style.transition = 'left .9s linear, top .9s linear'; rvPlace(el, v); const b = el.querySelector('.body'); b.style.setProperty('--hopt', '.45s'); b.classList.add('roam-hop'); setTimeout(() => { b.classList.remove('roam-hop'); el.style.transition = ''; if (v.nap){ v.still = true; rvPlace(el, v); } }, 950); }, 40);
   return el;
 }
 function rvPlace(el, v){
+  const f = v.nap && items.find(o => o.kind === 'furn' && String(o.uid) === String(v.nap.f));
+  if (f && FURN[f.id].seats && FURN[f.id].seats[v.nap.k]){   // 來睡覺的：躺在那件家具上
+    const [x, y] = seatPos(f, v.nap.k); v.x = x; v.y = y + .5;
+    el.style.left = v.x + '%'; el.style.top = roomY(v.y) + '%'; el.style.width = sizeOf({kind: 'doll', id: v.id, x, y: v.y, sit: f.uid})[0] + '%'; el.style.zIndex = zOf(f) + 1 + v.nap.k;
+    el.classList.toggle('sleep', !!v.still); el.classList.add('sit'); el.classList.remove('breathe');
+    return;
+  }
   const it = {kind: 'doll', id: v.id, x: v.x, y: v.y};
   el.style.left = v.x + '%'; el.style.top = roomY(v.y) + '%'; el.style.width = sizeOf(it)[0] + '%'; el.style.zIndex = 20 + Math.round(v.y * 3) + 1;
 }
