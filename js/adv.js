@@ -541,7 +541,7 @@ function awGeo(M){
 function awDeco(d, P){
   const {c, X, Y, h} = d;
   if (c === 'f') return [[X + 3, Y + 3.6], [X + 6.8, Y + 6.6]].map(([x, y], i) => {
-    const col = P.fl[(h >> (i * 3)) % P.fl.length];
+    const col = P.fl[(h >>> (i * 3)) % P.fl.length];   // >>>：h 很大時 >> 會變負數，拿不到顏色，花會變黑
     return `<ellipse cx="${awF(x - 1)}" cy="${awF(y + 1.3)}" rx="1.1" ry=".5" fill="${P.g[1]}" transform="rotate(-25 ${awF(x - 1)} ${awF(y + 1.3)})"/>` +
       [0, 72, 144, 216, 288].map(t => `<circle cx="${awF(x + Math.cos((t - 90) * Math.PI / 180) * .95)}" cy="${awF(y + Math.sin((t - 90) * Math.PI / 180) * .95)}" r=".8" fill="${col}"/>`).join('') + `<circle cx="${x}" cy="${y}" r=".55" fill="${P.fc}"/>`;
   }).join('');

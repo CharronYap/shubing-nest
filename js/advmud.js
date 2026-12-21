@@ -215,7 +215,7 @@ function awTopMud(a, A){
   const M = A.draw || A.map, bx = M[0].indexOf('B');
   let o = '';
   const sign = t => `<g transform="translate(${bx * 10} 0)"><rect x="4.4" y="7" width="1.2" height="3" fill="#8e6648"/><rect x="1" y="3.4" width="7.6" height="4.4" rx=".8" fill="#d2aa7c"/><text class="am-tx" x="4.8" y="6.6" font-size="2.6" text-anchor="middle">${t}</text></g>`;
-  o += a.mb ? sign('還沒開') : `<g transform="translate(${bx * 10 - 4} -3) scale(.18)">${ADV_ART.buffalo()}</g>`;
+  o += a.mb ? sign('還沒開') : `<g transform="translate(${bx * 10 - 3.2} .6) scale(.164)">${ADV_ART.buffalo()}</g>`;
   const ex = (M[M.length - 1] || '').indexOf('E');
   if (ex >= 0) o += `<text class="am-tx" x="${ex * 10 + 5}" y="158.6" font-size="2.6" text-anchor="middle">回森林</text>`;
   M.forEach((row, y) => [...row].forEach((c, x) => {
