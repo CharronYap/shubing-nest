@@ -154,11 +154,13 @@ room.addEventListener('click', e => {
 const asleep = d => { const h = new Date().getHours(), f = SLEEP_FROM[d]; return f !== undefined && (h >= f || h < WAKE_AT); };
 // 那一晚算哪一天：過了半夜、早上 7 點前，還算前一天晚上
 function nightKey(){ const t = new Date(); if (t.getHours() < WAKE_AT) t.setDate(t.getDate() - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+// 剛被抱起來吵醒、還沒走回去睡（js/wake.js）
+const awayWoke = it => typeof RS !== 'undefined' && !!RS[it.uid] && !!RS[it.uid].woke;
 function paintSleep(){
   room.querySelectorAll('.doll').forEach(el => {
     const it = items.find(i => String(i.uid) === el.dataset.u);
     const gd = !it && el.classList.contains('st-guest') ? el.dataset.pd : '';   // 來過夜的客人（js/stay.js）晚上也睡
-    el.classList.toggle('sleep', it ? asleep(it.id) : !!gd && asleep(gd));
+    el.classList.toggle('sleep', it ? asleep(it.id) && !awayWoke(it) : !!gd && asleep(gd));
   });
 }
 function dreamOf(d){
@@ -189,7 +191,7 @@ function dreamCard(d, text){
 }
 // main.js 點娃娃時先問這裡：睡著的就看夢，回傳 true
 function awayWake(it){
-  if (!DREAMS[it.id] || !asleep(it.id)) return false;
+  if (!DREAMS[it.id] || !asleep(it.id) || awayWoke(it)) return false;
   dreamCard(it.id, dreamOf(it.id));
   return true;
 }

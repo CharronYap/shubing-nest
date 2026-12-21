@@ -394,6 +394,7 @@ function stayGuestEl(it, tag, look, g){
     if (!moved){
       moved = true; it.drag = 1;
       const st = typeof RS !== 'undefined' ? RS[it.uid] : null;
+      if (typeof wakeLift === 'function') wakeLift(it);   // 睡著的被抱起來：吵醒（js/wake.js）
       if (st){ clearTimeout(st.timer); st.busy = false; st.x = null; st.y = null; st.sit = null; }
       el.style.transition = ''; const b = el.querySelector('.body'); if (b) b.classList.remove('roam-hop');
       it.sit = null;
@@ -422,6 +423,7 @@ function stayGuestEl(it, tag, look, g){
       if (typeof roamSt === 'function'){
         const st = roamSt(it); st.rest = Date.now() + 60000; st.trips = 0;   // 放到新的地方：那裡是新的家，先待一分鐘
         if (f){ st.x = null; st.y = null; st.sit = f.uid; st.seat = k; if (typeof roamApply === 'function') roamApply(it, el); }
+        if (typeof wakeDrop === 'function') wakeDrop(it);
       }
       it.stayT = Date.now() + ST_STAY_MS;   // 主人放的地方：10 分鐘內不自己去別間
       const net = sNet(); if (net) net.staySet(g.id, {x: g.x, y: g.y}).catch(e => sQuiet('stay', e));
@@ -430,7 +432,7 @@ function stayGuestEl(it, tag, look, g){
   });
   el.addEventListener('pointercancel', () => { d0 = null; if (moved && g){ it.drag = 0; unDrag(); stayGuestPlace(it, +g.x, +g.y); place(); } });
   room.appendChild(el);
-  if (typeof asleep === 'function') el.classList.toggle('sleep', asleep(it.id));
+  if (typeof asleep === 'function') el.classList.toggle('sleep', asleep(it.id) && !(typeof RS !== 'undefined' && RS[it.uid] && RS[it.uid].woke));
   if (typeof spinMount === 'function') try { spinMount(el, it.id); } catch (e) {}
   if (typeof roamApply === 'function') roamApply(it, el);   // 房間重畫之後：牠剛剛晃到哪裡就畫回哪裡
   return el;
