@@ -3,7 +3,7 @@
    放在電視小遊戲清單最下面。排在 NEST_JS 最後面，把 gameMenu 包一層，js/games.js 不用改。樣式寫在這個檔裡（class 都是 ws- 開頭）。
    玩法：家裡隨機一隻娃娃滿身泥巴，按住娃娃拖著水柱沖，泥巴一層一層變淡、掉下來；拖空白的地方或按箭頭轉身。正反兩面合起來沖到 95% 乾淨就算洗好，娃娃說一句話。
      不計時、不會失敗；中途關掉只是那一局沒有幣。給幣照電視小遊戲的規矩（gameEnd，成績固定算 4）。
-   12/22 改成立體版：娃娃可以轉一整圈，正面背面都有泥巴，白色的貼紙邊切掉了。做法寫在下面「立體的娃娃」那一段。
+   12/22 改成立體版：娃娃可以轉一整圈、整圈都有泥巴，沒有白色的貼紙邊。12/23 有 3D 掃描的七隻改用真的掃描模型。做法寫在下面「立體的娃娃」那一段。
    還沒做：存檔紀錄（洗過幾次）、跟挖挖土接起來（填土填到變髒才要洗）。台詞是試玩用的初稿，使用者還沒看過。 */
 (() => {
   if (typeof gameMenu !== 'function' || typeof gameShell !== 'function') return;
@@ -119,25 +119,48 @@
   })();
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
-  /* ---------- 立體的娃娃（2026-12-22 使用者：「做成3d版的，不需要白邊 然後360度都可以清」） ----------
-     娃娃只有一張正面的去背照片（112 格見方、外面一圈白色貼紙邊），沒有立體模型，所以立體是從照片「吹」出來的：
-       1. 去白邊：量每個點離輪廓多遠，把最外面一圈（白邊的寬度）切掉；切完的邊緣顏色從裡面往外補，才不會留一條白線。
-       2. 吹鼓：在輪廓裡解一次「每個點比四周平均高一點」的方程式再開根號，圓的地方鼓成球、細的地方（手腳、耳朵）鼓得少。
-          正面往前鼓、背面往後鼓，兩片在輪廓上接起來，就是一隻可以轉一圈的娃娃。
-       3. 背面沒有照片：拿正面的照片糊到看不出五官，再跟整隻的平均顏色各半混在一起當背面的毛色。真的背面長怎樣要另外拍照。
-     畫面用 WebGL 自己畫（一個網格、四張貼圖：正面、背面、正面的泥巴、背面的泥巴），沒有用外面的函式庫。
-     泥巴畫在兩張小畫布上（正面一張、背面一張），沖水就是在手指打到的那一面挖掉；手指打到哪裡是沿著視線一步一步往裡找到的。
+  /* ---------- 立體的娃娃（2026-12-22 使用者：「做成3d版的，不需要白邊 然後360度都可以清」；12-23：「改用真的掃描」） ----------
+     有 3D 掃描的七隻（薯餅、蛋黃哥、皮蛋、貓咪老師、龍龍、火腿、鴨比）直接畫掃描的模型：models/wash/<id>.bin（形狀）和 <id>.jpg（顏色）。
+       這兩個檔是 tools/wash_models.py 從使用者的 glb 瘦身出來的（只留位置、法線、貼圖座標、顏色貼圖），打開洗澎澎時才下載當局那一隻。
+     沒有掃描的兩隻（史努比、彈跳豬）只有一張正面的去背照片，立體是從照片「吹」出來的（inflate）：
+       1. 去白邊：量每個點離輪廓多遠，把最外面一圈（白色貼紙邊的寬度）切掉；切完的邊緣顏色從裡面往外補，才不會留一條白線。
+       2. 吹鼓：在輪廓裡解一次「每個點比四周平均高一點」的方程式再開根號，圓的地方鼓成球、細的地方鼓得少；正面往前、背面往後，在輪廓上接起來。
+       3. 背面沒有照片：拿正面的照片糊到看不出五官，再跟整隻的平均顏色各半混在一起當背面的毛色。
+     兩種最後都是同一種網格（位置、法線、貼圖座標、三角形），用同一套 WebGL 畫，沒有用外面的函式庫。
+     泥巴記在每個頂點上（0～1），邊緣用雜訊弄得一塊一塊的。沖水：從手指往畫面裡找第一個打到的三角形，把那一點附近的頂點的泥巴減掉。
+       所以泥巴是長在娃娃表面上的，轉到哪裡洗哪裡。掃描的娃娃底下那一面永遠看不到，不放泥巴。
      轉身：按住娃娃是沖水，按住旁邊空白的地方左右拖是轉身；進度條兩邊的箭頭按住也會轉。 */
-  const W = 256, G = 128;   // 貼圖的大小、網格一邊幾個點
+  // yaw：模型要先轉幾度（弧度）臉才朝前；k：放大幾倍（身體長的轉一圈很佔位置，預設的大小看起來太小）；gm：顏色的 gamma，小於 1 變亮
+  // 皮蛋的掃描貼圖很暗（小窩平常看到的旋轉圖是另外調亮過的），這裡也調亮，不然泥巴在牠身上看不出來
+  const WS_SCAN = {sloth: {}, egg: {}, dog: {k: 1.25, gm: .6}, nyanko: {}, dino: {k: 1.15}, piggy: {k: 1.2}, platy: {yaw: -Math.PI / 2, k: 1.25}};
+  const GROUND = -.8, PITCH = .21;   // 腳踩在畫面的哪個高度；鏡頭從上面往下看一點（只有掃描的娃娃用）
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
-  function build(img){
+  const VER = typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : '';
+  async function scan(id){
+    const [buf, tex] = await Promise.all([fetch(`models/wash/${id}.bin${VER}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('bin')))), loadImg(`models/wash/${id}.jpg${VER}`)]);
+    const hd = new Uint32Array(buf, 0, 4); if (hd[0] !== 0x314d5357) throw new Error('fmt');   // 'WSM1'
+    const n = hd[1], ni = hd[2], cfg = WS_SCAN[id], k = cfg.k || 1, a = cfg.yaw || 0, c = Math.cos(a), s = Math.sin(a);
+    const p0 = new Float32Array(buf, 16, n * 3), u0 = new Uint16Array(buf, 16 + n * 12, n * 2), n0 = new Int8Array(buf, 16 + n * 16, n * 4);
+    const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2), ok = new Uint8Array(n);
+    for (let i = 0; i < n; i++){
+      const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2], nx = n0[i * 4] / 127, ny = n0[i * 4 + 1] / 127, nz = n0[i * 4 + 2] / 127;
+      pos[i * 3] = (x * c + z * s) * k; pos[i * 3 + 1] = y * k; pos[i * 3 + 2] = (-x * s + z * c) * k;
+      nrm[i * 3] = nx * c + nz * s; nrm[i * 3 + 1] = ny; nrm[i * 3 + 2] = -nx * s + nz * c;
+      uv[i * 2] = u0[i * 2] / 65535; uv[i * 2 + 1] = u0[i * 2 + 1] / 65535;
+      ok[i] = ny < -.55 && y * k < .16 ? 0 : 1;   // 底下那一面看不到，不放泥巴
+    }
+    let wide = 0; for (let i = 0; i < n; i++) wide = Math.max(wide, Math.abs(pos[i * 3]));
+    return {pos, nrm, uv, idx: new Uint16Array(buf, 16 + n * 20, ni), ok, tex, pitch: PITCH, wide, real: true, gm: cfg.gm || 1};
+  }
+  function inflate(img){
+    const W = 256, G = 96;   // 貼圖的大小、網格一邊幾個點
     // 照片四周有空白：先量出娃娃真的占到哪裡，放大到占畫面 72%，腳踩在畫面 90% 高的地方
     const nc = mk(img.width, img.height), nx = nc.getContext('2d'); nx.drawImage(img, 0, 0);
     const nd = nx.getImageData(0, 0, img.width, img.height).data; let x0 = img.width, y0 = img.height, x1 = 0, y1 = 0;
     for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (nd[(y * img.width + x) * 4 + 3] > 40){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 <= x0 || y1 <= y0){ x0 = 0; y0 = 0; x1 = img.width - 1; y1 = img.height - 1; }
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = W * .72 / Math.max(bw, bh);
-    const tex = mk(W), tx = tex.getContext('2d'); tx.imageSmoothingQuality = 'high';
+    const tex = mk(W * 2, W), tx = tex.getContext('2d'); tx.imageSmoothingQuality = 'high';   // 左半正面、右半背面
     tx.drawImage(img, W / 2 - (x0 + bw / 2) * k, W * .9 - (y1 + 1) * k, img.width * k, img.height * k);
     const im = tx.getImageData(0, 0, W, W), d = im.data;
     // 每個點離輪廓多遠（3-4 的近似距離，來回掃兩次）
@@ -169,63 +192,74 @@
     const sm = mk(14), sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(op, 0, 0, 14, 14);
     const back = mk(W), bx = back.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, W, W);
     bx.globalAlpha = .5; bx.fillStyle = `rgb(${ar | 0},${ag | 0},${ab | 0})`; bx.fillRect(0, 0, W, W); bx.globalAlpha = 1;
-    tx.putImageData(im, 0, 0);
+    const bi = bx.getImageData(0, 0, W, W); for (let i = 0; i < W * W; i++) bi.data[i * 4 + 3] = mask[i] ? 255 : 0;
+    tx.putImageData(im, 0, 0); tx.putImageData(bi, W, 0);
     // 吹鼓：網格上輪廓裡面的點解方程式，外面的是 0
+    const smp = q => Math.round((q / G | 0) / (G - 1) * (W - 1)) * W + Math.round(q % G / (G - 1) * (W - 1));
     const nearG = new Uint8Array(G * G);   // 貼圖輪廓附近（往外多 3 格）：網格要蓋到這裡，輪廓才是照貼圖切的，不會一格一格的
-    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++){ const X = Math.round(i / (G - 1) * (W - 1)), Y = Math.round(j / (G - 1) * (W - 1)); let n = 0; for (let b = -3; b <= 3 && !n; b += 3) for (let a = -3; a <= 3; a += 3){ const xx = X + a, yy = Y + b; if (xx >= 0 && yy >= 0 && xx < W && yy < W && mask[yy * W + xx]){ n = 1; break; } } nearG[j * G + i] = n; }
+    for (let q = 0; q < G * G; q++){ const X = smp(q) % W, Y = smp(q) / W | 0; let n = 0; for (let b = -3; b <= 3 && !n; b += 3) for (let a = -3; a <= 3; a += 3){ const xx = X + a, yy = Y + b; if (xx >= 0 && yy >= 0 && xx < W && yy < W && mask[yy * W + xx]){ n = 1; break; } } nearG[q] = n; }
     const inG = new Uint8Array(G * G), h = new Float32Array(G * G), z = new Float32Array(G * G);
-    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) inG[j * G + i] = D[Math.round(j / (G - 1) * (W - 1)) * W + Math.round(i / (G - 1) * (W - 1))] >= B + 7 ? 1 : 0;   // 比貼圖的輪廓再往裡縮兩格多：鼓起來的地方一定有顏色，轉到側面接縫才不會破洞
-    for (let it = 0; it < 320; it++) for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++){ const q = j * G + i; if (inG[q]) h[q] += 1.93 * ((h[q - 1] + h[q + 1] + h[q - G] + h[q + G] + 4) / 4 - h[q]); }
-    const cell = 2 / (G - 1);
-    for (let q = 0; q < G * G; q++) z[q] = Math.sqrt(Math.max(0, h[q])) * .78 * cell;
-    const vs = new Float32Array(G * G * 5), idx = [];
+    for (let q = 0; q < G * G; q++) inG[q] = D[smp(q)] >= B + 7 ? 1 : 0;   // 比貼圖的輪廓再往裡縮兩格多：鼓起來的地方一定有顏色，轉到側面接縫才不會破洞
+    for (let it = 0; it < 320; it++) for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++){ const q = j * G + i; if (inG[q]) h[q] += 1.9 * ((h[q - 1] + h[q + 1] + h[q - G] + h[q + G] + 4) / 4 - h[q]); }
+    const cell = 2 / (G - 1), n = G * G;
+    for (let q = 0; q < n; q++) z[q] = Math.sqrt(Math.max(0, h[q])) * .78 * cell;
+    const pos = new Float32Array(n * 6), nrm = new Float32Array(n * 6), uv = new Float32Array(n * 4), okv = new Uint8Array(n * 2), idx = [];
     for (let j = 0; j < G; j++) for (let i = 0; i < G; i++){
-      const q = j * G + i, o5 = q * 5;
+      const q = j * G + i;
       let gx = (z[j * G + Math.min(G - 1, i + 1)] - z[j * G + Math.max(0, i - 1)]) / (2 * cell), gy = (z[Math.max(0, j - 1) * G + i] - z[Math.min(G - 1, j + 1) * G + i]) / (2 * cell);
-      const gl = Math.hypot(gx, gy); if (gl > 3){ gx *= 3 / gl; gy *= 3 / gl; }
-      vs[o5] = -1 + i * cell; vs[o5 + 1] = 1 - j * cell; vs[o5 + 2] = z[q]; vs[o5 + 3] = gx; vs[o5 + 4] = gy;
-      if (i < G - 1 && j < G - 1 && (nearG[q] || nearG[q + 1] || nearG[q + G] || nearG[q + G + 1])) idx.push(q, q + G, q + 1, q + 1, q + G, q + G + 1);
+      const l = Math.hypot(gx, gy, 1); gx /= l; gy /= l;
+      const x = -1 + i * cell, y = 1 - j * cell - GROUND;   // 腳在 y=0
+      for (let s = 0; s < 2; s++){
+        const v = q + s * n;
+        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -z[q] : z[q];
+        nrm[v * 3] = -gx; nrm[v * 3 + 1] = -gy; nrm[v * 3 + 2] = (s ? -1 : 1) / l;
+        uv[v * 2] = (i / (G - 1)) * .5 + s * .5; uv[v * 2 + 1] = j / (G - 1); okv[v] = inG[q];
+      }
+      if (i < G - 1 && j < G - 1 && (nearG[q] || nearG[q + 1] || nearG[q + G] || nearG[q + G + 1])){
+        idx.push(q, q + G, q + 1, q + 1, q + G, q + G + 1);
+        idx.push(n + q, n + q + 1, n + q + G, n + q + 1, n + q + G + 1, n + q + G);
+      }
     }
-    // 某一點的厚度（畫面座標 -1～1），手指打到哪裡要用
-    const H = (x, y) => {
-      const fx = (x + 1) / cell, fy = (1 - y) / cell; if (fx < 0 || fy < 0 || fx >= G - 1 || fy >= G - 1) return 0;
-      const i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, q = j * G + i;
-      return (z[q] * (1 - u) + z[q + 1] * u) * (1 - v) + (z[q + G] * (1 - u) + z[q + G + 1] * u) * v;
-    };
-    return {tex, back, mask, vs, idx: new Uint16Array(idx), H, wide: bw * k / W};
+    return {pos, nrm, uv, idx: new Uint16Array(idx), ok: okv, tex, pitch: 0, wide: bw * k / W, real: false};
   }
-  const VS = `precision mediump float;attribute vec2 aP;attribute vec3 aH;uniform float uS,uC,uN,uY;varying vec2 vU;varying vec3 vN;
-void main(){float z0=uS*aH.x;float x=aP.x*uC+z0*uN;float z=-aP.x*uN+z0*uC;vec3 n=normalize(vec3(-aH.y,-aH.z,1.))*vec3(1.,1.,uS);vN=vec3(n.x*uC+n.z*uN,n.y,-n.x*uN+n.z*uC);
-vU=vec2(aP.x*.5+.5,.5-aP.y*.5);gl_Position=vec4(x,aP.y+uY,-z*.5,1.);}`;
-  const FS = `precision mediump float;uniform sampler2D uT,uB,uM;uniform float uS;varying vec2 vU;varying vec3 vN;
-void main(){vec4 t=texture2D(uT,vU);if(t.a<.4)discard;float a=smoothstep(.4,.6,t.a);vec3 c=uS>0.?t.rgb:texture2D(uB,vU).rgb;vec4 m=texture2D(uM,vU);c=mix(c,m.rgb,m.a);
-float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=vec4(c*a,a);}`;
-  function glSetup(cv, m){
+  const VS = `attribute vec3 aP,aN;attribute vec2 aU;attribute float aM;uniform mat3 uR;uniform float uY;varying vec2 vU;varying vec3 vN,vO;varying float vM;
+void main(){vec3 p=uR*aP;vN=uR*aN;vU=aU;vO=aP*5.5;vM=aM;gl_Position=vec4(p.x,p.y+uY,-p.z*.5,1.);}`;
+  const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uT;uniform float uGm;varying vec2 vU;varying vec3 vN,vO;varying float vM;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec4 t=texture2D(uT,vU);if(t.a<.4)discard;float a=smoothstep(.4,.6,t.a);
+float n=n3(vO),n2=n3(vO*3.3+7.);float m=smoothstep(.2,.4,vM*(.62+.76*n));
+vec3 mud=mix(vec3(.31,.23,.17),vec3(.25,.18,.12),n2);mud=mix(mud,vec3(.5,.42,.34),step(.8,n3(vO*6.+3.))*.6);
+vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.74+.36*l;gl_FragColor=vec4(c*a,a);}`;
+  function glSetup(cv, m, mud){
     const gl = cv.getContext('webgl', {antialias: true, alpha: true, premultipliedAlpha: true}); if (!gl) return null;
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)){ try { console.warn('洗澎澎：著色器連不起來', gl.getProgramInfoLog(p)); } catch (e) {} return null; }
     gl.useProgram(p);
-    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, m.vs, gl.STATIC_DRAW);
-    const aP = gl.getAttribLocation(p, 'aP'), aH = gl.getAttribLocation(p, 'aH');
-    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 20, 0);
-    gl.enableVertexAttribArray(aH); gl.vertexAttribPointer(aH, 3, gl.FLOAT, false, 20, 8);
+    const attr = (name, data, size, usage) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return b; };
+    attr('aP', m.pos, 3); attr('aN', m.nrm, 3); attr('aU', m.uv, 2); const mb = attr('aM', mud, 1, gl.DYNAMIC_DRAW);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
-    const texOf = src => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-    const tT = texOf(m.tex), tB = texOf(m.back), tM = [null, null];
-    const U = n => gl.getUniformLocation(p, n), uS = U('uS'), uC = U('uC'), uN = U('uN'), uY = U('uY');
-    gl.uniform1i(U('uT'), 0); gl.uniform1i(U('uB'), 1); gl.uniform1i(U('uM'), 2);
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.tex);
+    const w = m.tex.naturalWidth || m.tex.width, hh = m.tex.naturalHeight || m.tex.height, pot = !(w & (w - 1)) && !(hh & (hh - 1));
+    if (pot && m.real){ gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(gl.getUniformLocation(p, 'uT'), 0); gl.uniform1f(gl.getUniformLocation(p, 'uGm'), m.gm || 1); const uR = gl.getUniformLocation(p, 'uR'), uY = gl.getUniformLocation(p, 'uY');
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
     return {
-      mud(side, canvas){ if (tM[side]){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tM[side]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); } else { gl.activeTexture(gl.TEXTURE2); tM[side] = texOf(canvas); } },
-      draw(ang, y){
+      mud(){ gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mud); },
+      draw(R, y){   // R：三列（r0、r1、r2）排成的 9 個數
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB);
-        gl.uniform1f(uC, Math.cos(ang)); gl.uniform1f(uN, Math.sin(ang)); gl.uniform1f(uY, y);
-        for (let s = 0; s < 2; s++){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tM[s]); gl.uniform1f(uS, s ? -1 : 1); gl.drawElements(gl.TRIANGLES, m.idx.length, gl.UNSIGNED_SHORT, 0); }
+        gl.uniformMatrix3fv(uR, false, [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]); gl.uniform1f(uY, y);
+        gl.drawElements(gl.TRIANGLES, m.idx.length, gl.UNSIGNED_SHORT, 0);
       },
     };
   }
@@ -244,59 +278,73 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
       <div class="ws-row"><button type="button" class="ws-turn" data-turn="-1" aria-label="往左轉">${ARW(1)}</button>
         <div class="ws-bar" role="progressbar" aria-label="洗乾淨了多少" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
         <button type="button" class="ws-turn" data-turn="1" aria-label="往右轉">${ARW(0)}</button></div>
-      <p class="ws-tip">按住${name}拖著水柱沖。拖旁邊空白的地方或按兩邊的箭頭可以轉身，背面也要洗。</p></div></div>`);
+      <p class="ws-tip">${name}正在走過來……</p></div></div>`);
     const stage = o.querySelector('.ws-stage'), bar = o.querySelector('.ws-bar'), tip = o.querySelector('.ws-tip');
     const cf = o.querySelector('.ws-fx').getContext('2d');
-    const mudC = [mk(W), mk(W)], cm = mudC.map(c => c.getContext('2d', {willReadFrequently: true})), dirty = [true, true], total = [1, 1], left = [1, 1];
-    let M = null, GLR = null, ang = 0, spin = 0, turning = false, tx0 = 0, hopT = -1, yOff = 0, lastT = performance.now();
-    let down = false, px = N / 2, py = N / 2, last = null, done = false, lastCount = 0, pct = 0, mark50 = false, mark80 = false, hinted = false;
+    let M = null, GLR = null, mud = null, total = 1, dirty = false, ang = 0, spin = 0, turning = false, tx0 = 0, hopT = -1, hopA = 0, hopD = 0, yOff = 0, lastT = performance.now();
+    let down = false, px = N / 2, py = N / 2, lpx = px, lpy = py, fresh = true, done = false, lastCount = 0, pct = 0, mark50 = false, mark80 = false;
+    const R = new Float32Array(9);
     const parts = [];   // 水滴、掉下來的泥塊、最後的亮晶晶
     const alive = () => o.isConnected;
     const stop = () => { down = false; turning = false; stage.classList.remove('spray'); SFX.sprayOff(); };
     const watch = setInterval(() => { if (!alive()){ SFX.sprayOff(); clearInterval(watch); } else if (document.hidden){ spin = 0; if (down) stop(); } }, 250);
 
-    loadImg(SPR[id]).then(img => {
+    // 有掃描的先讀掃描；讀不到（離線、檔案沒載到）或沒有掃描的，用照片吹鼓
+    (WS_SCAN[id] ? scan(id).catch(() => null) : Promise.resolve(null)).then(m => m || loadImg(SPR[id]).then(inflate)).then(m => {
       if (!alive()) return;
-      M = build(img); GLR = glSetup(o.querySelector('.ws-doll'), M);
+      M = m; const n = M.pos.length / 3; mud = new Float32Array(n);
+      // 泥巴：在娃娃身上隨機挑幾十個點，每個點附近一團
+      const blobs = [];
+      for (let b = 0, tries = 0; b < 20 && tries < 400; tries++){ const i = Math.floor(Math.random() * n); if (!M.ok[i]) continue; blobs.push(M.pos[i * 3], M.pos[i * 3 + 1], M.pos[i * 3 + 2], rnd(.17, .32)); b++; }   // 留一些沒沾到的地方，看得出是哪一隻
+      total = 0;
+      for (let i = 0; i < n; i++){
+        if (!M.ok[i]) continue;
+        const x = M.pos[i * 3], y = M.pos[i * 3 + 1], z = M.pos[i * 3 + 2]; let v = 0;
+        for (let b = 0; b < blobs.length; b += 4){ const dx = x - blobs[b], dy = y - blobs[b + 1], dz = z - blobs[b + 2], r = blobs[b + 3], q = 1 - (dx * dx + dy * dy + dz * dz) / (r * r); if (q > v) v = q; }
+        mud[i] = Math.min(1, v * 1.7); if (mud[i] > .3) total++;
+      }
+      total = Math.max(1, total);
+      GLR = glSetup(o.querySelector('.ws-doll'), M, mud);
       if (!GLR){ tip.textContent = '這台裝置畫不出立體的畫面，洗澎澎暫時不能玩。'; return; }
-      o.querySelector('.ws-sh').style.width = (M.wide * 84) + '%';
-      // 泥巴：一團一團的泥塊，深淺三種顏色，正面背面各畫一張
-      const mud = ['#4f3a2c', '#5d4636', '#43301f'];   // 偏深、偏灰的泥巴色，咖啡色的娃娃身上也看得出來
-      cm.forEach((c, s) => {
-        for (let i = 0; i < 30; i++){
-          const bx = rnd(W * .1, W * .9), by = rnd(W * .15, W * .92), br = rnd(W * .05, W * .12);
-          c.fillStyle = mud[i % 3];
-          for (let j = 0; j < 7; j++){ c.beginPath(); c.arc(bx + rnd(-br, br) * .8, by + rnd(-br, br) * .8, br * rnd(.45, .8), 0, 7); c.fill(); }
-        }
-        c.globalAlpha = .55;
-        for (let i = 0; i < 80; i++){ c.fillStyle = i % 2 ? '#8a7662' : '#2f2118'; c.beginPath(); c.arc(rnd(0, W), rnd(0, W), rnd(1.5, 4), 0, 7); c.fill(); }
-        c.globalAlpha = 1;
-        total[s] = left[s] = Math.max(1, count(s));
-      });
+      o.querySelector('.ws-sh').style.width = Math.min(92, M.wide * (M.real ? 62 : 84)) + '%';
+      tip.textContent = `按住${name}拖著水柱沖。拖旁邊空白的地方或按兩邊的箭頭可以轉身，${M.real ? '轉一圈都要洗' : '背面也要洗'}。`;
       bind(); loop();
     }).catch(() => { tip.textContent = '圖片沒有載到，關掉再開一次試試。'; });
 
-    // 某一面還剩多少泥巴：只算娃娃身上的，每 3 個點看一個
-    function count(s){
-      const d = cm[s].getImageData(0, 0, W, W).data; let n = 0;
-      for (let y = 0; y < W; y += 3) for (let x = 0; x < W; x += 3){ const i = y * W + x; if (M.mask[i] && d[i * 4 + 3] > 110) n++; }   // 只剩淡淡一層的算洗掉了
-      return n;
+    // 現在的角度：先繞直的軸轉 ang，再往前傾 pitch（鏡頭從上面看）。R 是三列，畫面座標 = R × 模型座標
+    function rot(){
+      const c = Math.cos(ang), s = Math.sin(ang), cp = Math.cos(M.pitch), sp = Math.sin(M.pitch);
+      R[0] = c; R[1] = 0; R[2] = s; R[3] = s * sp; R[4] = cp; R[5] = -c * sp; R[6] = -s * cp; R[7] = sp; R[8] = c * cp;
     }
-    // 畫面上這一點打到娃娃的哪裡：沿著視線從前面往後面一步一步找，第一個落在娃娃裡面的點就是
-    function pick(){
-      const X = px / N * 2 - 1, Y = 1 - py / N * 2 - yOff, c = Math.cos(ang), s = Math.sin(ang);
-      for (let t = 1; t >= -1; t -= .01){
-        const xo = X * c - t * s, zo = X * s + t * c, hh = M.H(xo, Y);
-        if (hh > 0 && Math.abs(zo) <= hh) return {s: zo >= 0 ? 0 : 1, u: (xo + 1) / 2 * W, v: (1 - Y) / 2 * W};
+    // 還剩多少泥巴：left＝還髒的頂點數，seen＝其中現在朝著鏡頭的
+    function count(){
+      let left = 0, seen = 0;
+      for (let i = 0, n = mud.length; i < n; i++) if (mud[i] > .3){ left++; if (R[6] * M.nrm[i * 3] + R[7] * M.nrm[i * 3 + 1] + R[8] * M.nrm[i * 3 + 2] > .3) seen++; }
+      return {left, seen};
+    }
+    // 畫面上這一點打到娃娃的哪裡：一條往畫面裡的線，跟每個朝著鏡頭的三角形算交點，取最前面的。回傳模型座標
+    function pick(sx, sy){
+      const X = sx / N * 2 - 1, Y = 1 - sy / N * 2 - GROUND - yOff;
+      const ox = X * R[0] + Y * R[3], oy = X * R[1] + Y * R[4], oz = X * R[2] + Y * R[5], dx = -R[6], dy = -R[7], dz = -R[8];
+      const P = M.pos, I = M.idx; let best = 1e9;
+      for (let t = 0, n = I.length; t < n; t += 3){
+        const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+        const e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2], e2x = P[c] - P[a], e2y = P[c + 1] - P[a + 1], e2z = P[c + 2] - P[a + 2];
+        const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x, det = e1x * hx + e1y * hy + e1z * hz;
+        if (det < 1e-9) continue;   // 背對鏡頭的不算
+        const sx2 = ox - P[a], sy2 = oy - P[a + 1], sz2 = oz - P[a + 2], u = (sx2 * hx + sy2 * hy + sz2 * hz) / det; if (u < 0 || u > 1) continue;
+        const qx = sy2 * e1z - sz2 * e1y, qy = sz2 * e1x - sx2 * e1z, qz = sx2 * e1y - sy2 * e1x, v = (dx * qx + dy * qy + dz * qz) / det; if (v < 0 || u + v > 1) continue;
+        const tt = (e2x * qx + e2y * qy + e2z * qz) / det;
+        if (tt < best){ if (!M.real && !(M.ok[I[t]] || M.ok[I[t + 1]] || M.ok[I[t + 2]])) continue; best = tt; }   // 吹鼓的娃娃：輪廓外面那一圈看不到的不算
       }
-      return null;
+      return best < 1e8 ? [ox + dx * best, oy + dy * best, oz + dz * best] : null;
     }
-    function at(e){ const r = stage.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * N; py = (e.clientY - r.top) / r.height * N; return r; }
+    function at(e){ const r = stage.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * N; py = (e.clientY - r.top) / r.height * N; }
     function bind(){
       stage.addEventListener('pointerdown', e => {
         if (done) return;
-        at(e); last = null;
-        if (pick()){ down = true; SFX.sprayOn(); stage.classList.add('spray'); } else { turning = true; tx0 = e.clientX; stage.classList.add('turn'); }
+        at(e); fresh = true; rot();
+        if (pick(px, py)){ down = true; SFX.sprayOn(); stage.classList.add('spray'); } else { turning = true; tx0 = e.clientX; stage.classList.add('turn'); }
         try { stage.setPointerCapture(e.pointerId); } catch (x) {}
         e.preventDefault();
       });
@@ -313,31 +361,28 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
         b.addEventListener('click', e => { if (!done && e.detail === 0) ang += dir * Math.PI / 4; });   // 用鍵盤按：一次轉 45 度
       });
     }
-    function erase(c, x, y){
-      const R = 24, g = c.createRadialGradient(x, y, 2, x, y, R);   // 兩面都要洗，水柱比平面版粗一點、沖得快一點
-      g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+    // 水柱打在 (sx, sy)：把打到的那一點附近的泥巴減掉。回傳那裡原本有多髒
+    function scrub(sx, sy, k){
+      const h = pick(sx, sy); if (!h) return 0;
+      const P = M.pos, r2 = .042; let most = 0;   // 半徑大約 0.2，娃娃一圈大約 1.5 寬
+      for (let i = 0, n = mud.length; i < n; i++){
+        if (!mud[i]) continue;
+        const dx = P[i * 3] - h[0], dy = P[i * 3 + 1] - h[1], dz = P[i * 3 + 2] - h[2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < r2){ if (d2 < r2 * .3 && mud[i] > most) most = mud[i]; mud[i] = Math.max(0, mud[i] - k * (1 - d2 / r2)); }
+      }
+      dirty = true; return most;
     }
     function wash(){
-      const hit = pick(); let a = 0;
-      if (hit){
-        const c = cm[hit.s];
-        a = c.getImageData(Math.max(0, Math.min(W - 1, hit.u | 0)), Math.max(0, Math.min(W - 1, hit.v | 0)), 1, 1).data[3];
-        c.globalCompositeOperation = 'destination-out';
-        erase(c, hit.u, hit.v);
-        // 手指滑得快時，上一格到這一格中間也要沖到，不然會留下一點一點沒洗到的（同一面、沒有跳太遠才補）
-        if (last && last.s === hit.s){
-          const dist = Math.hypot(hit.u - last.u, hit.v - last.v), steps = dist < 90 ? Math.min(24, Math.floor(dist / 8)) : 0;
-          for (let i = 1; i < steps; i++) erase(c, last.u + (hit.u - last.u) * i / steps, last.v + (hit.v - last.v) * i / steps);
-        }
-        c.globalCompositeOperation = 'source-over'; dirty[hit.s] = true;
-      }
-      last = hit;
-      SFX.sprayTone(a > 120);
-      if (a > 120 && Math.random() < .5) SFX.plop();
+      let a = scrub(px, py, .2);
+      // 手指滑得快時，上一格到這一格中間也要沖到，不然會留下一點一點沒洗到的
+      if (!fresh){ const dist = Math.hypot(px - lpx, py - lpy), steps = Math.min(6, Math.floor(dist / 26)); for (let i = 1; i < steps; i++) a = Math.max(a, scrub(lpx + (px - lpx) * i / steps, lpy + (py - lpy) * i / steps, .2)); }
+      lpx = px; lpy = py; fresh = false;
+      const hit = a > .3;
+      SFX.sprayTone(hit);
+      if (hit && Math.random() < .5) SFX.plop();
       if (REDUCE) return;
       for (let i = 0; i < 3; i++) parts.push({k: 'w', x: px + rnd(-10, 10), y: py + rnd(-10, 10), vx: rnd(-3.4, 3.4), vy: rnd(-4.5, 1), r: rnd(2.5, 5), t: 0, life: rnd(16, 28)});
-      if (a > 120 && Math.random() < .5) parts.push({k: 'm', x: px + rnd(-14, 14), y: py + rnd(-8, 8), vx: rnd(-1.6, 1.6), vy: rnd(-1, 1.5), r: rnd(4, 9), t: 0, life: rnd(34, 50)});
+      if (hit && Math.random() < .5) parts.push({k: 'm', x: px + rnd(-14, 14), y: py + rnd(-8, 8), vx: rnd(-1.6, 1.6), vy: rnd(-1, 1.5), r: rnd(4, 9), t: 0, life: rnd(34, 50)});
     }
     function hose(){
       // 水管從右下角伸進來，噴嘴朝著手指；水柱一段一段的白線
@@ -353,6 +398,17 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
       cf.beginPath(); cf.moveTo(sx, sy); cf.lineTo(px, py); cf.stroke(); cf.setLineDash([]);
       cf.fillStyle = 'rgba(255,255,255,.7)'; cf.beginPath(); cf.arc(px, py, 20 + Math.sin(performance.now() / 60) * 4, 0, 7); cf.fill();
     }
+    function tally(){
+      const c = count();
+      pct = Math.max(pct, Math.min(100, Math.round((1 - c.left / total) * 100)));
+      bar.firstElementChild.style.width = pct + '%'; bar.setAttribute('aria-valuenow', pct);
+      if (pct >= 95) return finish();
+      if (pct >= 50 && !mark50){ mark50 = true; SFX.drip(false); }
+      if (pct >= 80 && !mark80){ mark80 = true; SFX.drip(true); }
+      // 朝著鏡頭的這一面洗好了、別的地方還髒：提醒轉過去
+      if (c.seen < total * .02) tip.textContent = `這一面洗好了。把${name}轉過去，別的地方還有泥巴。`;
+      else if (pct >= 80) tip.textContent = '快好了，轉一圈看看哪裡還有泥巴。';
+    }
     function loop(){
       if (!alive()) return;
       const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
@@ -361,10 +417,11 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
         hopT += dt; const f = Math.min(1, hopT / 1.5);
         ang = hopA + (1 - Math.pow(1 - f, 3)) * hopD; yOff = Math.abs(Math.sin(f * Math.PI * 2)) * .1 * (1 - f);
       }
+      rot();
       cf.clearRect(0, 0, N, N);
       if (down && !done) wash();
-      for (let s = 0; s < 2; s++) if (dirty[s]){ GLR.mud(s, mudC[s]); dirty[s] = false; }
-      GLR.draw(ang, yOff);
+      if (dirty){ GLR.mud(); dirty = false; }
+      GLR.draw(R, GROUND + yOff);
       for (let i = parts.length - 1; i >= 0; i--){
         const p = parts[i]; p.t++; p.x += p.vx; p.y += p.vy; p.vy += p.k === 's' ? 0 : .32;
         if (p.t > p.life || p.y > N + 20){ parts.splice(i, 1); continue; }
@@ -373,27 +430,12 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
         else { cf.fillStyle = p.k === 'm' ? `rgba(79,58,44,${Math.min(1, f * 1.6)})` : `rgba(190,232,246,${f})`; cf.beginPath(); cf.arc(p.x, p.y, p.r, 0, 7); cf.fill(); }
       }
       if (!done) hose();
-      if (!done && down && now - lastCount > 220){
-        lastCount = now;
-        left[0] = count(0); left[1] = count(1);
-        pct = Math.max(pct, Math.min(100, Math.round((1 - (left[0] + left[1]) / (total[0] + total[1])) * 100)));
-        bar.firstElementChild.style.width = pct + '%'; bar.setAttribute('aria-valuenow', pct);
-        if (pct >= 95) finish();
-        else {
-          if (pct >= 50 && !mark50){ mark50 = true; SFX.drip(false); }
-          if (pct >= 80 && !mark80){ mark80 = true; SFX.drip(true); }
-          // 有一面洗好了、另一面還很髒：提醒轉過去
-          const c0 = left[0] / total[0] < .06, c1 = left[1] / total[1] < .06;
-          if (c0 !== c1 && !hinted){ hinted = true; tip.textContent = `${c0 ? '正面' : '背面'}洗好了。把${name}轉過去，${c0 ? '背面' : '正面'}還有泥巴。`; }
-          else if (pct >= 80 && (hinted || (!c0 && !c1))) tip.textContent = '快好了，轉一圈看看哪裡還有泥巴。';
-        }
-      }
+      if (!done && down && now - lastCount > 220){ lastCount = now; tally(); }
       gmRaf = requestAnimationFrame(loop);
     }
-    let hopA = 0, hopD = 0;
     function finish(){
       done = true; spin = 0; stop(); stage.classList.add('done'); SFX.finish();
-      cm.forEach((c, s) => { c.clearRect(0, 0, W, W); dirty[s] = true; });
+      mud.fill(0); dirty = true;
       bar.firstElementChild.style.width = '100%'; bar.setAttribute('aria-valuenow', 100);
       // 轉回正面：有動畫時多轉一整圈
       const two = Math.PI * 2, rest = ((-ang % two) + two) % two;
@@ -404,9 +446,11 @@ float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.66+.44*l;gl_FragColor=
       tip.textContent = `${name}洗乾淨了。`;
       setTimeout(() => { if (alive()) gameEnd(o, `${name}洗得亮晶晶的。牠說：「${line}」`, 4, play); }, REDUCE ? 1200 : 3000);
     }
-    play.debug = {pct: () => pct, id, sfx: SFX.state, ang: v => { if (v !== undefined) ang = v; return ang; }, left: () => left.map((n, s) => Math.round(n / total[s] * 100)), pick: (x, y) => { px = x; py = y; return pick(); },
+    play.debug = {pct: () => pct, id, sfx: SFX.state, real: () => !!(M && M.real), ready: () => !!GLR, ang: v => { if (v !== undefined){ ang = v; if (M) rot(); } return ang; },
+      left: () => { rot(); const c = count(); return [Math.round(c.left / total * 100), Math.round(c.seen / total * 100)]; }, clean: () => { mud.fill(0); dirty = true; },
+      pick: (x, y) => { rot(); return pick(x, y); },
       // 測試用：把現在朝著鏡頭的這一面整片沖一次（畫面被收起來時瀏覽器一秒只畫兩格，用手指的事件測不完）
-      sweep: () => { last = null; for (let yy = 30; yy < N; yy += 22) for (let xx = 30; xx < N; xx += 22){ px = xx; py = yy; for (let j = 0; j < 4; j++) wash(); last = null; } parts.length = 0; down = true; lastCount = 0; setTimeout(() => { if (!done) stop(); }, 1200); }};
+      sweep: () => { rot(); let ms = performance.now(); for (let yy = 20; yy < N; yy += 26) for (let xx = 20; xx < N; xx += 26) for (let j = 0; j < 4; j++) scrub(xx, yy, .2); ms = performance.now() - ms; tally(); return Math.round(ms); }};
   }
 
   /* ---------- 放進電視小遊戲清單 ---------- */
