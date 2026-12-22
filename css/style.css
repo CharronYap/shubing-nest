@@ -2837,7 +2837,7 @@ span.yd-kind{cursor:default}
 .dw-who{position:absolute;top:6px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.88);font-size:12px;font-weight:800;pointer-events:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dw-pad.l .dw-who{left:6px}.dw-pad.r .dw-who{right:6px}
 .dw-who:empty{display:none}
-.dw-tools{flex:none;display:grid;gap:8px}
+.dw-tools{flex:none;display:grid;gap:8px;width:100%;max-width:560px;margin-inline:auto}
 .dw-cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;justify-items:center}
 .dw-c{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1.5px var(--line);padding:0;cursor:pointer}
 .dw-c[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.06)}

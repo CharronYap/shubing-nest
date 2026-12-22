@@ -91,6 +91,18 @@
 - 存檔和公開房間的 `home` 可以多兩間：`kitchen`、`attic`。原本三間一定要有，這兩間可有可無，每間的檢查跟原本的房間一樣（規則裡的 `okNestHome`）。
 - 現在 `earn` 和新房間會跟著存檔一起上雲端。程式裡留著一段保險：萬一規則被換回舊版、存檔被擋，會先拿掉 `earn` 和 `home` 的 `kitchen`、`attic` 再寫，其他進度照常同步（這時候這些只存在那台裝置）。沒有另外的開關。
 
+### 2026-12-22 一起畫畫（待發布）：nestDraws、parts、nestSaves/{uid}/draws
+
+兩個朋友各畫同一張圖的左半和右半（`js/draw.js`）。規則多三段，寫在 `firestore.rules` 最下面，還沒發布：
+
+- `nestDraws/{cid}`：一對朋友目前這一局，`cid` 跟聊天一樣（兩個帳號排序後用 `_` 接）。欄位 `u`、`n` 第幾局、`q` 題目、`h` 排前面的人畫哪一半、`sa`／`sb` 狀態（0 還沒來、1 在畫、2 交了）、`t`、`xa`／`xb` 換過題、`k` 有人下筆了、`ra`／`rb` 貼圖、`va`／`vb` 有沒有畫出題目。只有這兩個人能讀；只能改自己那一邊，狀態只能往上；開局和開新局要互為朋友；開新局要上一局兩邊都交了，或 `t` 超過三天。
+- `nestDraws/{cid}/parts/{uid}`：一個人的那一半 `{n, p, s}`。自己的隨時讀得到，對方的要主文件 `sa`、`sb` 都是 2 才讀得到（規則用 `get()` 讀主文件）。自己交了就不能再寫，所以「先交空白、等對方畫好、讀對方的、回頭改自己的」會在最後一步被擋。
+- `nestSaves/{uid}/draws/{id}`：存進相簿的畫，只有本人能讀寫，最多 30 張（遊戲那邊擋）。
+
+模擬器測過（`~/shubing-dev/draw-tests/rules.mjs`，79 項）。還沒發布時，按「一起畫畫」會跳「這個功能還沒開」，其他功能不受影響。
+
+用量：等待室、畫布、揭曉開著時每 3 秒讀一次主文件，一局兩個人大約 200 到 300 次讀取；朋友面板打開和每 5 分鐘另外讀一次自己的 `nestDraws` 清單。上線前請到 Firebase 主控台看目前每天的讀取次數（免費額度一天 5 萬次）。
+
 ## 玩起來是怎樣
 
 - 沒登入也能玩，進度存在這台裝置（訪客存檔）。封面左上角的「登入」按鈕可以登入或開新帳號。
@@ -134,6 +146,7 @@ js/visit.js          朋友家的畫面（只能看、冒愛心、留一顆愛�
 js/nestgift.js       送娃娃：寄、讓牠進來、收回（透過 account.js 開的 window.nestNet 連雲端）
 js/social.js         第五版共用的小工具（自己打的字用 textContent 顯示）
 js/book.js、want.js、water.js、stay.js、card.js   第五版：訪客簿、願望清單、澆水、過夜、明信片（都透過 window.nestNet）
+js/draw.js           一起畫畫：等待室、畫布、揭曉、相簿「一起畫的」（2026-12-22，規則待發布）
 css/account.css      帳號按鈕和視窗的樣式
 firestore.rules      整份 Firestore 規則（好友 players、存檔 nestSaves、公開房間 nestRooms 和愛心 hearts、送娃娃 nestGifts；第五版的 book、water、nestStays、nestCards）
 firebase.json        模擬器設定
