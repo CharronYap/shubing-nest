@@ -20,7 +20,7 @@ const DW_Q = [
 // 1203-140：8 色 → 20 色（前 8 個的編號不變，舊的畫照舊），外加橡皮擦。顏色位改用 36 進位的一個字（0～9、a～z），橡皮擦是 z = 紙的顏色
 const DW_COL = ['#23264a', '#ff8a66', '#ffd36e', '#4c9a78', '#3f9aa5', '#3f86b8', '#b9bde0', '#8a5a45',
   '#1c1c1c', '#9a9a9a', '#ffffff', '#e2483d', '#f39a2b', '#f7a6c0', '#8e6bbf', '#8fd0ee', '#a6d37a', '#2f6b4f', '#f6cfae', '#5a3a2a'];
-const DW_COLN = ['深藍', '橘紅', '黃', '綠', '青綠', '藍', '淺紫', '咖啡', '黑', '灰', '白', '紅', '橘', '粉紅', '紫', '天藍', '淺綠', '深綠', '膚色', '深咖啡'];
+const DW_COLN = ['深藍', '橘紅', '黃', '綠', '青綠', '藍', '淺紫', '咖啡', '黑', '灰', '白', '紅', '橘', '粉紅', '紫', '天藍', '淺綠', '深綠', '米色', '深咖啡'];
 const DW_ERASE = 35;
 const dwColOf = c => (c === DW_ERASE ? DW_PAPER : DW_COL[c] || DW_COL[0]);
 const DW_RUBBER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.200 4.300l5.500 5.500a1.800 1.800 0 0 1 0 2.500l-7.200 7.200H7.800l-3.500-3.500a1.800 1.800 0 0 1 0-2.500l7.400-7.400a1.800 1.800 0 0 1 2.500 0z"/><path d="M8.500 9.800l5.700 5.700"/><path d="M12.500 19.500H20"/></svg>';
