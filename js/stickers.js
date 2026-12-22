@@ -159,7 +159,7 @@ function stkHTML(id){
     if (o.dt) dv.push(`--dt:${o.dt}`);
     if (o.dl) dv.push(`--dl:${o.dl}`);
     if (o.dw) dv.push(`--dw:${o.dw}`);
-    if (o.sx) dv.push(`--sx:${o.sx}`);
+    if (o.sx) dv.push(`--dsx:${o.sx}`);
   }
   return `<span class="stk" style="${v.join(';')}"><span class="stk-c">`
     + (s.a && !old ? `<svg class="stk-p" viewBox="0 0 100 100" aria-hidden="true">${s.a}</svg>` : '')

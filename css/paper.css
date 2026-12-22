@@ -451,6 +451,6 @@
 .look-paper .fr-dwt{background:var(--p-sun);color:var(--p-ink);border-radius:6px;box-shadow:0 2px 0 var(--p-edge);font-family:var(--p-hand)}
 .look-paper .al-dwb .yd-phg{color:var(--p-a1d)}
 
-/* 一起畫畫：填色和上一步的圖示鈕（1203-137） */
+/* 一起畫畫：填色和上一步的圖示鈕（1203-138） */
 .look-paper .dw-t{color:var(--p-ink)}
 .look-paper .dw-t:active{transform:translateY(2px)}

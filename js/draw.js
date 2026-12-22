@@ -21,7 +21,7 @@ const DW_COL = ['#23264a', '#ff8a66', '#ffd36e', '#4c9a78', '#3f9aa5', '#3f86b8'
 const DW_COLN = ['深藍', '橘紅', '黃', '綠', '青綠', '藍', '淺紫', '咖啡'];
 const DW_W = [5, 11, 24], DW_WN = ['細', '中', '粗'];   // 粗細：半張高度的千分之幾
 const DW_PAPER = '#fbf6ea';
-// 填色（1203-137）：一筆的粗細位寫 3、只有一個點 = 從這個點往外把同一塊顏色填滿。舊版遊戲讀到會略過這一筆，其他照畫
+// 填色（1203-138）：一筆的粗細位寫 3、只有一個點 = 從這個點往外把同一塊顏色填滿。舊版遊戲讀到會略過這一筆，其他照畫
 const DW_FILL = 3, DW_FILLS = 40;           // 一個人最多填幾次（每填一次重畫都要多算一輪）
 const DW_RW = 750, DW_RH = 1000, DW_TOL = 48; // 有填色的那一半先畫在固定大小的暗房裡再縮放：每台裝置、每個大小填出來的範圍才會一樣
 const DW_BUCKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 3.500l8 8-6.800 6.800a2 2 0 0 1-2.800 0l-5.200-5.200a2 2 0 0 1 0-2.800z"/><path d="M4.200 11.500h14.100"/><path d="M20.500 15.500c1 1.500 1.500 2.400 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.800.500-1.700 1.500-3.200z" fill="currentColor"/></svg>';
