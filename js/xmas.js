@@ -21,6 +21,7 @@ const XM_W = 290;   // 市集那一段多長（街原本 430）。1203-77 多一
 const XM_SLOTS = 24;
 const XM_DOLL_DAY = 4;   // 娃娃一天最多幫忙掛幾顆（12/22：2 → 4）
 const XM_DOLL_P = .85;    // 娃娃走到大樹時，幫忙掛一顆的機率（12/22：.65 → .85）
+const XM_DOLL_GO = .35;   // 市集開著時，娃娃自己出門直接去大樹的機率（12/22 加的）
 const XM_ORN = [
   {id: 'star', name: '星星'}, {id: 'bell', name: '鈴鐺'}, {id: 'ball', name: '彩球'},
   {id: 'cane', name: '拐杖糖'}, {id: 'sock', name: '小襪子'}, {id: 'flake', name: '雪花'},
@@ -178,6 +179,9 @@ function xmDollHang(d){
     if (r && s === 'xtree' && !w) try { xmDollHang(d); } catch (e) { console.info('[xmas] 娃娃掛吊飾這次跳過', e); }
     return r;
   }; }
+// 市集開著的時候，娃娃自己出門有 XM_DOLL_GO 的機率直接去大樹（12/22 使用者：娃娃掛的頻率高一點）。
+// 跟夜市的「三成去夜市」同一個寫法（js/stw2.js），出門的排程不動；剩下的照原本的抽法
+{ const prev = stwGoOut; stwGoOut = function(d, s){ if (!s && xmState && Math.random() < XM_DOLL_GO) s = 'xtree'; return prev.call(this, d, s); }; }
 
 /* ---------- 吊飾、大聖誕樹的畫法 ---------- */
 const xmStarD = (x, y, R) => { let d = ''; for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; d += (i ? 'L' : 'M') + (x + Math.cos(a) * r).toFixed(2) + ' ' + (y + Math.sin(a) * r).toFixed(2); } return d + 'z'; };
