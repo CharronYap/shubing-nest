@@ -110,6 +110,7 @@ function kcCook(dish){
   if (!d || !it || k.n >= KC_DAY || k.f.length >= KC_MAX || !kcDolls().includes(it)){ kcStove(); return; }
   // 先放進冰箱再演：演到一半換房間、按跳過，煮好的都不會不見
   k.n++; k.f.push(dish + '.' + it.id); save();
+  if (typeof hopeHit === 'function') hopeHit('cook', it.id);   // 娃娃的小心願（js/hope.js）：牠下廚，哪一道都算
   $('#sheet').hidden = true;
   const who = it.id, L = KC_COOK[who] || KC_COOK.sloth, [a, , c] = L, mids = [L[1], ...L.slice(3)], b = mids[Math.floor(Math.random() * mids.length)];
   const stove = items.find(i => i.kind === 'furn' && i.id === 'stove');

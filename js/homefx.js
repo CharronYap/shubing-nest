@@ -251,6 +251,11 @@
     const o = doEvent;
     doEvent = function(id){ hold = .28; let r; try { r = o.apply(this, arguments); } finally { hold = 0; } if (r === true) play('done'); return r; };
   });
+  // 14 之二 完成娃娃的小心願（js/hope.js）：跟做完小事同一個完成音，再接幣
+  part('hopeDone', () => {
+    const o = hopeDone;
+    hopeDone = function(){ hold = .28; let r; try { r = o.apply(this, arguments); } finally { hold = 0; } if (r === true) play('done'); return r; };
+  });
   // 15 撿起地上的小東西：沒有自己的函式，是房間上的點擊（js/away.js）。搶在它前面記下位置，留一個影子往上跳（原本那顆馬上會被 renderDrops 清掉）
   part('drop', () => {
     room.addEventListener('click', e => {

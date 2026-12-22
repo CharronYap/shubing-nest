@@ -437,6 +437,8 @@ function mergeSave(remote, guest) {
   }
   // 吃飽飽（js/food.js 的 S.album.fed）：新的那一天為準，同一天兩邊都留
   if (typeof fedMerge === 'function') fedMerge(ma, ga);
+  // 娃娃的小心願（js/hope.js 的 S.album.hope）：次數取大的，新的那一天為準，同一天有一邊完成就是完成
+  if (typeof hopeMerge === 'function') hopeMerge(ma, ga);
   if (typeof xgMerge === 'function') xgMerge(ma, ga);   // 薯餅的蓋章本、找到小薑餅人幾次（js/xgame.js）
   // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
   if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {

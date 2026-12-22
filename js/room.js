@@ -515,7 +515,8 @@ $('#items').addEventListener('click',e=>{
     if(w==='trip'){trayDone();if(typeof tvNoteTap==='function')tvNoteTap(id);return;}   // 去旅行了（js/travel.js）
     if(w==='street'){trayDone();const o=S.album.street.out[id];if(typeof streetOpen==='function')streetOpen(o.w?'':o.s,{enter:!o.w});return;}   // 出門逛街了（js/street.js）：走到那間店
     if(w){const o=home[w].items.find(i=>i.kind==='doll'&&i.id===id);removeItem(o.uid,home[w].items);}
-    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);}
+    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);
+    if(typeof hopeHit==='function')hopeHit('move',id,roomId);}   // 娃娃的小心願（js/hope.js）：你把牠帶到這一間
   else if(t.dataset.furn){const id=t.dataset.furn;if(!FURN_OWN[id]){toast(trayHow('furn',id)[1]);return;}
     const f=FURN[id];
     // 雲端存檔一間最多 300 樣（firestore.rules、js/account.js 的 checkSave），超過就存不上去
