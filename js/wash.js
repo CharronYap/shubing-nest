@@ -3,7 +3,7 @@
    放在電視小遊戲清單最下面。排在 NEST_JS 最後面，把 gameMenu 包一層，js/games.js 不用改。樣式寫在這個檔裡（class 都是 ws- 開頭）。
    玩法：家裡隨機一隻娃娃滿身泥巴，按住娃娃拖著水柱沖，泥巴一層一層變淡、掉下來；拖空白的地方或按箭頭轉身。正反兩面合起來沖到 95% 乾淨就算洗好，娃娃說一句話。
      不計時、不會失敗；中途關掉只是那一局沒有幣。給幣照電視小遊戲的規矩（gameEnd，成績固定算 4）。
-   12/22 改成立體版：娃娃可以轉一整圈、整圈都有泥巴，沒有白色的貼紙邊。12/23 有 3D 掃描的七隻改用真的掃描模型。做法寫在下面「立體的娃娃」那一段。
+   12/22 改成立體版：娃娃可以轉一整圈、整圈都有泥巴，沒有白色的貼紙邊。12/23 有 3D 掃描的七隻改用真的掃描模型；沒有掃描的兩隻平面洗、不轉身。做法寫在下面「立體的娃娃」那一段。
    存檔：S.wash = {n: 一共洗過幾次, by: {娃娃 id: 幾次}}。還沒做：跟挖挖土接起來（填土填到變髒才要洗）。台詞是初稿，使用者還沒看過。 */
 (() => {
   if (typeof gameMenu !== 'function' || typeof gameShell !== 'function') return;
@@ -36,6 +36,7 @@
 .ws-sh{position:absolute;left:50%;top:89.5%;width:50%;height:6%;border-radius:50%;background:rgba(35,38,74,.16);transform:translate(-50%,-50%)}
 .ws-row{display:flex;align-items:center;gap:10px;width:min(100%,430px)}
 .ws-row .ws-bar{flex:1;width:auto}
+.ws-row.flat .ws-turn{display:none}
 .ws-turn{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fbf6ea;color:#23264a;box-shadow:0 3px 0 rgba(35,38,74,.18);display:grid;place-items:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .ws-turn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(35,38,74,.18)}
 .ws-stage.spray .ws-doll{animation:wsJig .22s ease-in-out infinite}
@@ -122,10 +123,10 @@
   /* ---------- 立體的娃娃（2026-12-22 使用者：「做成3d版的，不需要白邊 然後360度都可以清」；12-23：「改用真的掃描」） ----------
      有 3D 掃描的七隻（薯餅、蛋黃哥、皮蛋、貓咪老師、龍龍、火腿、鴨比）直接畫掃描的模型：models/wash/<id>.bin（形狀）和 <id>.jpg（顏色）。
        這兩個檔是 tools/wash_models.py 從使用者的 glb 瘦身出來的（只留位置、法線、貼圖座標、顏色貼圖），打開洗澎澎時才下載當局那一隻。
-     沒有掃描的兩隻（史努比、彈跳豬）只有一張正面的去背照片，立體是從照片「吹」出來的（inflate）：
-       1. 去白邊：量每個點離輪廓多遠，把最外面一圈（白色貼紙邊的寬度）切掉；切完的邊緣顏色從裡面往外補，才不會留一條白線。
-       2. 吹鼓：在輪廓裡解一次「每個點比四周平均高一點」的方程式再開根號，圓的地方鼓成球、細的地方鼓得少；正面往前、背面往後，在輪廓上接起來。
-       3. 背面沒有照片：拿正面的照片糊到看不出五官，再跟整隻的平均顏色各半混在一起當背面的毛色。
+     沒有掃描的兩隻（史努比、彈跳豬）只有一張正面的去背照片：平面洗，不能轉身（flat）。
+       2026-12-23 使用者：「沒有背面的娃娃就平面洗就好 不需要刻意給他3d」。之前是把照片照輪廓吹鼓、背面的毛色用推的，拿掉了。
+       只做去白邊：量每個點離輪廓多遠，把最外面一圈（白色貼紙邊的寬度）切掉；切完的邊緣顏色從裡面往外補，才不會留一條白線。
+       有掃描的娃娃模型沒載到（離線）時也走這一條。
      兩種最後都是同一種網格（位置、法線、貼圖座標、三角形），用同一套 WebGL 畫，沒有用外面的函式庫。
      泥巴記在每個頂點上（0～1），邊緣用雜訊弄得一塊一塊的。沖水：從手指往畫面裡找第一個打到的三角形，把那一點附近的頂點的泥巴減掉。
        所以泥巴是長在娃娃表面上的，轉到哪裡洗哪裡。掃描的娃娃底下那一面永遠看不到，不放泥巴。
@@ -153,7 +154,7 @@
     let wide = 0; for (let i = 0; i < n; i++) wide = Math.max(wide, Math.abs(pos[i * 3]));
     return {pos, nrm, uv, idx: new Uint16Array(buf, 16 + n * 20, ni), ok, tex, pitch: PITCH, wide, real: true, gm: cfg.gm || 1};
   }
-  function inflate(img){
+  function flat(img){
     const W = 256, G = 96;   // 貼圖的大小、網格一邊幾個點
     // 照片四周有空白：先量出娃娃真的占到哪裡，放大到占畫面 72%，腳踩在畫面 90% 高的地方
     const nc = mk(img.width, img.height), nx = nc.getContext('2d'); nx.drawImage(img, 0, 0);
@@ -161,7 +162,7 @@
     for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (nd[(y * img.width + x) * 4 + 3] > 40){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 <= x0 || y1 <= y0){ x0 = 0; y0 = 0; x1 = img.width - 1; y1 = img.height - 1; }
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = W * .72 / Math.max(bw, bh);
-    const tex = mk(W * 2, W), tx = tex.getContext('2d'); tx.imageSmoothingQuality = 'high';   // 左半正面、右半背面
+    const tex = mk(W), tx = tex.getContext('2d'); tx.imageSmoothingQuality = 'high';
     tx.drawImage(img, W / 2 - (x0 + bw / 2) * k, W * .9 - (y1 + 1) * k, img.width * k, img.height * k);
     const im = tx.getImageData(0, 0, W, W), d = im.data;
     // 每個點離輪廓多遠（3-4 的近似距離，來回掃兩次）
@@ -183,45 +184,18 @@
       }
       for (let a = 0; a < add.length; a += 4){ const i = add[a]; d[i * 4] = add[a + 1]; d[i * 4 + 1] = add[a + 2]; d[i * 4 + 2] = add[a + 3]; ok[i] = 1; }
     }
-    let ar = 0, ag = 0, ab = 0, an = 0;
-    for (let i = 0; i < W * W; i++){ d[i * 4 + 3] = mask[i] ? 255 : 0; if (mask[i]){ ar += d[i * 4]; ag += d[i * 4 + 1]; ab += d[i * 4 + 2]; an++; } }
-    an = an || 1; ar /= an; ag /= an; ab /= an;
-    // 背面：正面縮到很小再放大（糊掉五官），跟平均顏色各半
-    const op = mk(W), ox = op.getContext('2d'), os = ox.createImageData(W, W);
-    for (let i = 0; i < W * W; i++){ const o4 = i * 4; if (ok[i]){ os.data[o4] = d[o4]; os.data[o4 + 1] = d[o4 + 1]; os.data[o4 + 2] = d[o4 + 2]; } else { os.data[o4] = ar; os.data[o4 + 1] = ag; os.data[o4 + 2] = ab; } os.data[o4 + 3] = 255; }
-    ox.putImageData(os, 0, 0);
-    const sm = mk(14), sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(op, 0, 0, 14, 14);
-    const back = mk(W), bx = back.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, W, W);
-    bx.globalAlpha = .5; bx.fillStyle = `rgb(${ar | 0},${ag | 0},${ab | 0})`; bx.fillRect(0, 0, W, W); bx.globalAlpha = 1;
-    // 輪廓邊上那一圈，正反兩片疊在同一個平面上（厚度是 0），顏色不一樣的話側面看會一格一格互相搶：背面最外面 4 格直接用正面的顏色，再往裡 4 格慢慢換成背面的
-    const bi = bx.getImageData(0, 0, W, W);
-    for (let i = 0; i < W * W; i++){ const f = Math.max(0, Math.min(1, (D[i] - B - 12) / 12)); if (f < 1) for (let c = 0; c < 3; c++) bi.data[i * 4 + c] = d[i * 4 + c] * (1 - f) + bi.data[i * 4 + c] * f; bi.data[i * 4 + 3] = mask[i] ? 255 : 0; }
-    tx.putImageData(im, 0, 0); tx.putImageData(bi, W, 0);
-    // 吹鼓：網格上輪廓裡面的點解方程式，外面的是 0
+    for (let i = 0; i < W * W; i++) d[i * 4 + 3] = mask[i] ? 255 : 0;
+    tx.putImageData(im, 0, 0);
+    // 網格：一張平的紙。蓋到比輪廓大一圈，輪廓照貼圖的透明度切，不會一格一格的
     const smp = q => Math.round((q / G | 0) / (G - 1) * (W - 1)) * W + Math.round(q % G / (G - 1) * (W - 1));
-    const nearG = new Uint8Array(G * G);   // 貼圖輪廓附近（往外多 3 格）：網格要蓋到這裡，輪廓才是照貼圖切的，不會一格一格的
-    for (let q = 0; q < G * G; q++){ const X = smp(q) % W, Y = smp(q) / W | 0; let n = 0; for (let b = -3; b <= 3 && !n; b += 3) for (let a = -3; a <= 3; a += 3){ const xx = X + a, yy = Y + b; if (xx >= 0 && yy >= 0 && xx < W && yy < W && mask[yy * W + xx]){ n = 1; break; } } nearG[q] = n; }
-    const inG = new Uint8Array(G * G), h = new Float32Array(G * G), z = new Float32Array(G * G);
-    for (let q = 0; q < G * G; q++) inG[q] = D[smp(q)] >= B + 7 ? 1 : 0;   // 比貼圖的輪廓再往裡縮兩格多：鼓起來的地方一定有顏色，轉到側面接縫才不會破洞
-    for (let it = 0; it < 320; it++) for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++){ const q = j * G + i; if (inG[q]) h[q] += 1.9 * ((h[q - 1] + h[q + 1] + h[q - G] + h[q + G] + 4) / 4 - h[q]); }
-    const cell = 2 / (G - 1), n = G * G;
-    for (let q = 0; q < n; q++) z[q] = Math.sqrt(Math.max(0, h[q])) * .78 * cell;
-    const pos = new Float32Array(n * 6), nrm = new Float32Array(n * 6), uv = new Float32Array(n * 4), okv = new Uint8Array(n * 2), idx = [];
+    const near = new Uint8Array(G * G);
+    for (let q = 0; q < G * G; q++){ const X = smp(q) % W, Y = smp(q) / W | 0; let n = 0; for (let b = -3; b <= 3 && !n; b += 3) for (let a = -3; a <= 3; a += 3){ const xx = X + a, yy = Y + b; if (xx >= 0 && yy >= 0 && xx < W && yy < W && mask[yy * W + xx]){ n = 1; break; } } near[q] = n; }
+    const cell = 2 / (G - 1), n = G * G, pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2), okv = new Uint8Array(n), idx = [];
     for (let j = 0; j < G; j++) for (let i = 0; i < G; i++){
       const q = j * G + i;
-      let gx = (z[j * G + Math.min(G - 1, i + 1)] - z[j * G + Math.max(0, i - 1)]) / (2 * cell), gy = (z[Math.max(0, j - 1) * G + i] - z[Math.min(G - 1, j + 1) * G + i]) / (2 * cell);
-      const l = Math.hypot(gx, gy, 1); gx /= l; gy /= l;
-      const x = -1 + i * cell, y = 1 - j * cell - GROUND;   // 腳在 y=0
-      for (let s = 0; s < 2; s++){
-        const v = q + s * n;
-        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -z[q] : z[q];
-        nrm[v * 3] = -gx; nrm[v * 3 + 1] = -gy; nrm[v * 3 + 2] = (s ? -1 : 1) / l;
-        uv[v * 2] = (i / (G - 1)) * .5 + s * .5; uv[v * 2 + 1] = j / (G - 1); okv[v] = inG[q];
-      }
-      if (i < G - 1 && j < G - 1 && (nearG[q] || nearG[q + 1] || nearG[q + G] || nearG[q + G + 1])){
-        idx.push(q, q + G, q + 1, q + 1, q + G, q + G + 1);
-        idx.push(n + q, n + q + 1, n + q + G, n + q + 1, n + q + G + 1, n + q + G);
-      }
+      pos[q * 3] = -1 + i * cell; pos[q * 3 + 1] = 1 - j * cell - GROUND; nrm[q * 3 + 2] = 1;   // 腳在 y=0
+      uv[q * 2] = i / (G - 1); uv[q * 2 + 1] = j / (G - 1); okv[q] = mask[smp(q)];
+      if (i < G - 1 && j < G - 1 && (near[q] || near[q + 1] || near[q + G] || near[q + G + 1])) idx.push(q, q + G, q + 1, q + 1, q + G, q + G + 1);
     }
     return {pos, nrm, uv, idx: new Uint16Array(idx), ok: okv, tex, pitch: 0, wide: bw * k / W, real: false};
   }
@@ -294,8 +268,8 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
     const stop = () => { down = false; turning = false; stage.classList.remove('spray'); SFX.sprayOff(); };
     const watch = setInterval(() => { if (!alive()){ SFX.sprayOff(); clearInterval(watch); if (GLR) GLR.free(); } else if (document.hidden){ spin = 0; if (down) stop(); } }, 250);
 
-    // 有掃描的先讀掃描；讀不到（離線、檔案沒載到）或沒有掃描的，用照片吹鼓
-    (WS_SCAN[id] ? scan(id).catch(() => null) : Promise.resolve(null)).then(m => m || loadImg(SPR[id]).then(inflate)).then(m => {
+    // 有掃描的先讀掃描；讀不到（離線、檔案沒載到）或沒有掃描的，用正面的照片平面洗
+    (WS_SCAN[id] ? scan(id).catch(() => null) : Promise.resolve(null)).then(m => m || loadImg(SPR[id]).then(flat)).then(m => {
       if (!alive()) return;
       M = m; const n = M.pos.length / 3; mud = new Float32Array(n);
       // 泥巴：在娃娃身上隨機挑幾十個點，每個點附近一團
@@ -312,7 +286,8 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       GLR = glSetup(o.querySelector('.ws-doll'), M, mud);
       if (!GLR){ tip.textContent = '這台裝置畫不出立體的畫面，洗澎澎暫時不能玩。'; return; }
       o.querySelector('.ws-sh').style.width = Math.min(92, M.wide * (M.real ? 62 : 84)) + '%';
-      tip.textContent = `按住${name}拖著水柱沖。拖旁邊空白的地方或按兩邊的箭頭可以轉身，${M.real ? '轉一圈都要洗' : '背面也要洗'}。`;
+      if (!M.real) o.querySelector('.ws-row').classList.add('flat');   // 平面的娃娃不能轉身：箭頭收起來
+      tip.textContent = M.real ? `按住${name}拖著水柱沖。拖旁邊空白的地方或按兩邊的箭頭可以轉身，轉一圈都要洗。` : `按住畫面，拖著水柱把${name}身上的泥巴沖掉。`;
       bind(); loop();
     }).catch(() => { tip.textContent = '圖片沒有載到，關掉再開一次試試。'; });
 
@@ -340,7 +315,7 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
         const sx2 = ox - P[a], sy2 = oy - P[a + 1], sz2 = oz - P[a + 2], u = (sx2 * hx + sy2 * hy + sz2 * hz) / det; if (u < 0 || u > 1) continue;
         const qx = sy2 * e1z - sz2 * e1y, qy = sz2 * e1x - sx2 * e1z, qz = sx2 * e1y - sy2 * e1x, v = (dx * qx + dy * qy + dz * qz) / det; if (v < 0 || u + v > 1) continue;
         const tt = (e2x * qx + e2y * qy + e2z * qz) / det;
-        if (tt < best){ if (!M.real && !(M.ok[I[t]] || M.ok[I[t + 1]] || M.ok[I[t + 2]])) continue; best = tt; }   // 吹鼓的娃娃：輪廓外面那一圈看不到的不算
+        if (tt < best){ if (!M.real && !(M.ok[I[t]] || M.ok[I[t + 1]] || M.ok[I[t + 2]])) continue; best = tt; }   // 平面的娃娃：輪廓外面那一圈看不到的不算
       }
       return best < 1e8 ? [ox + dx * best, oy + dy * best, oz + dz * best] : null;
     }
@@ -349,7 +324,7 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       stage.addEventListener('pointerdown', e => {
         if (done) return;
         at(e); fresh = true; rot();
-        if (pick(px, py)){ down = true; SFX.sprayOn(); stage.classList.add('spray'); } else { turning = true; tx0 = e.clientX; stage.classList.add('turn'); }
+        if (!M.real || pick(px, py)){ down = true; SFX.sprayOn(); stage.classList.add('spray'); } else { turning = true; tx0 = e.clientX; stage.classList.add('turn'); }   // 平面的娃娃：按哪裡都是沖水
         try { stage.setPointerCapture(e.pointerId); } catch (x) {}
         e.preventDefault();
       });
@@ -361,9 +336,9 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('lostpointercapture', up);
       o.querySelectorAll('.ws-turn').forEach(b => {
         const dir = +b.dataset.turn, off = () => { spin = 0; };
-        b.addEventListener('pointerdown', e => { if (!done) spin = dir; e.preventDefault(); });
+        b.addEventListener('pointerdown', e => { if (!done && M.real) spin = dir; e.preventDefault(); });
         b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
-        b.addEventListener('click', e => { if (!done && e.detail === 0) ang += dir * Math.PI / 4; });   // 用鍵盤按：一次轉 45 度
+        b.addEventListener('click', e => { if (!done && M.real && e.detail === 0) ang += dir * Math.PI / 4; });   // 用鍵盤按：一次轉 45 度
       });
     }
     // 水柱打在 (sx, sy)：把打到的那一點附近的泥巴減掉。回傳那裡原本有多髒
@@ -412,8 +387,8 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       if (pct >= 50 && !mark50){ mark50 = true; SFX.drip(false); }
       if (pct >= 80 && !mark80){ mark80 = true; SFX.drip(true); }
       // 朝著鏡頭的這一面洗好了、別的地方還髒：提醒轉過去
-      if (c.seen < total * .02) tip.textContent = `這一面洗好了。把${name}轉過去，別的地方還有泥巴。`;
-      else if (pct >= 80) tip.textContent = '快好了，轉一圈看看哪裡還有泥巴。';
+      if (M.real && c.seen < total * .02) tip.textContent = `這一面洗好了。把${name}轉過去，別的地方還有泥巴。`;
+      else if (pct >= 80) tip.textContent = M.real ? '快好了，轉一圈看看哪裡還有泥巴。' : '快好了，看看哪裡還有泥巴。';
     }
     function loop(){
       if (!alive()) return;
@@ -446,7 +421,7 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       bar.firstElementChild.style.width = '100%'; bar.setAttribute('aria-valuenow', 100);
       // 轉回正面：有動畫時多轉一整圈
       const two = Math.PI * 2, rest = ((-ang % two) + two) % two;
-      if (REDUCE) ang = 0; else { hopA = ang; hopD = rest + (rest < 2 ? two : 0); hopT = 0; }
+      if (REDUCE) ang = 0; else { hopA = ang; hopD = M.real ? rest + (rest < 2 ? two : 0) : 0; hopT = 0; }   // 平面的只跳、不轉
       if (!REDUCE) for (let i = 0; i < 22; i++) parts.push({k: 's', x: rnd(N * .2, N * .8), y: rnd(N * .2, N * .8), vx: rnd(-.6, .6), vy: rnd(-1.2, -.2), r: rnd(8, 18), t: -i * 2, life: rnd(36, 60)});
       const line = WS_SAY[id] ? WS_SAY[id][Math.floor(Math.random() * WS_SAY[id].length)] : '洗好了，謝謝你。';
       const b = document.createElement('div'); b.className = 'ws-bub'; b.textContent = line; stage.appendChild(b);
@@ -458,7 +433,7 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       const nth = w.by[id];
       setTimeout(() => { if (alive()) gameEnd(o, `${name}洗得亮晶晶的。牠說：「${line}」${nth > 1 ? `（第 ${nth} 次幫牠洗澡）` : ''}`, 4, play); }, REDUCE ? 1200 : 3000);
     }
-    play.debug = {pct: () => pct, id, sfx: SFX.state, real: () => !!(M && M.real), ready: () => !!GLR, ang: v => { if (v !== undefined){ ang = v; if (M) rot(); } return ang; },
+    play.debug = {pct: () => pct, id, sfx: SFX.state, real: () => !!(M && M.real), ready: () => !!GLR, ang: v => { if (v !== undefined && M && M.real){ ang = v; if (M) rot(); } return ang; },
       left: () => { rot(); const c = count(); return [Math.round(c.left / total * 100), Math.round(c.seen / total * 100)]; }, clean: () => { mud.fill(0); dirty = true; },
       pick: (x, y) => { rot(); return pick(x, y); },
       // 測試用：把現在朝著鏡頭的這一面整片沖一次（畫面被收起來時瀏覽器一秒只畫兩格，用手指的事件測不完）
