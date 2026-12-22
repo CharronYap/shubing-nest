@@ -8,7 +8,7 @@
    - 筆畫：座標量化成 0～999（跟螢幕大小無關），一筆 = 顏色 0～7、粗細 0～2、一串點；整半張編成一個字串（dwEnc），最多 60000 字。
      一個點 4 個字（x*1000+y 的 36 進位）。畫完一筆先簡化（dwSimplify），畫面上重畫的和揭曉時看到的是同一份點。
    - 倒數從自己的畫布打開那一刻算起（parts 的 s，伺服器時間；這台裝置另外記一份在 localStorage）。時間到自動交出去。
-   - 相簿：揭曉後按「存進相簿」才存，放 nestSaves/{uid}/draws/{id}，最多 30 張；相簿多一頁「一起畫的」（js/album.js）。
+   - 相簿：看到揭曉就自動存（1203-139 起，使用者：「畫過的要紀錄下來」；原本要按「存進相簿」），放 nestSaves/{uid}/draws/{id}，最多 100 張；相簿多一頁「一起畫的」（js/album.js）。
    - 存檔只多 S.album.dw = {d 哪一天, c 那天領了幾局, g {cid: 領到第幾局}}（放在 album 裡，不用改存檔的規則）。
    只做紙雕的樣子。要放在 stickers.js、social.js 後面載入。 */
 const DW_Q = [
@@ -28,7 +28,7 @@ const DW_BUCKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const DW_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 5L4 9.500 8.500 14"/><path d="M4 9.500h9.500a5.500 5.500 0 0 1 0 11H9"/></svg>';
 const DW_MAX = 60000, DW_WARN = 54000, DW_PTS = 500;   // 整半張最多幾個字、快滿的提示、一筆最多幾個點
 const DW_SEC = 300, DW_LOW = 30, DW_POLL = 3000, DW_IDLE = 5 * 60000;
-const DW_COIN = 3, DW_DAY = 3, DW_KEEP = 30;
+const DW_COIN = 3, DW_DAY = 3, DW_KEEP = 100;
 const DW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.200-4.400L16.300 4.500a1.700 1.700 0 0 1 2.400 0l.800.800a1.700 1.700 0 0 1 0 2.400L8.400 18.800z"/><path d="M14.500 6.300l3.200 3.200"/><path d="M12 20h8" stroke-dasharray="1.500 3"/></svg>';
 let dw = null;             // 現在開著的這一局
 const dwMark = {};         // 朋友的帳號 → 'call' 找你畫畫、'show' 畫好了來看
@@ -467,12 +467,32 @@ async function dwShow(){
     </div>`;
   dwWhole($('#dwR'), a, b, 1080);
   dwShowInfo();
+  dwAutoKeep(d);
+}
+// 看到揭曉就收進相簿，不用按。兩個人都回答之後再存一次，把「兩個人都說有」記上去。滿了只提醒，不會自己刪舊的
+async function dwAutoKeep(d){
+  const net = sNet(); if (!net || !net.drawKeepPut || !dwAlive(d) || d.view !== 'show' || d.keeping || d.keepFull) return;
+  const m = d.m, ok = m.myV === 1 && m.theirV === 1 ? 1 : 0;
+  if (d.kept && d.keptOk === ok) return;
+  d.keeping = true;
+  const id = `${m.cid}-${m.n}`, n = m.n;
+  try {
+    if (!d.kept){
+      const list = await net.drawKeepList();
+      if (!dwAlive(d) || d.m.n !== n) return;
+      if (list.length >= DW_KEEP && !list.some(x => x.id === id)){ d.keepFull = true; d.showKey = ''; dwShowInfo(); return; }
+    }
+    await net.drawKeepPut({id, qt: dwQ(m.q), w: d.name, u: d.uid, t: todayStr(), a: dwEnc(d.A), b: dwEnc(d.B), me: m.half, ok});
+    dwKeepList = null;
+    if (dwAlive(d) && d.m.n === n){ const first = !d.kept; d.kept = true; d.keptOk = ok; if (first){ d.showKey = ''; dwShowInfo(); } }
+  } catch (e) { sQuiet('draw', e); if (dwAlive(d)){ d.keepErr = true; d.showKey = ''; dwShowInfo(); } }
+  finally { d.keeping = false; if (dwAlive(d) && d.kept && d.view === 'show' && d.m.n === n) dwAutoKeep(d); }
 }
 // 揭曉畫面下半：回答、成功或沒成功、貼圖、按鈕。主文件有變就重畫這一塊
 function dwShowInfo(){
   const d = dw; if (!d || d.view !== 'show') return;
   const m = d.m, ask = $('#dwAsk'), act = $('#dwAct'), note = $('#dwNote'); if (!ask || !act) return;
-  const key = JSON.stringify([m.myV, m.theirV, m.myR, m.theirR, d.kept, d.gain, m.old]);
+  const key = JSON.stringify([m.myV, m.theirV, m.myR, m.theirR, d.kept, d.gain, m.old, d.keepFull, d.keepErr]);
   if (d.showKey === key) return;
   d.showKey = key;
   const yn = v => (v === 1 ? '有' : '沒有');
@@ -486,6 +506,7 @@ function dwShowInfo(){
       h += `<p class="dw-win" role="status">成功了${d.gain ? `<span>${typeof COIN !== 'undefined' ? COIN : ''}+${d.gain} 枚幣</span>` : d.capped ? '<small>今天的幣領完了，明天還有</small>' : ''}</p>`;
     } else if (m.myV === 0 || m.theirV === 0) h += '<p class="dw-lose" role="status">下次再試試</p>';
   }
+  if (d.kept && m.theirV !== undefined && m.myV !== undefined) dwAutoKeep(d);
   ask.innerHTML = h;
   const sl = $('#dwStL'), sr = $('#dwStR'), mine = m.half ? sr : sl, theirs = m.half ? sl : sr;
   if (mine) mine.innerHTML = m.myR ? stkHTML(m.myR) : '';
@@ -493,9 +514,13 @@ function dwShowInfo(){
   // 對方還沒看過這張就開新局的話，他那邊就看不到這張了：等他回答過（或三天）才能再來一局
   const again = m.theirV !== undefined || m.old;
   act.innerHTML = `<button class="btn" data-dw="stk" aria-expanded="${!!d.stkOpen}" aria-controls="dwStk">${m.myR ? '換一張貼圖' : '送一張貼圖'}</button>
-    <button class="btn" data-dw="keep" ${d.kept ? 'disabled' : ''}>${d.kept ? '存好了' : '存進相簿'}</button>
+    ${d.kept ? '' : d.keepFull || d.keepErr ? '<button class="btn" data-dw="keep">存進相簿</button>' : ''}
     <button class="btn y" data-dw="again" ${again ? '' : 'disabled'}>再來一局</button><button class="btn" data-dw="leave">返回</button>`;
-  if (note){ note.hidden = again; if (!again) note.innerHTML = `等${txSlot(d.name)}看過這張，才能再來一局。想留著的話可以先存進相簿。`; }
+  if (note){
+    const k = d.kept ? '這張收進相簿了，在娃娃相簿的「一起畫的」。' : d.keepFull ? `相簿滿 ${DW_KEEP} 張了，這張沒有存。到相簿刪掉幾張，再按「存進相簿」。` : d.keepErr ? '這張還沒存進相簿，按「存進相簿」再試一次。' : '';
+    const w = again ? '' : `等${txSlot(d.name)}看過這張，才能再來一局。`;
+    note.hidden = !(k || w); note.innerHTML = [w, k].filter(Boolean).join('<br>');
+  }
 }
 // 兩個人都說有：各拿 3 枚，一天最多 3 局有幣，同一局不會領兩次 → {now 這次才領的, coin 領了幾枚, cap 今天領完了}
 function dwClaim(cid, n){
@@ -590,7 +615,7 @@ async function dwClick(e){
       if (list.length >= DW_KEEP && !list.some(x => x.id === id)){ toast(`相簿滿 ${DW_KEEP} 張了，先到相簿刪掉幾張再存`); b.disabled = false; return; }
       await net.drawKeepPut({id, qt: dwQ(d.m.q), w: d.name, u: d.uid, t: todayStr(), a: dwEnc(d.A), b: dwEnc(d.B), me: d.m.half, ok: d.m.myV === 1 && d.m.theirV === 1 ? 1 : 0});
       dwKeepList = null;
-      if (dwAlive(d)){ d.kept = true; dwShowInfo(); toast('存進相簿了'); }
+      if (dwAlive(d)){ d.kept = true; d.keptOk = d.m.myV === 1 && d.m.theirV === 1 ? 1 : 0; d.keepFull = d.keepErr = false; dwShowInfo(); toast('存進相簿了'); }
     } catch (er) { sQuiet('draw', er); toast(sErr(er)); b.disabled = false; }
     finally { d.busy = false; }
     return;
@@ -674,7 +699,7 @@ function dwAlbum(){
     }
     return `<div class="al-sec">一起畫的</div><p class="al-em">${dwKeepErr || '讀取中……'}</p>`;
   }
-  if (!dwKeepList.length) return '<div class="al-sec">一起畫的</div><p class="al-em">還沒有存過。到朋友那裡按「一起畫畫」，揭曉之後按「存進相簿」，畫就會留在這裡。</p>';
+  if (!dwKeepList.length) return '<div class="al-sec">一起畫的</div><p class="al-em">還沒有畫過。到朋友那裡按「一起畫畫」，兩個人都畫好、合起來之後，畫會自己收在這裡。</p>';
   setTimeout(dwAlbumDraw, 0);
   return `<p class="bk-note">點一張打開大張的，可以存成圖片。最多留 ${DW_KEEP} 張，現在 ${dwKeepList.length} 張。</p>
     <ul class="dw-al">${dwKeepList.map((x, i) => `<li><button type="button" data-dwk="${i}"><canvas data-dwkc="${i}" width="360" height="240" role="img" aria-label="${sEsc(x.qt)}"></canvas><b>${sEsc(x.qt)}</b><small>${md(x.t)}・和${txSlot(x.w)}</small></button></li>`).join('')}</ul>`;

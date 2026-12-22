@@ -2891,3 +2891,9 @@ span.yd-kind{cursor:default}
 .dw-t{color:var(--ink)}
 .dw-t svg{width:24px;height:24px}
 .dw-ws .dw-t{margin-left:6px}
+/* 一起畫畫揭曉（1203-139）：電腦上整張圖撐滿整個寬度，下面的回答、貼圖、按鈕都被擠到畫面外；貼圖那一格在內容放不下時被壓成一條線。
+   圖的寬度看畫面高度決定（留 300px 給下面那幾排），貼圖格子給固定的最小高度 */
+.dw-rv{width:min(100%,max(280px,calc((100dvh - 300px)*1.5)));justify-self:center}
+.dw-by{width:min(100%,max(280px,calc((100dvh - 300px)*1.5)));justify-self:center}
+.dw-stk{min-height:190px;max-width:100%}
+.dw-scroll>*{min-width:0}
