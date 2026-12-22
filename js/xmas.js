@@ -6,7 +6,7 @@
    - 咖啡店多「薑餅拿鐵」2 枚，市集期間今日推薦固定是它；麵包店多「聖誕麵包」1 枚，放花園的點心盤（跟小餐包同一套，js/yard.js）
    - 車站後面多一段市集：吊飾攤、大聖誕樹、薑餅攤、熱飲攤。攤位照店的規矩：多的娃娃可以來顧攤（店員輪流），晚上 23～7 點是無人攤位
      只賣用掉的東西，不賣家具：吊飾掛到樹上；薑餅人放背包當旅行點心（跟菠蘿麵包一樣去近的地方）；熱可可、烤棉花糖是帶來的娃娃當場吃
-   - 大聖誕樹 24 個位置：買吊飾、點空的位置掛上去；娃娃自己來逛時，一天最多幫忙掛兩顆（不扣幣）；掛滿了樹頂的星星亮；
+   - 大聖誕樹 24 個位置：買吊飾、點空的位置掛上去；娃娃自己來逛時，一天最多幫忙掛四顆（不扣幣；12/22 使用者說頻率高一點，兩顆 → 四顆）；掛滿了樹頂的星星亮；
      12/24 晚上樹上的燈跟家裡的小松樹一起閃。每年重新掛
    - 娃娃：自己出門多一個「聖誕市集」（龍龍、彈跳豬最常去），帶娃娃出門也可以選；在市集各說一句（XM_LINE，使用者還沒看過）
    - 月曆 12/11 畫一個小攤位「聖誕市集開市」；開市那天薯餅寄一封信（js/mail.js 的 xmas1，只在 12/11～1/1 寄）
@@ -19,7 +19,9 @@
 
 const XM_W = 290;   // 市集那一段多長（街原本 430）。1203-77 多一間冬衣攤，170 → 210；1203-88 多一間卡片攤，210 → 250；1203-101 最後面多一個拍照區（js/xphoto.js），250 → 290
 const XM_SLOTS = 24;
-const XM_DOLL_DAY = 2;   // 娃娃一天最多幫忙掛幾顆
+const XM_DOLL_DAY = 4;   // 娃娃一天最多幫忙掛幾顆（12/22：2 → 4）
+const XM_DOLL_P = .85;    // 娃娃走到大樹時，幫忙掛一顆的機率（12/22：.65 → .85）
+const XM_DOLL_GO = .35;   // 市集開著時，娃娃自己出門直接去大樹的機率（12/22 加的）
 const XM_ORN = [
   {id: 'star', name: '星星'}, {id: 'bell', name: '鈴鐺'}, {id: 'ball', name: '彩球'},
   {id: 'cane', name: '拐杖糖'}, {id: 'sock', name: '小襪子'}, {id: 'flake', name: '雪花'},
@@ -157,12 +159,12 @@ function xmHang(i, k, by){
   save();
   return r;
 }
-// 娃娃自己來逛：偶爾幫忙掛一顆（不扣幣），全部的娃娃加起來一天最多兩顆
+// 娃娃自己來逛：常常幫忙掛一顆（不扣幣），全部的娃娃加起來一天最多 XM_DOLL_DAY 顆
 function xmDollHang(d){
   const x = xmData(), t = todayStr();
   if (x.dd !== t){ x.dd = t; x.dn = 0; }
   const free = xmFree(x);
-  if (x.dn >= XM_DOLL_DAY || !free.length || Math.random() > .65) return false;
+  if (x.dn >= XM_DOLL_DAY || !free.length || Math.random() > XM_DOLL_P) return false;
   const k = XM_DOLL_ORN[d] || XM_ORN[Math.floor(Math.random() * XM_ORN.length)].id;
   x.dn++;
   xmHang(free[Math.floor(Math.random() * free.length)], k, d);
@@ -177,6 +179,9 @@ function xmDollHang(d){
     if (r && s === 'xtree' && !w) try { xmDollHang(d); } catch (e) { console.info('[xmas] 娃娃掛吊飾這次跳過', e); }
     return r;
   }; }
+// 市集開著的時候，娃娃自己出門有 XM_DOLL_GO 的機率直接去大樹（12/22 使用者：娃娃掛的頻率高一點）。
+// 跟夜市的「三成去夜市」同一個寫法（js/stw2.js），出門的排程不動；剩下的照原本的抽法
+{ const prev = stwGoOut; stwGoOut = function(d, s){ if (!s && xmState && Math.random() < XM_DOLL_GO) s = 'xtree'; return prev.call(this, d, s); }; }
 
 /* ---------- 吊飾、大聖誕樹的畫法 ---------- */
 const xmStarD = (x, y, R) => { let d = ''; for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; d += (i ? 'L' : 'M') + (x + Math.cos(a) * r).toFixed(2) + ' ' + (y + Math.sin(a) * r).toFixed(2); } return d + 'z'; };
