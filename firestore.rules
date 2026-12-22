@@ -58,6 +58,14 @@ rules_version = '2';
 //   o 的鍵只能是娃娃的編號（跟 okNestXm 的 b 同一份 9 隻），值只能是街上的店（cafe、bakery、ham、station、book、flower、ice、night）。新的函式 okNestSt。
 //   都用整組比對清單，步數很少（1203-110 的教訓）。誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寫得進去。
 //   還沒發布時遊戲那邊被擋會拿掉 st 再寫一次（js/cloud.js saveRoom），不出聲。其他段落沒有動。
+// 2026-12-22 一起畫畫（待發布）：兩個朋友各畫同一張圖的左半和右半，兩邊都交了才看得到對方那一半。新增三段，其他段落沒有動：
+//   nestDraws/{cid}（cid 跟 nestChats 一樣）= 一對朋友目前這一局 {u, n 第幾局, q 題目, h 排前面的人畫哪一半, sa/sb 各自的狀態 0 還沒來 1 在畫 2 交了,
+//     t 伺服器時間, ra/rb 貼圖, va/vb 有沒有畫出題目, xa/xb 換過題了, k 有人下筆了}；
+//   nestDraws/{cid}/parts/{uid} = 一個人的那一半 {n, p 筆畫（一個字串，最多 60000 字）, s 開始畫的伺服器時間}：
+//     自己的隨時讀得到，對方的要主文件 sa、sb 都是 2 才讀得到（規則用 get() 讀主文件）；自己交了（狀態 2）就不能再寫；
+//   nestSaves/{uid}/draws/{id} = 存進相簿的畫，只有本人能讀寫（照 nestSaves/{uid}/cards）。
+//   欄位檢查都很短，筆畫整包只檢查長度（1203-110 的教訓）。新的函式 drawDoc、drawOther、drawFresh、drawSame。
+//   還沒發布時遊戲那邊按「一起畫畫」被擋，會跳「這個功能還沒開」（js/draw.js）。
 // 前面 saves、players 兩段是從薯餅蛋蛋島（毛絨消消樂）的規則原樣複製來的；小窩用 players（好友）、nestSaves（存檔）、nestRooms（公開房間和愛心），saves 用不到。
 // 改了規則要再到 Firebase 主控台 → Firestore Database → 規則，整份換掉再按「發布」（見 docs/CLOUD.md）。
 // 下面是蛋蛋島原本的說明：
@@ -723,6 +731,99 @@ service cloud.firestore {
         allow delete: if chatMe(cid) && resource.data.from == request.auth.uid;
         allow update: if false;
       }
+    }
+
+    // ---------- 一起畫畫（2026-12-22）----------
+    // nestDraws/{cid}：一對朋友目前這一局，cid 跟 nestChats 一樣（兩個帳號排序後用 _ 接起來）
+    //   u = 那兩個帳號；n = 第幾局（從 1 開始）；q = 題目編號 0～199；h = 排前面的人畫哪一半（0 左、1 右）
+    //   sa、sb = 兩個人各自的狀態：0 還沒來、1 進來了正在畫、2 畫好交出去了。同一局裡只能往上，不能改對方的
+    //   t = 最後一次改動的伺服器時間
+    //   xa、xb = 這個人這一局換過題了（1）；k = 有人下第一筆了（1），之後不能換題
+    //   ra、rb = 揭曉後各自送的貼圖代號；va、vb = 各自回答有沒有畫出題目（1 有、0 沒有），只能答一次。兩個都要兩邊狀態是 2 才能寫
+    //   開新局（n 加 1，整份換掉）：上一局兩邊都是 2，或 t 超過三天。建立和開新局都要兩邊互為朋友
+    //   只有這兩個人讀得到；不能刪
+    function drawDoc(cid) {
+      return get(/databases/$(database)/documents/nestDraws/$(cid)).data;
+    }
+    function drawOther(cid) {
+      return request.auth.uid == cid.split('_')[0] ? 'sb' : 'sa';
+    }
+    // 一局剛開始的樣子：自己 0 或 1、對方 0，沒有其他欄位
+    function drawFresh(cid, d) {
+      return d.keys().hasOnly(['u', 'n', 'q', 'h', 'sa', 'sb', 't']) && d.keys().hasAll(['u', 'n', 'q', 'h', 'sa', 'sb', 't'])
+        && d.u == cid.split('_')
+        && d.q is int && d.q >= 0 && d.q <= 199
+        && d.h in [0, 1]
+        && d[chatSide(cid)] in [0, 1] && d[drawOther(cid)] == 0
+        && d.t == request.time
+        && chatFriends(cid);
+    }
+    // 同一局裡的修改。ch：這次改到的欄位；o：改之前；d：改之後
+    function drawSame(cid, ch, o, d) {
+      return d.t == request.time
+        && ch.hasOnly(['t', 'q', 'k', chatSide(cid),
+              chatSide(cid) == 'sa' ? 'xa' : 'xb', chatSide(cid) == 'sa' ? 'ra' : 'rb', chatSide(cid) == 'sa' ? 'va' : 'vb'])
+        && d[chatSide(cid)] in [1, 2] && d[chatSide(cid)] >= o[chatSide(cid)]
+        && (!ch.hasAny(['k']) || d.k == 1)
+        && (!ch.hasAny(['q']) || (d.q is int && d.q >= 0 && d.q <= 199 && !('k' in o) && o.sa != 2 && o.sb != 2
+              && ch.hasAny(['xa', 'xb'])))
+        && (!ch.hasAny(['xa', 'xb']) || (d[chatSide(cid) == 'sa' ? 'xa' : 'xb'] == 1 && ch.hasAny(['q'])))
+        && (!ch.hasAny(['ra', 'rb']) || (d.sa == 2 && d.sb == 2
+              && d[chatSide(cid) == 'sa' ? 'ra' : 'rb'] is string
+              && d[chatSide(cid) == 'sa' ? 'ra' : 'rb'].size() >= 1 && d[chatSide(cid) == 'sa' ? 'ra' : 'rb'].size() <= 40))
+        && (!ch.hasAny(['va', 'vb']) || (o.sa == 2 && o.sb == 2
+              && !((chatSide(cid) == 'sa' ? 'va' : 'vb') in o)
+              && d[chatSide(cid) == 'sa' ? 'va' : 'vb'] in [0, 1]));
+    }
+    match /nestDraws/{cid} {
+      allow get: if chatMe(cid);
+      allow list: if request.auth != null && request.auth.uid in resource.data.u;
+      allow create: if chatMe(cid) && request.resource.data.n == 1 && drawFresh(cid, request.resource.data);
+      allow update: if chatMe(cid)
+        && ((request.resource.data.n == resource.data.n
+              && drawSame(cid, request.resource.data.diff(resource.data).affectedKeys(), resource.data, request.resource.data))
+          || (request.resource.data.n == resource.data.n + 1
+              && ((resource.data.sa == 2 && resource.data.sb == 2) || request.time > resource.data.t + duration.value(3, 'd'))
+              && drawFresh(cid, request.resource.data)));
+      allow delete: if false;
+
+      // 一個人的那一半：parts/{那個人的帳號} = {n 第幾局的, p 筆畫, s 開始畫的時間}
+      //   讀：自己的隨時可以；對方的要主文件兩邊都是 2。「畫的時候看不到對方」靠這一條，不能只靠畫面不顯示
+      //   寫：只能寫自己的，而且自己這一局的狀態要是 1（還沒來不能寫、交了不能再改）；n 要等於主文件的 n
+      //   s 只在這一局第一次寫的時候設成伺服器時間，之後不能改（倒數 5 分鐘從這裡算）
+      //   擋的作弊：先交一張空白的 → 等對方畫好 → 讀對方的 → 回頭改自己的。交了狀態是 2、不能改回 1，所以最後一步寫不進去
+      match /parts/{pid} {
+        allow get: if chatMe(cid)
+          && (pid == request.auth.uid || (drawDoc(cid).sa == 2 && drawDoc(cid).sb == 2));
+        allow list: if false;
+        allow create, update: if chatMe(cid) && pid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['n', 'p', 's']) && request.resource.data.keys().hasAll(['n', 'p', 's'])
+          && request.resource.data.p is string && request.resource.data.p.size() <= 60000
+          && request.resource.data.n == drawDoc(cid).n
+          && drawDoc(cid)[chatSide(cid)] == 1
+          && ((resource != null && resource.data.n == request.resource.data.n)
+                ? request.resource.data.s == resource.data.s
+                : request.resource.data.s == request.time);
+        allow delete: if chatMe(cid) && pid == request.auth.uid;
+      }
+    }
+    // 存進相簿的畫：nestSaves/{uid}/draws/{id}，只有本人能讀寫（照 nestSaves/{uid}/cards）
+    //   {id 編號, qt 題目（40 字以內）, w 一起畫的朋友的名字, u 朋友的帳號, t '日期', a 左半的筆畫, b 右半的筆畫, me 自己畫的是哪一半（0 左 1 右）, ok 兩個人都說有畫出來（1）}
+    match /nestSaves/{uid}/draws/{did} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && did.matches('^[A-Za-z0-9_-]{1,80}$')
+        && request.resource.data.keys().hasOnly(['id', 'qt', 'w', 'u', 't', 'a', 'b', 'me', 'ok'])
+        && request.resource.data.keys().hasAll(['id', 'qt', 'w', 't', 'a', 'b'])
+        && request.resource.data.id == did
+        && request.resource.data.qt is string && request.resource.data.qt.size() <= 40
+        && request.resource.data.w is string && request.resource.data.w.size() <= 24
+        && request.resource.data.t is string && request.resource.data.t.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.a is string && request.resource.data.a.size() <= 60000
+        && request.resource.data.b is string && request.resource.data.b.size() <= 60000
+        && (!('u' in request.resource.data) || (request.resource.data.u is string && request.resource.data.u.size() <= 64))
+        && (!('me' in request.resource.data) || request.resource.data.me in [0, 1])
+        && (!('ok' in request.resource.data) || request.resource.data.ok in [0, 1]);
     }
 
     // 其他東西一律不能讀寫
