@@ -1,10 +1,10 @@
-/* ================= 洗澎澎（試玩版，2026-12-22） =================
+/* ================= 洗澎澎（2026-12-22 試玩版，12-23 正式版） =================
    使用者 12/22 看了 4388.fun 的《泥巴小豬洗澎澎》說「做類似這個遊戲的」。只借「拿水管把泥巴沖掉」這個玩法；娃娃、畫面、程式都是小窩自己的。
    放在電視小遊戲清單最下面。排在 NEST_JS 最後面，把 gameMenu 包一層，js/games.js 不用改。樣式寫在這個檔裡（class 都是 ws- 開頭）。
    玩法：家裡隨機一隻娃娃滿身泥巴，按住娃娃拖著水柱沖，泥巴一層一層變淡、掉下來；拖空白的地方或按箭頭轉身。正反兩面合起來沖到 95% 乾淨就算洗好，娃娃說一句話。
      不計時、不會失敗；中途關掉只是那一局沒有幣。給幣照電視小遊戲的規矩（gameEnd，成績固定算 4）。
    12/22 改成立體版：娃娃可以轉一整圈、整圈都有泥巴，沒有白色的貼紙邊。12/23 有 3D 掃描的七隻改用真的掃描模型。做法寫在下面「立體的娃娃」那一段。
-   還沒做：存檔紀錄（洗過幾次）、跟挖挖土接起來（填土填到變髒才要洗）。台詞是試玩用的初稿，使用者還沒看過。 */
+   存檔：S.wash = {n: 一共洗過幾次, by: {娃娃 id: 幾次}}。還沒做：跟挖挖土接起來（填土填到變髒才要洗）。台詞是初稿，使用者還沒看過。 */
 (() => {
   if (typeof gameMenu !== 'function' || typeof gameShell !== 'function') return;
   const N = 600;   // 畫布裡面的大小，跟螢幕多大無關
@@ -131,8 +131,9 @@
        所以泥巴是長在娃娃表面上的，轉到哪裡洗哪裡。掃描的娃娃底下那一面永遠看不到，不放泥巴。
      轉身：按住娃娃是沖水，按住旁邊空白的地方左右拖是轉身；進度條兩邊的箭頭按住也會轉。 */
   // yaw：模型要先轉幾度（弧度）臉才朝前；k：放大幾倍（身體長的轉一圈很佔位置，預設的大小看起來太小）；gm：顏色的 gamma，小於 1 變亮
+  // 朝向是對照 img/spin 旋轉圖的第 0 格（小窩裡的正面）定的：皮蛋、鴨比的模型原本側躺朝右，要轉 90 度
   // 皮蛋的掃描貼圖很暗（小窩平常看到的旋轉圖是另外調亮過的），這裡也調亮，不然泥巴在牠身上看不出來
-  const WS_SCAN = {sloth: {}, egg: {}, dog: {k: 1.25, gm: .6}, nyanko: {}, dino: {k: 1.15}, piggy: {k: 1.2}, platy: {yaw: -Math.PI / 2, k: 1.25}};
+  const WS_SCAN = {sloth: {}, egg: {}, dog: {yaw: -Math.PI / 2, k: 1.25, gm: .6}, nyanko: {}, dino: {k: 1.15}, piggy: {k: 1.2}, platy: {yaw: -Math.PI / 2, k: 1.25}};
   const GROUND = -.8, PITCH = .21;   // 腳踩在畫面的哪個高度；鏡頭從上面往下看一點（只有掃描的娃娃用）
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
   const VER = typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : '';
@@ -211,7 +212,8 @@
       const x = -1 + i * cell, y = 1 - j * cell - GROUND;   // 腳在 y=0
       for (let s = 0; s < 2; s++){
         const v = q + s * n;
-        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -z[q] : z[q];
+        const zz = Math.max(z[q], .006);   // 輪廓外那一圈厚度是 0，正反兩片會疊在同一個平面互相搶（側面看是鋸齒），各往自己那邊挪一點點
+        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -zz : zz;
         nrm[v * 3] = -gx; nrm[v * 3 + 1] = -gy; nrm[v * 3 + 2] = (s ? -1 : 1) / l;
         uv[v * 2] = (i / (G - 1)) * .5 + s * .5; uv[v * 2 + 1] = j / (G - 1); okv[v] = inG[q];
       }
@@ -235,7 +237,7 @@ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){vec4 t=texture2D(uT,vU);if(t.a<.4)discard;float a=smoothstep(.4,.6,t.a);
 float n=n3(vO),n2=n3(vO*3.3+7.);float m=smoothstep(.2,.4,vM*(.62+.76*n));
-vec3 mud=mix(vec3(.31,.23,.17),vec3(.25,.18,.12),n2);mud=mix(mud,vec3(.5,.42,.34),step(.8,n3(vO*6.+3.))*.6);
+vec3 mud=mix(vec3(.3,.25,.21),vec3(.2,.16,.13),n2);mud=mix(mud,vec3(.52,.47,.41),step(.8,n3(vO*6.+3.))*.6);
 vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.34,.48,.81)),0.);c*=.74+.36*l;gl_FragColor=vec4(c*a,a);}`;
   function glSetup(cv, m, mud){
     const gl = cv.getContext('webgl', {antialias: true, alpha: true, premultipliedAlpha: true}); if (!gl) return null;
@@ -256,6 +258,8 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
     return {
       mud(){ gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mud); },
+      lost: () => gl.isContextLost(),
+      free(){ try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} },   // 一頁能開的 WebGL 畫面有上限，關掉遊戲就還回去
       draw(R, y){   // R：三列（r0、r1、r2）排成的 9 個數
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.uniformMatrix3fv(uR, false, [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]); gl.uniform1f(uY, y);
@@ -287,7 +291,7 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
     const parts = [];   // 水滴、掉下來的泥塊、最後的亮晶晶
     const alive = () => o.isConnected;
     const stop = () => { down = false; turning = false; stage.classList.remove('spray'); SFX.sprayOff(); };
-    const watch = setInterval(() => { if (!alive()){ SFX.sprayOff(); clearInterval(watch); } else if (document.hidden){ spin = 0; if (down) stop(); } }, 250);
+    const watch = setInterval(() => { if (!alive()){ SFX.sprayOff(); clearInterval(watch); if (GLR) GLR.free(); } else if (document.hidden){ spin = 0; if (down) stop(); } }, 250);
 
     // 有掃描的先讀掃描；讀不到（離線、檔案沒載到）或沒有掃描的，用照片吹鼓
     (WS_SCAN[id] ? scan(id).catch(() => null) : Promise.resolve(null)).then(m => m || loadImg(SPR[id]).then(inflate)).then(m => {
@@ -372,10 +376,11 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       }
       dirty = true; return most;
     }
-    function wash(){
-      let a = scrub(px, py, .2);
+    function wash(dt){
+      const k = Math.min(.4, dt * 12);   // 力道照時間算：每秒畫 60 格和 120 格的螢幕洗得一樣快
+      let a = scrub(px, py, k);
       // 手指滑得快時，上一格到這一格中間也要沖到，不然會留下一點一點沒洗到的
-      if (!fresh){ const dist = Math.hypot(px - lpx, py - lpy), steps = Math.min(6, Math.floor(dist / 26)); for (let i = 1; i < steps; i++) a = Math.max(a, scrub(lpx + (px - lpx) * i / steps, lpy + (py - lpy) * i / steps, .2)); }
+      if (!fresh){ const dist = Math.hypot(px - lpx, py - lpy), steps = Math.min(6, Math.floor(dist / 26)); for (let i = 1; i < steps; i++) a = Math.max(a, scrub(lpx + (px - lpx) * i / steps, lpy + (py - lpy) * i / steps, k)); }
       lpx = px; lpy = py; fresh = false;
       const hit = a > .3;
       SFX.sprayTone(hit);
@@ -417,9 +422,10 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
         hopT += dt; const f = Math.min(1, hopT / 1.5);
         ang = hopA + (1 - Math.pow(1 - f, 3)) * hopD; yOff = Math.abs(Math.sin(f * Math.PI * 2)) * .1 * (1 - f);
       }
+      if (GLR.lost()){ stop(); tip.textContent = '畫面被手機收走了，關掉再開一次就好。'; return; }
       rot();
       cf.clearRect(0, 0, N, N);
-      if (down && !done) wash();
+      if (down && !done) wash(dt);
       if (dirty){ GLR.mud(); dirty = false; }
       GLR.draw(R, GROUND + yOff);
       for (let i = parts.length - 1; i >= 0; i--){
@@ -444,7 +450,12 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       const line = WS_SAY[id] ? WS_SAY[id][Math.floor(Math.random() * WS_SAY[id].length)] : '洗好了，謝謝你。';
       const b = document.createElement('div'); b.className = 'ws-bub'; b.textContent = line; stage.appendChild(b);
       tip.textContent = `${name}洗乾淨了。`;
-      setTimeout(() => { if (alive()) gameEnd(o, `${name}洗得亮晶晶的。牠說：「${line}」`, 4, play); }, REDUCE ? 1200 : 3000);
+      // 記在存檔：一共洗過幾次、每一隻幾次（S.wash；之後娃娃相簿或小心願要用可以直接讀）
+      const w = S.wash && typeof S.wash === 'object' && !Array.isArray(S.wash) ? S.wash : (S.wash = {n: 0, by: {}});
+      if (!w.by || typeof w.by !== 'object') w.by = {};
+      w.n = (w.n || 0) + 1; w.by[id] = (w.by[id] || 0) + 1; save();
+      const nth = w.by[id];
+      setTimeout(() => { if (alive()) gameEnd(o, `${name}洗得亮晶晶的。牠說：「${line}」${nth > 1 ? `（第 ${nth} 次幫牠洗澡）` : ''}`, 4, play); }, REDUCE ? 1200 : 3000);
     }
     play.debug = {pct: () => pct, id, sfx: SFX.state, real: () => !!(M && M.real), ready: () => !!GLR, ang: v => { if (v !== undefined){ ang = v; if (M) rot(); } return ang; },
       left: () => { rot(); const c = count(); return [Math.round(c.left / total * 100), Math.round(c.seen / total * 100)]; }, clean: () => { mud.fill(0); dirty = true; },
