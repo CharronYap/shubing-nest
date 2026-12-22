@@ -5,7 +5,7 @@
    - 各玩法在自己的函式裡叫一次 hopeHit（js/food.js fedSet、js/street.js stwTake、js/wardrobe.js wear、js/photo.js photoRecord、
      js/kitchen.js kcCook、js/adv.js advEnd、js/room.js 收納架把娃娃點到這一間）。娃娃自己走到、自己去逛街、自己偷吃都不算；
      但牠已經自己到了那一間（或兩隻已經自己待在一起），玩家打開卡片時直接算完成。
-   - 台詞（HOPES 的 ask、ok）照 娃娃的小心願_台詞初稿_1222.md 一字不改。12/22 使用者看過台詞，說「台詞可以」（只包含那份檔案現有的句子；之後新加的句子要先給使用者看）。
+   - 台詞（HOPES 的 ask、ok）照 娃娃的小心願_台詞初稿_1222.md 一字不改。12/22 使用者看過台詞；同一天照 台詞審查_1211/審查規則.md 第 7 條重看，換了 24 句（18 個心願），使用者定案。顏文字不是每隻都放（使用者：「不要每隻娃娃都放，你要看他是什麼性格」）：只有軟軟的、孩子氣的四隻用，薯餅、鴨比、皮蛋、龍龍共 7 句；蛋黃哥（懶、厭世）、貓咪老師（嘴硬）、彈跳豬（脾氣大）、史努比（作家）、火腿（愛吐槽）不用。之後新寫的句子要照那份規則、先給使用者看。
    存檔：S.album.hope = {d:'哪一天排的', w:'心願編號', x:'這次挑到的目標', ok:0|1, n:{娃娃:完成過幾個}, last:'前一次的娃娃|種類'}。
      都是字串和數字，放在相簿裡，不加最上層欄位、不用改雲端規則。舊存檔沒有這一格就當作空的。
    這個檔排在 js/homefx.js 前面（音效要包 hopeDone），要用 food、foodlog、street、stw2、kitchen、wardrobe、photo、guide 的函式和圖示，所以在它們後面。
@@ -17,40 +17,40 @@ const HOPE_DISHES = () => Object.keys(KC_DISH).map(id => 'k.' + id);
 // to：shop 店的 id；eat 一串吃飽飽的 key（'c.*' 咖啡店全部、'i.*' 冰淇淋店全部、'k.*' 廚房全部）；room 房間 id；其他種類沒有
 const HOPES = {
   // 薯餅（愛發呆、好脾氣）
-  'sloth.cafe':    {d: 'sloth', k: 'shop', to: 'cafe', ask: '我想去咖啡店坐一下，可以陪我去嗎？', ok: '窗邊的位子好舒服喔，謝謝你陪我來。'},
-  'sloth.drink':   {d: 'sloth', k: 'eat', to: ['c.milktea', 'c.cocoa'], ask: '我想喝{x}，慢慢喝的那種喔。', ok: '{x}好好喝喔，我想留一半慢慢喝。'},
-  'sloth.toast':   {d: 'sloth', k: 'eat', to: ['k.toast'], ask: '好想吃烤吐司喔，剛烤好軟軟的那種。', ok: '吐司好香喔，我要一小口一小口吃。'},
+  'sloth.cafe':    {d: 'sloth', k: 'shop', to: 'cafe', ask: '我想去咖啡店坐一下，可以陪我去嗎？', ok: '窗邊的位子好舒服～謝謝你陪我來 (´▽`)'},
+  'sloth.drink':   {d: 'sloth', k: 'eat', to: ['c.milktea', 'c.cocoa'], ask: '我剛剛發呆的時候一直想到{x}，好想喝呀～', ok: '{x}好好喝～我想留一半慢慢喝。'},
+  'sloth.toast':   {d: 'sloth', k: 'eat', to: ['k.toast'], ask: '我好像聞到烤吐司的味道了，肚子有點餓耶。', ok: '吐司好香好香，我捨不得太快吃完 (˘ω˘)'},
   'sloth.balcony': {d: 'sloth', k: 'room', to: 'balcony', ask: '我想去陽台看雲，今天的雲好像很多耶。', ok: '那朵雲長得好像你喔，謝謝你帶我來。'},
-  'sloth.yard':    {d: 'sloth', k: 'room', to: 'yard', ask: '我想去花園的樹下坐一下，可以嗎？', ok: '樹下好涼喔，我可以在這裡待很久。'},
+  'sloth.yard':    {d: 'sloth', k: 'room', to: 'yard', ask: '我想去花園的樹下坐一下，可以嗎？', ok: '樹下好涼呀～我可以在這裡待很久。'},
   'sloth.pal':     {d: 'sloth', k: 'pal', ask: '我想跟{d}待在一起，牠在旁邊我比較好發呆。', ok: '{d}在旁邊真好，我們可以一起發呆了。'},
   'sloth.photo':   {d: 'sloth', k: 'photo', ask: '可以幫我拍一張嗎？我會盡量不要動喔。', ok: '我剛剛好像有笑耶，謝謝你幫我拍。'},
-  'sloth.adv':     {d: 'sloth', k: 'adv', ask: '我想去外面的小路走走，打輸了也沒關係喔。', ok: '大家都好厲害喔，我有努力跟上。'},
+  'sloth.adv':     {d: 'sloth', k: 'adv', ask: '我想去外面的小路走走，打輸了也沒關係啦。', ok: '大家都好厲害！我有努力跟上喔 (´▽`)'},
   // 蛋黃哥（懶、厭世）
   'egg.pudding':   {d: 'egg', k: 'eat', to: ['k.pudding'], ask: '想吃布丁，可是不想自己去拿。', ok: '布丁自己送到面前了，今天還不錯。'},
-  'egg.drink':     {d: 'egg', k: 'eat', to: ['c.milktea', 'c.latte'], ask: '想喝{x}，但是出門好麻煩。', ok: '喝到{x}了，可以繼續躺了。'},
+  'egg.drink':     {d: 'egg', k: 'eat', to: ['c.milktea', 'c.latte'], ask: '想喝{x}，但是出門好麻煩。', ok: '{x}還滿好喝的，出門一趟好像也還好。'},
   'egg.bed':       {d: 'egg', k: 'room', to: 'bed', ask: '我想回臥室躺著，這裡太亮了。', ok: '床還是比較適合我。'},
-  'egg.pal':       {d: 'egg', k: 'pal', ask: '把我放在{d}旁邊就好，牠不太會吵我。', ok: '{d}在旁邊，我照樣躺我的。'},
-  'egg.photo':     {d: 'egg', k: 'photo', ask: '要拍就拍吧，我不會動的。', ok: '拍好了就好，我要繼續躺了。'},
+  'egg.pal':       {d: 'egg', k: 'pal', ask: '把我放在{d}旁邊就好，牠不太會吵我。', ok: '有{d}在旁邊，躺起來比較安心。'},
+  'egg.photo':     {d: 'egg', k: 'photo', ask: '要拍就拍吧，我不會動的。', ok: '把我拍得這麼懶，其實還滿像我的。'},
   'egg.wear':      {d: 'egg', k: 'wear', ask: '今天想換成{x}，你幫我穿，我懶得動。', ok: '謝謝你幫我穿好，我一點力氣都沒出。'},
   // 皮蛋（黏人、愛藏東西）
   'dog.photo':     {d: 'dog', k: 'photo', ask: '汪！我想跟你拍一張！', ok: '這張我要藏起來，誰都不給看！'},
   'dog.flower':    {d: 'dog', k: 'shop', to: 'flower', ask: '汪！帶我去花店好不好？我想聞花！', ok: '每一桶我都聞過了，最香的是你！'},
   'dog.pal':       {d: 'dog', k: 'pal', ask: '我想去找{d}玩，牠不在我旁邊！', ok: '汪！{d}，我來了，今天都不走了！'},
-  'dog.dumpling':  {d: 'dog', k: 'eat', to: ['k.dumpling'], ask: '我想吃水餃，一口一個的那種！', ok: '汪！我有偷偷藏一顆起來喔！'},
+  'dog.dumpling':  {d: 'dog', k: 'eat', to: ['k.dumpling'], ask: '汪！我肚子餓了，想吃水餃～你陪我吃好不好？', ok: '好好吃！我偷偷藏了一顆，等一下分你 (≧▽≦)'},
   'dog.yard':      {d: 'dog', k: 'room', to: 'yard', ask: '帶我去花園好不好？我有東西藏在那裡！', ok: '還在還在，我藏的東西都還在！'},
   'dog.adv':       {d: 'dog', k: 'adv', ask: '汪！我們去小路冒險，我走最前面！', ok: '我今天很勇敢對不對？快說對！'},
   'dog.wear':      {d: 'dog', k: 'wear', ask: '我今天想換上{x}，你幫我換好不好？', ok: '好看嗎？你要一直看我喔！'},
   // 彈跳豬（脾氣大、愛鬧）
   'moodeng.bath':  {d: 'moodeng', k: 'room', to: 'bath', ask: '哼！我要去泡水，現在就要！！', ok: '水都是我的！！你可以站在旁邊看啦。'},
-  'moodeng.jelly': {d: 'moodeng', k: 'eat', to: ['k.jelly'], ask: '我要吃果凍！！要彈彈的那種！！', ok: '哼，還不錯啦，下次要兩個！！'},
+  'moodeng.jelly': {d: 'moodeng', k: 'eat', to: ['k.jelly'], ask: '我今天心情不好！！要吃果凍才會好！！', ok: '哼，還不錯啦，下次要兩個！！'},
   'moodeng.ice':   {d: 'moodeng', k: 'eat', to: ['i.*'], ask: '哼！我要吃{x}，不准說太冰！！', ok: '才不冰！！……好啦有一點冰。'},
   'moodeng.photo': {d: 'moodeng', k: 'photo', ask: '拍我！！要拍到我跳起來的樣子！！', ok: '哼，這張有拍到我最帥的角度。'},
   'moodeng.pal':   {d: 'moodeng', k: 'pal', ask: '叫{d}過來！！我才不是想牠，我只是很無聊！', ok: '哼，{d}來了，那我就勉強跟牠玩一下。'},
   'moodeng.yard':  {d: 'moodeng', k: 'room', to: 'yard', ask: '我要去花園跳！！房間太小了！！', ok: '草地比較好跳！！我還要再跳十下！！'},
   // 貓咪老師（貪吃、嘴硬心軟）
   'nyanko.bakery': {d: 'nyanko', k: 'shop', to: 'bakery', ask: '麵包店今天有出爐，本大爺只是剛好知道。', ok: '哼，還可以啦，下次再帶本大爺來。'},
-  'nyanko.bun':    {d: 'nyanko', k: 'eat', to: ['k.bun'], ask: '本大爺想吃饅頭了，要熱的。', ok: '哼，這顆饅頭算你有心。'},
-  'nyanko.any':    {d: 'nyanko', k: 'eat', to: ['c.*', 'i.*'], ask: '聽說{x}還不錯，本大爺去檢查一下。', ok: '檢查完了，{x}合格。'},
+  'nyanko.bun':    {d: 'nyanko', k: 'eat', to: ['k.bun'], ask: '本大爺肚子餓了，你該不會忘了本大爺的饅頭吧？', ok: '哼，這顆饅頭算你有心。'},
+  'nyanko.any':    {d: 'nyanko', k: 'eat', to: ['c.*', 'i.*'], ask: '聽說{x}還不錯，本大爺去檢查一下。', ok: '哼，{x}還算合格，下次本大爺再來檢查。'},
   'nyanko.cook':   {d: 'nyanko', k: 'cook', ask: '今天本大爺下廚，你們有口福了。', ok: '才不是特地煮給你吃的，剛好多一份而已。'},
   'nyanko.photo':  {d: 'nyanko', k: 'photo', ask: '要拍本大爺可以，把本大爺拍威風一點。', ok: '哼，這張馬馬虎虎，可以留著。'},
   'nyanko.pal':    {d: 'nyanko', k: 'pal', ask: '{d}跑去哪了？本大爺才沒有在找牠。', ok: '哼，{d}，你坐這邊，不准亂跑。'},
@@ -58,7 +58,7 @@ const HOPES = {
   // 龍龍（調皮、活潑）
   'dino.yard':     {d: 'dino', k: 'room', to: 'yard', ask: '吼～我想去花園跑一圈！', ok: '嘿嘿，我剛剛跑了三圈喔！'},
   'dino.photo':    {d: 'dino', k: 'photo', ask: '幫我拍照！我要做一個超醜的鬼臉！', ok: '嘿嘿，這張鬼臉可以拿去嚇蛋黃哥。'},
-  'dino.potato':   {d: 'dino', k: 'eat', to: ['k.potato'], ask: '我想吃烤地瓜，皮我自己剝！', ok: '嘿嘿，我的手都黑黑的了。'},
+  'dino.potato':   {d: 'dino', k: 'eat', to: ['k.potato'], ask: '吼～我聞到烤地瓜的味道了，好香好想吃！', ok: '嘿嘿，好燙可是好甜！我的手都黑黑的了 (≧∇≦)'},
   'dino.pal':      {d: 'dino', k: 'pal', ask: '我想去找{d}，我想到一個新的惡作劇！', ok: '嘿嘿，{d}還不知道我要做什麼。'},
   'dino.wear':     {d: 'dino', k: 'wear', ask: '我要換上{x}，換好就沒人認得我了！', ok: '吼～你猜我是誰？'},
   'dino.ice':      {d: 'dino', k: 'eat', to: ['i.*'], ask: '吼～我要吃{x}，要最大支的！', ok: '嘿嘿，我一口咬掉一半了！'},
@@ -67,7 +67,7 @@ const HOPES = {
   'snoopy.book':   {d: 'snoopy', k: 'shop', to: 'book', ask: '王牌飛行員今天想去書店找靈感。', ok: '下一章有著落了，謝謝你陪我來。'},
   'snoopy.study':  {d: 'snoopy', k: 'room', to: 'study', ask: '我想去書房寫小說，今天有很多話想寫。', ok: '噓，我要開始寫了，寫好再唸給你聽。'},
   'snoopy.wear':   {d: 'snoopy', k: 'wear', ask: '今天這場戲需要{x}，可以幫我換上嗎？', ok: '很好，主角就該是這個樣子。'},
-  'snoopy.pancake': {d: 'snoopy', k: 'eat', to: ['k.pancake'], ask: '我想吃鬆餅，一層一層疊起來的那種。', ok: '吃飽了才有力氣寫下一章。'},
+  'snoopy.pancake': {d: 'snoopy', k: 'eat', to: ['k.pancake'], ask: '故事寫到一半卡住了，大作家需要鬆餅才想得出來！', ok: '吃飽了才有力氣寫下一章。'},
   'snoopy.photo':  {d: 'snoopy', k: 'photo', ask: '幫我拍一張作家的照片，要放在書的封面上。', ok: '這張很有大作家的樣子，我收下了。'},
   'snoopy.adv':    {d: 'snoopy', k: 'adv', ask: '王牌飛行員準備出發，今天去小路巡邏一趟。', ok: '任務完成，這一段可以寫進小說裡。'},
   'snoopy.cafe':   {d: 'snoopy', k: 'shop', to: 'cafe', ask: '作家都在咖啡店寫稿，我也想去坐一下。', ok: '這個位子很好，故事自己跑出來了。'},
@@ -80,14 +80,14 @@ const HOPES = {
   'piggy.pal':     {d: 'piggy', k: 'pal', ask: '把我放到{d}那邊，牠一定又在做傻事。', ok: '我就知道，{d}果然需要我看著。'},
   'piggy.drink':   {d: 'piggy', k: 'eat', to: ['c.*'], ask: '我想喝{x}，今天喝這個最划算。', ok: '這杯值得這個價錢，我算過了。'},
   // 鴨比（愛玩水、慢半拍、貪吃）
-  'platy.ice':     {d: 'platy', k: 'eat', to: ['i.*'], ask: '我想吃{x}，可以帶我去嗎？', ok: '好好吃喔，我吃得很慢，還沒吃完。'},
-  'platy.bath':    {d: 'platy', k: 'room', to: 'bath', ask: '我想去浴室泡腳，水可以放多一點嗎？', ok: '水好舒服喔，我可以泡到晚上。'},
-  'platy.soup':    {d: 'platy', k: 'eat', to: ['k.soup'], ask: '我想喝玉米湯，裡面的玉米我要一顆一顆數。', ok: '玉米湯喝完了，我數到第七顆就忘記了。'},   // 牠最喜歡的菜（js/kitchen.js 的 KC_EAT_FAV）
+  'platy.ice':     {d: 'platy', k: 'eat', to: ['i.*'], ask: '我想{x}想了好久好久，可以帶我去嗎？', ok: '好好吃喔，我吃得很慢，還沒吃完。'},
+  'platy.bath':    {d: 'platy', k: 'room', to: 'bath', ask: '我想去浴室泡腳，水可以放多一點嗎？', ok: '水好舒服～我可以泡到晚上 (´・ω・`)'},
+  'platy.soup':    {d: 'platy', k: 'eat', to: ['k.soup'], ask: '我一直在想玉米湯甜甜的味道，好想喝一碗～ (・ω・)', ok: '跟我想的一樣甜耶！我喝得很慢，因為捨不得喝完。'},   // 牠最喜歡的菜（js/kitchen.js 的 KC_EAT_FAV）
   'platy.any':     {d: 'platy', k: 'eat', to: ['c.*', 'k.*'], ask: '剛剛好像聞到{x}的味道，我也想嚐嚐。', ok: '原來{x}是這個味道，我記住了。'},
   'platy.pal':     {d: 'platy', k: 'pal', ask: '{d}剛剛跟我說話，我現在才想到要回牠。', ok: '{d}，我想好了，剛剛那個問題我回答你。'},
   'platy.photo':   {d: 'platy', k: 'photo', ask: '我想拍照，可以數到三再拍嗎？我比較慢。', ok: '咦，已經拍好了嗎？我才剛站好。'},
   'platy.adv':     {d: 'platy', k: 'adv', ask: '我想去池塘那條小路，我會慢慢跟上。', ok: '大家都打完了嗎？我剛剛也有幫忙喔。'},
-  'platy.yard':    {d: 'platy', k: 'room', to: 'yard', ask: '我想去花園的池塘邊坐一下。', ok: '池塘的水涼涼的，我的腳放進去了。'},
+  'platy.yard':    {d: 'platy', k: 'room', to: 'yard', ask: '我有點想念池塘的水，可以帶我去花園嗎？', ok: '池塘的水涼涼的，我的腳放進去了。'},
 };
 // 雲的外框（紙雕：米白的紙片，下面錯開一層深色的影子）和標題用的小雲
 const HOPE_CLOUD = '<svg class="hp-cl" viewBox="0 0 44 36" aria-hidden="true"><g transform="translate(0 1.8)" opacity=".3"><path d="M11 27a8 8 0 0 1-1.200-15.900A10.500 10.500 0 0 1 30 8.300 8.500 8.500 0 0 1 34 27z" fill="#23264a"/><circle cx="8" cy="31.500" r="2.300" fill="#23264a"/></g><path d="M11 27a8 8 0 0 1-1.200-15.900A10.500 10.500 0 0 1 30 8.300 8.500 8.500 0 0 1 34 27z" fill="#fbf6ea"/><circle cx="8" cy="31.500" r="2.300" fill="#fbf6ea"/></svg>';
@@ -201,6 +201,25 @@ const hopeRoomName = r => ROOM_SHORT[r] || (typeof ROOM_LABEL !== 'undefined' &&
 const hopeEatShop = key => HOPE_EAT_SHOP[key.split('.')[0]] || '';
 // 用喝的：店裡的飲料（js/food.js 的 fedDrink），加上廚房的玉米湯（fedDrink 只認店裡的，廚房的菜這裡補）
 const hopeDrink = key => key === 'k.soup' || (typeof fedDrink === 'function' && fedDrink(key));
+// 句尾的顏文字（例如 (´▽`)）不要從中間斷行：包成一個不換行的小段，字一個都不改。泡泡、卡片放好字之後叫
+function hopeKao(el){
+  try {
+    const t = el && el.childNodes.length === 1 && el.firstChild.nodeType === 3 ? el.firstChild.data : '', m = t.match(/^(.*\S) (\([^()]{2,9}\))$/);
+    if (!m) return;
+    const k = document.createElement('span'); k.className = 'hp-kao'; k.textContent = m[2];
+    el.textContent = m[1] + ' '; el.appendChild(k);
+  } catch (e) { console.info('[hope]', e); }
+}
+// 店裡的泡泡：顏文字換成文楷後會寬一點，站在邊邊的娃娃泡泡再往裡面推一次（照 js/street.js stwSayEl 的做法，留 6px）
+function hopeStwKao(){
+  try {
+    const b = document.querySelector('#stw .stw-say'); if (!b) return;
+    hopeKao(b);
+    const box = b.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 6;
+    const dx = Math.max(0, box.left + pad - r.left) - Math.max(0, r.right - (box.right - pad));
+    if (dx) b.style.left = `calc(${b.style.left} + ${dx}px)`;
+  } catch (e) { console.info('[hope]', e); }
+}
 // 小事面板那一行的短句
 function hopeShort(n){
   if (n.k === 'shop') return `想去${STW_SHOPS[n.to].name}`;
@@ -296,6 +315,7 @@ function hopeOpen(){
       ${n.ok || away || zz ? '<p class="hp-note"></p>' : '<button type="button" class="btn y hp-go" data-hopego="1">帶牠去</button><p class="hp-how"></p>'}</div>`);
   sh.querySelector('.hp-ttl').textContent = `${nm}的小心願`;
   sh.querySelector('.hp-ask').textContent = hopeFill(n.ok ? n.o.ok : n.o.ask, n);
+  hopeKao(sh.querySelector('.hp-ask'));
   const note = sh.querySelector('.hp-note'), how = sh.querySelector('.hp-how');
   if (note) note.textContent = n.ok ? '今天的小心願完成了，明天換別隻許願。' : zz ? `${nm}睡著了，等牠醒來再說。` : `${nm}出門了，等牠回家再說。`;
   if (how) how.textContent = hopeHow(n);
@@ -404,7 +424,7 @@ function hopeOweTick(){
   const stw = typeof stwOpenNow === 'function' && stwOpenNow(), adv = !!document.querySelector('#adv:not([hidden])');
   if (stw){
     const el = document.querySelector(`#stw .stw-idoll[data-d="${o.d}"]`);
-    if (el && typeof stwSays === 'function'){ stwSays(o.d, o.text); hopeOwe = null; }
+    if (el && typeof stwSays === 'function'){ stwSays(o.d, o.text); hopeStwKao(); hopeOwe = null; }
     return;
   }
   if (adv || (typeof page !== 'undefined' && page !== 'room')) return;
@@ -414,6 +434,7 @@ function hopeOweTick(){
   hopeOwe = null;
   if (!REDUCE && typeof roamIdle === 'function') roamIdle(it, 'jump');
   if (typeof roamSay === 'function') roamSay(it, o.text); else say(it, o.text);
+  hopeKao(room.querySelector('.say'));
 }
 
 /* ---------- 今天的小事面板最上面那一行 ---------- */
