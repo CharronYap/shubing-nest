@@ -1,18 +1,21 @@
-/* ================= 花園挖挖土（試玩版，2026-12-22） =================
-   企劃：花園挖坑種花企劃_1222.md。使用者 12/22 說「給我試玩版」，第九節的七題還沒回，先全部照建議做，只在本機看。
+/* ================= 花園挖挖土（2026-12-22） =================
+   企劃：花園挖坑種花企劃_1222.md。使用者 12/22 玩過試玩版後說「做成正式版」，第九節的七題沒有逐題回，全部照建議。
    玩法借自 4388.fun 收錄的《貓咪填坑》（挖坑、有人來填、等開花）；畫面、程式、角色都是小窩自己的。
    排在 NEST_JS 最後面，把 ydPaint、yardBookOpen 包一層，js/yard.js 不用改。
    存檔：S.yard.hole 三塊土（null 平的；{s:1} 有坑；{s:2} 土包，到時間就開花）、S.yard.wild 收過的野花、S.yard.fill 每隻娃娃填過幾次。
      只在自己的存檔裡，朋友家不畫、不上公開房間。皮蛋自己挖洞（S.yard.dig）不動。
-   試玩：網址加 ?dig=fast，開花從 4 小時變成 20 秒（記在這個分頁，關掉分頁就恢復）。
-   還沒做：音效、舊風格的畫法、去朋友家、小心願。 */
+   收齊 8 種送戶外家具「野花小花環」（ydwreath，定義在 js/yard.js 的戶外家具那一段，gift:1 所以不進扭蛋、小店不賣）。
+   聲音：借 js/homefx.js 已經有的四種（window.hfxPlay），沒有新的檔：挖坑＝走進花園的草聲、填好＝放下娃娃、開花＝做完小事、收花＝撿小東西；幣的聲音 renderHud 本來就有。
+   雲端：三欄都在 S.yard 裡，自己的存檔照 okNestExtra（200 項以內）收得下，規則不用改；公開房間（waterPublic）不帶。換裝置合併存檔在最下面包 yardMerge。
+   測試用：網址加 ?dig=fast，開花從 4 小時變成 20 秒（記在這個分頁，關掉分頁就恢復）；digDebug。
+   沒做：舊風格的畫法、去朋友家幫忙填、小客人來填、小心願。 */
 (() => {
   if (typeof ydPaint !== 'function') return;
   if (/[?&]dig=fast/.test(location.search)) try { sessionStorage.setItem('digFast', '1'); } catch (e) {}
   const FAST = (() => { try { return sessionStorage.getItem('digFast') === '1'; } catch (e) { return false; } })();
   const DIG_H = FAST ? 20 / 3600 : 4, DIG_WET_H = FAST ? 15 / 3600 : 3;
   // 三塊土在房間裡的位置（跟娃娃同一套座標）：樹和野餐墊之間、花圃前面、池塘前面
-  const DIG_POS = [[26, 73], [60, 72], [81, 83]];
+  let DIG_POS = [[26, 73], [60, 72], [81, 83]];
   const WILD = {
     clover:  {name: '幸運草'},
     foxtail: {name: '狗尾草'},
@@ -24,17 +27,17 @@
     clover4: {name: '四葉幸運草', rare: 1},
   };
   const WILD_KEYS = Object.keys(WILD);
-  // 每隻娃娃填土的動作（act）和說的話：fill 填好時說，pat 土包還沒開、再點時說。台詞是試玩用的初稿，還沒給使用者看過。
+  // 每隻娃娃填土的動作（act）和說的話：fill 填好時說，pat 土包還沒開、再點時說。台詞照各隻原本的語氣寫（js/roamdata.js、薯餅語氣改版_1209.md），每句 14 個字以內；12/22 整理成「花園挖挖土_台詞初稿_1222.md」等使用者看。
   const DIG_DOLL = {
-    sloth:   {act: 'pat',   fill: ['拍一拍，拍一拍。好了。', '土軟軟的……有點想睡。'], pat: ['還沒開。慢慢來。', '我陪它等。']},
-    dog:     {act: 'kick',  fill: ['我先挖大一點！好了，踢回去！', '汪！填好了！可以再挖嗎？'], pat: ['我聞到了，下面有東西在長！', '快點長快點長！']},
-    moodeng: {act: 'stomp', fill: ['踩！踩！踩！', '踩平了！這塊土是我的！'], pat: ['再踩一下！', '踩踩，長快一點！']},
-    dino:    {act: 'sweep', fill: ['用尾巴掃一掃。誰都看不出來這裡挖過。', '嘿嘿，藏好了。'], pat: ['噓，它在裡面躲著。', '我也躲過土裡。']},
-    snoopy:  {act: 'pat',   fill: ['插一根樹枝當記號。故事從這裡開始。', '第一章：一顆種子被埋了起來。'], pat: ['第二章還沒寫到開花。', '好故事要等。']},
-    egg:     {act: 'roll',  fill: ['滾過去就平了。好累。', '壓好了。可以躺了嗎。'], pat: ['還沒開啊。那我再躺一下。', '等花跟等飯一樣累。']},
-    nyanko:  {act: 'paw',   fill: ['本大爺只是順便。', '哼，撥兩下就好了。'], pat: ['本大爺沒有在等它開。', '只是剛好路過。']},
-    piggy:   {act: 'push',  fill: ['挖得不太圓，但我幫你填好了。', '這種事還是要我來。'], pat: ['還沒開。催也沒有用。', '我看過了，土很好。']},
-    platy:   {act: 'stomp', fill: ['啪啪啪……這樣可以嗎？', '我踩得很輕，怕踩到種子。'], pat: ['它會不會口渴……', '我在旁邊等它。']},
+    sloth:   {act: 'pat',   fill: ['拍一拍，拍平了喔。', '土軟軟的，好想躺下去耶。'], pat: ['還沒開耶，慢慢來沒關係。', '我陪它一起等喔。']},
+    dog:     {act: 'kick',  fill: ['我先挖大一點！再踢回去！', '汪！填好了！再挖一次嘛！'], pat: ['下面有東西在長！我聞到了！', '快點長！快點長！']},
+    moodeng: {act: 'stomp', fill: ['踩！！踩！！踩！！', '踩平了！！這塊是我的！！'], pat: ['再踩一下！！', '快點長出來！！']},
+    dino:    {act: 'sweep', fill: ['嘿嘿，用尾巴掃一掃。', '藏好了，沒有人看得出來。'], pat: ['噓，它躲在裡面。', '我也躲過土裡喔，嘿嘿。']},
+    snoopy:  {act: 'pat',   fill: ['插一根樹枝，當作第一章。', '那是種子被埋起來的下午。'], pat: ['第二章還沒寫到開花。', '好故事都要等。']},
+    egg:     {act: 'roll',  fill: ['滾過去就平了。好累。', '壓好了。可以躺了嗎。'], pat: ['還沒開喔。再躺五分鐘。', '等花也很累耶。']},
+    nyanko:  {act: 'paw',   fill: ['本大爺只是順便。', '哼，撥兩下就好了。'], pat: ['我才沒有在等它開。', '剛好路過而已，別誤會。']},
+    piggy:   {act: 'push',  fill: ['挖得不太圓，我幫你修好了。', '這種事還是要我來。'], pat: ['還沒開，催也沒有用。', '土我檢查過了，沒問題。']},
+    platy:   {act: 'stomp', fill: ['啪啪啪……這樣可以嗎？', '我踩得很輕，怕踩到種子。'], pat: ['它會不會口渴呀？', '我在旁邊陪它等。']},
   };
   const ACT = {
     pat:   [{transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(6%) scaleY(.9)'}, {transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(6%) scaleY(.9)'}, {transform: 'translateY(0) scaleY(1)'}],
@@ -49,7 +52,10 @@
   const bloomAt = h => h.t + (h.d || DIG_H) * YD_H;
   const stage = h => (!h ? 0 : h.s === 1 ? 1 : ydNow() >= bloomAt(h) ? 4 : ydNow() >= h.t + (h.d || DIG_H) * YD_H / 2 ? 3 : 2);   // 0 平 1 坑 2 土包 3 冒芽 4 開花
   const left = h => { const m = Math.max(1, Math.ceil((bloomAt(h) - ydNow()) / 6e4)); return FAST ? '再等幾秒' : m >= 60 ? `大約 ${Math.round(m / 60)} 小時後` : `大約 ${m} 分鐘後`; };
-  let busy = -1;   // 哪一塊土正在等娃娃過來填（-1 沒有）
+  const snd = (k, o) => { try { if (typeof hfxPlay === 'function') hfxPlay(k, o); } catch (e) {} };
+  const WREATH = 'ydwreath';
+  let busy = -1, cur = null;   // cur：正在走過來的那一隻
+  const moving = () => typeof goingTo !== 'undefined' && goingTo != null;   // 正在換房間（js/room.js 的 goRoom）：這時候叫娃娃，牠走到一半畫面就換了   // 哪一塊土正在等娃娃過來填（-1 沒有）
 
   /* ---------- 畫：土（50×30）和野花（30×36，根在 15,34） ---------- */
   function soilSVG(g, c){
@@ -78,7 +84,7 @@
       + `<circle cx="10" cy="17" r="2" fill="#fbf6ea"/><circle cx="17" cy="13.5" r="2.4" fill="#fbf6ea"/><circle cx="22" cy="19" r="1.5" fill="#fbf6ea"/>`;
     else if (k === 'berry') s = `<path d="M15 34V22M15 26c-4-1-6-3-7-6M15 24c4-1 6-3 7-7" fill="none" stroke="${g}" stroke-width="1.4"/>` + ydSh('<path d="M15 22c-5-1-8-4-8-7 4-1 8 2 8 7z"/>', g2, .7) + ydSh('<path d="M15 22c5-1 8-4 8-7-4-1-8 2-8 7z"/>', g, .7)
       + [[8, 24], [22, 20]].map(([x, y]) => ydSh(`<path d="M${x - 3.4} ${y}c0-2.6 1.6-3.6 3.4-3.6s3.4 1 3.4 3.6c0 3-1.8 5.4-3.4 5.4s-3.4-2.4-3.4-5.4z"/>`, '#e8475a', .7) + `<circle cx="${x - 1.2}" cy="${y + 1}" r=".55" fill="#fbf6ea"/><circle cx="${x + 1.3}" cy="${y + .2}" r=".55" fill="#fbf6ea"/><circle cx="${x}" cy="${y + 3}" r=".55" fill="#fbf6ea"/>`).join('');
-    else s = `<path d="M15 34V16" stroke="${g}" stroke-width="1.5"/>` + [[-1, 30], [1, 26], [-1, 22]].map(([d, y]) => ydSh(`<path d="M15 ${y}c${d * 4}-1 ${d * 8}-3 ${d * 10}-6-4 0-8 2-${d * 10} 6z" transform="${d < 0 ? '' : ''}"/>`, d < 0 ? g2 : g, .6)).join('')
+    else s = `<path d="M15 34V16" stroke="${g}" stroke-width="1.5"/>` + [[-1, 30], [1, 26], [-1, 22]].map(([d, y]) => ydSh(`<path d="M15 ${y}c${d * 4} -1 ${d * 8} -3 ${d * 10} -6c${-d * 4} 0 ${-d * 8} 2 ${-d * 10} 6z"/>`, d < 0 ? g2 : g, .6)).join('')
       + `<circle cx="15" cy="11.2" r="7.4" fill="#12152a" opacity=".13"/>` + Array.from({length: 14}, (_, i) => `<path d="M15 10V3.4" stroke="#f08fc0" stroke-width="1.1" stroke-linecap="round" transform="rotate(${i * 25.7} 15 10)"/>`).join('') + `<circle cx="15" cy="10" r="3.4" fill="#f6a6c1"/>`;
     return `<svg viewBox="0 0 30 36">${s}</svg>`;
   }
@@ -132,15 +138,15 @@
   }
   // 叫一隻娃娃走到第 i 塊土旁邊做動作；then 在動作做完、人還在花園時跑
   function call(i, then){
-    if (busy >= 0 || roomId !== 'yard' || (typeof drag !== 'undefined' && drag) || (typeof skitOn !== 'undefined' && skitOn)) return false;
+    if (busy >= 0 || roomId !== 'yard' || moving() || (typeof drag !== 'undefined' && drag) || (typeof skitOn !== 'undefined' && skitOn)) return false;
     const it = helper(); if (!it || typeof roamHopTo !== 'function') return false;
     const [x, yy] = DIG_POS[i], side = roamPos(it)[0] < x ? -7 : 7;
-    busy = i;
+    busy = i; cur = {it, acting: false};
     const free = setTimeout(() => { if (busy === i) busy = -1; }, 9000);   // 娃娃半路被拿走、換房間：不要卡住
     try {
       roamHopTo(it, Math.max(8, Math.min(92, x + side)), Math.max(58, Math.min(95, yy + 1)), () => {
         if (roomId !== 'yard'){ clearTimeout(free); busy = -1; return; }
-        puff(i, 5);
+        puff(i, 5); cur.acting = true;
         act(it, () => { clearTimeout(free); busy = -1; if (roomId === 'yard') then(it); });
       });
     } catch (e) { clearTimeout(free); busy = -1; return false; }
@@ -151,7 +157,7 @@
     return call(i, it => {
       const h = y.hole[i]; if (!h || h.s !== 1) return;
       h.s = 2; h.t = ydNow(); h.by = it.id; y.fill[it.id] = (y.fill[it.id] || 0) + 1;
-      save(); ydPaint(); puff(i, 4);
+      save(); ydPaint(); puff(i, 4); snd('putD');
       if (typeof roamSay === 'function') roamSay(it, pickLine(DIG_DOLL[it.id].fill));
     });
   }
@@ -167,7 +173,7 @@
     if (g === 0){
       const wet = typeof ydWet === 'function' && ydWet();
       y.hole[i] = {s: 1, t: ydNow(), k: kind(wet), d: wet ? DIG_WET_H : DIG_H};
-      save(); ydPaint(); puff(i);
+      save(); ydPaint(); puff(i); snd('walk', {v: 'yard'});
       if (!fill(i) && !helper()) toast('挖好了。拖一隻娃娃進來，牠會幫忙填');
     } else if (g === 1){
       if (busy === i) return;
@@ -175,9 +181,13 @@
     } else if (g === 4){
       const w = WILD[h.k] || WILD.clover, first = !y.wild[h.k], n = 1 + (first ? 3 : 0);
       y.wild[h.k] = (y.wild[h.k] || 0) + 1; y.hole[i] = null; S.coins += n;
+      snd('pluck');
+      // 8 種都收過：送野花小花環（只送一次；另一台裝置已經有就不再送）
+      const all = WILD_KEYS.every(k => y.wild[k]), gift = all && FURN[WREATH] && !FURN_OWN[WREATH];
+      if (gift){ FURN_OWN[WREATH] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(WREATH); if (typeof renderTray === 'function') renderTray(); }
       if (typeof renderHud === 'function') renderHud();
       save(); ydPaint();
-      toast(first ? `第一次看到${w.name}！收進本子，拿到 ${n} 枚幣` : `收了一朵${w.name}，拿到 1 枚幣`);
+      toast(gift ? `8 種野花都收過了！送你${FURN[WREATH].name}，放在收納架` : first ? `第一次看到${w.name}！收進本子，拿到 ${n} 枚幣` : `收了一朵${w.name}，拿到 1 枚幣`);
     } else {
       toast(`${g === 3 ? '冒芽了' : '種子在土裡'}，${left(h)}開花`);
       if (busy < 0) call(i, it => { if (typeof roamSay === 'function') roamSay(it, pickLine(DIG_DOLL[it.id].pat)); });
@@ -185,9 +195,15 @@
   }
   // 有坑沒人填（剛把娃娃拖進來、剛走進花園）：過幾秒自己去填；土包到時間了，人在花園就換成花
   setInterval(() => {
-    if (roomId !== 'yard' || VISIT || document.hidden || !S.yard || S.yard.v !== 2 || (typeof page !== 'undefined' && page !== 'room') || !$('#sheet').hidden) return;
+    if (roomId !== 'yard' || moving()) busy = -1;   // 離開花園：正在等的那一隻不算了，回來再叫
+    // 牠走到一半被打斷（被拿起來、房間重畫）：不用等 9 秒，下一輪就重叫
+    if (busy >= 0 && cur && !cur.acting && typeof RS !== 'undefined' && !(RS[cur.it.uid] && RS[cur.it.uid].busy)) busy = -1;
+    if (roomId !== 'yard' || moving() || VISIT || document.hidden || !S.yard || S.yard.v !== 2 || (typeof page !== 'undefined' && page !== 'room') || !$('#sheet').hidden) return;
     const y = st();
-    y.hole.forEach((h, i) => { const el = room.querySelector(`.yd-dig[data-i="${i}"]`); if (el && !el.classList.contains('g' + stage(h))) ydPaint(); });
+    let ch = false, bloom = false;
+    y.hole.forEach((h, i) => { const el = room.querySelector(`.yd-dig[data-i="${i}"]`), g = stage(h); if (el && !el.classList.contains('g' + g)){ ch = true; if (g === 4) bloom = true; } });
+    if (ch) ydPaint();
+    if (bloom) snd('done', {vol: .7});
     if (busy < 0){ const i = y.hole.findIndex(h => h && h.s === 1); if (i >= 0) fill(i); }
   }, FAST ? 2000 : 5000);
 
@@ -203,10 +219,28 @@
     const who = Object.keys(DIG_DOLL).filter(d => y.fill[d]).map(d => `${DOLL_NAME[d]} ${y.fill[d]} 次`).join('、');
     const note = box.querySelector('.bk-note');
     const html = `<div class="al-sec">野花<small>${got} / ${WILD_KEYS.length} 種</small></div><div class="yd-grid">${tiles}</div>
-      <p class="bk-note">點花園裡鬆鬆的土挖一個坑，娃娃會來幫忙填，過一陣子開出野花。${who ? `幫忙填過土的：${who}。` : ''}</p>`;
+      <p class="bk-note">點花園裡鬆鬆的土挖一個坑，娃娃會來幫忙填，過一陣子開出野花。8 種都收過送${FURN[WREATH] ? FURN[WREATH].name : '一件戶外家具'}${FURN_OWN[WREATH] ? '（送過了）' : ''}。${who ? `幫忙填過土的：${who}。` : ''}</p>`;
     if (note) note.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('beforeend', html);
   };
 
-  window.digDebug = {st: () => JSON.parse(JSON.stringify(st().hole)), fast: FAST, bloom: () => { st().hole.forEach(h => { if (h && h.s === 2) h.t = ydNow() - (h.d || DIG_H) * YD_H; }); save(); ydPaint(); }};
+  /* ---------- 換裝置、登入時合併存檔（js/account.js 會叫 yardMerge）：野花和填土次數取多的；三塊土各自留比較新的那一個 ---------- */
+  if (typeof yardMerge === 'function'){
+    const ym = yardMerge;
+    yardMerge = function(m, g){
+      const hm = m && m.hole, wm = m && m.wild, fm = m && m.fill;
+      const r = ym.apply(this, arguments);
+      try {
+        const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), arr = x => (Array.isArray(x) ? x : []);
+        ['wild', 'fill'].forEach(k => { const a = obj(k === 'wild' ? wm : fm), b = obj(g[k]), o = {}; [...Object.keys(a), ...Object.keys(b)].forEach(id => { o[id] = Math.max(a[id] | 0, b[id] | 0); }); if (Object.keys(o).length) m[k] = o; });
+        const a = arr(hm), b = arr(g.hole);
+        if (a.length || b.length) m.hole = [0, 1, 2].map(i => { const x = a[i] || null, z = b[i] || null; return x && z ? (z.t > x.t ? z : x) : x || z; });
+      } catch (e) { console.info('[dig] 合併', e); }
+      return r;
+    };
+  }
+  // 野花小花環：收納架和家具收藏寫怎麼拿（來源照 gift 算「集齊」）
+  if (typeof trayHow === 'function'){ const prev = trayHow; trayHow = function(kind, id){ return kind === 'furn' && id === WREATH ? ['野花', '花園挖挖土的 8 種野花都收過一次送的'] : prev.apply(this, arguments); }; }
+
+  window.digDebug = {kind, pos: p => { if (p) DIG_POS = p; ydPaint(); return DIG_POS; }, st: () => JSON.parse(JSON.stringify(st().hole)), fast: FAST, all: () => { WILD_KEYS.forEach(k => { st().wild[k] = st().wild[k] || 1; }); save(); }, bloom: () => { st().hole.forEach(h => { if (h && h.s === 2) h.t = ydNow() - (h.d || DIG_H) * YD_H; }); save(); ydPaint(); }};
   if (roomId === 'yard') ydPaint();
 })();
