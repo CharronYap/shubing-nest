@@ -2886,3 +2886,8 @@ span.yd-kind{cursor:default}
 .dw-zm{display:grid;gap:6px}
 .dw-zm canvas{width:100%;aspect-ratio:3/2;border-radius:8px;box-shadow:0 0 0 2px var(--line);display:block}
 @media (prefers-reduced-motion:reduce){.dw-rv.open canvas{animation:none}}
+
+/* 一起畫畫：填色和上一步的圖示鈕（1203-137） */
+.dw-t{color:var(--ink)}
+.dw-t svg{width:24px;height:24px}
+.dw-ws .dw-t{margin-left:6px}

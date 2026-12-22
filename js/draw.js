@@ -21,6 +21,11 @@ const DW_COL = ['#23264a', '#ff8a66', '#ffd36e', '#4c9a78', '#3f9aa5', '#3f86b8'
 const DW_COLN = ['深藍', '橘紅', '黃', '綠', '青綠', '藍', '淺紫', '咖啡'];
 const DW_W = [5, 11, 24], DW_WN = ['細', '中', '粗'];   // 粗細：半張高度的千分之幾
 const DW_PAPER = '#fbf6ea';
+// 填色（1203-137）：一筆的粗細位寫 3、只有一個點 = 從這個點往外把同一塊顏色填滿。舊版遊戲讀到會略過這一筆，其他照畫
+const DW_FILL = 3, DW_FILLS = 40;           // 一個人最多填幾次（每填一次重畫都要多算一輪）
+const DW_RW = 750, DW_RH = 1000, DW_TOL = 48; // 有填色的那一半先畫在固定大小的暗房裡再縮放：每台裝置、每個大小填出來的範圍才會一樣
+const DW_BUCKET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 3.500l8 8-6.800 6.800a2 2 0 0 1-2.800 0l-5.200-5.200a2 2 0 0 1 0-2.800z"/><path d="M4.200 11.500h14.100"/><path d="M20.500 15.500c1 1.500 1.500 2.400 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.800.500-1.700 1.500-3.200z" fill="currentColor"/></svg>';
+const DW_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 5L4 9.500 8.500 14"/><path d="M4 9.500h9.500a5.500 5.500 0 0 1 0 11H9"/></svg>';
 const DW_MAX = 60000, DW_WARN = 54000, DW_PTS = 500;   // 整半張最多幾個字、快滿的提示、一筆最多幾個點
 const DW_SEC = 300, DW_LOW = 30, DW_POLL = 3000, DW_IDLE = 5 * 60000;
 const DW_COIN = 3, DW_DAY = 3, DW_KEEP = 30;
@@ -36,7 +41,8 @@ function dwDec(str){
   if (typeof str !== 'string' || !str) return out;
   for (const t of str.split(',')){
     const c = +t[0], w = +t[1];
-    if (!(c >= 0 && c < DW_COL.length) || !(w >= 0 && w < DW_W.length) || t.length < 6 || (t.length - 2) % 4) continue;
+    if (!(c >= 0 && c < DW_COL.length) || !((w >= 0 && w < DW_W.length) || w === DW_FILL) || t.length < 6 || (t.length - 2) % 4) continue;
+    if (w === DW_FILL && t.length !== 6) continue;
     const p = [];
     for (let i = 2; i < t.length; i += 4){
       const v = parseInt(t.slice(i, i + 4), 36);
@@ -82,8 +88,47 @@ function dwHalf(ctx, L, x0, y0, w, h){
   ctx.save();
   ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
   ctx.fillStyle = DW_PAPER; ctx.fillRect(x0, y0, w, h);
-  L.forEach(s => dwStroke(ctx, s, x0, y0, w, h));
+  if (L.some(s => s.w === DW_FILL)){
+    const o = dwRef || (dwRef = document.createElement('canvas')), g = o.getContext('2d', {willReadFrequently: true});
+    o.width = DW_RW; o.height = DW_RH;
+    g.fillStyle = DW_PAPER; g.fillRect(0, 0, DW_RW, DW_RH);
+    L.forEach(s => { if (s.w === DW_FILL) dwFillLast = dwFlood(g, s); else dwStroke(g, s, 0, 0, DW_RW, DW_RH); });
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(o, x0, y0, w, h);
+  } else L.forEach(s => dwStroke(ctx, s, x0, y0, w, h));
   ctx.restore();
+}
+// 填色：從那個點開始，把連在一起、顏色差不多的格子換成這個顏色，最後往外多塗一格（蓋掉線邊緣半透明的那一圈）。回傳換了幾格
+let dwRef = null, dwFillLast = 0;
+function dwFlood(g, s){
+  const W = DW_RW, H = DW_RH, im = g.getImageData(0, 0, W, H), D = im.data;
+  const sx = Math.min(W - 1, Math.floor((s.p[0][0] + .5) / 1000 * W)), sy = Math.min(H - 1, Math.floor((s.p[0][1] + .5) / 1000 * H));
+  const hex = DW_COL[s.c] || DW_COL[0], R = parseInt(hex.slice(1, 3), 16), G = parseInt(hex.slice(3, 5), 16), B = parseInt(hex.slice(5, 7), 16);
+  const i0 = (sy * W + sx) * 4, r0 = D[i0], g0 = D[i0 + 1], b0 = D[i0 + 2];
+  if (Math.abs(r0 - R) <= 2 && Math.abs(g0 - G) <= 2 && Math.abs(b0 - B) <= 2) return 0;   // 本來就是這個顏色
+  const same = i => Math.abs(D[i] - r0) <= DW_TOL && Math.abs(D[i + 1] - g0) <= DW_TOL && Math.abs(D[i + 2] - b0) <= DW_TOL;
+  const M = new Uint8Array(W * H), st = [sy * W + sx];
+  M[sy * W + sx] = 1;
+  let n = 0;
+  while (st.length){
+    const q = st.pop(), x = q % W, y = (q - x) / W;
+    n++;
+    if (x > 0 && !M[q - 1] && same((q - 1) * 4)){ M[q - 1] = 1; st.push(q - 1); }
+    if (x < W - 1 && !M[q + 1] && same((q + 1) * 4)){ M[q + 1] = 1; st.push(q + 1); }
+    if (y > 0 && !M[q - W] && same((q - W) * 4)){ M[q - W] = 1; st.push(q - W); }
+    if (y < H - 1 && !M[q + W] && same((q + W) * 4)){ M[q + W] = 1; st.push(q + W); }
+  }
+  for (let q = 0; q < W * H; q++){
+    if (M[q] !== 1) continue;
+    const x = q % W;
+    if (x > 0 && !M[q - 1]) M[q - 1] = 2;
+    if (x < W - 1 && !M[q + 1]) M[q + 1] = 2;
+    if (q >= W && !M[q - W]) M[q - W] = 2;
+    if (q < W * H - W && !M[q + W]) M[q + W] = 2;
+  }
+  for (let q = 0, i = 0; q < W * H; q++, i += 4) if (M[q]){ D[i] = R; D[i + 1] = G; D[i + 2] = B; D[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return n;
 }
 // 整張：左半 a、右半 b（都是解開的筆畫）。整張是 3:2，一半是 3:4
 function dwWhole(cv, a, b, W){
@@ -219,8 +264,8 @@ async function dwCanvas(){
       <span class="dw-who" id="dwWho" role="status"></span></div></div>
     <div class="dw-tools" id="dwTools">
       <div class="dw-cols" role="group" aria-label="顏色">${DW_COL.map((c, i) => `<button class="dw-c" data-dwc="${i}" style="--c:${c}" aria-label="${DW_COLN[i]}" aria-pressed="${i === d.col}"></button>`).join('')}</div>
-      <div class="dw-row"><span class="dw-ws" role="group" aria-label="粗細">${DW_W.map((w, i) => `<button class="dw-w" data-dww="${i}" aria-label="${DW_WN[i]}" aria-pressed="${i === d.wid}"><i style="--w:${[4, 8, 15][i]}px"></i></button>`).join('')}</span>
-        <button class="btn sm" data-dw="undo">上一步</button><button class="btn sm" data-dw="clear">清掉重畫</button><button class="btn y sm" data-dw="done">畫好了</button></div>
+      <div class="dw-row"><span class="dw-ws" role="group" aria-label="粗細">${DW_W.map((w, i) => `<button class="dw-w" data-dww="${i}" aria-label="${DW_WN[i]}" aria-pressed="${!d.fill && i === d.wid}"><i style="--w:${[4, 8, 15][i]}px"></i></button>`).join('')}<button class="dw-w dw-t" data-dw="fill" id="dwFillB" aria-label="填色" aria-pressed="${!!d.fill}">${DW_BUCKET}</button></span>
+        <button class="dw-w dw-t" data-dw="undo" aria-label="上一步">${DW_UNDO}</button><button class="btn sm" data-dw="clear">清掉重畫</button><button class="btn y sm" data-dw="done">畫好了</button></div>
     </div>
     <div class="dw-sure" id="dwSure" hidden><p>交出去就不能改了。</p><div class="dw-btns"><button class="btn y" data-dw="send">交出去</button><button class="btn" data-dw="more">再畫一下</button></div></div>`;
   const c = $('#dwC');
@@ -277,11 +322,22 @@ function dwDown(e){
   e.preventDefault();
   if (dwLeft(d) <= 0) return;
   if (d.len + 7 > DW_MAX){ toast('畫得很滿了，放不下新的一筆'); return; }
-  try { e.target.setPointerCapture(e.pointerId); } catch (er) {}
-  d.cur = {id: e.pointerId, c: d.col, w: d.wid, p: [dwAt(e)]};
-  dwLive();
+  if (d.fill){
+    // 填色：點一下就填，不用拖。沒有變化（點的地方本來就是這個顏色）不算一步
+    if (d.L.filter(s => s.w === DW_FILL).length >= DW_FILLS){ toast('填色的次數用完了，可以改用粗的筆塗'); return; }
+    const st = {c: d.col, w: DW_FILL, p: [dwAt(e)]};
+    d.L.push(st); dwFillLast = 0; dwRedraw();
+    if (!dwFillLast){ d.L.pop(); if (!d.L.some(s => s.w === DW_FILL)) dwRedraw(); return; }
+    d.len += dwLenOf(st);
+    if (d.len >= DW_WARN && !d.warned){ d.warned = true; toast('畫得很滿了，快放不下了'); }
+    dwTouch(d);
+  } else {
+    try { e.target.setPointerCapture(e.pointerId); } catch (er) {}
+    d.cur = {id: e.pointerId, c: d.col, w: d.wid, p: [dwAt(e)]};
+    dwLive();
+  }
   // 第一筆：告訴對方「有人下筆了」，之後兩邊都不能換題
-  if (!d.m.k && !d.L.length && !d.kSent){ d.kSent = true; const net = sNet(); if (net) net.drawSet(d.uid, {k: 1}).then(() => { if (dwAlive(d)){ d.m.k = 1; dwPaintInfo(); } }).catch(er => { d.kSent = false; sQuiet('draw', er); }); }
+  if (!d.m.k && d.L.length <= (d.fill ? 1 : 0) && !d.kSent){ d.kSent = true; const net = sNet(); if (net) net.drawSet(d.uid, {k: 1}).then(() => { if (dwAlive(d)){ d.m.k = 1; dwPaintInfo(); } }).catch(er => { d.kSent = false; sQuiet('draw', er); }); }
   const sw = $('#dwSwap'); if (sw) sw.hidden = true;
 }
 function dwMove(e){
@@ -480,7 +536,7 @@ async function dwPoll(){
 async function dwClick(e){
   const d = dw, net = sNet(); if (!d) return;
   const c = e.target.closest('[data-dwc]'); if (c){ d.col = +c.dataset.dwc; dwEl().querySelectorAll('[data-dwc]').forEach(b => b.setAttribute('aria-pressed', String(b === c))); return; }
-  const w = e.target.closest('[data-dww]'); if (w){ d.wid = +w.dataset.dww; dwEl().querySelectorAll('[data-dww]').forEach(b => b.setAttribute('aria-pressed', String(b === w))); return; }
+  const w = e.target.closest('[data-dww]'); if (w){ d.wid = +w.dataset.dww; d.fill = false; dwEl().querySelectorAll('[data-dww]').forEach(b => b.setAttribute('aria-pressed', String(b === w))); const fb = $('#dwFillB'); if (fb) fb.setAttribute('aria-pressed', 'false'); return; }
   const v = e.target.closest('[data-dwv]');
   if (v){
     if (d.busy || !net) return;
@@ -513,6 +569,7 @@ async function dwClick(e){
     finally { d.busy = false; }
     return;
   }
+  if (a === 'fill'){ if (d.cur) return; d.fill = true; dwEl().querySelectorAll('[data-dww]').forEach(b => b.setAttribute('aria-pressed', 'false')); const fb = $('#dwFillB'); if (fb) fb.setAttribute('aria-pressed', 'true'); return; }
   if (a === 'undo'){ if (d.cur || !d.L.length) return; const st = d.L.pop(); d.len -= dwLenOf(st); if (d.len < DW_WARN) d.warned = false; dwRedraw(); dwTouch(d); return; }
   if (a === 'clear'){
     if (d.cur || !d.L.length) return;
