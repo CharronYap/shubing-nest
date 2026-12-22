@@ -193,7 +193,9 @@
     const sm = mk(14), sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(op, 0, 0, 14, 14);
     const back = mk(W), bx = back.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, W, W);
     bx.globalAlpha = .5; bx.fillStyle = `rgb(${ar | 0},${ag | 0},${ab | 0})`; bx.fillRect(0, 0, W, W); bx.globalAlpha = 1;
-    const bi = bx.getImageData(0, 0, W, W); for (let i = 0; i < W * W; i++) bi.data[i * 4 + 3] = mask[i] ? 255 : 0;
+    // 輪廓邊上那一圈，正反兩片疊在同一個平面上（厚度是 0），顏色不一樣的話側面看會一格一格互相搶：背面最外面 4 格直接用正面的顏色，再往裡 4 格慢慢換成背面的
+    const bi = bx.getImageData(0, 0, W, W);
+    for (let i = 0; i < W * W; i++){ const f = Math.max(0, Math.min(1, (D[i] - B - 12) / 12)); if (f < 1) for (let c = 0; c < 3; c++) bi.data[i * 4 + c] = d[i * 4 + c] * (1 - f) + bi.data[i * 4 + c] * f; bi.data[i * 4 + 3] = mask[i] ? 255 : 0; }
     tx.putImageData(im, 0, 0); tx.putImageData(bi, W, 0);
     // 吹鼓：網格上輪廓裡面的點解方程式，外面的是 0
     const smp = q => Math.round((q / G | 0) / (G - 1) * (W - 1)) * W + Math.round(q % G / (G - 1) * (W - 1));
@@ -212,8 +214,7 @@
       const x = -1 + i * cell, y = 1 - j * cell - GROUND;   // 腳在 y=0
       for (let s = 0; s < 2; s++){
         const v = q + s * n;
-        const zz = Math.max(z[q], .006);   // 輪廓外那一圈厚度是 0，正反兩片會疊在同一個平面互相搶（側面看是鋸齒），各往自己那邊挪一點點
-        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -zz : zz;
+        pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = s ? -z[q] : z[q];
         nrm[v * 3] = -gx; nrm[v * 3 + 1] = -gy; nrm[v * 3 + 2] = (s ? -1 : 1) / l;
         uv[v * 2] = (i / (G - 1)) * .5 + s * .5; uv[v * 2 + 1] = j / (G - 1); okv[v] = inG[q];
       }
