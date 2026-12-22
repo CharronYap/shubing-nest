@@ -2898,7 +2898,7 @@ span.yd-kind{cursor:default}
 .dw-stk{min-height:190px;max-width:100%}
 .dw-scroll>*{min-width:0}
 
-/* 一起畫畫：20 色排兩排、工具列全部改圖示鈕（1203-140） */
+/* 一起畫畫：20 色排兩排、工具列全部改圖示鈕（1203-141） */
 .dw-cols{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .dw-c{max-width:38px;border-width:2px}
 .dw-c[style*="#ffffff"]{box-shadow:0 0 0 1.5px var(--soft)}
