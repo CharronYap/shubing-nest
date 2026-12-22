@@ -29,7 +29,7 @@ const GUIDE = [
   {c: 'room', ic: ICON.living, t: '家具收藏', s: '每一件家具的等級、來源、怎麼拿、哪一天拿到的，還有每個系列差幾件，湊齊了會送東西。收納架家具那一頁最上面按「看全部」也進得去。', go: () => { if (typeof seriesOpen === 'function') seriesOpen(); }},
   {c: 'room', ic: '<span class="sw w-dots"></span>', t: '壁紙和地板', s: '收納架第三個分頁，點一下就換。', go: () => gdTab('deco')},
   {c: 'room', ic: gdDoll('sloth'), t: '開燈和關燈', s: '牆上的開關。關了燈，房間暗下來，燈會亮。', go: () => gdRoom(roomId === 'yard' ? 'living' : null)},
-  {c: 'room', ic: ICON.yard, t: '咕嚕嚕秘密花園', s: '客廳的門走出去。可以帶娃娃去、擺家具；種花、搖樹、招待小客人，都是點一下。', go: () => gdRoom('yard')},
+  {c: 'room', ic: ICON.yard, t: '咕嚕嚕秘密花園', s: '客廳的門走出去。可以帶娃娃去、擺家具；種花、搖樹、招待小客人、挖挖土，都是點一下。', go: () => gdRoom('yard')},
   {c: 'room', ic: ICON.kitchen, t: '廚房', s: '多一間可以佈置的房間。擺了爐台，娃娃會煮東西放進冰箱；有冰箱的話，街上店裡吃的也能外帶回家。', go: () => gdRoom('kitchen'), lock: gdKey('kitchen'), lockGo: gdAsk('kitchen'), lockBtn: '打開'},
   {c: 'room', ic: ICON.attic, t: '閣樓', s: '晚上從天窗看得到流星。', go: () => gdRoom('attic'), lock: gdKey('attic'), lockGo: gdAsk('attic'), lockBtn: '打開'},
   {c: 'room', ic: ICON.balcony, t: '陽台', s: '晚上看星星，下雨天看雨。可以擺盆栽。薯餅和貓咪老師很喜歡待在這裡。', go: () => gdRoom('balcony'), lock: gdKey('balcony'), lockGo: gdAsk('balcony'), lockBtn: '打開'},

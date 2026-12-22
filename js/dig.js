@@ -1,5 +1,5 @@
 /* ================= 花園挖挖土（2026-12-22） =================
-   企劃：花園挖坑種花企劃_1222.md。使用者 12/22 玩過試玩版後說「做成正式版」，第九節的七題沒有逐題回，全部照建議。
+   企劃：花園挖坑種花企劃_1222.md。使用者 12/22 玩過試玩版後說「做成正式版」，第九節的七題沒有一題一題回，全部照建議。
    玩法借自 4388.fun 收錄的《貓咪填坑》（挖坑、有人來填、等開花）；畫面、程式、角色都是小窩自己的。
    排在 NEST_JS 最後面，把 ydPaint、yardBookOpen 包一層，js/yard.js 不用改。
    存檔：S.yard.hole 三塊土（null 平的；{s:1} 有坑；{s:2} 土包，到時間就開花）、S.yard.wild 收過的野花、S.yard.fill 每隻娃娃填過幾次。
@@ -20,7 +20,7 @@
     clover:  {name: '幸運草'},
     foxtail: {name: '狗尾草'},
     forget:  {name: '勿忘我'},
-    pansy:   {name: '三色堇'},
+    pansy:   {name: '貓臉花'},   // pansy 的另一個名字；原本的中文名有一個字不在切好的字型裡
     mush:    {name: '小蘑菇'},
     berry:   {name: '野草莓'},
     mimosa:  {name: '含羞草'},
@@ -37,7 +37,7 @@
     egg:     {act: 'roll',  fill: ['滾過去就平了。好累。', '壓好了。可以躺了嗎。'], pat: ['還沒開喔。再躺五分鐘。', '等花也很累耶。']},
     nyanko:  {act: 'paw',   fill: ['本大爺只是順便。', '哼，撥兩下就好了。'], pat: ['我才沒有在等它開。', '剛好路過而已，別誤會。']},
     piggy:   {act: 'push',  fill: ['挖得不太圓，我幫你修好了。', '這種事還是要我來。'], pat: ['還沒開，催也沒有用。', '土我檢查過了，沒問題。']},
-    platy:   {act: 'stomp', fill: ['啪啪啪……這樣可以嗎？', '我踩得很輕，怕踩到種子。'], pat: ['它會不會口渴呀？', '我在旁邊陪它等。']},
+    platy:   {act: 'stomp', fill: ['啪啪啪……這樣可以嗎？', '我踩得很輕，怕踩到種子。'], pat: ['它會不會想喝水呀？', '我在旁邊陪它等。']},
   };
   const ACT = {
     pat:   [{transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(6%) scaleY(.9)'}, {transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(6%) scaleY(.9)'}, {transform: 'translateY(0) scaleY(1)'}],
