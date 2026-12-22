@@ -454,3 +454,8 @@
 /* 一起畫畫：填色和上一步的圖示鈕（1203-138） */
 .look-paper .dw-t{color:var(--p-ink)}
 .look-paper .dw-t:active{transform:translateY(2px)}
+
+/* 一起畫畫：白色的色票要看得到邊、清掉重畫按第一次變紅（1203-140） */
+.look-paper .dw-c[style*="#ffffff"]{box-shadow:0 0 0 1.5px var(--p-edge),0 2px 0 var(--p-edge)}
+.look-paper .dw-c[style*="#ffffff"][aria-pressed="true"]{box-shadow:0 0 0 3px var(--p-a1)}
+.look-paper .dw-t.sure{background:#ffd9d2;box-shadow:0 0 0 3px #e2483d}

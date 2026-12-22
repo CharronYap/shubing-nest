@@ -74,7 +74,7 @@ const GUIDE = [
   {c: 'coin', ic: WANT_STAR, t: '里程碑', s: '第一次做到某些事會有幣，補發不會漏。', go: () => earnMsOpen()},
   // ---- 朋友（都要登入）
   {c: 'pal', ic: FR_ICON, t: '朋友', s: '上面第三排右邊那顆。去朋友家、寄明信片、送娃娃、去過夜都從這裡；朋友那邊來的東西也都收在這裡。', go: () => { setPage('room'); frOpen(); }, lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
-  {c: 'pal', ic: typeof DW_ICON !== 'undefined' ? DW_ICON : FR_ICON, t: '一起畫畫', s: '朋友面板的「一起畫畫」。兩個人各畫同一張圖的左半和右半，畫的時候看不到對方，每人 5 分鐘。兩邊都畫好才揭曉，都覺得有畫出題目就各拿 3 枚（一天 3 局）。可以填色。畫過的會自己收進娃娃相簿的「一起畫的」。', go: () => { setPage('room'); if (typeof frOpen === 'function') frOpen(); }},
+  {c: 'pal', ic: typeof DW_ICON !== 'undefined' ? DW_ICON : FR_ICON, t: '一起畫畫', s: '朋友面板的「一起畫畫」。兩個人各畫同一張圖的左半和右半，畫的時候看不到對方，每人 5 分鐘。兩邊都畫好才揭曉，都覺得有畫出題目就各拿 3 枚（一天 3 局）。有 20 個顏色，可以填色、用橡皮擦。畫過的會自己收進娃娃相簿的「一起畫的」。', go: () => { setPage('room'); if (typeof frOpen === 'function') frOpen(); }},
   {c: 'pal', ic: gdDoll('sloth'), t: '帳號和好友', s: '登入之後進度存在雲端，換手機也在。用好友碼加朋友。', go: gdAcct, btn: '開帳號'},
   {c: 'pal', ic: ICON.living, t: '去朋友家', s: '朋友面板最上面的「去他家」。可以看他的每一間。', go: () => { setPage('room'); frOpen(); }, btn: '開朋友', lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
   {c: 'pal', ic: HEART(), t: '愛心', s: '在朋友家點娃娃，留一顆愛心。你收到的愛心可以換幣。', go: () => { setPage('room'); frOpen(); }, btn: '開朋友', lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
