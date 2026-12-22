@@ -82,6 +82,7 @@ const HOPES = {
   // 鴨比（愛玩水、慢半拍、貪吃）
   'platy.ice':     {d: 'platy', k: 'eat', to: ['i.*'], ask: '我想吃{x}，可以帶我去嗎？', ok: '好好吃喔，我吃得很慢，還沒吃完。'},
   'platy.bath':    {d: 'platy', k: 'room', to: 'bath', ask: '我想去浴室泡腳，水可以放多一點嗎？', ok: '水好舒服喔，我可以泡到晚上。'},
+  'platy.soup':    {d: 'platy', k: 'eat', to: ['k.soup'], ask: '我想喝玉米湯，裡面的玉米我要一顆一顆數。', ok: '玉米湯喝完了，我數到第七顆就忘記了。'},   // 牠最喜歡的菜（js/kitchen.js 的 KC_EAT_FAV）
   'platy.any':     {d: 'platy', k: 'eat', to: ['c.*', 'k.*'], ask: '剛剛好像聞到{x}的味道，我也想嚐嚐。', ok: '原來{x}是這個味道，我記住了。'},
   'platy.pal':     {d: 'platy', k: 'pal', ask: '{d}剛剛跟我說話，我現在才想到要回牠。', ok: '{d}，我想好了，剛剛那個問題我回答你。'},
   'platy.photo':   {d: 'platy', k: 'photo', ask: '我想拍照，可以數到三再拍嗎？我比較慢。', ok: '咦，已經拍好了嗎？我才剛站好。'},
@@ -198,10 +199,12 @@ const hopeXName = n => n.k === 'eat' ? fedName(n.x) : n.k === 'wear' ? LOOK_ITEM
 const hopeFill = (s, n) => s.replace(/\{x\}/g, hopeXName(n)).replace(/\{d\}/g, n.k === 'pal' ? DOLL_NAME[n.x] : '');
 const hopeRoomName = r => ROOM_SHORT[r] || (typeof ROOM_LABEL !== 'undefined' && ROOM_LABEL[r]) || '';
 const hopeEatShop = key => HOPE_EAT_SHOP[key.split('.')[0]] || '';
+// 用喝的：店裡的飲料（js/food.js 的 fedDrink），加上廚房的玉米湯（fedDrink 只認店裡的，廚房的菜這裡補）
+const hopeDrink = key => key === 'k.soup' || (typeof fedDrink === 'function' && fedDrink(key));
 // 小事面板那一行的短句
 function hopeShort(n){
   if (n.k === 'shop') return `想去${STW_SHOPS[n.to].name}`;
-  if (n.k === 'eat') return `${fedDrink(n.x) ? '想喝' : '想吃'}${fedName(n.x)}`;
+  if (n.k === 'eat') return `${hopeDrink(n.x) ? '想喝' : '想吃'}${fedName(n.x)}`;
   if (n.k === 'pal') return `想跟${DOLL_NAME[n.x]}待在一起`;
   if (n.k === 'wear') return `想換上${LOOK_ITEMS[n.x].name}`;
   if (n.k === 'photo') return '想拍照';
@@ -214,8 +217,8 @@ function hopeHow(n){
   const nm = DOLL_NAME[n.d];
   if (n.k === 'shop') return `帶牠走到${STW_SHOPS[n.to].name}就算完成，不用買東西。`;
   if (n.k === 'eat'){
-    const f = fedName(n.x), v = fedDrink(n.x) ? '喝' : '吃', s = hopeEatShop(n.x);
-    return s ? `帶牠到${STW_SHOPS[s].name}，請牠${v}${f}。${typeof flCanHome === 'function' && flCanHome() ? '外帶回家再給牠也可以。' : ''}` : `從冰箱拿${f}給牠吃。冰箱裡沒有的話，先請娃娃用爐台煮。`;
+    const f = fedName(n.x), v = hopeDrink(n.x) ? '喝' : '吃', s = hopeEatShop(n.x);
+    return s ? `帶牠到${STW_SHOPS[s].name}，請牠${v}${f}。${typeof flCanHome === 'function' && flCanHome() ? '外帶回家再給牠也可以。' : ''}` : `從冰箱拿${f}給牠${v}。冰箱裡沒有的話，先請娃娃用爐台煮。`;
   }
   if (n.k === 'pal') return `到${DOLL_NAME[n.x]}在的那一間，打開下面的收納架，點${nm}，牠就會過來。`;
   if (n.k === 'wear') return `在衣櫃幫牠換上${LOOK_ITEMS[n.x].name}。`;
