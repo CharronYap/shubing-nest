@@ -2192,6 +2192,9 @@ FUR-02 當時沒做的兩樣，這次補上。
 - 測試在 `~/shubing-dev/draw-tests`（Firebase 模擬器加兩到四個測試帳號）：`rules.mjs` 規則 79 項、`t1.mjs` 同時在線玩一局 54 項、`t2.mjs` 先畫完離開、補領、上限、倒數、斷線等 44 項、`t3.mjs` 規則還沒發布 7 項，都過。
 - 沒測到：iPhone 實機（手指畫的手感、Safari 會不會捲動或放大只用模擬的觸控測過）、兩台真的手機同時玩、相簿「存成圖片」按下去之後的分享或下載、線上 Firebase 的實際用量。
 - 2026-12-22 使用者：「題目先這樣，推」。merge origin/main（`d5f876c`，1203-134）：index.html 取 main 的再加回 'draw'，版本號 1203-135。字型：題目多了「漢臘頸頻鱷鵝」6 個字，粉圓、文楷重跑 `split.py`，接著 `tools/fontver.py`；predeploy「可以上線」。
+  - 規則用使用者的 Chrome 在 Firebase 主控台發布：發布前線上規則跟 main（`d5f876c`）雜湊相同（1f57ff9d…）；貼上後跟分支的 `firestore.rules` 雜湊相同（7b8b5dcc…）、編輯器沒有錯誤標記；發布後重新整理讀回，雜湊一樣。
+  - 先發布規則、再推程式：main `d5f876c` → `62680e4`（fast-forward，沒有 force），GitHub Pages run 51059112942 成功，線上 index.html 是 1203-135、`js/draw.js` 回 200。用使用者的 Chrome 打開線上遊戲，讀自己的 `nestDraws` 清單沒有被擋。
+  - 還沒測：兩支真帳號在線上玩一局、iPhone 實機。
 
 ## 附錄：104 件物品 ID 分級對照（2026-11-28 使用者確認）
 
