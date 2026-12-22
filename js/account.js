@@ -881,6 +881,7 @@ window.nestNet = {
   'stayGo', 'stayMine', 'stayGuests', 'staySet', 'stayEnd', 'cardSend', 'cardsTo', 'cardDel', 'letterSend', 'lettersTo', 'letterDel',
   'chatSend', 'chatRecent', 'chatOlder', 'chatSince', 'chatMeta', 'chatMetas', 'chatSeen', 'chatDel',   // 朋友聊天（js/chat.js）
   'keepGet', 'keepMerge', 'keepDel', 'keepCardPut', 'keepCardGet', 'keepCardDel', 'keepCards',   // 全部都留（js/keep.js）
+  'drawGet', 'drawEnter', 'drawSet', 'drawMine', 'drawPartGet', 'drawPartPut', 'drawSubmit', 'drawKeepPut', 'drawKeepList', 'drawKeepDel',   // 一起畫畫（js/draw.js）
   'picAdd', 'picMine', 'pics', 'pic']   // 最後一排：去朋友家拍合照（js/pic.js）
   .forEach(k => { window.nestNet[k] = (...a) => cloud[k](...a); });
 

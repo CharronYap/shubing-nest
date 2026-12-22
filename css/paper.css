@@ -426,3 +426,27 @@
 .look-paper .cover .cv-acct.cv-bkp{left:auto;right:74px}
 .look-paper .cover .cv-acct svg{width:26px;height:26px;color:var(--p-ink)}
 .look-paper .cover .cv-acct .st{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border:2px solid var(--p-paper)}
+
+/* ---------- 一起畫畫（js/draw.js，2026-12-22）：紙雕的顏色。排版在 css/style.css ---------- */
+.look-paper .dw{background:linear-gradient(color-mix(in srgb,var(--p-paper) 66%,transparent),color-mix(in srgb,var(--p-paper) 66%,transparent)),var(--p-fiber),var(--p-paper);background-size:auto,192px 192px,auto;color:var(--p-ink);font-family:var(--p-hand)}
+.look-paper .dw-top b,.look-paper .dw-q,.look-paper .dw-ques,.look-paper .dw-win{font-family:var(--f-head,var(--p-hand))}
+.look-paper .dw-top b{color:var(--p-a1d)}
+.look-paper .dw-x,.look-paper .dw-w{background:var(--p-paper);color:var(--p-ink);box-shadow:0 3px 0 var(--p-edge),0 5px 6px var(--p-shadow)}
+.look-paper .dw-card{background:var(--p-card);border-radius:12px;box-shadow:0 3px 0 var(--p-edge),0 8px 12px var(--p-shadow)}
+.look-paper .dw-duo i{background:var(--p-paperd);border-radius:4px}
+.look-paper .dw-duo i.me{background:var(--p-sun);color:var(--p-ink)}
+.look-paper .dw-time{background:var(--p-card);border-radius:8px;box-shadow:0 2px 0 var(--p-edge)}
+.look-paper .dw-time.low{color:var(--p-a1d)}
+.look-paper .dw-pad{border-radius:3px;box-shadow:0 4px 0 var(--p-edge),0 10px 14px var(--p-shadow)}
+.look-paper .dw-mk{background:var(--p-a1)}
+.look-paper .dw-pad.l::after,.look-paper .dw-pad.r::after{border-color:var(--p-a1)}
+.look-paper .dw-who{background:color-mix(in srgb,var(--p-paper) 90%,transparent);color:#23264a;border-radius:6px}
+.look-paper .dw-who.ok{background:var(--p-sun)}
+.look-paper .dw-c{border-color:var(--p-paper);box-shadow:0 2px 0 var(--p-edge)}
+.look-paper .dw-c[aria-pressed="true"],.look-paper .dw-w[aria-pressed="true"]{box-shadow:0 0 0 3px var(--p-a1)}
+.look-paper .dw-w i{background:var(--p-ink)}
+.look-paper .dw-rv,.look-paper .dw-mine,.look-paper .dw-al canvas,.look-paper .dw-zm canvas{border-radius:3px;box-shadow:0 4px 0 var(--p-edge),0 10px 14px var(--p-shadow)}
+.look-paper .dw-rv canvas{border-radius:3px}
+.look-paper .dw-win{color:var(--p-a1d)}
+.look-paper .fr-dwt{background:var(--p-sun);color:var(--p-ink);border-radius:6px;box-shadow:0 2px 0 var(--p-edge);font-family:var(--p-hand)}
+.look-paper .al-dwb .yd-phg{color:var(--p-a1d)}

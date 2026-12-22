@@ -33,6 +33,10 @@
 //   cloud.picAdd(uid, day, {fromName, doll, look, x, y, snap}) / cloud.picMine(uid, day) / cloud.pics(since) / cloud.pic(uid, id)   去朋友家拍合照（js/pic.js）
 //     doll 是 'none' 的是沒帶娃娃、拍朋友家現況的照片（2026-11-28 合照改法之後都是這種），look 是 {}，x、y 沒有意義（寫 50、86）
 //   cloud.chatSend(uid, {m, s}) / chatRecent(uid) / chatOlder(uid, cur) / chatSince(uid, ts) / chatMeta(uid) / chatMetas() / chatSeen(uid) / chatDel(uid, id)   朋友聊天（js/chat.js）
+//   一起畫畫（js/draw.js，2026-12-22；規則發布前都會被擋，呼叫的地方要接住錯誤）：
+//   cloud.drawGet(uid) / drawEnter(uid, {q, h, fresh}) / drawSet(uid, {state, v, r, q, k}) / drawMine()            一對朋友目前這一局（nestDraws/{cid}）
+//   cloud.drawPartGet(uid, mine) / drawPartPut(uid, n, p) / drawSubmit(uid, n, p)                                    自己或對方的那一半（parts/{uid}）
+//   cloud.drawKeepPut(o) / drawKeepList() / drawKeepDel(id)                                                           存進相簿的畫（nestSaves/{uid}/draws）
 //
 // SDK 從 Google 的 CDN 載（約 110 KB gzip），只有打開遊戲後才在背景載，不會拖慢開始。
 
@@ -143,6 +147,19 @@ export function createCloud(config, { emulator = false } = {}) {
     return { cid, other: first ? u[1] : u[0], t: ms(o.t), f: o.f || '', seen: ms(first ? o.sa : o.sb), seenTs: (first ? o.sa : o.sb) || null, x: ms(o.x) };
   };
 
+  // 一起畫畫：三天沒畫完的那一局可以直接開新的（規則也是三天）。drawS：自己那一半這一局開始畫的時間（伺服器的 Timestamp，每次存都要帶回去）
+  const DRAW_OLD = 3 * 864e5, drawS = {};
+  const drawOf = (cid, o) => {
+    const u = Array.isArray(o.u) ? o.u : cid.split('_'), first = u[0] === (user && user.uid), a = first ? 'a' : 'b', b = first ? 'b' : 'a';
+    return { cid, other: first ? u[1] : u[0], n: o.n | 0, q: o.q | 0, half: first ? (o.h ? 1 : 0) : (o.h ? 0 : 1), mine: o['s' + a] | 0, theirs: o['s' + b] | 0, t: ms(o.t), k: o.k ? 1 : 0,
+      myX: o['x' + a] ? 1 : 0, myV: o['v' + a], theirV: o['v' + b], myR: o['r' + a] || '', theirR: o['r' + b] || '', old: Date.now() - ms(o.t) > DRAW_OLD };
+  };
+  const drawStart = async (cid, r, n) => {
+    if (drawS[cid] && drawS[cid].n === n) return drawS[cid].s;
+    const s = await F.getDoc(r);
+    if (s.exists() && s.data().n === n) { drawS[cid] = { n, s: s.data().s }; return drawS[cid].s; }
+    return null;
+  };
   // 小窩的存檔：nestSaves/{uid}（規則裡的 saves 是從蛋蛋島複製來的，小窩不用）
   const ref = () => {
     if (!user) throw new Error('not signed in');
@@ -637,6 +654,101 @@ export function createCloud(config, { emulator = false } = {}) {
       const r = await F.getDocs(F.query(...parts));
       if (r.docs.length) keepCur = r.docs[r.docs.length - 1];
       return { list: r.docs.map(d => ({ ...d.data(), id: d.id })), more: r.docs.length === n };
+    },
+    // ---------- 一起畫畫（js/draw.js）----------
+    //   nestDraws/{cid} = {u, n 第幾局, q 題目, h 排前面的人畫哪一半, sa/sb 狀態 0 1 2, t, xa/xb 換過題, k 有人下筆了, ra/rb 貼圖, va/vb 回答}
+    //   nestDraws/{cid}/parts/{uid} = {n, p 筆畫, s 開始畫的伺服器時間}。對方的那一半要兩邊都是 2 才讀得到（規則擋）
+    //   讀回來的一局換成自己看的樣子：{cid, n, q, mine/theirs 狀態, half 自己畫哪一半, t 毫秒, k, myX 換過題了, myV/theirV, myR/theirR}
+    async drawGet(uid) {
+      await ready;
+      if (!user) return null;
+      const [cid] = chatKey(uid);
+      const s = await F.getDoc(F.doc(db, 'nestDraws', cid));
+      return s.exists() ? drawOf(cid, s.data()) : null;
+    },
+    // 進場：沒有這一局就開第 1 局；fresh（上一局結束了、或三天沒畫完）就開下一局；不然把自己的狀態設成 1。
+    // 用 transaction：兩個人同時按也只會開出一局，慢的那個變成加入
+    async drawEnter(uid, { q, h, fresh }) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      const [cid, side] = chatKey(uid), r = F.doc(db, 'nestDraws', cid), other = side === 'sa' ? 'sb' : 'sa';
+      await F.runTransaction(db, async tx => {
+        const s = await tx.get(r), o = s.exists() ? s.data() : null;
+        const done = o && o.sa === 2 && o.sb === 2, old = o && Date.now() - ms(o.t) > DRAW_OLD;
+        if (!o || (fresh && (done || old))) {
+          tx.set(r, { u: cid.split('_'), n: o ? (o.n | 0) + 1 : 1, q: q | 0, h: h ? 1 : 0, [side]: 1, [other]: 0, t: F.serverTimestamp() });
+        } else if (!o[side]) tx.update(r, { [side]: 1, t: F.serverTimestamp() });
+      });
+      const s = await F.getDoc(r);
+      return s.exists() ? drawOf(cid, s.data()) : null;
+    },
+    // 只改自己那一邊：state 狀態、v 回答、r 貼圖；q 換一題（同時記自己換過了）；k 有人下筆了
+    async drawSet(uid, { state, v, r, q, k }) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      const [cid, side] = chatKey(uid), x = side === 'sa' ? 'a' : 'b', o = { t: F.serverTimestamp() };
+      if (state) o[side] = state;
+      if (v === 0 || v === 1) o['v' + x] = v;
+      if (r) o['r' + x] = String(r).slice(0, 40);
+      if (Number.isInteger(q)) { o.q = q; o['x' + x] = 1; }
+      if (k) o.k = 1;
+      await F.updateDoc(F.doc(db, 'nestDraws', cid), o);
+    },
+    // 自己的每一局（朋友面板的「找你畫畫」「畫好了，來看」）
+    async drawMine() {
+      await ready;
+      if (!user) return [];
+      const r = await F.getDocs(F.query(F.collection(db, 'nestDraws'), F.where('u', 'array-contains', user.uid), F.limit(60)));
+      return r.docs.map(d => drawOf(d.id, d.data()));
+    },
+    // mine：true 讀自己的那一半，false 讀對方的（兩邊都交了才讀得到）→ {n, p, s 毫秒} 或 null
+    async drawPartGet(uid, mine) {
+      await ready;
+      if (!user) return null;
+      const [cid] = chatKey(uid);
+      const s = await F.getDoc(F.doc(db, 'nestDraws', cid, 'parts', mine ? user.uid : uid));
+      if (!s.exists()) return null;
+      const o = s.data();
+      if (mine) drawS[cid] = { n: o.n, s: o.s };
+      return { n: o.n, p: typeof o.p === 'string' ? o.p : '', s: ms(o.s) };
+    },
+    // 存自己的那一半。這一局第一次寫的時候 s 設成伺服器時間（倒數從這裡算），之後每次都帶原本那個時間（規則不給改）→ s 毫秒
+    async drawPartPut(uid, n, p) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      const [cid] = chatKey(uid), r = F.doc(db, 'nestDraws', cid, 'parts', user.uid);
+      const s0 = await drawStart(cid, r, n);
+      await F.setDoc(r, { n, p: String(p || ''), s: s0 || F.serverTimestamp() });
+      if (!s0) { const s = await F.getDoc(r); if (s.exists()) drawS[cid] = { n, s: s.data().s }; }
+      return drawS[cid] && drawS[cid].n === n ? ms(drawS[cid].s) : 0;
+    },
+    // 畫好了：最後的筆畫和「狀態 2」一起寫（一起成功或一起失敗），交了就不能再改
+    async drawSubmit(uid, n, p) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      const [cid, side] = chatKey(uid), r = F.doc(db, 'nestDraws', cid, 'parts', user.uid);
+      const s0 = await drawStart(cid, r, n);
+      const b = F.writeBatch(db);
+      b.set(r, { n, p: String(p || ''), s: s0 || F.serverTimestamp() });
+      b.update(F.doc(db, 'nestDraws', cid), { [side]: 2, t: F.serverTimestamp() });
+      await b.commit();
+    },
+    // 存進相簿的畫：nestSaves/{uid}/draws/{id}，只有本人能讀寫。新的在前面
+    async drawKeepPut(o) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      await F.setDoc(F.doc(db, 'nestSaves', user.uid, 'draws', o.id), o);
+    },
+    async drawKeepList() {
+      await ready;
+      if (!user) return [];
+      const r = await F.getDocs(F.query(F.collection(db, 'nestSaves', user.uid, 'draws'), F.limit(40)));
+      return r.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : a.id < b.id ? 1 : -1));
+    },
+    async drawKeepDel(id) {
+      await ready;
+      if (!user) throw new Error('not signed in');
+      await F.deleteDoc(F.doc(db, 'nestSaves', user.uid, 'draws', id));
     },
     async addedMe() {
       await ready;

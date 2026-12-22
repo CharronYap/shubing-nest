@@ -2793,3 +2793,96 @@ span.yd-kind{cursor:default}
 .sp-done small{font-size:12.5px;color:var(--soft);line-height:1.5}
 .sp-done-go{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
 .look-paper .sp-done{background:var(--p-card);border-color:#e3cfa8}
+
+/* ---------- 一起畫畫（js/draw.js，2026-12-22）----------
+   整個蓋在遊戲畫面上的一層：等待室、畫布、揭曉。只做紙雕的樣子（顏色在 css/paper.css），這裡是排版。
+   畫布那一塊 touch-action:none：畫的時候畫面不捲、不放大（iPhone 另外在 js/draw.js 擋 touchmove）。 */
+.dw{position:absolute;inset:0;z-index:630;display:flex;flex-direction:column;background:#fffaf2;color:var(--ink);padding:calc(8px + var(--sat,0px)) 10px calc(10px + var(--sab,0px));gap:8px;overscroll-behavior:contain}
+.dw-top,.dw-bar{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
+.dw-top b{font-size:19px;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-x{flex:none;width:40px;height:40px;border:0;border-radius:11px;background:#f6eef2;color:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
+.dw-x svg{width:22px;height:22px}
+.dw-card{margin:auto 0;display:grid;justify-items:center;gap:8px;text-align:center;padding:18px 14px;border-radius:18px;background:#fff}
+.dw-lb{font-size:13px;color:var(--soft);font-weight:700}
+.dw-q{margin:0;font-size:26px;font-weight:900;line-height:1.25}
+.dw-half{margin:0;font-size:15px}
+.dw-half b{margin:0 2px}
+.dw-wait{margin:6px 0 0;font-size:16px;font-weight:800}
+.dw-note{margin:0;font-size:13px;line-height:1.6;color:var(--soft);text-align:center}
+.dw-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.dw-btns .btn{min-height:44px}
+.dw-duo{display:flex;gap:3px;width:132px;aspect-ratio:3/2;margin:4px 0}
+.dw-duo i{flex:1;border-radius:6px;background:#eee4d2;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px}
+.dw-duo i.me{background:var(--gold);color:#6b3a00}
+/* 畫布 */
+.dw-ttl{flex:1;min-width:0;display:grid}
+.dw-ttl b{font-size:17px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-ttl small{font-size:12px;color:var(--soft);font-weight:700}
+.dw-bar .btn.sm{flex:none;min-height:36px}
+.dw-time{flex:none;min-width:58px;text-align:center;padding:6px 8px;border-radius:10px;background:#fff;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.dw-time.low{color:var(--pink2)}
+.dw-cv{flex:1;min-height:0;display:grid;place-items:center}
+.dw-pad{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.dw-pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.dw-pad #dwL{pointer-events:none}
+.dw-pad.l{border-top-right-radius:0;border-bottom-right-radius:0}
+.dw-pad.r{border-top-left-radius:0;border-bottom-left-radius:0}
+/* 交界那一邊的兩個記號（高度 35% 和 65%）：兩個人的線都從這裡接出去 */
+.dw-mk{position:absolute;width:12px;height:14px;margin-top:-7px;pointer-events:none;background:var(--pink2)}
+.dw-mk.a{top:35%}.dw-mk.b{top:65%}
+.dw-pad.l .dw-mk{right:0;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.dw-pad.r .dw-mk{left:0;clip-path:polygon(0 0,100% 50%,0 100%)}
+.dw-pad.l::after,.dw-pad.r::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--pink2);opacity:.55;pointer-events:none}
+.dw-pad.l::after{right:0}.dw-pad.r::after{left:0}
+.dw-who{position:absolute;top:6px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.88);font-size:12px;font-weight:800;pointer-events:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-pad.l .dw-who{left:6px}.dw-pad.r .dw-who{right:6px}
+.dw-who:empty{display:none}
+.dw-tools{flex:none;display:grid;gap:8px}
+.dw-cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;justify-items:center}
+.dw-c{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1.5px var(--line);padding:0;cursor:pointer}
+.dw-c[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.06)}
+.dw-row{display:flex;align-items:center;gap:6px}
+.dw-ws{display:flex;gap:4px;margin-right:auto}
+.dw-w{width:40px;height:40px;border-radius:10px;border:0;background:#fff;box-shadow:0 0 0 1.5px var(--line);display:grid;place-items:center;padding:0;cursor:pointer}
+.dw-w i{width:var(--w);height:var(--w);border-radius:50%;background:var(--ink)}
+.dw-w[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.dw-row .btn.sm{min-height:40px;padding:6px 10px;white-space:nowrap}
+.dw-sure{flex:none;display:grid;justify-items:center;gap:2px;padding:6px 0 2px}
+.dw-sure p{margin:0;font-weight:800}
+.dw [hidden]{display:none!important}
+.dw-mine{width:min(46%,180px);aspect-ratio:3/4;border-radius:6px;box-shadow:0 0 0 2px var(--line)}
+/* 揭曉 */
+.dw-scroll{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:10px;padding:2px 2px 8px;touch-action:pan-y}
+.dw-rv{position:relative;border-radius:8px;box-shadow:0 0 0 2px var(--line);background:#fbf6ea}
+.dw-rv canvas{display:block;width:100%;aspect-ratio:3/2;border-radius:8px}
+.dw-rv.open canvas{animation:dwOpen 1s cubic-bezier(.3,.7,.3,1) both}
+@keyframes dwOpen{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+.dw-st{position:absolute;bottom:6px;width:58px;height:58px;pointer-events:none}
+.dw-st.l{left:6px}.dw-st.r{right:6px}
+.dw-st .stk{width:100%;height:100%}
+.dw-by{display:grid;grid-template-columns:1fr 1fr;margin:0;font-size:12px;color:var(--soft);font-weight:700;text-align:center}
+.dw-ask{display:grid;justify-items:center;gap:4px;text-align:center}
+.dw-ques{margin:0;font-size:17px;font-weight:900}
+.dw-ans{margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px}
+.dw-win{margin:2px 0 0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.dw-win span{display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.dw-win svg{width:20px;height:20px}
+.dw-win small{font-size:13px;font-weight:700;color:var(--soft)}
+.dw-lose{margin:2px 0 0;font-size:16px;font-weight:800;color:var(--soft)}
+.dw-stk{grid-template-rows:repeat(2,84px);grid-auto-columns:84px}
+.dw-stk button{width:84px;height:84px}
+/* 朋友面板：多一顆「一起畫畫」變五顆；名字旁邊的「找你畫畫」「畫好了，來看」 */
+.fr-acts.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fr-acts.n5 .fr-a{font-size:11px;padding:8px 0 7px;position:relative}
+.fr-a .fr-new{position:absolute;right:6px;top:6px;margin:0}
+.fr-dwt{margin-left:8px;border:0;border-radius:8px;padding:3px 8px;background:var(--gold);color:#6b3a00;font:inherit;font-size:12px;font-weight:800;vertical-align:2px;cursor:pointer}
+/* 相簿「一起畫的」 */
+.al-dwb .yd-phg{color:var(--pink2)}
+.dw-al{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dw-al button{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;display:grid;gap:2px;text-align:left;cursor:pointer}
+.dw-al canvas{width:100%;aspect-ratio:3/2;border-radius:6px;box-shadow:0 0 0 2px var(--line);display:block}
+.dw-al b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.dw-al small{font-size:11px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-zm{display:grid;gap:6px}
+.dw-zm canvas{width:100%;aspect-ratio:3/2;border-radius:8px;box-shadow:0 0 0 2px var(--line);display:block}
+@media (prefers-reduced-motion:reduce){.dw-rv.open canvas{animation:none}}
