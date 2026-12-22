@@ -82,7 +82,7 @@ const HOPES = {
   // 鴨比（愛玩水、慢半拍、貪吃）
   'platy.ice':     {d: 'platy', k: 'eat', to: ['i.*'], ask: '我想吃{x}，可以帶我去嗎？', ok: '好好吃喔，我吃得很慢，還沒吃完。'},
   'platy.bath':    {d: 'platy', k: 'room', to: 'bath', ask: '我想去浴室泡腳，水可以放多一點嗎？', ok: '水好舒服喔，我可以泡到晚上。'},
-  'platy.any':     {d: 'platy', k: 'eat', to: ['c.*', 'k.*'], ask: '剛剛好像聞到{x}的味道，我也想吃。', ok: '原來{x}是這個味道，我記住了。'},
+  'platy.any':     {d: 'platy', k: 'eat', to: ['c.*', 'k.*'], ask: '剛剛好像聞到{x}的味道，我也想嚐嚐。', ok: '原來{x}是這個味道，我記住了。'},
   'platy.pal':     {d: 'platy', k: 'pal', ask: '{d}剛剛跟我說話，我現在才想到要回牠。', ok: '{d}，我想好了，剛剛那個問題我回答你。'},
   'platy.photo':   {d: 'platy', k: 'photo', ask: '我想拍照，可以數到三再拍嗎？我比較慢。', ok: '咦，已經拍好了嗎？我才剛站好。'},
   'platy.adv':     {d: 'platy', k: 'adv', ask: '我想去池塘那條小路，我會慢慢跟上。', ok: '大家都打完了嗎？我剛剛也有幫忙喔。'},
@@ -222,7 +222,7 @@ function hopeHow(n){
   if (n.k === 'photo') return '到牠在的那一間，按右上角的相機，拍到牠就算完成。';
   if (n.k === 'room') return `到${hopeRoomName(n.to)}，打開下面的收納架，點${nm}，牠就會過來。`;
   if (n.k === 'cook') return '在爐台選牠來煮，煮哪一道都可以。';
-  return '讓牠在冒險小路上場比一次，輸贏都算完成。';
+  return '讓牠在冒險小路上場一次，輸贏都算完成。';
 }
 // 雲裡的小圖
 function hopeIc(n){
@@ -310,7 +310,7 @@ function hopeToRoom(r, fn){
 // 打開收納架的娃娃那一頁
 function hopeTray(){ try { tab = 'doll'; renderTray(); trayTo('f'); } catch (e) { console.info('[hope]', e); } }
 function hopeShopGo(d, s){
-  if (!stwCanGo(d)){ toast(hopeAsleep(d) ? `${DOLL_NAME[d]}在睡覺` : `${DOLL_NAME[d]}現在走不開`); return; }
+  if (!stwCanGo(d)){ toast(hopeAsleep(d) ? `${DOLL_NAME[d]}睡著了，等牠醒來再說。` : `${DOLL_NAME[d]}現在不能出門，晚一點再說。`); return; }
   $('#sheet').hidden = true;
   if (stwTake(d, s, 1)) streetOpen(s, {enter: 1, jump: 1});
 }
