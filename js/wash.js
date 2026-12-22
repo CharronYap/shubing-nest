@@ -73,7 +73,7 @@
       if (spray || !wake()) return;
       const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
       src.buffer = noise; src.loop = true;
-      hp.type = 'highpass'; hp.frequency.value = 1400; lp.type = 'lowpass'; lp.frequency.value = 6500; lp.Q.value = .6;
+      hp.type = 'highpass'; hp.frequency.value = 450; lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .3;   // 2026-12-22 使用者：「有一點太尖」，原本 1400～6500
       g.gain.value = 0; g.gain.setTargetAtTime(.5, ac.currentTime, .05);
       lfo.frequency.value = 7; lg.gain.value = .07; lfo.connect(lg); lg.connect(g.gain);   // 水壓一點點起伏
       src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out); src.start(); lfo.start();
@@ -85,7 +85,7 @@
       try { s.g.gain.cancelScheduledValues(ac.currentTime); s.g.gain.setTargetAtTime(0, ac.currentTime, .06); s.src.stop(ac.currentTime + .4); s.lfo.stop(ac.currentTime + .4); } catch (e) {}
     }
     // 打在泥巴上（mud = true）悶一點，打在洗乾淨的地方亮一點
-    function sprayTone(mud){ if (spray) try { spray.lp.frequency.setTargetAtTime(mud ? 3000 : 7500, ac.currentTime, .08); } catch (e) {} }
+    function sprayTone(mud){ if (spray) try { spray.lp.frequency.setTargetAtTime(mud ? 1700 : 3000, ac.currentTime, .08); } catch (e) {} }
     function plop(){
       const now = performance.now(); if (now - lastPlop < 110 || !on() || !ac || ac.state !== 'running') return; lastPlop = now;
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f0 = rnd(170, 240);
@@ -100,16 +100,16 @@
     function note(f, at, vol = .32, dur = .9){
       const t = ac.currentTime + at, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
       o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 3.01;   // 加一個高的泛音，像音樂盒的簧片
-      const g2 = ac.createGain(); g2.gain.value = .18;
+      const g2 = ac.createGain(); g2.gain.value = .07;
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
     }
-    function drip(hi){ if (!on() || !ac || ac.state !== 'running') return; note(hi ? 1568 : 1319, 0, .22, .5); }
+    function drip(hi){ if (!on() || !ac || ac.state !== 'running') return; note(hi ? 784 : 659, 0, .22, .5); }
     function finish(){
       if (!wake()) return;
-      [1047, 1319, 1568, 2093].forEach((f, i) => note(f, i * .11, .3, 1.1));
-      note(2637, .5, .2, 1.4);
-      if (spark){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = spark; g.gain.value = .5; s.connect(g); g.connect(out); s.start(ac.currentTime + .15); }
+      [523, 659, 784, 1047].forEach((f, i) => note(f, i * .11, .3, 1.1));
+      note(1319, .5, .2, 1.4);
+      if (spark){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = spark; g.gain.value = .3; s.connect(g); g.connect(out); s.start(ac.currentTime + .15); }
     }
     return {sprayOn, sprayOff, sprayTone, plop, drip, finish, state: () => ({ctx: ac ? ac.state : 'none', spray: !!spray, sparkle: !!spark, on: on()})};
   })();
