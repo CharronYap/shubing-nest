@@ -157,6 +157,8 @@ function lifeMerge(m, g){
   if (!ok(g.life)) return;
   if (!ok(m.life)){ m.life = JSON.parse(JSON.stringify(g.life)); return; }
   if (ok(g.life.fav)){ if (!ok(m.life.fav)) m.life.fav = {}; Object.keys(g.life.fav).forEach(k => { if (g.life.fav[k]) m.life.fav[k] = 1; }); }
+  // 小發現（js/secret.js）：兩邊找到的都留，日期留早的那一個
+  if (ok(g.life.eggs)){ if (!ok(m.life.eggs)) m.life.eggs = {}; Object.keys(g.life.eggs).forEach(k => { const v = g.life.eggs[k]; if (typeof v === 'string' && (!m.life.eggs[k] || v < m.life.eggs[k])) m.life.eggs[k] = v; }); }
   if (typeof lifeStoryMerge === 'function') lifeStoryMerge(m.life, g.life);
 }
 (function(){

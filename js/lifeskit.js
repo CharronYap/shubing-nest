@@ -72,3 +72,66 @@ SK('ep-shop-1', '火腿的小店大危機（一）', ['piggy'], {}, ['s piggy �
     ['請大家來幫忙', ['s piggy 嗯，幫忙不用付錢吧？'], '火腿想請大家幫忙顧店，而且不付錢。']]}], '', {serial: 'shop', ep: 1});
 SK('ep-shop-2', '火腿的小店大危機（二）', ['piggy', 'moodeng'], {}, ['s piggy 彈跳豬，你招呼客人。', 's moodeng 歡迎光臨！！快進來！！', 'fx shake', 's piggy 太大聲，客人會嚇跑。', 's moodeng 我已經很小聲了！！'], '彈跳豬幫忙招呼客人，聲音大到整條街都聽見。', {serial: 'shop', ep: 2});
 SK('ep-shop-3', '火腿的小店大危機（三）', ['piggy', 'sloth'], {}, ['s piggy 奇怪，今天客人好多。', 'm sloth piggy', 's sloth 我跟大家說你的店很棒喔。', 'e piggy shock', 's piggy ……哼，我本來就很棒。', 'o piggy coin', 's piggy 這枚幣給你。只有今天。', 'e sloth heart'], '原來是薯餅到處幫忙宣傳。火腿難得請了牠一枚幣。', {serial: 'shop', ep: 3});
+
+/* ================= 第二批（1224）：朋友之間的事、每一間房間自己的事、花園裡的神秘訪客 =================
+   使用者 12/24：「新增兩隻或多隻娃娃的專屬友情故事，包括一起探險、看書、開店、野餐、準備生日禮物、分享食物及互相幫忙」
+   「讓每間房間具有不同的特色」（客廳電影和桌遊、臥室睡前故事和枕頭大戰、浴室泡泡造型、廚房自訂食譜、書房手稿、陽台喝茶、閣樓舊物、花園野餐）。
+   交情照原本的算法（演完小劇場本來就會加），沒有另外的數值。房間的那幾段只在那一間演（條件 room）。 */
+Object.assign(SKIT_SERIAL, {guest: '花園裡的神秘訪客'});
+
+/* ---------- 朋友之間（6 段） ---------- */
+SK('fr-book', '念給你聽', ['snoopy', 'sloth'], {}, ['o snoopy book', 's snoopy 我念新的一章給你聽。', 'm sloth snoopy', 's snoopy 那是一個風很大的晚上。', 's sloth 嗯……風很大……', 'e sloth zzz',
+  {q: '薯餅好像睡著了。', o: [
+    ['輕輕叫牠', ['a sloth look', 's sloth 我有在聽喔。風很大。', 's snoopy 那是第一句。'], '史努比念小說給薯餅聽，薯餅只記得第一句。'],
+    ['讓牠睡', ['s snoopy 聽到睡著，是好故事。', 'e snoopy note', 's snoopy 我小聲念完。'], '薯餅聽著史努比的小說睡著了，史努比小聲念完。']]}], '');
+SK('fr-share', '一人一半', ['nyanko', 'dog'], {}, ['o nyanko cookie', 's nyanko 這是本大爺的點心。', 'm dog nyanko', 's dog 汪！看起來好好吃！', 'e nyanko huff', 's nyanko ……只有一塊。',
+  {q: '怎麼辦？', o: [
+    ['分成兩半', ['s nyanko 哼，大的那一半給你。', 'e dog heart', 's dog 汪！老師最好了！', 's nyanko 不要搖尾巴，很吵。'], '貓咪老師把點心分一半給皮蛋，還給了大的那一半。'],
+    ['再拿一塊來', ['n （你又拿了一塊過來）', 's dog 汪！一人一塊！', 's nyanko 嗯。這樣才對。', 'e nyanko heart'], '你多拿了一塊點心，貓咪老師和皮蛋一人一塊。']]}], '');
+SK('fr-box', '好重的箱子', ['piggy', 'moodeng'], {}, ['s piggy 這箱零件好重。', 'a piggy look', 's piggy 誰來幫我搬一下。', 'm moodeng piggy', 's moodeng 我來！我力氣很大！', 'a moodeng jump', 'fx shake', 's piggy 不是用跳的！！'], '彈跳豬幫火腿搬箱子，是用跳的。');
+SK('fr-gift', '蛋黃哥的禮物', ['dino', 'sloth'], {}, ['s dino 蛋黃哥生日要送什麼？', 's sloth 送牠一個枕頭好了。', 'o sloth gift', 's dino 嘿嘿，我想放一片葉子。',
+  {q: '要放葉子嗎？', o: [
+    ['放一片', ['o dino leaf', 's sloth 好喔，放在最上面。', 's dino 這是我最好的一片。'], '龍龍把牠最好的一片葉子放進蛋黃哥的禮物裡。'],
+    ['寫一張卡片', ['o dino paper', 's dino 我寫：生日快樂，嘿嘿。', 's sloth 嘿嘿也要寫進去嗎？', 's dino 要。那是重點。'], '龍龍在蛋黃哥的生日卡片上寫了「嘿嘿」。']]}], '');
+SK('fr-clerk', '一日店員', ['piggy', 'platy'], {}, ['s piggy 今天你當店員。', 's platy 好。歡迎光臨。', 's piggy 客人來了要說價錢。', 's platy 這個……送你。', 'e piggy shock', 's piggy 不可以送！！'], '鴨比當了一天店員，把東西都送出去了。');
+SK('fr-lost', '探險隊迷路', ['dog', 'snoopy', 'egg'], {}, ['s dog 探險隊出發！', 'm dog l', 'm snoopy dog', 's snoopy 報告，前面是沙發山脈。', 's dog 汪？我們在哪裡？',
+  {q: '要幫牠們指路嗎？', o: [
+    ['指回家的方向', ['m dog egg', 's egg 你們回來了。', 's dog 汪！原來蛋黃哥就是家！'], '探險隊迷路了，你指了路，牠們走回蛋黃哥旁邊。'],
+    ['讓牠們自己找', ['a snoopy look', 's snoopy 跟著睡覺的聲音走。', 'm snoopy egg', 's egg ……我沒有打呼。'], '探險隊跟著蛋黃哥睡覺的聲音找到回家的路。']]}], '');
+
+/* ---------- 每一間房間自己的事（9 段） ---------- */
+SK('rm-movie', '電影之夜', ['dog', 'nyanko'], {room: 'living', night: true}, ['s dog 今天晚上看電影！', 'm nyanko c', 's nyanko 本大爺坐中間。',
+  {q: '要看哪一種？', o: [
+    ['冒險的', ['s dog 汪！衝啊！', 'a dog jump', 's nyanko 安靜。主角在講話。'], '電影之夜看了冒險片，皮蛋比主角還激動。'],
+    ['會想睡的', ['s nyanko 這種的好。', 'e nyanko zzz', 's dog 老師？還沒開始耶。'], '電影還沒開始，貓咪老師就睡著了。']]}], '');
+SK('rm-board', '桌遊時間', ['piggy', 'dino'], {room: 'living'}, ['s piggy 來玩桌遊，輸的請客。', 'm dino piggy', 's dino 嘿嘿，換我走。', 'a dino look', 's piggy 等一下，你多走了兩格。', 's dino 那是風吹的。', 'e piggy huff', 's piggy 室內沒有風！！'], '龍龍玩桌遊多走了兩格，說是風吹的。');
+SK('rm-pillow', '枕頭大戰', ['dog', 'moodeng'], {room: 'bed'}, ['s dog 枕頭大戰！開始！', 'a moodeng jump', 's moodeng 看我的！', 'fx shake',
+  {q: '你要做什麼？', o: [
+    ['一起玩', ['n （你丟了一顆枕頭過去）', 'e dog shock', 's dog 汪！被打中了！', 's moodeng 換我們兩個打你！'], '你加入枕頭大戰，最後變成牠們兩個一起追你。'],
+    ['當裁判', ['s moodeng 我贏了對不對！', 's dog 汪！是我！', 'n （你宣布：平手）', 's moodeng 哼，再比一次！'], '你當枕頭大戰的裁判，宣布平手，牠們說要再比一次。']]}], '');
+SK('rm-story', '睡前故事', ['snoopy', 'egg'], {room: 'bed', night: true}, ['o snoopy book', 's snoopy 睡前故事時間。', 's egg 短一點的。', 's snoopy 從前從前有一顆蛋。', 's egg 然後呢。', 's snoopy 牠睡著了。完。', 'e egg heart', 's egg 好故事。'], '史努比講了一個很短的睡前故事，蛋黃哥很滿意。');
+SK('rm-bubble', '泡泡造型', ['moodeng', 'platy'], {room: 'bath'}, ['s moodeng 我要做泡泡造型！', 'm platy moodeng', 's platy 我幫你捏。',
+  {q: '做什麼造型？', o: [
+    ['皇冠', ['e moodeng spark', 's moodeng 我是泡泡國王！', 's platy 國王，泡泡流下來了。'], '彈跳豬頂著泡泡皇冠，當了一下子的國王。'],
+    ['鬍子', ['s moodeng 嗯哼，我是老爺爺。', 's platy 老爺爺不會跳那麼高。', 'a moodeng jump', 's moodeng 這個會！'], '彈跳豬戴著泡泡鬍子，是一位很會跳的老爺爺。']]}], '');
+SK('rm-recipe', '新菜單', ['piggy', 'sloth'], {room: 'kitchen'}, ['s piggy 我要開發新菜單。', 's sloth 我幫你試吃喔。',
+  {q: '加什麼好？', o: [
+    ['加起司', ['s piggy 成本增加。但是可以。', 'e sloth heart', 's sloth 牽絲了，好長喔。'], '火腿的新菜單加了起司，薯餅說牽的絲很長。'],
+    ['加一點點鹽', ['s piggy 好，省錢。', 's sloth 一點點就很好吃了。', 's piggy 定價照樣兩枚。'], '火腿的新菜單只加了一點鹽，定價還是兩枚。']]}], '');
+SK('rm-draft', '稿紙', ['snoopy'], {room: 'study'}, ['o snoopy paper', 's snoopy 第一句寫好了。', 's snoopy 可是書名還沒有。',
+  {q: '幫牠想一個？', o: [
+    ['小窩的一天', ['e snoopy idea', 's snoopy 好。主角就是大家。'], '史努比的新小說叫《小窩的一天》，主角是大家。'],
+    ['風很大的晚上', ['s snoopy 這個我用過了。', 's snoopy 再用一次好了。'], '史努比的新小說又叫《風很大的晚上》。']]}], '');
+SK('rm-tea', '陽台的茶', ['sloth', 'nyanko'], {room: 'balcony'}, ['o sloth cocoa', 's sloth 老師，喝茶喔。', 'm nyanko sloth', 's nyanko 嗯。溫度剛好。', 's sloth 雲走得好慢。', 's nyanko 跟你差不多。', 'e sloth heart', 's sloth 謝謝老師。', 's nyanko 那不是稱讚。'], '薯餅和貓咪老師在陽台喝茶，看了很久的雲。');
+SK('rm-chest', '舊箱子', ['dog', 'dino'], {room: 'attic'}, ['s dog 這個箱子沒看過！', 'm dino dog', 's dino 裡面一定有寶藏。',
+  {q: '要打開嗎？', o: [
+    ['打開看看', ['fx flash', 'o dog slipper', 's dog 汪！是我去年的拖鞋！', 's dino 嘿嘿，那是我藏的。'], '閣樓的舊箱子裡是皮蛋去年的拖鞋，是龍龍藏的。'],
+    ['搖一搖', ['fx shake', 's dino 有聲音。咚咚的。', 's dog 汪！是活的嗎！', 's dino 是我的肚子在叫。'], '閣樓的舊箱子搖了有聲音，其實是龍龍的肚子。']]}], '');
+
+/* ---------- 花園裡的神秘訪客（3 集，都在花園） ---------- */
+SK('ep-guest-1', '花園裡的神秘訪客（一）', ['dino'], {room: 'yard'}, ['a dino look', 's dino 花圃旁邊有腳印。', 's dino 好小。比葉子還小。', 'e dino q', 's dino 不是我們家的人。'], '龍龍在花圃旁邊發現很小的腳印。', {serial: 'guest', ep: 1});
+SK('ep-guest-2', '花園裡的神秘訪客（二）', ['dino', 'sloth'], {room: 'yard'}, ['s dino 我要抓到那個腳印。', 's sloth 不要抓，會嚇到牠喔。',
+  {q: '那要怎麼辦？', o: [
+    ['放一點點心', ['o sloth cookie', 's sloth 放在這裡，牠會來的。', 's dino 那我躲在樹後面看。'], '薯餅在花圃旁邊放了點心，等神秘訪客來。'],
+    ['留一張紙條', ['o dino paper', 's dino 我寫：你是誰？嘿嘿。', 's sloth 字要寫小一點喔。'], '龍龍留了一張很小的紙條給神秘訪客。']]}], '', {serial: 'guest', ep: 2});
+SK('ep-guest-3', '花園裡的神秘訪客（三）', ['dino', 'sloth'], {room: 'yard'}, ['a dino look', 's dino 東西不見了！', 's sloth 你看，牠留了東西。', 'o dino leaf', 's dino 是一片很小的葉子。', 'e dino heart', 's dino 嘿嘿，牠跟我一樣。', 's sloth 下次牠還會來喔。'], '神秘訪客留下一片很小的葉子，龍龍把它收好了。', {serial: 'guest', ep: 3});
