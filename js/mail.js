@@ -19,7 +19,7 @@ const MAIL_ARCH = 24;
    朋友寄來的明信片不在 l 裡，在 S.mail.pc（js/card.js），畫的時候一起排進「明信片」和「全部」；朋友分的旅行明信片（有 tv 的）「朋友家」也列。
    上限各類各算，免得更新信把娃娃的信擠掉：小窩更新不設上限；其他三類各 60 封。滿了只刪最舊的「看過、附件也領了」的，沒看的不會不見。
    兩台裝置合併存檔（js/account.js）也叫 mailTrim，用同一套。朋友寄來的明信片的上限在 js/card.js（CARD_KEEP），這裡不管。 */
-const MAIL_CATS = [['all', '全部'], ['doll', '娃娃的信'], ['news', '小窩更新'], ['pc', '明信片'], ['pal', '朋友家']];
+const MAIL_CATS = [['all', '全部'], ['doll', '娃娃的信'], ['news', '更新紀錄'], ['pc', '明信片'], ['pal', '朋友家']];
 const MAIL_CAT_NAME = Object.fromEntries(MAIL_CATS);
 const MAIL_CAT_MAX = {doll: 60, pal: 60, pc: 60};
 const MAIL_EMPTY = {all: '還沒有信。娃娃們偶爾會寫信給你，不用特別等。', doll: '還沒有信。娃娃們偶爾會寫信給你，不用特別等。', news: '還沒有更新信。', pc: '還沒有明信片。朋友拍照後可以寄給你。', pal: '還沒有。娃娃去朋友家過夜回來，或朋友送娃娃來，都會放在這裡。'};
@@ -626,6 +626,9 @@ function mailCheck(atOpen){
   const first = Object.values(met).sort()[0] || t;
   let changed = !!ydMig || dup > 0;
   const old = first < MAIL_HI_FROM;   // 歡迎信做好以前就在玩的人
+  // 第一次打開的新玩家（1224）：以前的更新信一次寄三十封，信箱一打開全是沒看的。信照樣全部寄（都留在「更新紀錄」），
+  // 只是沒有附件的直接算看過；有附件的留著沒看，才知道有東西可以領。已經在玩的人不受影響
+  const brandNew = !old && !m.l.length && !Object.keys(m.s).some(k => k.startsWith('news-'));
   MAIL_NEWS.forEach(n => {
     if (n.hi || n.mig || m.s['news-' + n.id]) return;
     if (n.win && !mailInWin(t.slice(5), n.win)) return;   // 只在這段日子寄（例如預告信 12-10～12-11、聖誕市集 12-11～01-01）；沒碰到就等明年，不補
@@ -635,6 +638,7 @@ function mailCheck(atOpen){
     m.s['news-' + n.id] = t;
     if (m.l.some(o => mailBare(o.k) === 'sloth.news.0#id=' + n.id)) return;   // 信箱裡已經有這一封（另一台裝置寄過、合併進來的）：只補記，不再寄一次
     mailAdd('sloth', 'news', 'id=' + n.id, t); changed = true;
+    if (brandNew && !n.a && m.l[0] && mailBare(m.l[0].k) === 'sloth.news.0#id=' + n.id) m.l[0].r = 1;
   });
   // 歡迎信：沒收過、也沒收過 coin1 的新玩家。最後寄，排在最上面
   if (!old && !m.s['news-hi'] && !m.s['news-coin1']){ m.s['news-hi'] = t; if (!m.l.some(o => mailBare(o.k) === 'sloth.news.0#id=hi')) mailAdd('sloth', 'news', 'id=hi', t); changed = true; }
@@ -833,7 +837,8 @@ const mailPcs = () => (S.mail && Array.isArray(S.mail.pc) ? S.mail.pc : []);
 // 這一類裡有哪些：信（l 裡的第幾封）和朋友的明信片（pc 裡的第幾張），照日期新的在前
 function mailRowsOf(cat){
   const m = mailInit(), rows = [];
-  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' || mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });
+  // 「全部」不列看過的更新信（1224）：它們集中在「更新紀錄」。還沒看的、附件還沒領的照樣列，不會漏掉
+  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' ? mailInAll(o) : mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });
   mailPcs().forEach((c, i) => { if (mailPcIn(c, cat)) rows.push({c, i, t: c.t || '', h: mailHmSort(c.h)}); });
   // 按「看更早的」讀回來的舊信、舊明信片（js/keep.js）：接在後面，主存檔裡已經有的不重複列
   if (cat !== 'news' && typeof mailOld !== 'undefined'){
@@ -845,13 +850,22 @@ function mailRowsOf(cat){
   const cmp = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
   return rows.map((r, n) => [r, n]).sort((a, b) => cmp(a[0].t, b[0].t) || cmp(a[0].h, b[0].h) || a[1] - b[1]).map(x => x[0]);
 }
+const mailInAll = o => mailCatOf(o) !== 'news' || !o.r || (!!o.a && !o.g);
+// 更新信算不算進房間信封上的數字：有附件還沒領的、這三天內寄來的才算；更早以前沒看的只在「更新紀錄」那顆分類上亮小圓點
+function mailNewsLoud(o){
+  if (o.a && !o.g) return true;
+  const d = new Date(); d.setDate(d.getDate() - 3);
+  const p = n => String(n).padStart(2, '0');
+  return (o.t || '') >= `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+const mailLoud = o => !!o && !o.r && (mailCatOf(o) !== 'news' || mailNewsLoud(o));
 const mailUnreadOf = cat => mailRowsOf(cat).filter(r => !r.old && !(r.o || r.c).r).length;
 function openMail(keep){
   const m = mailInit();
   if (!keep){ mlOpenIx = -1; mlOpenX = -1; mlOpenPc = ''; }
   if (!MAIL_CAT_NAME[mailCat]) mailCat = 'all';
   const rows = mailRowsOf(mailCat), all = mailCat === 'all';
-  const total = mailUnreadOf('all'), unread = rows.filter(r => !r.old && !(r.o || r.c).r).length, todo = rows.filter(r => !r.old && r.o && r.o.a && !r.o.g).length;
+  const total = m.l.filter(mailLoud).length + mailPcs().filter(c => c && !c.r).length, unread = rows.filter(r => !r.old && !(r.o || r.c).r).length, todo = rows.filter(r => !r.old && r.o && r.o.a && !r.o.g).length;
   const more = typeof mailOldMore === 'function' && mailOldMore(mailCat);
   const on = typeof sNet === 'function' && !!sNet();
   const chips = MAIL_CATS.map(([k, name]) => { const n = k === 'all' ? total : mailUnreadOf(k); return `<button class="ng-chip ${k === mailCat ? 'on' : ''}" data-mcat="${k}" aria-pressed="${k === mailCat}" aria-label="${name}${n ? `，${n} 封沒看` : ''}">${name}${n ? '<b></b>' : ''}</button>`; }).join('');   // 有沒看的：右上角一顆小圓點，數量放在 aria-label（顯示數字的話 375 寬排不下五顆）
@@ -924,7 +938,7 @@ const mailIsPal = o => /^[a-z]+\.(gift|trip|re)\./.test((o && o.k) || '');
 function mailBadge(){
   const b = $('#mailBtn'); if (!b) return;
   // 全部沒看的：信、朋友家的、旅行和朋友寄來的明信片都算。朋友鈕上的數字照它自己的算法
-  const n = S.mail && Array.isArray(S.mail.l) ? S.mail.l.filter(o => o && !o.r).length + mailPcs().filter(c => c && !c.r).length : 0;
+  const n = S.mail && Array.isArray(S.mail.l) ? S.mail.l.filter(mailLoud).length + mailPcs().filter(c => c && !c.r).length : 0;
   if (typeof frBadge === 'function') frBadge();
   b.querySelector('.bd').textContent = n; b.querySelector('.bd').hidden = !n;
   b.classList.toggle('wig', !!n && !REDUCE);

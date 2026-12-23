@@ -1,0 +1,56 @@
+/* 小窩的三種樣子、按鈕的說明、收納架的搜尋和喜愛（1224，js/life.js） */
+/* ----- 生活、拍照：收納架收掉，房間放大 ----- */
+.md-live #tray,.md-photo #tray,.md-live #traySpace,.md-photo #traySpace{display:none!important}
+.md-photo .top,.md-photo .hudwrap,.md-photo #lsw,.md-photo #vbar,.md-photo .rsign,.md-photo .bks-pop{display:none!important}
+.md-photo #area{margin-top:10px}
+@media (orientation:landscape) and (min-width:560px){
+  html.md-live{--room-max:1}
+  html.md-photo{--room-max:1;--rail:0px}
+  .md-live #area,.md-photo #area{margin-right:8px}
+}
+.pg-claw #modeBtn,.visiting #modeBtn{display:none}
+#modeBtn svg{width:22px;height:22px}
+.md-pop .bks-it.on{background:color-mix(in srgb,var(--p-sun,#ffd75e) 26%,transparent)}
+.md-pop{width:246px;z-index:460}
+.md-bar{position:absolute;left:50%;bottom:calc(14px + var(--sab,0px));transform:translateX(-50%);z-index:450;display:flex;gap:6px;padding:5px;border-radius:14px;background:var(--p-paper,#fff);box-shadow:0 3px 0 var(--p-edge,#ead9e2),0 8px 14px var(--p-shadow,rgba(60,40,60,.25));transition:opacity .6s}
+.md-bar.dim{opacity:.16}
+.md-bar button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);font:inherit;font-size:14.5px;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.md-bar button:first-child{background:var(--p-a1,#ff8fbf);color:var(--p-paper,#fff)}
+.md-bar button svg{width:19px;height:19px}
+.md-bar button:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.md-bar{transition:none}}
+/* ----- 房間的名字：紙雕風格原本藏起來，放得下的畫面放回來 ----- */
+@media (min-width:430px){.screen.ppon .mc-m .nm{display:block;font-family:var(--p-hand);font-size:15px;font-weight:700;max-width:9em}}
+/* ----- 按鈕的說明 ----- */
+.lf-tip{position:absolute;z-index:470;max-width:14em;padding:5px 10px;border-radius:9px;background:var(--p-ink,#5b3a4a);color:var(--p-paper,#fff);font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.lf-tip[hidden]{display:none}
+/* 左邊那一排按鈕下面的小字：橫的畫面、夠高才放（矮的畫面一排按鈕已經快放不下） */
+@media (orientation:landscape) and (min-width:560px) and (min-height:720px){
+  .hudwrap .hud-g [data-lb]{margin-bottom:15px;overflow:visible!important}
+  .hudwrap .hud-g [data-lb]::before{content:attr(data-lb);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:10.5px;font-weight:700;line-height:1;letter-spacing:0;white-space:nowrap;color:var(--p-ink,#5b3a4a);opacity:.82;pointer-events:none}
+  .hudwrap .hud-g [data-lb][hidden]::before{content:none}
+  .screen.night.ppon .hudwrap .hud-g [data-lb]::before{color:var(--p-paper,#fff)}
+}
+/* ----- 收納架：搜尋、只看喜愛的 ----- */
+.tray-find{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+#tray.min .tray-find{display:none}
+@media (orientation:landscape) and (min-width:560px){#tray.min .tray-find{display:flex}}
+.tf-in{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
+.tf-in svg{flex:none;width:16px;height:16px;opacity:.6}
+.tf-in input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;padding:0;-webkit-appearance:none;appearance:none}
+.tf-in input::placeholder{color:inherit;opacity:.5}
+.tf-in input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.35;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8'/%3E%3Cpath d='M5 5l6 6M11 5l-6 6' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8'/%3E%3C/svg%3E") center/contain no-repeat}
+.tf-in:focus-within{box-shadow:0 0 0 2px var(--p-a1,#ff8fbf)}
+.tf-fav{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);box-shadow:0 2px 0 var(--p-edge,#ead9e2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tf-fav[hidden]{display:none}
+.tf-fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.tf-fav.on{background:var(--p-a1,#ff8fbf);color:var(--p-paper,#fff);box-shadow:0 2px 0 var(--p-a1d,#ff6fb0)}
+.tf-fav.on svg{fill:currentColor}
+.tf-fav:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+/* 格子右上角的愛心：沒標的淡淡的，標了是實心 */
+.tile .tf-h{position:absolute;right:0;top:0;width:26px;height:26px;display:grid;place-items:center;color:var(--p-ink,#5b3a4a);opacity:.26;cursor:pointer;z-index:2}
+.tile .tf-h svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.tile .tf-h.on{opacity:1;color:var(--p-a1,#ff8fbf)}
+.tile .tf-h.on svg{fill:currentColor}
+@media (hover:hover){.tile .tf-h:not(.on){opacity:0}.tile:hover .tf-h:not(.on){opacity:.4}.tile .tf-h:hover{opacity:.85!important}}
+.tile[hidden],.grp[hidden],.tray-more[hidden],.tray-set[hidden],.tray-em[hidden]{display:none!important}
