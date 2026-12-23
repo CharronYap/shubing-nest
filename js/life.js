@@ -29,13 +29,14 @@ function lifeSetMode(m){
   if (!LIFE_MODES[m] || m === lifeMode) return;
   if (m === 'photo') lifeBack = lifeMode;
   if (m !== 'deco' && typeof trayState !== 'undefined' && trayState === 'f') try { lifeTrayTo('c'); } catch (e) {}
+  if (lifeMode === 'photo' && lifeFocus) lifeFocusOff();
   lifeMode = m;
   if (m !== 'photo') try { localStorage.setItem(LIFE_MODE_KEY, m); } catch (e) {}
   lifePopShut(); lifeApply();
 }
 // 有人要打開收納架（去擺新家具、導覽、點「打開收納架」）：生活、拍照時先換回布置，不然打開了也看不到
 const lifeTrayTo = trayTo;
-trayTo = function(st){ if (st === 'f' && lifeMode !== 'deco'){ lifeMode = 'deco'; try { localStorage.setItem(LIFE_MODE_KEY, 'deco'); } catch (e) {} lifeApply(); } return lifeTrayTo(st); };
+trayTo = function(st){ if (st === 'f' && lifeMode !== 'deco'){ if (lifeFocus) lifeFocusOff(); lifeMode = 'deco'; try { localStorage.setItem(LIFE_MODE_KEY, 'deco'); } catch (e) {} lifeApply(); } return lifeTrayTo(st); };
 /* ---------- 換模式的按鈕和小卡 ---------- */
 (function(){
   const top = document.querySelector('.top'), home = document.getElementById('homeBtn'); if (!top) return;
@@ -50,13 +51,14 @@ function lifePopOpen(){
   let p = document.getElementById('modePop');
   if (!p){ p = document.createElement('div'); p.id = 'modePop'; p.className = 'bks-pop md-pop'; p.setAttribute('role', 'menu'); sc.appendChild(p); }
   p.innerHTML = Object.entries(LIFE_MODES).map(([k, [t, s, ic]]) => `<button class="bks-it${k === lifeMode ? ' on' : ''}" data-mode="${k}" role="menuitemradio" aria-checked="${k === lifeMode}"><span class="bks-ic">${ic}</span><span class="bks-tx"><b>${t}</b><small>${s}</small></span></button>`).join('');
+  p.innerHTML += `<div class="md-fc"><span class="bks-tx"><b>陪伴</b><small>娃娃安靜陪你一段時間，按鈕都收起來</small></span><span class="md-fcb"><button type="button" data-focus="25">25 分</button><button type="button" data-focus="50">50 分</button><button type="button" data-focus="0">不計時</button></span></div>`;
   p.hidden = false; b.setAttribute('aria-expanded', 'true');
   const o = sc.getBoundingClientRect(), r = b.getBoundingClientRect(), M = 8;
   p.style.maxHeight = (sc.clientHeight - M * 2) + 'px';
   p.style.left = Math.round(Math.max(M, Math.min(sc.clientWidth - p.offsetWidth - M, r.left - o.left))) + 'px';
   p.style.top = Math.round(Math.max(M, Math.min(sc.clientHeight - p.offsetHeight - M, r.bottom - o.top + 8))) + 'px';
 }
-document.addEventListener('click', e => { const it = e.target.closest && e.target.closest('[data-mode]'); if (it) lifeSetMode(it.dataset.mode); });
+document.addEventListener('click', e => { const it = e.target.closest && e.target.closest('[data-mode]'); if (it){ lifeSetMode(it.dataset.mode); return; } const f = e.target.closest && e.target.closest('[data-focus]'); if (f) lifeFocusStart(+f.dataset.focus || 0); });
 document.addEventListener('pointerdown', e => { if (e.target.closest && !e.target.closest('#modePop,#modeBtn')) lifePopShut(); }, true);
 addEventListener('resize', lifePopShut);
 /* ---------- 拍照模式下面那一條 ---------- */
@@ -64,10 +66,11 @@ let lifeBarT = 0;
 function lifeBar(){
   const sc = document.getElementById('screen'); if (!sc) return;
   let bar = document.getElementById('mdBar');
-  if (lifeMode !== 'photo'){ if (bar) bar.remove(); clearTimeout(lifeBarT); return; }
+  if (bar && (lifeMode !== 'photo' || bar.classList.contains('fc') !== !!lifeFocus)){ bar.remove(); bar = null; }
+  if (lifeMode !== 'photo'){ clearTimeout(lifeBarT); return; }
   if (!bar){
-    bar = document.createElement('div'); bar.id = 'mdBar'; bar.className = 'md-bar';
-    bar.innerHTML = `<button type="button" data-mdbar="shot">${LIFE_MODES.photo[2]}拍一張</button><button type="button" data-mdbar="back">回來</button>`;
+    bar = document.createElement('div'); bar.id = 'mdBar'; bar.className = 'md-bar' + (lifeFocus ? ' fc' : '');
+    bar.innerHTML = lifeFocus ? `<span class="md-clock" id="mdClock" role="timer" aria-live="off"></span><button type="button" data-mdbar="back">結束</button>` : `<button type="button" data-mdbar="shot">${LIFE_MODES.photo[2]}拍一張</button><button type="button" data-mdbar="back">回來</button>`;
     sc.appendChild(bar);
     bar.addEventListener('click', e => {
       const k = (e.target.closest('[data-mdbar]') || {dataset: {}}).dataset.mdbar; if (!k) return;
@@ -81,6 +84,31 @@ function lifeBarWake(){ const bar = document.getElementById('mdBar'); if (!bar) 
 ['pointerdown', 'pointermove'].forEach(k => document.addEventListener(k, () => { if (lifeMode === 'photo') lifeBarWake(); }, {passive: true}));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && lifeMode === 'photo') lifeSetMode(lifeBack); });
 // 離開房間頁（去娃娃機、回封面、去朋友家）時拍照模式自己結束，不然沒有按鈕可以回來
+/* ---------- 陪伴：25 分、50 分、不計時 ----------
+   使用者 12/24：「增加25分鐘、50分鐘及自由陪伴模式……不要將專注功能設計成有壓力的打卡或排名制度」。
+   就是拍照模式的樣子（只剩房間），下面那一條換成剩下的時間和「結束」。娃娃照樣過自己的日子，吵的事少做（js/lifeact.js 看 lifeFocus）。
+   時間到：這一間醒著的一隻娃娃說一句、上面跳一行字，然後回到原本的模式。不記次數、不給幣、不存檔；重新整理就結束。 */
+let lifeFocus = null;
+const LIFE_FOCUS_END = {sloth: '辛苦了，休息一下喔。', egg: '做完了。一起躺一下吧。', dog: '汪！你好棒！出去走走！', moodeng: '時間到！！起來跳一跳！！', nyanko: '哼，還不錯。去喝口水。', dino: '嘿嘿，你好專心喔。', snoopy: '這一章寫完了，休息。', piggy: '很好，效率我給九十分。', platy: '你好認真，喝點水吧。'};
+function lifeFocusStart(min){
+  lifePopShut(); if (lifeFocus) lifeFocusOff();
+  if (lifeMode !== 'photo') lifeSetMode('photo');
+  lifeFocus = {start: Date.now(), end: min ? Date.now() + min * 60000 : 0, t: setInterval(lifeFocusTick, 1000)};
+  lifeBar(); lifeFocusTick();
+  toast(min ? `陪你 ${min} 分鐘，慢慢來` : '陪著你，想結束再按「結束」');
+}
+function lifeFocusOff(){ if (!lifeFocus) return; clearInterval(lifeFocus.t); lifeFocus = null; }
+function lifeFocusTick(){
+  const f = lifeFocus; if (!f) return;
+  const c = document.getElementById('mdClock'), now = Date.now(), sec = Math.max(0, Math.round(((f.end || now) - (f.end ? now : f.start)) / 1000)), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+  if (c) c.textContent = f.end ? `還有 ${mm}:${ss}` : `陪了 ${mm}:${ss}`;
+  if (f.end && now >= f.end){
+    lifeSetMode(lifeBack);
+    toast('時間到了。起來動一動，喝口水吧');
+    setTimeout(() => { try { const l = roamDolls().filter(i => !i.guest && !asleep(i.id) && LIFE_FOCUS_END[i.id]); if (l.length && !roamPaused()){ const it = l[Math.floor(Math.random() * l.length)]; roamSay(it, LIFE_FOCUS_END[it.id]); if (typeof skfxMark === 'function') skfxMark(it.id, 'heart'); } } catch (e) {} }, 900);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lifeFocusTick(); });
 { const prev = setPage; setPage = function(p){ if (lifeMode === 'photo' && p !== 'room') lifeSetMode(lifeBack); return prev(p); }; }
 
 /* ---------- 按鈕的說明 ----------
@@ -186,3 +214,13 @@ function lifeMerge(m, g){
 }
 lifeApply();
 try { renderTray(); } catch (e) {}
+
+/* ---------- 房間的光（css/life.css）----------
+   使用者 12/24：「窗戶、牆壁及地板的光影效果」「夜晚室內的局部燈光」。
+   房間裡多兩層不擋點擊的東西：窗戶照在地上的一道光（白天亮、晚上淡淡的月光、下雨和關燈時沒有），
+   和晚上開著燈時四周暗一點的邊。檯燈那些本來只有關燈才亮的光暈，晚上開燈時也淡淡亮著（css）。
+   只是畫面效果：不進存檔，拍照（另外重畫的）不會拍到。 */
+(function(){
+  if (typeof room === 'undefined' || room.querySelector('.lf-beam')) return;
+  ['lf-beam', 'lf-vig'].forEach(c => { const e = document.createElement('div'); e.className = c; e.setAttribute('aria-hidden', 'true'); room.appendChild(e); });
+})();

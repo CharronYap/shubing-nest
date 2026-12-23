@@ -54,3 +54,25 @@
 .tile .tf-h.on svg{fill:currentColor}
 @media (hover:hover){.tile .tf-h:not(.on){opacity:0}.tile:hover .tf-h:not(.on){opacity:.4}.tile .tf-h:hover{opacity:.85!important}}
 .tile[hidden],.grp[hidden],.tray-more[hidden],.tray-set[hidden],.tray-em[hidden]{display:none!important}
+/* ----- 陪伴 ----- */
+.md-fc{display:flex;flex-direction:column;gap:7px;margin-top:4px;padding:9px 8px 6px;border-top:1.5px dashed var(--p-edge,#ead9e2);color:var(--p-ink,#5b3a4a);font-family:var(--p-hand,inherit)}
+.md-fc .bks-tx{display:flex;flex-direction:column}
+.md-fcb{display:flex;gap:6px}
+.md-fcb button{flex:1;min-height:36px;padding:0 6px;border:0;border-radius:9px;background:var(--p-paperd,#f6eef3);color:inherit;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 var(--p-edge,#ead9e2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.md-fcb button:active{transform:translateY(2px);box-shadow:none}
+.md-fcb button:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (hover:hover){.md-fcb button:hover{background:color-mix(in srgb,var(--p-sun,#ffd75e) 30%,var(--p-paperd,#f6eef3))}}
+.md-bar.fc.dim{opacity:.5}
+.md-clock{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;color:var(--p-ink,#5b3a4a);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ----- 房間的光 ----- */
+.lf-beam{position:absolute;left:50%;top:var(--wh,52%);width:50%;height:30%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:linear-gradient(rgba(255,248,214,.34),rgba(255,248,214,0));clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.screen.ppon:not(.night):not(.rainy) .room:not(.off) .lf-beam{opacity:1}
+.screen.ppon.dusk:not(.rainy) .room:not(.off) .lf-beam{background:linear-gradient(rgba(255,196,140,.36),rgba(255,196,140,0))}
+.screen.ppon.night:not(.rainy) .room .lf-beam{opacity:.55;background:linear-gradient(rgba(190,206,255,.3),rgba(190,206,255,0))}
+.room[data-rid="balcony"] .lf-beam,.room[data-rid="attic"] .lf-beam{display:none}
+.lf-vig{position:absolute;inset:0;z-index:399;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 78% 70% at 50% 48%,rgba(18,16,48,0) 52%,rgba(18,16,48,.36) 100%)}
+.screen.ppon.night .room:not(.off) .lf-vig{opacity:1}
+/* 晚上開著燈：檯燈、夜燈自己那一圈淡淡亮著（原本關燈才亮） */
+.screen.ppon.night .room:not(.off) .glow{opacity:.5;width:42%}
+@media (prefers-reduced-motion:reduce){.lf-beam,.lf-vig{transition:none}}

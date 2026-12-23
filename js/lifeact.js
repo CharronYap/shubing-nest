@@ -77,7 +77,7 @@ function lifeCands(it, st){
   LIFE_ACTS.forEach(a => {
     let w = a.who[it.id]; if (!w || !a.L[it.id]) return;
     if ((a.night && !night) || (a.day && night) || (a.rain && !rain) || (a.dry && rain)) return;
-    if (night) w *= a.loud ? .25 : a.quiet ? 1.8 : 1;
+    if (night || (typeof lifeFocus !== 'undefined' && lifeFocus)) w *= a.loud ? .25 : a.quiet ? 1.8 : 1;   // 晚上、陪伴的時候：安靜的事多一點
     if (st.lifeLast === a.id) w *= .2;
     let f = null, pal = null;
     if (a.furn){ const l = items.filter(o => o.kind === 'furn' && a.furn.includes(o.id) && !(lifeUse[o.uid] > now) && (a.on || !FURN[o.id].wall)); if (!l.length) return; f = l[Math.floor(Math.random() * l.length)]; }
