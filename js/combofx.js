@@ -27,10 +27,19 @@ const CBFX = {
     step: {piggy: [[1, '今天的菜都是特價買的。', ''], [10, '湯好了，可以開動了。', 'spark']], egg: [[5.5, '盤子留一個位子給我躺。', ''], [15, '吃飽可以直接躺著嗎？', 'q']]}},
   'cb-coffee': {at: 'cafebar', prop: ['cocoa', 'cocoa'], fx: {espresso: 'steam', cafebar: 'steam'}, any: '早上的咖啡最香了。',
     step: {snoopy: [[1, '這杯上面畫的是我。', 'idea'], [10, '喝完就來寫新的一章。', '']], sloth: [[5.5, '好香喔，我要慢慢喝。', 'heart'], [15, '喝完了還是好想睡。', 'zzz']]}},
+  // 1224 多四組（js/combo.js）。when:'night' 晚上才演（流星要天黑才看得到）；書是 js/lifeact.js 加的道具
+  'cb-read': {at: 'readchair', seat: 1, prop: ['book', 'book'], fx: {readlamp: 'twinkle'}, any: '這本書好好看。',
+    step: {snoopy: [[1, '讀書會開始，請保持安靜。', ''], [10, '這一段是我寫的，很感人。', 'spark']], nyanko: [[5.5, '哼，本大爺只聽有吃的那章。', ''], [16, '', 'zzz']]}},
+  'cb-star': {at: 'lounger', seat: 1, when: 'night', prop: ['', ''], fx: {telescope: 'twinkle', starlight: 'twinkle'}, any: '今天的星星好亮。',
+    step: {nyanko: [[1, '今晚的星星還不錯。', ''], [9, '喂，流星。快許願。', 'shock'], [16, '本大爺才沒有許願。', '']], sloth: [[5, '那顆星星走得比我還慢耶。', ''], [12, '等一下，我還沒想好願望。', 'sweat']]}},
+  'cb-rain': {at: 'puddlecushion', seat: 1, prop: ['', ''], fx: {dropchime: 'twinkle'}, any: '下雨的聲音好舒服。',
+    step: {platy: [[1, '你聽，風鈴在唱歌。', 'note'], [10, '雨的味道我最喜歡了。', 'heart']], egg: [[5.5, '下雨天不用出門，真好。', ''], [15, '我數到第三滴就累了。', '']]}},
+  'cb-cake': {at: 'puddingtable', one: 'stove', prop: ['ladle', 'cake'], fx: {stove: 'steam', puddingtable: 'steam'}, any: '蛋糕聞起來好香。',
+    step: {sloth: [[1, '麵粉要慢慢倒喔。', ''], [10, '蛋糕烤好了，好香喔。', 'heart']], moodeng: [[5.5, '這個交給我！！', ''], [15, '我只踩到一點點！！', 'sweat']]}},
 };
 const CBFX_MS = 23000;
 let cbRun = null, cbPend = null, cbAuto = 0, cbSeen = null, cbRoom = '';
-const cbReady = () => COMBOS.filter(c => CBFX[c.id] && c.f.every(id => items.some(i => i.kind === 'furn' && i.id === id)));
+const cbReady = () => COMBOS.filter(c => CBFX[c.id] && (CBFX[c.id].when !== 'night' || isNight()) && c.f.every(id => items.some(i => i.kind === 'furn' && i.id === id)));
 const cbFree = it => !it.guest && !asleep(it.id) && !(RS[it.uid] && (RS[it.uid].busy || RS[it.uid].morn || RS[it.uid].woke)) && !(typeof duoT !== 'undefined' && duoT && (it === duoT.a || it === duoT.b));
 function cbCast(c){
   const L = roamDolls().filter(cbFree), main = c.d.map(d => L.find(i => i.id === d)), rest = L.filter(i => !c.d.includes(i.id));
