@@ -235,7 +235,7 @@ function roamAct(it, st, canMove){
     if (Math.random() < (ROAM_JUMP[it.id] || 0) || !list.length) roamIdle(it, 'jump');
     else roamIdle(it, list[Math.floor(Math.random() * list.length)]);
   }
-  else if (act === 'talk'){ const s = roamLine(it.id, st.last); st.last = s; if (s) roamSay(it, s); }
+  else if (act === 'talk'){ const s = roamLine(it.id, st.last, it); st.last = s; if (s) roamSay(it, s); }
 }
 /* 走遠一點（2026-11-28）：move 有一半是在整個地板上挑一個點。離得遠的話，先跳到半路停一下再走完，像在散步。
    落點一樣會經過 js/seen.js（被家具擋住就換位置）。半路停的時候有別的事插進來（被拖、回家、去坐、睡覺、停下來），就留在半路。 */
