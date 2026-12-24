@@ -202,7 +202,7 @@ function spOpen(k){
     const b = e.target.closest('[data-sp]'); if (!b || b.disabled) return;
     const a = b.dataset.sp;
     if (a === 'close'){ spClose(); return; }
-    if (g.free){ if (a === 'tool') spFree.tool = b.dataset.v === 'pick' ? 'pick' : 'milk'; g.act(a === 'tool' ? 'toolset' : a, pg); return; }
+    if (g.free){ if (a === 'tool' && spFree) spFree.tool = b.dataset.v === 'pick' ? 'pick' : 'milk'; g.act(a === 'tool' ? 'toolset' : a, pg, b.dataset.v || ''); return; }
     if (a === 'again'){ spStart(); return; }
     if (a === 'pour' && pg.dataset.held){ const t0 = +pg.dataset.held; pg.dataset.held = ''; if (Date.now() - t0 > 260){ spDraw(); return; } }   // 剛剛是按住的：放開時的那一下不再多加
     g.on(a, b.dataset.v || '', spSt, spDraw); spDraw();
