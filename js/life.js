@@ -162,6 +162,8 @@ function lifeMerge(m, g){
   // 花園裡看到的（js/garden.js）：一樣兩邊都留
   if (ok(g.life.yseen)){ if (!ok(m.life.yseen)) m.life.yseen = {}; Object.keys(g.life.yseen).forEach(k => { const v = g.life.yseen[k]; if (typeof v === 'string' && (!m.life.yseen[k] || v < m.life.yseen[k])) m.life.yseen[k] = v; }); }
   if (typeof wallMerge === 'function') wallMerge(m.life, g.life);
+  if (typeof spMerge === 'function') spMerge(m.life, g.life);     // 店裡做的（js/shopplay.js）
+  if (typeof diyMerge === 'function') diyMerge(m.life, g.life);   // 手作、做給娃娃的小東西（js/diy.js）
   if (typeof lifeStoryMerge === 'function') lifeStoryMerge(m.life, g.life);
 }
 (function(){

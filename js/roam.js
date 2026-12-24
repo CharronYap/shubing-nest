@@ -102,6 +102,7 @@ function roamHopTo(it, tx, ty, done){
     const b = el.querySelector('.body');
     b.style.setProperty('--hop', P.high ? '-52%' : '-26%'); b.style.setProperty('--hopt', P.hop + 'ms');
     b.classList.remove('roam-hop'); void b.offsetWidth; b.classList.add('roam-hop');
+    if (typeof amb !== 'undefined' && amb.step) amb.step(P.hop * .92);   // 落地的腳步聲（js/ambient.js）
     st.timer = setTimeout(i < n ? step : () => end(true), P.hop + 40);
   };
   step();

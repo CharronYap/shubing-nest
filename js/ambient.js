@@ -8,11 +8,14 @@
      下雨時沒有風聲和蟲鳴，所以同時最多兩種，平常只有一種。封面、娃娃機那一頁、切到別的分頁都不出聲。
    - 出現和消失都是慢慢來（兩三秒），不會突然一聲。本身的音量很小，在背景音樂底下。
    - 開關、音量、三種各自的開關都在音量面板（js/setting.js），只記在這台裝置，不進存檔。
-   - 面板裡打開某一種、拉音量條時試聽幾秒（天氣不對的時候也聽得到是什麼聲音）。 */
+   - 面板裡打開某一種、拉音量條時試聽幾秒（天氣不對的時候也聽得到是什麼聲音）。
+   1224 第四批多兩種：
+       咖啡店：走進咖啡店裡（js/street.js 的 stwIn === 'cafe'）有低低的人聲和偶爾一聲杯子碰盤子。別的店裡安靜；在店裡時沒有風聲、蟲鳴，下雨只剩悶悶的雨聲。
+       腳步聲：娃娃在屋子裡跳一步，落地時很輕的一聲（js/roam.js 的 roamHopTo 叫 amb.step）。花園、陽台是草地和戶外，不出聲；同時很多隻在跳也只會稀稀疏疏幾聲。 */
 const amb = (() => {
   const K = 'shubingNest.amb', VK = 'shubingNest.ambVol', OK = 'shubingNest.ambOff';
-  const KINDS = [['rain', '雨聲'], ['wind', '風聲'], ['bugs', '蟲鳴']];
-  const BASE = {rain: .05, wind: .18, bugs: .065};   // 每一種本來的大小（音量條在中間時）
+  const KINDS = [['rain', '雨聲'], ['wind', '風聲'], ['bugs', '蟲鳴'], ['cafe', '咖啡店'], ['step', '腳步聲']];
+  const BASE = {rain: .05, wind: .18, bugs: .065, cafe: .16, step: 0};   // 每一種本來的大小（音量條在中間時）
   let on = true, vol = .5, off = {};
   try {
     on = localStorage.getItem(K) !== 'off';
@@ -52,12 +55,33 @@ const amb = (() => {
     bug(4300, .1, .7, .5, 3); bug(3650, .42, 1.05, .32, 4);
     return (chirp = b);
   };
+  // 咖啡店：杯子碰盤子，11 秒一輪，三聲（其中兩聲連著）
+  let clink = null;
+  const clinkBuf = () => {
+    if (clink) return clink;
+    const sr = ac.sampleRate, n = Math.floor(sr * 11), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0);
+    const hit = (t0, f, amp) => { const s = Math.floor(t0 * sr), len = Math.floor(.22 * sr); for (let i = 0; i < len && s + i < n; i++){ const t = i / sr; d[s + i] += (Math.sin(2 * Math.PI * f * t) + .5 * Math.sin(2 * Math.PI * f * 1.63 * t)) * Math.exp(-t / .045) * Math.min(1, i / 40) * amp; } };
+    hit(2.3, 2350, .16); hit(6.9, 2900, .12); hit(7.07, 2600, .1);
+    return (clink = b);
+  };
   const make = k => {
     const g = ac.createGain(); g.gain.value = 0; g.connect(master);
     const nodes = [];
     let f = null;
     if (k === 'bugs'){
       const s = ac.createBufferSource(); s.buffer = chirpBuf(); s.loop = true; s.connect(g); s.start(); nodes.push(s);
+    } else if (k === 'cafe'){
+      // 人聲：把雜訊壓在說話的那一段，兩個很慢的起伏讓它一陣大一陣小；再疊一點杯盤聲
+      const s = ac.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; s.playbackRate.value = .5;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 430; bp.Q.value = .9;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+      const sw = ac.createGain(); sw.gain.value = .62;
+      const l1 = ac.createOscillator(), a1 = ac.createGain(); l1.frequency.value = .31; a1.gain.value = .2; l1.connect(a1); a1.connect(sw.gain);
+      const l2 = ac.createOscillator(), a2 = ac.createGain(); l2.frequency.value = .83; a2.gain.value = .14; l2.connect(a2); a2.connect(sw.gain);
+      const l3 = ac.createOscillator(), a3 = ac.createGain(); l3.frequency.value = .19; a3.gain.value = 120; l3.connect(a3); a3.connect(bp.frequency);
+      s.connect(bp); bp.connect(lp); lp.connect(sw); sw.connect(g);
+      const c = ac.createBufferSource(); c.buffer = clinkBuf(); c.loop = true; c.connect(g);
+      s.start(); c.start(); l1.start(); l2.start(); l3.start(); nodes.push(s, c, l1, l2, l3);
     } else {
       const s = ac.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; nodes.push(s);
       if (k === 'rain'){
@@ -80,15 +104,18 @@ const amb = (() => {
 
   // 現在這個畫面該有什麼聲音：每一種 0～1，還有雨聲是不是隔著窗戶
   const want = () => {
-    const w = {rain: 0, wind: 0, bugs: 0, in: true};
+    const w = {rain: 0, wind: 0, bugs: 0, cafe: 0, step: 0, in: true};
     try {
       const cv = document.getElementById('cover');
       if (!on || document.hidden || (cv && !cv.hidden) || (typeof page !== 'undefined' && page !== 'room')) return w;
-      const r = typeof roomId !== 'undefined' ? roomId : 'living', out = r === 'yard' || r === 'balcony';
+      const sw = document.getElementById('stw'), street = !!sw && !sw.hidden, shop = street && typeof stwIn !== 'undefined' ? stwIn : '';
+      const r = typeof roomId !== 'undefined' ? roomId : 'living', out = street ? !shop : r === 'yard' || r === 'balcony';
       const wet = typeof skyWeather === 'function' && skyWeather() === 'rain', night = typeof isNight === 'function' && isNight();
       const m = new Date().getMonth() + 1, cold = m === 12 || m <= 2;
       w.in = !out;
+      if (shop === 'cafe') w.cafe = 1;
       if (wet) w.rain = out ? 1 : .5;
+      else if (shop){ /* 店裡：沒有風聲、蟲鳴 */ }
       else if (night){ if (cold){ if (out) w.wind = .7; } else w.bugs = out ? 1 : .3; }
       else if (out) w.wind = typeof skyWeather === 'function' && skyWeather() === 'cloud' ? 1 : .65;
     } catch (e) {}
@@ -118,7 +145,36 @@ const amb = (() => {
   const first = () => { touched = true; document.removeEventListener('pointerdown', first, true); document.removeEventListener('keydown', first, true); setTimeout(tick, 60); };
   document.addEventListener('pointerdown', first, true); document.addEventListener('keydown', first, true);
 
-  const preview = k => { if (!on || !k || off[k]) return; touched = true; pv = {k, until: Date.now() + 3500}; tick(); };
+  // 腳步聲：一聲很輕的「咚」。after 毫秒後響（落地的時候）。屋子裡才有；太密的不出聲
+  let stepAt = 0;
+  const stepOk = () => {
+    try {
+      const cv = document.getElementById('cover'), sw = document.getElementById('stw');
+      if (!on || off.step || document.hidden || (cv && !cv.hidden) || (sw && !sw.hidden) || (typeof page !== 'undefined' && page !== 'room')) return false;
+      const r = typeof roomId !== 'undefined' ? roomId : 'living';
+      return r !== 'yard' && r !== 'balcony';
+    } catch (e) { return false; }
+  };
+  const thud = (when, lv) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(170, when); o.frequency.exponentialRampToValueAtTime(85, when + .07);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(lv, when + .008); g.gain.exponentialRampToValueAtTime(.0005, when + .11);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when + .13);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g2 = ac.createGain();
+    s.buffer = noiseBuf(); f.type = 'lowpass'; f.frequency.value = 900;
+    g2.gain.setValueAtTime(lv * .35, when); g2.gain.exponentialRampToValueAtTime(.0005, when + .04);
+    s.connect(f); f.connect(g2); g2.connect(master); s.start(when, Math.random() * 2, .05);
+  };
+  const step = (after, force) => {
+    if (!force && !stepOk()) return false;
+    const now = Date.now(), at = now + (after || 0);
+    if (!force && at - stepAt < 330) return false;
+    if (!ctx() || ac.state !== 'running') return false;
+    stepAt = at;
+    try { thud(ac.currentTime + (after || 0) / 1000, .1 + Math.random() * .03); } catch (e) { return false; }
+    return true;
+  };
+  const preview = k => { if (!on || !k || off[k]) return; touched = true; if (k === 'step'){ [0, 380, 760].forEach(d => step(d, true)); return; } pv = {k, until: Date.now() + 3500}; tick(); };
   const firstOn = () => { const w = want(); const a = KINDS.find(([k]) => !off[k] && w[k] > 0) || KINDS.find(([k]) => !off[k]); return a && a[0]; };
   return {
     kinds: () => KINDS.map(([k, n]) => [k, n, !off[k]]),
@@ -130,7 +186,7 @@ const amb = (() => {
     try: () => preview(firstOn()),
     // 測試用：現在想放什麼、實際開了哪幾種
     state: () => ({on, vol, off: Object.keys(off), want: want(), live: Object.fromEntries(Object.entries(live).map(([k, L]) => [k, L.lv])), pv: pv && pv.k}),
-    tick,
+    tick, step,
     node: () => master,   // 測試用：接上去量實際有多大聲
   };
 })();

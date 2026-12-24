@@ -4,7 +4,8 @@
    - 小卡的內容都來自原本就記著的東西，不另外存一份：娃娃來小窩的那一天（S.album.met）、做完的小事（S.album.cards）、
      看過的小劇場和選的結局（S.album.skit.s）、花園的小客人（S.yard.gs）、收過的花（S.yard.fl）、小發現和花園裡看到的（S.album.life.eggs、yseen）。
      牆上只記「哪一種的哪一個、貼在哪裡」：S.album.life.wall = [{k, id, x, y, r}]（album 在雲端規則的白名單裡）。
-   - 拍立得照片沒有存在小窩裡（只存到手機相簿，js/photo.js），朋友的明信片在信箱裡會自己收掉，所以這一版不貼這兩種。
+   - 拍立得照片沒有存在小窩裡（只存到手機相簿，js/photo.js），朋友的明信片在信箱裡會自己收掉，所以第三批不貼這兩種。
+     第四批起：拍照預覽可以把那一張縮小貼上來（js/recap.js，只存在這台裝置）；另外多了「店裡做的」「手作」「做給娃娃的」三種來源（js/shopplay.js、js/diy.js）。
    - 兩台合併：牆上有東西的那一邊為準；兩邊都有就留這一台的（wallMerge，js/life.js 的 lifeMerge 會叫）。
    沒有幣、沒有任務。去朋友家時不能開。排在 js/garden.js 後面。 */
 const WALL_MAX = 16;
