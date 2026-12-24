@@ -312,3 +312,12 @@
 .screen.ppon[data-lt="pm"]:not(.rainy) .room:not(.off) .nightov{opacity:1;background:rgba(255,228,186,.16)}
 /* 窗簾從上面的桿子擺（js/atmos.js） */
 .w-cur{transform-box:view-box;transform-origin:1px 0}
+/* ----- 生活的小東西（js/trace.js）：杯子、書、濕腳印。不擋點擊，不動，只有出現和收掉時淡入淡出 ----- */
+.tr-i{position:absolute;display:block;transform:translate(-50%,-100%);pointer-events:none;font-style:normal;transition:opacity 1s linear;animation:trIn .6s ease-out;filter:drop-shadow(0 1.5px 0 rgba(35,38,74,.2))}
+.tr-i svg{display:block;width:100%;height:auto}
+.tr-i:is(.k-crumbs,.k-draw,.k-blanket,.k-drops){transform:translate(-50%,-50%)}
+.tr-i.k-steps{width:100%;height:calc(100% - var(--wh,52%));transform:none;filter:none}
+.k-steps b{position:absolute;width:7%;transform:translate(-50%,-50%)}
+.k-steps b:nth-child(even){margin-top:-1.4%}
+@keyframes trIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tr-i{animation:none;transition:none}}
