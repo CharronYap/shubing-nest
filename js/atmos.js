@@ -78,7 +78,7 @@ const atSfx = (() => {
 // 這一步該是什麼聲音：先看是哪一件事，再看家具的效果、手上拿的
 const AT_ID = {bop: 'thud', duck: 'quack', doodle: 'crayon', toybox: 'box', treasure: 'box', fridge: 'box', costume: 'cloth', run: '', nap: ''};
 const AT_FX = {steam: 'boil', bubble: 'water', lamp: 'click', tv: 'click', twinkle: 'bell', toys: 'box'};
-const AT_PROP = {book: 'page', coin: 'coin', cloth: 'cloth', towel: 'cloth', duster: 'cloth', tea: 'cup', cocoa: 'cup', plate: 'cup', crayon: 'crayon', paper: 'crayon', gift: 'paper', can: 'water', cookie: 'munch', ladle: 'boil'};
+const AT_PROP = {book: 'page', coin: 'coin', cloth: 'cloth', towel: 'cloth', duster: 'cloth', tea: 'cup', cocoa: 'cup', plate: 'cup', crayon: 'crayon', sketch: 'crayon', paper: 'crayon', gift: 'paper', can: 'water', cookie: 'munch', ladle: 'boil'};
 const atKind = a => a.id in AT_ID ? AT_ID[a.id] : AT_FX[a.fx] || AT_PROP[a.prop] || (a.fu === 'hop' ? 'box' : '');
 {
   const prev = lifeArrive;

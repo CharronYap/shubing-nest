@@ -35,6 +35,7 @@ const GUIDE = [
   {c: 'room', ic: ICON.balcony, t: '陽台', s: '晚上看星星，下雨天看雨。可以擺盆栽。薯餅和貓咪老師很喜歡待在這裡。', go: () => gdRoom('balcony'), lock: gdKey('balcony'), lockGo: gdAsk('balcony'), lockBtn: '打開'},
   {c: 'room', ic: ICON.study, t: '書房', s: '史努比在這裡寫小說，待在書房的日子每天多寫一句，牆上的稿紙點了看得到。蛋黃哥喜歡在這裡睡。', go: () => gdRoom('study'), lock: gdKey('study'), lockGo: gdAsk('study'), lockBtn: '打開'},
   {c: 'room', ic: CAM_ICON, t: '拍照', s: '右上角的相機。把現在的房間拍下來，可以存到手機。', go: () => { gdRoom(roomId === 'yard' ? 'living' : null); toast('右上角的相機，按一下就拍'); }},
+  {c: 'room', ic: gdDoll('platy'), t: '陪伴', s: '左上角第二顆按鈕。挑看書、畫畫、午睡或喝茶，再選 25 分、50 分或不計時，娃娃會跟你一起做。選「隨意」，牠們就過自己的日子。', go: () => { gdRoom(roomId === 'yard' ? 'living' : null); if (typeof lifePopOpen === 'function') setTimeout(lifePopOpen, 60); }},
   // 1203-130 補上後來加的
   {c: 'room', ic: typeof CAL_ICON !== 'undefined' ? CAL_ICON : ICON.living, t: '月曆', s: '客廳牆上的小月曆。節日、娃娃的生日、哪天做了什麼都記在上面，左右翻。', go: () => { gdShut(); if (typeof calOpen === 'function') calOpen(); }, btn: '打開'},
   {c: 'room', ic: ICON.living, t: '存幾套擺法', s: '每一間可以存幾套擺法，例如「聖誕節」「下午茶」，之後一鍵換回來。收納架家具那一頁的「存、換布置」。', go: () => { if (typeof layOpen === 'function'){ gdRoom(roomId === 'yard' ? 'living' : null); layOpen(); } }, btn: '打開'},

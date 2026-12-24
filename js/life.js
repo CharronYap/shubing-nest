@@ -51,7 +51,7 @@ function lifePopOpen(){
   let p = document.getElementById('modePop');
   if (!p){ p = document.createElement('div'); p.id = 'modePop'; p.className = 'bks-pop md-pop'; p.setAttribute('role', 'menu'); sc.appendChild(p); }
   p.innerHTML = Object.entries(LIFE_MODES).map(([k, [t, s, ic]]) => `<button class="bks-it${k === lifeMode ? ' on' : ''}" data-mode="${k}" role="menuitemradio" aria-checked="${k === lifeMode}"><span class="bks-ic">${ic}</span><span class="bks-tx"><b>${t}</b><small>${s}</small></span></button>`).join('');
-  p.innerHTML += `<div class="md-fc"><span class="bks-tx"><b>陪伴</b><small>娃娃安靜陪你一段時間，按鈕都收起來</small></span><span class="md-fcb"><button type="button" data-focus="25">25 分</button><button type="button" data-focus="50">50 分</button><button type="button" data-focus="0">不計時</button></span></div>`;
+  p.innerHTML += `<div class="md-fc"><span class="bks-tx"><b>陪伴</b><small>娃娃安靜陪你一段時間，按鈕都收起來</small></span>${typeof coChips === 'function' ? coChips() : ''}<span class="md-fcb"><button type="button" data-focus="25">25 分</button><button type="button" data-focus="50">50 分</button><button type="button" data-focus="0">不計時</button></span></div>`;
   p.hidden = false; b.setAttribute('aria-expanded', 'true');
   const o = sc.getBoundingClientRect(), r = b.getBoundingClientRect(), M = 8;
   p.style.maxHeight = (sc.clientHeight - M * 2) + 'px';
@@ -93,19 +93,21 @@ const LIFE_FOCUS_END = {sloth: '辛苦了，休息一下喔。', egg: '做完了
 function lifeFocusStart(min){
   lifePopShut(); if (lifeFocus) lifeFocusOff();
   if (lifeMode !== 'photo') lifeSetMode('photo');
-  lifeFocus = {start: Date.now(), end: min ? Date.now() + min * 60000 : 0, t: setInterval(lifeFocusTick, 1000)};
+  lifeFocus = {start: Date.now(), end: min ? Date.now() + min * 60000 : 0, t: setInterval(lifeFocusTick, 1000), sc: typeof coSel === 'string' ? coSel : '', said: {}};   // sc 一起做什麼（js/company.js），空的就是隨意
   lifeBar(); lifeFocusTick();
+  if (typeof coStart === 'function' && coStart(min)) return;
   toast(min ? `陪你 ${min} 分鐘，慢慢來` : '陪著你，想結束再按「結束」');
 }
-function lifeFocusOff(){ if (!lifeFocus) return; clearInterval(lifeFocus.t); lifeFocus = null; }
+function lifeFocusOff(){ if (!lifeFocus) return; clearInterval(lifeFocus.t); lifeFocus = null; if (typeof coOff === 'function') coOff(); }
 function lifeFocusTick(){
   const f = lifeFocus; if (!f) return;
   const c = document.getElementById('mdClock'), now = Date.now(), sec = Math.max(0, Math.round(((f.end || now) - (f.end ? now : f.start)) / 1000)), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
-  if (c) c.textContent = f.end ? `還有 ${mm}:${ss}` : `陪了 ${mm}:${ss}`;
+  const co = typeof CO !== 'undefined' && CO[f.sc], bye = co && (co.nap || f.sc === 'tea') ? CO_END : LIFE_FOCUS_END;
+  if (c) c.textContent = (co ? co.t + '・' : '') + (f.end ? `還有 ${mm}:${ss}` : `陪了 ${mm}:${ss}`);
   if (f.end && now >= f.end){
     lifeSetMode(lifeBack);
-    toast('時間到了。起來動一動，喝口水吧');
-    setTimeout(() => { try { const l = roamDolls().filter(i => !i.guest && !asleep(i.id) && LIFE_FOCUS_END[i.id]); if (l.length && !roamPaused()){ const it = l[Math.floor(Math.random() * l.length)]; roamSay(it, LIFE_FOCUS_END[it.id]); if (typeof skfxMark === 'function') skfxMark(it.id, 'heart'); } } catch (e) {} }, 900);
+    toast(co ? co.end : '時間到了。起來動一動，喝口水吧');
+    setTimeout(() => { try { const l = roamDolls().filter(i => !i.guest && !asleep(i.id) && LIFE_FOCUS_END[i.id]); if (l.length && !roamPaused()){ const it = l[Math.floor(Math.random() * l.length)]; roamSay(it, bye[it.id]); if (typeof skfxMark === 'function') skfxMark(it.id, 'heart'); } } catch (e) {} }, 900);
   }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) lifeFocusTick(); });

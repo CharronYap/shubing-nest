@@ -24,7 +24,7 @@ const TR_KIND = {
 };
 // 做的是哪一件事 → 留下什麼。先看事情的名字，再看手上拿的；寫空字串的不留
 const TR_ID = {nap: 'blanket', water: 'drops', write: 'note', doodle: 'draw', toybox: 'ball', treasure: 'slipper', tidy: '', 'c-wipe': '', cook: '', invent: ''};
-const TR_PROP = {tea: 'cup', cocoa: 'cup', plate: 'plate', cookie: 'crumbs', book: 'book'};
+const TR_PROP = {tea: 'cup', cocoa: 'cup', plate: 'plate', cookie: 'crumbs', book: 'book', sketch: 'draw'};
 const TR_DESK = {table: .8, puddingtable: .84, dinetable: .72, stumptable: .8, cafebar: .9};   // 桌面在這張桌子的多高（從桌腳往上算）
 const trKind = a => a.id === 'c-bath' ? (a.prop === 'towel' ? 'steps' : '') : a.id in TR_ID ? TR_ID[a.id] : TR_PROP[a.prop] || '';
 const trList = r => TR[r] = TR[r] || [];
