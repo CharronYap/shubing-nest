@@ -187,6 +187,7 @@ const STATE_TEXT = {
    這裡能修的先修（數字變整數、不認得的最上層欄位先不傳、小禮物的舊形狀），修不了的印出是哪個路徑。回傳問題清單 */
 const NEST_KEYS = ['v', 't', 'coins', 'misses', 'wins', 'opened', 'lastDaily', 'seed', 'dollN', 'furnOwn', 'wallOwn', 'floorOwn', 'wish',
   'clawStyle', 'day', 'home', 'uid', 'album', 'away', 'look', 'closet', 'season', 'mail', 'yard', 'earn'];
+const NEST_MAX = k => (k === 'furnOwn' ? 400 : 200);   // 跟 firestore.rules 的 okNestFurn、okNestCount 一樣
 function checkSave(d) {
   const bad = [];
   // 規則的白名單和型別（firestore.rules 的 okNest）
@@ -197,7 +198,7 @@ function checkSave(d) {
   if ('opened' in d && typeof d.opened !== 'boolean') { bad.push('opened 不是布林'); d.opened = !!d.opened; }
   ['lastDaily', 'clawStyle'].forEach(k => { if (k in d && typeof d[k] !== 'string') { bad.push(`${k} 不是文字`); d[k] = String(d[k] ?? ''); } });
   const size = x => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : -1);
-  ['dollN', 'furnOwn', 'wallOwn', 'floorOwn'].forEach(k => { if (size(d[k]) < 0 || Array.isArray(d[k])) bad.push(`${k} 不是物件`); else if (size(d[k]) > 200) bad.push(`${k} 超過 200 項`); });
+  ['dollN', 'furnOwn', 'wallOwn', 'floorOwn'].forEach(k => { if (size(d[k]) < 0 || Array.isArray(d[k])) bad.push(`${k} 不是物件`); else if (size(d[k]) > NEST_MAX(k)) bad.push(`${k} 超過 ${NEST_MAX(k)} 項`); });
   ['album', 'away', 'look', 'closet', 'season', 'mail', 'yard', 'earn', 'wish'].forEach(k => { if (k in d && (size(d[k]) < 0 || size(d[k]) > 200)) bad.push(`${k} 不是物件或超過 200 項（${size(d[k])}）`); });
   if ('day' in d && (size(d.day) < 0 || Array.isArray(d.day) || size(d.day) > 10)) bad.push(`day 超過 10 項（${size(d.day)}）`);
   if (!d.home || typeof d.home !== 'object') bad.push('少了 home');

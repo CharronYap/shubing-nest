@@ -2565,3 +2565,5 @@ FUR-02 當時沒做的兩樣，這次補上。
 `sv1` 有 1 處不同（`album.bud` 由沒有變成 `{}`），1203-151 也一樣，不是這次造成的。
 index.html：粉圓、文楷的 preload 加 `fetchPriority='low'`，第一個畫面 0.94～0.95 → 0.67～0.72 秒（390×844、4 倍降速、9Mbps，各 3 次），其他持平。
 沒測到：真的 Firebase、兩支手機同步、實機手感。
+
+家具上限 200 → 400（使用者 12/25 同意，規則還沒發布）：`firestore.rules` 加 `okNestFurn`，`js/account.js` 加 `NEST_MAX`。模擬器 12 項過；舊規則 201 種家具回 403，確認問題存在。Java 用 `/Applications/Stata/utilities/java/macos-arm64/zulu-jdk17.0.14/zulu-17.jdk`，模擬器 jar 在 `~/.cache/firebase/emulators/`。

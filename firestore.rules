@@ -158,6 +158,10 @@ service cloud.firestore {
     function okNestCount(m) {
       return m is map && m.size() <= 200;
     }
+    // 擁有的家具：2026-12-25 從 200 放寬到 400（家具已經有 240 種，擁有超過 200 種時整份存檔會被擋）。跟 js/account.js 的 checkSave 一起改
+    function okNestFurn(m) {
+      return m is map && m.size() <= 400;
+    }
     // 第二版預留：album（娃娃相簿）、away（你不在的時候）、look（每隻娃娃穿什麼）、closet（擁有的配件）。
     // 第四版加：season（今年送過的節日東西）、mail（信箱）、yard（門外小島）。
     // 賺幣加：earn（小遊戲今天玩了幾局、誰在打工、里程碑領過哪些、小店今天擺什麼）。
@@ -187,7 +191,7 @@ service cloud.firestore {
         && (!('opened' in d) || d.opened is bool)
         && (!('lastDaily' in d) || (d.lastDaily is string && d.lastDaily.size() <= 20))
         && (!('clawStyle' in d) || (d.clawStyle is string && d.clawStyle.size() <= 40))
-        && okNestCount(d.dollN) && okNestCount(d.furnOwn) && okNestCount(d.wallOwn) && okNestCount(d.floorOwn)
+        && okNestCount(d.dollN) && okNestFurn(d.furnOwn) && okNestCount(d.wallOwn) && okNestCount(d.floorOwn)
         && (!('wish' in d) || okNestCount(d.wish))
         && (!('day' in d) || (d.day is map && d.day.size() <= 10))
         && okNestHome(d.home);
