@@ -69,7 +69,8 @@ function gdPaint(){
   };
   const base = n => `bottom:calc(100% - var(--wh,52%) - ${n}%)`;
   add('gd-pond', '', `left:85%;width:24%;height:9%;${base(23)}`, '池塘', gdPondTap);
-  if (c.dark) add('gd-owl', GD_SVG.owl, `left:20.5%;width:4.200%;${base(-8.6)}`, '樹上的一雙眼睛', () => gdSee('owl'));
+  const pl = !VISIT && S.yard && S.yard.plate, owlDown = pl && pl.g === 'owl' && ydNow() >= pl.at && ydNow() < pl.till;   // 貓頭鷹飛下來吃點心的時候，樹上就沒有牠
+  if (c.dark && !owlDown) add('gd-owl', GD_SVG.owl, `left:20.5%;width:4.200%;${base(-8.6)}`, '樹上的一雙眼睛', () => gdSee('owl'));
   const k = gdCombo();
   if (k){
     const xs = [36, 44, 52, 60, 68, 72], it = i => k === 'same3' ? GD_SVG.bfly(['#ff8a66', '#9fb4ea', '#f6a6c1'][i % 3]) : k === 'trio' ? GD_SVG.bee : k === 'full' ? GD_SVG.petal(['#f6a6c1', '#ffd36e', '#fbf6ea', '#e8647a'][i % 4]) : GD_SVG.puff;
