@@ -29,7 +29,7 @@
 
 之後改了 `firestore.rules`，要再到「Firestore Database」→「規則」，把編輯框整份換成新的內容，按「發布」。沒發布的話，存檔裡有新欄位時雲端會拒絕，畫面會跳出「雲端存檔還沒開好」，進度先存在這台裝置。
 
-### 2026-12-25 家具上限 200 → 400（還沒發布）
+### 2026-12-25 家具上限 200 → 400（已發布）
 
 `nestSaves` 的 `furnOwn` 改用 `okNestFurn`（最多 400 種）。遊戲裡已經有 240 種家具，擁有超過 200 種時舊規則會擋掉整份存檔。`dollN`、`wallOwn`、`floorOwn`、`wish` 照舊 200。`js/account.js` 的 `NEST_MAX` 要跟規則一起改。模擬器新舊規則對照 12 項都符合（`~/shubing-dev/next-tests/furn400.mjs`）。發布順序：先發布規則，再推程式。
 

@@ -2567,3 +2567,9 @@ index.html：粉圓、文楷的 preload 加 `fetchPriority='low'`，第一個畫
 沒測到：真的 Firebase、兩支手機同步、實機手感。
 
 家具上限 200 → 400（使用者 12/25 同意，規則還沒發布）：`firestore.rules` 加 `okNestFurn`，`js/account.js` 加 `NEST_MAX`。模擬器 12 項過；舊規則 201 種家具回 403，確認問題存在。Java 用 `/Applications/Stata/utilities/java/macos-arm64/zulu-jdk17.0.14/zulu-17.jdk`，模擬器 jar 在 `~/.cache/firebase/emulators/`。
+
+### 2026-12-25 上線紀錄（1203-152）
+
+- 使用者在這個對話說「推」。P0 第一批和家具上限 400 一起上線，信箱沒有另外加更新紀錄。
+- 規則先發布：用使用者的 Chrome 開 Firebase 主控台，發布前線上規則跟 main（`d2866fe`）雜湊相同（a90649e7…）；只換 `okNestFurn` 那兩處，貼好後跟分支相同（54ff69cb…），發布後重新整理讀回也一樣。
+- 要退回時：程式還原 `2820a2d` 就好；規則不要改回 200，已經超過 200 種家具的人會存不上雲端。
