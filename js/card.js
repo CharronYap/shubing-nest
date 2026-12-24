@@ -161,10 +161,10 @@ async function cardRefresh(redraw){
   let list;
   try { list = await net.cardsTo(); } catch (e) { sQuiet('card', e); return; }
   const m = cardMail();
-  let changed = false;
+  let changed = false; const del = [];
   list.sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(c => {
     if (!c || typeof c.id !== 'string') return;
-    if (!m.pcd.includes(c.id) && cardOk(c)){
+    if (!m.pcd.includes(c.id) && sId(c.id) && cardOk(c)){
       // h：收到的時間，用朋友寄出的那一刻（js/mail.js 的 mailWhen 畫成「11月27日 20:58」，2026-11-27 以前的沒有）
       // FIX-03（2026-12-03）：ws 寄出、wr 收到，UTC 毫秒（js/when.js）。只放主存檔；搬去舊明信片時 js/keep.js 的 keepCard 不帶（規則的白名單沒有這兩格），那邊照舊用 t、h
       m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), ...(whenOk(c.t) ? {ws: c.t} : {}), wr: whenNow(), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : c.snap ? {snap: c.snap} : {xc: cardXc(c.xc)}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
@@ -172,10 +172,11 @@ async function cardRefresh(redraw){
       changed = true;
     }
     // 抄好了：等自己的存檔上了雲端才刪雲端那筆（js/social.js sAfterSave）；格式不對的直接刪
-    if (m.pcd.includes(c.id)) sAfterSave(() => net.cardDel(c.id)); else net.cardDel(c.id).catch(e => sQuiet('card', e));
+    if (m.pcd.includes(c.id)) del.push(c.id); else net.cardDel(c.id).catch(e => sQuiet('card', e));
   });
   if (cardTrim(m)) changed = true;
   if (changed){ save(); mailBadge(); if (redraw && !$('#sheet').hidden && $('#sheet .ml-box')) openMail(true); }
+  del.forEach(id => sAfterSave(() => net.cardDel(id)));   // 一定要在 save() 之後排：之前排的話，那一刻看起來還是「都存好了」，會馬上刪掉
 }
 // 信箱最上面那一區
 function cardSection(){

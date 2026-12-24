@@ -66,9 +66,32 @@ if (typeof mapOpen === 'function'){
 }
 
 /* ---------- 回憶牆貼照片 ---------- */
+// 12/25：以前這台裝置的帳號和訪客共用一包（RC_PH_K），滿了會把別人牆上的擠掉。現在一個帳號一包、訪客一包；
+// 舊的那一包：自己牆上有貼的搬過來（rcPhMove），認不出是誰的原樣留著，不刪
 const RC_PH_K = 'shubingNest.wallph', RC_PH_MAX = 8;
-function rcPhAll(){ try { const o = JSON.parse(localStorage.getItem(RC_PH_K) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
-function rcPhPut(o){ try { localStorage.setItem(RC_PH_K, JSON.stringify(o)); return true; } catch (e) { return false; } }
+const rcPhKey = u => RC_PH_K + (u ? '.u.' + u : '.g');
+const rcPhUid = () => (typeof acctUid === 'function' ? acctUid() : '');
+function rcPhRead(k){ try { const o = JSON.parse(localStorage.getItem(k) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function rcPhWrite(k, o){ try { if (Object.keys(o).length) localStorage.setItem(k, JSON.stringify(o)); else localStorage.removeItem(k); return true; } catch (e) { return false; } }
+let rcPhMoved = false;
+function rcPhMove(u){
+  if (rcPhMoved || (typeof VISIT !== 'undefined' && VISIT)) return; rcPhMoved = true;
+  const old = rcPhRead(RC_PH_K), mine = Object.keys(old).filter(id => rcPhOnWall(id)); if (!mine.length) return;
+  const own = rcPhRead(rcPhKey(u)), rest = Object.assign({}, old);
+  mine.forEach(id => { if (!own[id]) own[id] = old[id]; delete rest[id]; });
+  // 先縮小舊的、再寫新的，空間才夠；新的寫不進去就把舊的放回去
+  if (!rcPhWrite(RC_PH_K, rest)) return;
+  if (!rcPhWrite(rcPhKey(u), own)) rcPhWrite(RC_PH_K, old);
+}
+function rcPhAll(){ const u = rcPhUid(); rcPhMove(u); return rcPhRead(rcPhKey(u)); }
+function rcPhPut(o){ return rcPhWrite(rcPhKey(rcPhUid()), o); }
+// 訪客的進度帶進帳號（js/account.js 的 adoptGuest）：訪客那一包的照片跟著過去
+function rcPhAdopt(u){
+  if (!u) return;
+  rcPhMove('');
+  const g = rcPhRead(rcPhKey('')); if (!Object.keys(g).length) return;
+  if (rcPhWrite(rcPhKey(u), Object.assign({}, g, rcPhRead(rcPhKey(u))))) rcPhWrite(rcPhKey(''), {});
+}
 const rcPhOnWall = id => typeof wallList === 'function' && wallList().some(n => n.k === 'ph' && n.id === id);
 // 把拍好的那張縮小、存起來、貼上牆。回 '' 成功，不然回原因
 function rcPhPin(canvas){

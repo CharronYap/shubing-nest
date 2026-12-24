@@ -6,13 +6,17 @@
      牆上只記「哪一種的哪一個、貼在哪裡」：S.album.life.wall = [{k, id, x, y, r}]（album 在雲端規則的白名單裡）。
    - 拍立得照片沒有存在小窩裡（只存到手機相簿，js/photo.js），朋友的明信片在信箱裡會自己收掉，所以第三批不貼這兩種。
      第四批起：拍照預覽可以把那一張縮小貼上來（js/recap.js，只存在這台裝置）；另外多了「店裡做的」「手作」「做給娃娃的」三種來源（js/shopplay.js、js/diy.js）。
-   - 兩台合併：牆上有東西的那一邊為準；兩邊都有就留這一台的（wallMerge，js/life.js 的 lifeMerge 會叫）。
+   - 兩台合併：牆上有東西的那一邊為準；兩邊都有就合在一起：帳號裡的位置照舊，這台多的補在後面，最多 WALL_MAX 張（wallMerge，js/life.js 的 lifeMerge 會叫）。
    沒有幣、沒有任務。去朋友家時不能開。排在 js/garden.js 後面。 */
 const WALL_MAX = 16;
 const WALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M7.500 9h4v4h-4zM14 10.500h3M14 14h3M7.500 16h4"/></svg>';
 const wallLife = () => { const a = S.album = S.album || {}; return (a.life && typeof a.life === 'object' && !Array.isArray(a.life)) ? a.life : (a.life = {}); };
 const wallList = () => { const d = wallLife(); if (!Array.isArray(d.wall)) d.wall = []; return d.wall; };
-function wallMerge(m, g){ if (Array.isArray(g.wall) && g.wall.length && !(Array.isArray(m.wall) && m.wall.length)) m.wall = JSON.parse(JSON.stringify(g.wall)); }
+function wallMerge(m, g){
+  if (!Array.isArray(g.wall) || !g.wall.length) return;
+  const l = Array.isArray(m.wall) ? m.wall : [], has = new Set(l.map(n => n && n.k + '|' + n.id));
+  m.wall = l.concat(JSON.parse(JSON.stringify(g.wall.filter(n => n && !has.has(n.k + '|' + n.id))))).slice(0, Math.max(WALL_MAX, l.length));
+}
 const wallDate = s => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? `${+m[1]}月${+m[2]}日` : ''; };
 const wallFace = L => `<span class="wl-fa">${L.slice(0, 3).map(d => `<img src="${SPR[d]}" alt="">`).join('')}</span>`;
 const WALL_STAR = '<span class="wl-ic"><svg viewBox="0 0 24 24"><path d="M12 2.500l2.700 6 6.300.700-4.700 4.300 1.300 6.300L12 16.600l-5.600 3.200 1.300-6.300L3 9.200l6.300-.700z" fill="#ffd34d"/></svg></span>';
@@ -26,15 +30,16 @@ const WALL_SRC = {
   eg: ['小發現', () => [...(typeof SC_EGGS !== 'undefined' ? Object.entries(SC_EGGS).map(([k, e]) => [k, e, (wallLife().eggs || {})[k]]) : []), ...(typeof GD_SEEN !== 'undefined' ? Object.entries(GD_SEEN).map(([k, e]) => ['y_' + k, e, (wallLife().yseen || {})[k]]) : [])].filter(x => x[2]).map(([id, e, t]) => ({id, img: WALL_STAR, t: e[2], d: t}))],
 };
 const wallFind = (k, id) => { try { return WALL_SRC[k] ? WALL_SRC[k][1]().find(x => x.id === id) || null : null; } catch (e) { return null; } };
+const WALL_GONE = '<span class="wl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" opacity=".45"><rect x="4" y="5" width="16" height="14" rx="2.500" stroke-dasharray="3 3"/></svg></span>';
 let wallSel = -1, wallSwap = -1;
 function wallNoteHTML(n, i){
-  const c = wallFind(n.k, n.id); if (!c) return '';
+  // 來源不見了（照片在另一台裝置、資料被清掉）：留一張空的在原位，可以換一張或拿下來；來源回來了就照原本的畫
+  const c = wallFind(n.k, n.id) || {img: WALL_GONE, t: n.k === 'ph' ? '照片不在這台裝置' : '這一張現在看不到', d: ''};
   return `<button type="button" class="wl-n c${i % 4}${i === wallSel ? ' on' : ''}" data-i="${i}" style="left:${n.x}%;top:${n.y}%;--r:${n.r || 0}deg" aria-label="${c.t.replace(/"/g, '')}，可以拖著移動"><i class="wl-pin"></i>${c.img}<span class="wl-t">${c.t}</span>${c.d ? `<small>${wallDate(c.d)}</small>` : ''}</button>`;
 }
 function wallDraw(){
   const pg = document.getElementById('wallPg'); if (!pg) return;
   const L = wallList(), bd = pg.querySelector('.wl-bd');
-  // 來源不見了的（極少：資料被清掉）不畫，但不刪，回來了還在原位
   const html = L.map(wallNoteHTML).join('');
   bd.innerHTML = html || '<p class="wl-em">還沒有貼東西。<br>按「加一張」，把喜歡的回憶貼上來。</p>';
   pg.querySelector('.wl-cnt').textContent = `${L.length} / ${WALL_MAX}`;

@@ -83,7 +83,7 @@ function roamHome(it){
   if (typeof furnSpecial === 'function') furnSpecial();
   roamPaint();
 }
-function roamReset(){ Object.keys(RS).forEach(k => { clearTimeout(RS[k].timer); delete RS[k]; }); }
+function roamReset(){ Object.keys(RS).forEach(k => { clearTimeout(RS[k].timer); clearTimeout(RS[k].lifeT); delete RS[k]; }); }
 
 /* ---------- 一跳一跳 ---------- */
 function roamHopTo(it, tx, ty, done){

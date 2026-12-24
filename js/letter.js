@@ -218,7 +218,7 @@ async function letterRefresh(redraw){
   try { list = await net.lettersTo(); } catch (e) { sQuiet('letter', e); ltPull = false; return; }
   ltPull = false;
   const m = ltMail(), me = net.me && net.me.uid;
-  let changed = false;
+  let changed = false; const del = [];
   (list || []).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(c => {
     if (!c || typeof c.id !== 'string' || !/^[\w-]{1,64}$/.test(c.id)) return;
     if (c.to !== me) return;   // 自己寄出去、對方還沒收的那幾封不管
@@ -238,7 +238,7 @@ async function letterRefresh(redraw){
     }
     if (ok && !m.led.includes(c.id)){ m.led.push(c.id); if (m.led.length > LT_KEEP) m.led.splice(0, m.led.length - LT_KEEP); }
     // 抄好了：等自己的存檔上了雲端才刪雲端那筆；格式不對的直接刪
-    if (ok) sAfterSave(() => net.letterDel(c.id)); else net.letterDel(c.id).catch(e => sQuiet('letter', e));
+    if (ok) del.push(c.id); else net.letterDel(c.id).catch(e => sQuiet('letter', e));
   });
   if (changed){
     mailTrim(m.l);
@@ -249,6 +249,7 @@ async function letterRefresh(redraw){
       else if ($('#sheet .fr-box') && typeof frPaint === 'function') frPaint();
     }
   }
+  del.forEach(id => sAfterSave(() => net.letterDel(id)));   // 一定要在 save() 之後排（同 js/card.js）
 }
 addEventListener('nestnet', () => { ltFriends = null; letterRefresh(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) letterRefresh(true); });

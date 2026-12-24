@@ -68,6 +68,7 @@ function cbPlay(c, spark){
   const F = id => items.find(i => i.kind === 'furn' && i.id === id), run = cbRun = {c, L, r: roomId, t: [], el: [], end: Date.now() + CBFX_MS + 4000}, at = (s, fn) => run.t.push(setTimeout(() => { if (cbRun === run) try { fn(); } catch (e) { console.info('[combofx]', e); } }, s * 1000));
   if (spark) c.f.forEach(id => { const e = cbFx(F(id), 'twinkle'); setTimeout(() => e.remove(), 2600); });
   L.forEach((it, i) => {
+    if (typeof lifeStop === 'function') lifeStop(it);   // 正在做的事先收掉（js/lifeact.js）
     const st = roamSt(it), f = F(i === 0 && A.one ? A.one : A.at); clearTimeout(st.timer); st.busy = false; st.rest = run.end;
     if (REDUCE) return;
     const free = A.seat && FURN[f.id].seats ? FURN[f.id].seats.map((_, k) => k).filter(k => !roamSeatTaken(f, k, it.uid) && !(run.k || []).includes(k)) : [];

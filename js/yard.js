@@ -390,7 +390,9 @@ function ydPlateSet(k){
 // 客人來過、走了：留下的東西放在盤子旁邊
 function ydGuestTick(){
   const y = S.yard, p = y.plate; if (!p || ydNow() < p.till) return false;
-  y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西 if (y.left.length > YD_LEFT_MAX) y.left.splice(0, y.left.length - YD_LEFT_MAX);
+  y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西
+  // 原本這裡最多留 YD_LEFT_MAX 份，但那一段被寫進註解、從來沒有作用；現在補回去會讓還沒撿的東西消失，所以改成只擋不合理的量（12/25）
+  if (y.left.length > YD_LEFT_MAX * 10) y.left.splice(0, y.left.length - YD_LEFT_MAX * 10);
   y.gs[p.g] = (y.gs[p.g] || 0) + 1;
   if (typeof ydPicMake === 'function') try { ydPicMake(p); } catch (e) { console.info('[ydpic] 沒收成照片', e); }   // FIX-06：來訪照（js/ydpic.js）
   y.plate = null;

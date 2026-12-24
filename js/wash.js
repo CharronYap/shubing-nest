@@ -4,7 +4,7 @@
    玩法：家裡隨機一隻娃娃滿身泥巴，按住娃娃拖著水柱沖，泥巴一層一層變淡、掉下來；拖空白的地方或按箭頭轉身。正反兩面合起來沖到 95% 乾淨就算洗好，娃娃說一句話。
      不計時、不會失敗；中途關掉只是那一局沒有幣。給幣照電視小遊戲的規矩（gameEnd，成績固定算 4）。
    12/22 改成立體版：娃娃可以轉一整圈、整圈都有泥巴，沒有白色的貼紙邊。12/23 有 3D 掃描的七隻改用真的掃描模型；沒有掃描的兩隻平面洗、不轉身。做法寫在下面「立體的娃娃」那一段。
-   存檔：S.wash = {n: 一共洗過幾次, by: {娃娃 id: 幾次}}。還沒做：跟挖挖土接起來（填土填到變髒才要洗）。台詞是初稿，使用者還沒看過。 */
+   存檔：S.album.wash = {n: 一共洗過幾次, by: {娃娃 id: 幾次}}（12/25 以前是 S.wash，雲端規則不收，打開時搬過來）。還沒做：跟挖挖土接起來（填土填到變髒才要洗）。台詞是初稿，使用者還沒看過。 */
 (() => {
   if (typeof gameMenu !== 'function' || typeof gameShell !== 'function') return;
   const N = 600;   // 畫布裡面的大小，跟螢幕多大無關
@@ -426,9 +426,8 @@ vec3 c=mix(pow(t.rgb,vec3(uGm)),mud,m*.97);float l=max(dot(normalize(vN),vec3(-.
       const line = WS_SAY[id] ? WS_SAY[id][Math.floor(Math.random() * WS_SAY[id].length)] : '洗好了，謝謝你。';
       const b = document.createElement('div'); b.className = 'ws-bub'; b.textContent = line; stage.appendChild(b);
       tip.textContent = `${name}洗乾淨了。`;
-      // 記在存檔：一共洗過幾次、每一隻幾次（S.wash；之後娃娃相簿或小心願要用可以直接讀）
-      const w = S.wash && typeof S.wash === 'object' && !Array.isArray(S.wash) ? S.wash : (S.wash = {n: 0, by: {}});
-      if (!w.by || typeof w.by !== 'object') w.by = {};
+      // 記在存檔：一共洗過幾次、每一隻幾次（S.album.wash；之後娃娃相簿或小心願要用可以直接讀）
+      washAdd(S, {n: 0, by: {}}); const w = S.album.wash;   // js/keep.js
       w.n = (w.n || 0) + 1; w.by[id] = (w.by[id] || 0) + 1; save();
       const nth = w.by[id];
       setTimeout(() => { if (alive()) gameEnd(o, `${name}洗得亮晶晶的。牠說：「${line}」${nth > 1 ? `（第 ${nth} 次幫牠洗澡）` : ''}`, 4, play); }, REDUCE ? 1200 : 3000);

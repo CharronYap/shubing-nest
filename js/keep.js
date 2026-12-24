@@ -330,3 +330,51 @@ function keepCardGone(id, old){
 { const prev = save; save = function(){ const r = prev.apply(this, arguments); try { if (!keepT && !keepBusy && keepNeed()) keepLater(); } catch (e) {} return r; }; }
 addEventListener('nestnet', () => { try { if (keepNeed()) keepLater(5000); } catch (e) {} });
 setTimeout(() => { try { if (keepNeed()) keepLater(); } catch (e) {} }, 12000);
+
+/* ---------- 兩台合併：js/account.js 的 mergeSave 沒寫到的（12/25） ----------
+   m 是合好的那份（以雲端為底），g 是這台的。只補上少的，不拿掉東西；幣、里程碑、今天的小事不在這裡。 */
+function keepMergeAlbum(m, g){
+  const ok = o => o && typeof o === 'object' && !Array.isArray(o), a = m.album = ok(m.album) ? m.album : {}, b = ok(g.album) ? g.album : {}, copy = x => JSON.parse(JSON.stringify(x));
+  const box = k => (ok(a[k]) ? a[k] : (a[k] = {}));
+  // 拍過的照片（js/photo.js）：一隻留 12 筆，照日期；同一天有「跟朋友家的誰」就不留只有日期的那筆
+  if (ok(b.photos)){
+    const P = box('photos');
+    Object.keys(b.photos).forEach(d => {
+      if (!Array.isArray(b.photos[d])) return;
+      const l = [...new Set([...(Array.isArray(P[d]) ? P[d] : []), ...b.photos[d]])].filter(x => typeof x === 'string');
+      P[d] = l.filter(x => x.length > 10 || !l.some(y => y.length > 10 && y.startsWith(x + '|'))).sort((x, y) => (x.slice(0, 10) < y.slice(0, 10) ? -1 : x.slice(0, 10) > y.slice(0, 10) ? 1 : 0)).slice(-12);
+    });
+  }
+  // 照片、過夜的時間：跟著留下來的那一筆；兩邊都有取早的
+  [['photoT', 'photos'], ['tripT', 'trips']].forEach(([k, src]) => {
+    if (!ok(b[k])) return;
+    const T = box(k);
+    Object.keys(b[k]).forEach(x => { const v = b[k][x]; if (T[x] === undefined) T[x] = copy(v); else if (typeof v === 'number' && v > 0 && typeof T[x] === 'number' && v < T[x]) T[x] = v; });
+    Object.keys(T).forEach(x => { const i = x.indexOf('|'), l = ok(a[src]) && a[src][x.slice(0, i)]; if (!Array.isArray(l) || !l.includes(x.slice(i + 1))) delete T[x]; });
+  });
+  // 塞進去幾次（js/duo.js）：次數取多的、第一次取早的
+  if (ok(b.duo)){ const D = box('duo'); Object.keys(b.duo).forEach(k => { const x = b.duo[k], y = D[k]; if (!ok(x)) return; if (!ok(y)) D[k] = copy(x); else { y.n = Math.max(y.n | 0, x.n | 0); if (typeof x.d === 'string' && (!y.d || x.d < y.d)) y.d = x.d; } }); }
+  // 聖誕市集拍的（js/xphoto.js）：最多 24 張；冬日回憶（js/xbook.js）：少哪一年補哪一年
+  if (Array.isArray(b.xmph)){ const seen = new Set(), l = [...(Array.isArray(a.xmph) ? a.xmph : []), ...b.xmph].filter(x => { if (!ok(x)) return false; const k = JSON.stringify([x.t, x.k, x.d, x.h]); return !seen.has(k) && seen.add(k); }); a.xmph = l.sort((x, y) => (String(x.t) < String(y.t) ? -1 : String(x.t) > String(y.t) ? 1 : 0)).slice(-24); }
+  if (ok(b.xbook)){ const X = box('xbook'); Object.keys(b.xbook).forEach(y => { if (!X[y]) X[y] = copy(b.xbook[y]); }); }
+  // 一起畫畫今天領了幾局（js/draw.js）：比較新的那一天；同一天取多的，不會再領一次
+  if (ok(b.dw)){ const x = a.dw, y = b.dw; if (!ok(x) || String(y.d || '') > String(x.d || '')) a.dw = copy(y); else if (x.d === y.d){ x.c = Math.max(x.c | 0, y.c | 0); if (ok(y.g)){ x.g = ok(x.g) ? x.g : {}; Object.keys(y.g).forEach(k => { x.g[k] = Math.max(x.g[k] | 0, y.g[k] | 0); }); } } }
+  // 洗過幾次（js/wash.js）：取多的。12/25 以前放在最上層的 wash，雲端不收
+  [g.wash, b.wash].forEach(w => washAdd(m, w));
+  // 家具碎片：每一件取多的（js/claw.js 打開時會把已經有的那件拿掉）；領過的扭蛋兩邊都留，同一顆不會領兩次
+  const mc = m.earn && m.earn.claw, gc = g.earn && g.earn.claw;
+  if (ok(mc) && ok(gc)){
+    if (ok(gc.pc)){ mc.pc = ok(mc.pc) ? mc.pc : {}; Object.keys(gc.pc).forEach(k => { if (Number.isInteger(gc.pc[k])) mc.pc[k] = Math.max(mc.pc[k] | 0, gc.pc[k]); }); }
+    if (Array.isArray(gc.got)) mc.got = [...new Set([...gc.got, ...(Array.isArray(mc.got) ? mc.got : [])])].slice(-60);
+  }
+}
+// 12/25 以前記在 S.wash 的搬過來
+if (S.wash){ washAdd(S, S.wash); delete S.wash; }
+// 洗澡的次數併進 s.album.wash = {n 一共幾次, by {娃娃: 幾次}}，取多的
+function washAdd(s, w){
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return;
+  const a = s.album = s.album || {}, o = a.wash && typeof a.wash === 'object' && !Array.isArray(a.wash) ? a.wash : (a.wash = {n: 0, by: {}});
+  if (!o.by || typeof o.by !== 'object') o.by = {};
+  Object.keys(w.by || {}).forEach(d => { o.by[d] = Math.max(o.by[d] | 0, w.by[d] | 0); });
+  o.n = Math.max(o.n | 0, w.n | 0, Object.values(o.by).reduce((x, y) => x + y, 0));
+}

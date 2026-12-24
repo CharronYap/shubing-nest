@@ -150,7 +150,7 @@ const lifeData = () => { const a = S.album; if (!a.life || typeof a.life !== 'ob
 const lifeFavs = () => { const d = lifeData(); if (!d.fav || typeof d.fav !== 'object' || Array.isArray(d.fav)) d.fav = {}; return d.fav; };
 const lifeFavKey = t => (t.dataset.furn ? t.dataset.furn : t.dataset.wall ? 'w_' + t.dataset.wall : t.dataset.floor ? 'l_' + t.dataset.floor : '');
 const LIFE_HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.400 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg>';
-let lifeQ = '', lifeFavOnly = false, lifeMoreWas = null;
+let lifeQ = '', lifeFavOnly = false, lifeMoreWas = null, lifeShutWas = null;
 // 兩台裝置合併（js/account.js 的 mergeSave 叫）：喜愛的兩邊都留
 function lifeMerge(m, g){
   const ok = o => o && typeof o === 'object' && !Array.isArray(o);
@@ -189,10 +189,10 @@ function lifeMerge(m, g){
   renderTray = function(){
     // 找東西的時候：收起來的那幾組、「還沒有的」先都打開，不然找不到；清掉搜尋就照原本的
     if (lifeQ){
-      if (typeof trayShut !== 'undefined') Object.keys(trayShut).forEach(k => { trayShut[k] = false; });
-      if (lifeMoreWas === null) lifeMoreWas = Object.assign({}, trayMore);
+      if (lifeMoreWas === null){ lifeMoreWas = Object.assign({}, trayMore); lifeShutWas = Object.assign({}, trayShut); }
+      Object.keys(trayShut).forEach(k => { trayShut[k] = false; });
       Object.keys(trayMore).forEach(k => { trayMore[k] = true; });
-    } else if (lifeMoreWas){ Object.assign(trayMore, lifeMoreWas); lifeMoreWas = null; }
+    } else if (lifeMoreWas){ Object.assign(trayMore, lifeMoreWas); Object.assign(trayShut, lifeShutWas); lifeMoreWas = lifeShutWas = null; }
     prev();
     const box = document.getElementById('items'); if (!box) return;
     const favs = (typeof VISIT !== 'undefined' && VISIT) ? {} : lifeFavs(), isDoll = tab === 'doll';

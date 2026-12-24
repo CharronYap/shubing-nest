@@ -77,6 +77,7 @@ function scSkyTap(e){
 // 衣櫃：晚上偶爾自己晃一下
 function scKnock(){
   if (VISIT || !isNight() || Date.now() < scKnockUntil + 20000 || typeof items === 'undefined') return;
+  if ((typeof skitOn !== 'undefined' && skitOn) || (typeof cbRun !== 'undefined' && cbRun) || (typeof page !== 'undefined' && page !== 'room')) return;   // 演出中、不在房間：不敲
   const it = items.find(i => i.kind === 'furn' && i.id === 'closet'); if (!it) return;
   if (Math.random() > (scHas('knock') ? .02 : .06)) return;
   const el = typeof elFor === 'function' ? elFor(it) : null; if (!el) return;

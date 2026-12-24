@@ -33,12 +33,39 @@ function newGame(){
     uid:0,
   };
 }
+/* 存檔讀不出來（12/25）：以前直接當成新遊戲，下一次存檔就把原檔蓋掉，也不說。現在：
+   - 每次順利打開，過幾秒把打開時的那一份另外留著（.bak）；讀不出來時用它接回來。
+   - 壞掉的那一份原樣放到 .bad，不會被蓋掉。兩種都跟著帳號分開。
+   loadNote：''、'back'（用前一份接回來）、'new'（沒有前一份可以接），打開後跳一張小卡說明 */
+const BAK='.bak', BAD='.bad';
+let loadRaw = null, loadNote = '';
+function saveParse(raw){try{const s=JSON.parse(raw);return s&&s.v===1&&s.home?s:null;}catch(e){return null;}}
 function loadGame(){
-  try{
-    const raw = localStorage.getItem(saveKeyFor(acctUid()));
-    if(raw){const s=JSON.parse(raw); if(s&&s.v===1&&s.home){uid=s.uid||1000;return s;}}
-  }catch(e){}
+  const k = saveKeyFor(acctUid()); let raw = null;
+  try{raw = localStorage.getItem(k);}catch(e){}
+  if(!raw)return newGame();
+  const s = saveParse(raw);
+  if(s){loadRaw=raw;uid=s.uid||1000;return s;}
+  try{const o=localStorage.getItem(k+BAD);if(!o||o.length<=raw.length)saveSet(k+BAD,raw,true);}catch(e){}
+  let b = null; try{b = saveParse(localStorage.getItem(k+BAK));}catch(e){}
+  loadNote = b?'back':'new';
+  if(b){uid=b.uid||1000;return b;}
   return newGame();
+}
+// 寫進這台裝置。放不下時先丟掉備用的那幾份（.bak）再試一次；keep：不丟（正要拿備用的那份來接的時候）
+function saveSet(k,v,keep){
+  try{localStorage.setItem(k,v);return true;}catch(e){}
+  if(keep)return false;
+  try{for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith(SAVE_KEY)&&n.endsWith(BAK))localStorage.removeItem(n);}localStorage.setItem(k,v);return true;}catch(e){return false;}
+}
+// 跟存檔有關、一定要看到的事：一張小卡，按「知道了」才收
+function saveCard(t,s){
+  const o=document.querySelector('.save-note');if(o)o.remove();
+  const d=document.createElement('div');d.className='tab-away save-note';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',t);
+  d.innerHTML='<div class="ta-card"><p class="ta-t"></p><p class="ta-s"></p><button class="ta-go">知道了</button></div>';
+  d.querySelector('.ta-t').textContent=t;d.querySelector('.ta-s').textContent=s;d.querySelector('.ta-go').onclick=()=>d.remove();
+  (document.getElementById('screen')||document.body).appendChild(d);
+  try{d.querySelector('.ta-go').focus({preventScroll:true});}catch(e){}
 }
 const S = loadGame();
 const LAST_T = S.t || 0;   // 這次打開前，最後一次存檔的時間（js/away.js 用來算隔了多久）
@@ -46,12 +73,18 @@ const home = S.home, DOLL_N = S.dollN, FURN_OWN = S.furnOwn, WALL_OWN = S.wallOw
 let saveT, saveLock = false, nestAway = false;   // nestAway：別的分頁打開了小窩，這一頁停下來不再寫（下面 nestTabs）
 // S.t：最後一次改動的時間。S.base：這份存檔上一次跟雲端對上的時間（js/account.js 用來判斷誰比較新）
 let saveWrote=(()=>{try{return localStorage.getItem(saveKeyFor(acctUid()))!==null;}catch(e){return false;}})();   // 打開時就有存檔，或這一頁寫過了（saveFlush 用）
-function writeLocal(){if(nestAway)return;S.uid=uid;try{localStorage.setItem(saveKeyFor(acctUid()),JSON.stringify(S));saveWrote=true;}catch(e){}}
+let saveFail=false;   // 這台寫不進去：只說一次，寫得進去之後再壞才會再說
+function writeLocal(){
+  if(nestAway)return;S.uid=uid;
+  if(saveSet(saveKeyFor(acctUid()),JSON.stringify(S))){saveWrote=true;saveFail=false;return;}
+  if(!saveFail){saveFail=true;saveCard('這台裝置存不下進度','瀏覽器的空間滿了，或是不讓小窩存東西。先不要關掉這一頁，到封面右上角的「存檔備份」存一份。');}
+}
+
 function save(){
   if(saveLock)return;
   if(typeof furnAtCheck==='function')furnAtCheck();   // FUR-01：新拿到的家具記下日期（js/furnbook.js）
   if(typeof furnCvSync==='function')furnCvSync();   // FUR-04：房間裡那一件寫上配色（js/furncolor.js）
-  S.t = Date.now();
+  S.t = Math.max(Date.now(),(S.base||0)+1);   // 這台的時鐘比較慢時，也要比上次跟雲端對上的時間晚，不然會被當成已經存過
   clearTimeout(saveT);
   saveT = setTimeout(()=>{saveT=0;writeLocal();if(window.onNestSave)window.onNestSave();},250);
 }
@@ -79,3 +112,13 @@ function nestTabAway(){
 }
 try{localStorage.setItem(NEST_TAB_K,NEST_TAB_ID+' '+Date.now());}catch(e){}
 addEventListener('storage',e=>{if(e.key===NEST_TAB_K&&e.newValue&&e.newValue.split(' ')[0]!==NEST_TAB_ID)nestTabAway();});
+// 打開幾秒後：把這次順利讀到的那一份留著備用；讀不出來的話，跳小卡說明
+{
+  const k=saveKeyFor(acctUid()),u=acctUid();
+  setTimeout(()=>{const r=loadRaw;loadRaw=null;if(!r||nestAway)return;try{if(localStorage.getItem(k)!==null)localStorage.setItem(k+BAK,r);}catch(e){}},3000);
+  if(loadNote)setTimeout(()=>{if(saveLock)return;
+    if(loadNote==='back')saveCard('存檔出了一點問題','上次的存檔讀不出來，先用前一次打開時的進度接回來了。壞掉的那一份還留在這台裝置。');
+    else if(u)saveCard('存檔出了一點問題','這台的存檔讀不出來。連上網路之後，會換回雲端的進度。');
+    else saveCard('存檔出了一點問題','這台的存檔讀不出來，也沒有前一份可以接。壞掉的那一份還留著，先不要清除瀏覽器資料。有存過備份的話，可以到封面右上角的「存檔備份」拿回來。');
+  },u?3500:900);
+}

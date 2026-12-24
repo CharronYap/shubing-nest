@@ -287,7 +287,7 @@ function rvTick(){
   // 別間的娃娃偶爾自己過來坐一下
   if (Math.random() < 1 / 90 && rvBring(roomId)) rvPaint();
   // 客人偶爾自己說一句
-  Object.values(RV).filter(v => v.to === roomId).forEach(v => { if (Math.random() < 1 / 18){ const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]); } });
+  Object.values(RV).filter(v => v.to === roomId && !v.nap && !asleep(v.id)).forEach(v => { if (Math.random() < 1 / 18){ const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]); } });
 }
 // 小屋地圖：現在誰在這一間（出門的不算、來作客的算）
 function roamIn(r, rm){

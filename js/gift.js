@@ -15,6 +15,7 @@ const GIFT_LINE = {
   nyanko:() => '貓咪老師把藏起來的點心分了你一盒。',
   dino:x => `龍龍拿來${x}，說是撿到的，不是偷的。`,
   snoopy:x => `史努比開飛機經過，丟下${x}。`,
+  platy:x => `鴨比把${x}放在你旁邊，說了一句「給你的」，就躲到門後面去了。`,
   piggy:n => `火腿給你 ${n} 枚幣：「零用錢，省著點用。」`,
 };
 const GIFT_COIN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd75e" stroke="#d98e00" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff3b8" stroke-width="1.6"/><path d="M12 15.6s-3.4-2-3.4-4.2c0-1.1.8-1.9 1.8-1.9.7 0 1.2.4 1.6.9.4-.5.9-.9 1.6-.9 1 0 1.8.8 1.8 1.9 0 2.2-3.4 4.2-3.4 4.2z" fill="#ff8fbf"/></svg>';
@@ -44,7 +45,7 @@ function giftAfter(e){
     text = GIFT_LINE.piggy(n);
   } else {
     S.wish[k] = (S.wish[k] || 0) + 1;
-    text = GIFT_LINE[d](GIFT_THING[k]);
+    text = GIFT_LINE[d] ? GIFT_LINE[d](GIFT_THING[k]) : `${DOLL_NAME[d]}送你${GIFT_THING[k]}。`;   // 新來的娃娃還沒寫台詞時也送得出來
   }
   const list = S.album.gifts[d] = S.album.gifts[d] || [];
   list.push({t: todayStr(), s: text, k, at: whenNow()});   // at：送的那一刻（FIX-03，UTC 毫秒）   // 一筆一個物件，不能用陣列（Firestore 不收陣列包陣列）

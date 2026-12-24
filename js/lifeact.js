@@ -41,7 +41,7 @@ const LIFE_ACTS = [
     L: {piggy: ['這台機器，我可以改得更好。', '等我研究完，你們就知道了。']}},
   {id: 'write', furn: ['studydesk'], prop: 'paper', hold: 13, quiet: 1, who: {snoopy: 3, piggy: 1},
     L: {snoopy: ['第二章，從晚餐開始寫。', '這一句改了七次，還是第一次的好。'], piggy: ['今天的帳，一筆都不能漏。']}},
-  {id: 'tidy', furn: ['closet', 'sliprack', 'mittenrack', 'raincoatrack', 'capsulecab', 'traincab', 'shelf', 'tallshelf'], day: 1, prop: 'duster', mark: 'spark', hold: 10, who: {sloth: 3, platy: 1},
+  {id: 'tidy', wallOk: 1, furn: ['closet', 'sliprack', 'mittenrack', 'raincoatrack', 'capsulecab', 'traincab', 'shelf', 'tallshelf'], day: 1, prop: 'duster', mark: 'spark', hold: 10, who: {sloth: 3, platy: 1},
     L: {sloth: ['我幫大家擦一擦，慢慢擦喔。', '這裡整理好了，那邊明天再說。', '皮蛋的拖鞋又跑來這裡了耶。'], platy: ['我幫忙擦，這樣可以嗎？']}},
   {id: 'fridge', furn: ['fridge'], hold: 8, who: {nyanko: 3, dog: 2, moodeng: 2, egg: 1},
     L: {nyanko: ['冰箱裡有沒有饅頭。看一下而已。'], dog: ['汪！冰箱裡面好涼！'], moodeng: ['裡面有水嗎！！'], egg: ['冰箱打開，涼涼的，不錯。']}},
@@ -80,7 +80,7 @@ function lifeCands(it, st){
     if (night || (typeof lifeFocus !== 'undefined' && lifeFocus)) w *= a.loud ? .25 : a.quiet ? 1.8 : 1;   // 晚上、陪伴的時候：安靜的事多一點
     if (st.lifeLast === a.id) w *= .2;
     let f = null, pal = null;
-    if (a.furn){ const l = items.filter(o => o.kind === 'furn' && a.furn.includes(o.id) && !(lifeUse[o.uid] > now) && (a.on || !FURN[o.id].wall)); if (!l.length) return; f = l[Math.floor(Math.random() * l.length)]; }
+    if (a.furn){ const l = items.filter(o => o.kind === 'furn' && a.furn.includes(o.id) && !(lifeUse[o.uid] > now) && (a.on || a.wallOk || !FURN[o.id].wall)); if (!l.length) return; f = l[Math.floor(Math.random() * l.length)]; }
     if (a.pal){ const l = roamDolls().filter(o => o !== it && !o.guest && !asleep(o.id) && !(RS[o.uid] && RS[o.uid].busy)); if (!l.length) return; pal = l[Math.floor(Math.random() * l.length)]; }
     out.push([w, a, f, pal]);
   });
@@ -101,7 +101,8 @@ function lifeTry(it, st, canMove){
   const arrive = () => lifeArrive(it, st, a, f, pal, hold);
   const [x, y] = roamPos(it);
   let to = null;
-  if (f) to = a.on ? [Math.max(12, Math.min(88, f.x + rnd(-3, 3))), Math.max(60, Math.min(94, f.y - 2))] : cbSpot(it, f, x < f.x ? -1 : 1);
+  if (f && !a.on && FURN[f.id].wall) to = [Math.max(12, Math.min(88, f.x + rnd(-3, 3))), rnd(61, 65)];   // 掛在牆上的：站到它下面
+  else if (f) to = a.on ? [Math.max(12, Math.min(88, f.x + rnd(-3, 3))), Math.max(60, Math.min(94, f.y - 2))] : cbSpot(it, f, x < f.x ? -1 : 1);
   else if (pal){ const [px, py] = roamPos(pal); to = [Math.max(10, Math.min(90, px + (x < px ? -10 : 10))), Math.max(60, Math.min(94, py + 1))]; }
   else if (a.at === 'win') to = [rnd(40, 60), rnd(60, 64)];
   else if (a.at === 'door') to = [Math.random() < .5 ? 9 : 91, rnd(74, 84)];
@@ -117,9 +118,10 @@ function lifeTry(it, st, canMove){
 }
 function lifeArrive(it, st, a, f, pal, hold){
   if (RS[it.uid] !== st || !roamHas(it) || (f && !items.includes(f))) return;
+  if ((typeof skitOn !== 'undefined' && skitOn) || (typeof cbRun !== 'undefined' && cbRun)) return;   // 走過去的路上開演了：不做了
   const el = elFor(it); if (!el) return;
   const lines = a.L[it.id], s = lines[Math.floor(Math.random() * lines.length)];
-  st.next = Math.max(st.next, Date.now() + hold); st.life = a.id;
+  st.next = Math.max(st.next, Date.now() + hold); st.life = a.id; st.lifeW = [pal, a];
   if (a.prop) skfxProp(it.id, a.prop);
   if (a.give && pal && roamHas(pal)) skfxProp(pal.id, a.give);
   if (a.mark) skfxMark(it.id, a.mark);
@@ -131,7 +133,11 @@ function lifeArrive(it, st, a, f, pal, hold){
   const mid = setTimeout(() => { if (RS[it.uid] === st && st.life === a.id && !roamPaused() && a.mark && a.mark !== 'zzz') skfxMark(it.id, a.mark); }, hold * .55);
   st.lifeT = setTimeout(() => { clearTimeout(mid); lifeEnd(it, st, pal, a); }, hold);
 }
+// 開演、組合表演要用到這一隻：正在做的事先收掉（手上的東西、家具上的效果）
+function lifeStop(it){ const st = it && RS[it.uid]; if (st && st.life) lifeEnd(it, st); }
 function lifeEnd(it, st, pal, a){
+  if (!a && st.lifeW) [pal, a] = st.lifeW;
+  st.lifeW = null;
   clearTimeout(st.lifeT); st.life = null;
   const el = elFor(it);
   if (el){ el.querySelectorAll('.skfx-prop').forEach(e => e.remove()); [...el.classList].forEach(c => { if (c.startsWith('lf-')) el.classList.remove(c); }); }

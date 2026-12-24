@@ -607,7 +607,9 @@ addEventListener('load',()=>setTimeout(trayRefit,60));   // 上面那幾排按�
 const SET=CLOUD_SET;
 const X='<button class="x" aria-label="關閉"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>';
 function renderSet(){$('#setdots').innerHTML=SET.map(id=>`<i class="${FURN_OWN[id]?'on':''}"></i>`).join('');}
-function openSheet(html){const s=$('#sheet');if(typeof trayState!=='undefined'&&trayState==='f'&&!trayKeep)try{trayTo('c');}catch(e){}s.innerHTML=X+html;s.hidden=false;s.querySelector('.x').onclick=()=>s.hidden=true;return s;}
+function openSheet(html){const s=$('#sheet');if(typeof trayState!=='undefined'&&trayState==='f'&&!trayKeep)try{trayTo('c');}catch(e){}const was=s.hidden?null:sheetKey(s);s.innerHTML=X+html;s.hidden=false;if(was===null||was!==sheetKey(s))s.scrollTop=0;s.querySelector('.x').onclick=()=>s.hidden=true;return s;}
+// 換成另一個面板時從最上面開始看；同一個面板重畫（買了東西、換分頁）留在原本的位置。用標題認，數字和後面的小字會變所以不算
+function sheetKey(s){const h=s.querySelector('.hd');return h?[...h.childNodes].filter(n=>n.nodeName!=='SMALL').map(n=>n.textContent).join('').replace(/[\d\s\/]+/g,''):'';}
 $('#setb').addEventListener('click',()=>{
   openSheet(`<div class="hd"><span class="cl"></span>${SET.filter(i=>FURN_OWN[i]).length} / ${SET.length}</div>
   <div class="row">${SET.map(id=>`<div class="tile ${FURN_OWN[id]?'':'lock'}">${furnSVG(id)}${FURN_OWN[id]?'':LOCK}</div>`).join('')}</div>

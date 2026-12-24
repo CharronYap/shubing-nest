@@ -20,7 +20,7 @@ const ngNet = () => (typeof VISIT !== 'undefined' && VISIT) || !window.nestNet |
 // 名字放進信的代號（# ; = . | 是分隔符號），也直接放進畫面，所以拿掉會出事的字
 const ngName = s => String(s || '').replace(/[#;=.|<>&"'\\\n]/g, '').slice(0, 12) || '朋友';
 const ngDay = t => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const ngOk = g => g && DOLLS.includes(g.doll);
+const ngOk = g => g && DOLLS.includes(g.doll) && !!sId(g.id);
 function ngMail(){ const m = mailInit(); m.gin = m.gin || []; if (!m.gout || m.gout.d !== todayStr()) m.gout = {d: todayStr(), n: 0}; return m; }
 const ngSentToday = () => ngMail().gout.n;
 const ngCanGive = () => DOLLS.filter(d => (DOLL_N[d] || 0) >= 2);

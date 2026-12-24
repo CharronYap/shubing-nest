@@ -147,6 +147,7 @@ async function skitRun(run, steps){
 // 開演前：身體被上面那一條擋到（或整隻在那一條上面）的演員，先跳到那一條下面一點，站定了才開始講。
 // 跟演出時的走位一樣只動畫面、不存位置，演完照原本的方式回家。動畫關閉時不跳，直接放過去。不是演員的不管
 async function skitClear(run, cast){
+  if (typeof lifeStop === 'function') cast.forEach(d => lifeStop(skitDoll(d)));   // 手上還拿著東西的先放下（js/lifeact.js）
   const bar = $('#skitBar'), R = room.getBoundingClientRect();
   if (!bar || !R.height) return;
   const line = (bar.getBoundingClientRect().bottom - R.top + 8) / R.height * 100;   // 頭頂最高只能到這裡（房間高度的 %）
