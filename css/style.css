@@ -1551,6 +1551,9 @@ span.yd-kind{cursor:default}
 .yd-grid>span.tile{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .yd-grid>span.tile>svg{width:80%;height:80%;min-height:0}
 .yd-grid>span.tile.lock>svg{height:68%;align-self:start;margin-top:6%}
+/* 花園的本子：格子照內容撐高（圖、名字、一行提示），小螢幕才不會疊在一起（12/25） */
+.yd-book .yd-grid>span.yd-kind{aspect-ratio:auto;grid-template:auto/minmax(0,1fr);align-content:center;min-height:86px}
+.yd-book .yd-grid>span.yd-kind svg{width:80%;height:38px;max-height:none}
 /* 收納架的格子也一樣：細長的家具圖縮進格子裡，不要超出去 */
 .items .tile{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .items .tile>svg{min-height:0}
