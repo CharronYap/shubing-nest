@@ -451,6 +451,8 @@ const roamRelease = () => {
     if (g.vis.sit !== null){ st.sit = g.vis.sit; st.seat = g.vis.seat; } else { st.x = g.vis.x; st.y = g.vis.y; }
     quiet = true; render(); quiet = false;
   }
+  // 點了一下正在做一連串事情的那隻：手上的先放下，不接著做（js/lifeact.js）
+  if (!moved && (g.away || st.chain) && typeof lifeStop === 'function') try { lifeStop(it); } catch (e) { console.info('[roam]', e); }
   // 玩家把別隻放到某個座位上：原本晃過去坐在那裡的讓開，回自己家
   roamDolls().forEach(o => { const s = RS[o.uid]; if (s && s.sit !== null && items.some(q => q !== o && q.kind === 'doll' && q.sit === s.sit && q.seat === s.seat)) roamHome(o); });
 

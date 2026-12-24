@@ -75,10 +75,11 @@ function lifeFxOff(uid){ lifeFxEls = lifeFxEls.filter(o => { if (uid == null || 
 function lifeCands(it, st){
   const now = Date.now(), night = isNight(), rain = typeof skyWeather === 'function' && skyWeather() === 'rain', out = [];
   LIFE_ACTS.forEach(a => {
-    let w = a.who[it.id]; if (!w || !a.L[it.id]) return;
-    if ((a.night && !night) || (a.day && night) || (a.rain && !rain) || (a.dry && rain)) return;
+    let w = a.who[it.id]; if (!w || (!a.steps && !a.L[it.id])) return;
+    if ((a.am && !lifeAm()) || (a.night && !night) || (a.day && night) || (a.rain && !rain) || (a.dry && rain)) return;
     if (night || (typeof lifeFocus !== 'undefined' && lifeFocus)) w *= a.loud ? .25 : a.quiet ? 1.8 : 1;   // 晚上、陪伴的時候：安靜的事多一點
     if (st.lifeLast === a.id) w *= .2;
+    if (a.steps){ const p = lifePlan(it, a); if (p) out.push([w, a, null, null, p]); return; }
     let f = null, pal = null;
     if (a.furn){ const l = items.filter(o => o.kind === 'furn' && a.furn.includes(o.id) && !(lifeUse[o.uid] > now) && (a.on || a.wallOk || !FURN[o.id].wall)); if (!l.length) return; f = l[Math.floor(Math.random() * l.length)]; }
     if (a.pal){ const l = roamDolls().filter(o => o !== it && !o.guest && !asleep(o.id) && !(RS[o.uid] && RS[o.uid].busy)); if (!l.length) return; pal = l[Math.floor(Math.random() * l.length)]; }
@@ -95,7 +96,8 @@ function lifeTry(it, st, canMove){
   const c = lifeCands(it, st); if (!c.length) return false;
   let r = Math.random() * c.reduce((s, x) => s + x[0], 0), pick = c[0];
   for (const x of c){ r -= x[0]; if (r <= 0){ pick = x; break; } }
-  const [, a, f, pal] = pick, hold = (a.hold || 10) * 1000;
+  const [, a, f, pal, plan] = pick, hold = (a.hold || 10) * 1000;
+  if (plan) return lifeChain(it, st, a, plan);
   st.lifeLast = a.id; st.lifeNext = now + hold + rnd(LIFE_GAP[0], LIFE_GAP[1]) * 1000; st.lastAct = 'life'; st.trips++;
   if (f) lifeUse[f.uid] = now + hold + 6000;
   const arrive = () => lifeArrive(it, st, a, f, pal, hold);
@@ -120,35 +122,129 @@ function lifeArrive(it, st, a, f, pal, hold){
   if (RS[it.uid] !== st || !roamHas(it) || (f && !items.includes(f))) return;
   if ((typeof skitOn !== 'undefined' && skitOn) || (typeof cbRun !== 'undefined' && cbRun)) return;   // 走過去的路上開演了：不做了
   const el = elFor(it); if (!el) return;
-  const lines = a.L[it.id], s = lines[Math.floor(Math.random() * lines.length)];
+  const lines = (a.L && a.L[it.id]) || [], s = lines[Math.floor(Math.random() * lines.length)];
   st.next = Math.max(st.next, Date.now() + hold); st.life = a.id; st.lifeW = [pal, a];
   if (a.prop) skfxProp(it.id, a.prop);
   if (a.give && pal && roamHas(pal)) skfxProp(pal.id, a.give);
   if (a.mark) skfxMark(it.id, a.mark);
   if (a.id === 'care' && pal && roamHas(pal)){ setTimeout(() => { if (roamHas(pal)) skfxMark(pal.id, 'heart'); }, 900); if (typeof palBump === 'function') try { palBump(it.id, pal.id, 1); } catch (e) {} }
   if (a.fx && f && typeof cbFx === 'function'){ try { const e = cbFx(f, a.fx); e.classList.add('lf-fx'); const o = {e, u: it.uid}; o.t = setTimeout(() => lifeFxOff(it.uid), hold); lifeFxEls.push(o); } catch (e) {} }
+  if (a.fu && f){ const fe = elFor(f); if (fe){ fe.classList.add('lf-u-' + a.fu); st.lifeFu = fe; } }
   if (s) roamSay(it, s);
+  // 說完話轉過去看著那件家具
+  if (f && !a.on && !a.sit && typeof spinFace === 'function' && typeof spinHost === 'function') setTimeout(() => { if (RS[it.uid] === st && st.life === a.id && !st.busy) try { spinFace(spinHost(it), it.id, f.x - roamPos(it)[0], 0, {soft: true}); } catch (e) {} }, 1700);
   el.classList.add('lf-busy', 'lf-' + a.id);
   // 做到一半再動一下，不會整段站著不動
   const mid = setTimeout(() => { if (RS[it.uid] === st && st.life === a.id && !roamPaused() && a.mark && a.mark !== 'zzz') skfxMark(it.id, a.mark); }, hold * .55);
-  st.lifeT = setTimeout(() => { clearTimeout(mid); lifeEnd(it, st, pal, a); }, hold);
+  st.lifeT = setTimeout(() => { clearTimeout(mid); const ch = st.chain; if (!ch){ lifeEnd(it, st, pal, a); return; } lifeOff(it, st, pal, a); chainNext(it, st, ch); }, hold);
 }
 // 開演、組合表演要用到這一隻：正在做的事先收掉（手上的東西、家具上的效果）
-function lifeStop(it){ const st = it && RS[it.uid]; if (st && st.life) lifeEnd(it, st); }
+function lifeStop(it){ const st = it && RS[it.uid]; if (st && (st.life || st.chain)) lifeEnd(it, st); }
 function lifeEnd(it, st, pal, a){
+  const ch = st.chain; st.chain = null;
+  if (ch){ clearTimeout(ch.wd); ch.plan.forEach(p => { if (p.f) delete lifeUse[p.f.uid]; }); if (st.rest === ch.rest) st.rest = Date.now(); }
+  lifeOff(it, st, pal, a);
+}
+// 只收畫面上的：手上的東西、家具的效果
+function lifeOff(it, st, pal, a){
   if (!a && st.lifeW) [pal, a] = st.lifeW;
   st.lifeW = null;
+  if (st.lifeFu){ [...st.lifeFu.classList].forEach(c => { if (c.startsWith('lf-u-')) st.lifeFu.classList.remove(c); }); st.lifeFu = null; }
   clearTimeout(st.lifeT); st.life = null;
   const el = elFor(it);
   if (el){ el.querySelectorAll('.skfx-prop').forEach(e => e.remove()); [...el.classList].forEach(c => { if (c.startsWith('lf-')) el.classList.remove(c); }); }
   if (a && a.give && pal){ const pe = elFor(pal); if (pe) pe.querySelectorAll('.skfx-prop.' + a.give).forEach(e => e.remove()); }
   lifeFxOff(it.uid);
 }
+/* ---------- 一步接一步（內容在 js/lifechain.js） ----------
+   st.chain = {a 哪一件事, plan 每一步和挑好的家具, i 第幾步, rest 讓別隻先別來找的時間, wait 等了幾次, wd 看門的計時}。
+   一步做完（lifeArrive 的計時到）才走下一步；任何一個地方收掉都走 lifeEnd，它把 chain 清掉，後面的計時醒來看到不是自己的就停。 */
+const lifeAm = () => { const h = new Date().getHours(); return h >= WAKE_AT && h < 10; };
+const lifeBlock = it => REDUCE || (typeof VISIT !== 'undefined' && VISIT) || window.PIC_LOCK || (typeof skitOn !== 'undefined' && skitOn) || (typeof cbRun !== 'undefined' && cbRun)
+  || (typeof duoT !== 'undefined' && duoT && (it === duoT.a || it === duoT.b)) || (typeof asleep === 'function' && asleep(it.id));
+const lifePals = it => roamDolls().filter(o => o !== it && !o.guest && !asleep(o.id) && !(RS[o.uid] && (RS[o.uid].busy || RS[o.uid].life || RS[o.uid].chain || RS[o.uid].morn || roamOwnStay(o, RS[o.uid]))));
+// 每一步先挑好家具；少了一定要有的就回 null，這件事這次不做
+function lifePlan(it, a){
+  const now = Date.now(), out = [], used = new Set(), one = l => l[Math.floor(Math.random() * l.length)];
+  for (const s of a.steps){
+    let f = null, k = 0;
+    if (s.call && !lifePals(it).length) return null;
+    if (s.same) f = out.length ? out[out.length - 1].f : null;
+    else if (s.furn || s.any){
+      const fit = o => (s.any ? !LIFE_NOSIT.includes(o.id) && (!FURN[o.id].own || FURN[o.id].own === it.id) : s.furn.includes(o.id)) && !(lifeUse[o.uid] > now) && !used.has(o.uid);
+      const l = s.sit ? roamSeats(it, fit) : items.filter(o => o.kind === 'furn' && FURN[o.id] && fit(o) && (s.on || s.wallOk || !FURN[o.id].wall)).map(o => [o, 0]);
+      if (l.length) [f, k] = one(l); else if (s.opt) continue; else if (!s.here) return null;
+    }
+    if (f) used.add(f.uid);
+    out.push({s, f, k});
+  }
+  return out.length ? out : null;
+}
+function lifeChain(it, st, a, plan){
+  const now = Date.now(), ch = st.chain = {a, plan, i: -1, rest: 0, wait: 0, wd: 0};
+  st.lifeLast = a.id; st.lifeNext = now + rnd(LIFE_GAP[0], LIFE_GAP[1]) * 1000; st.lastAct = 'life'; st.trips++;   // 中途被打斷也隔一陣子再做
+  plan.forEach(p => { if (p.f) lifeUse[p.f.uid] = now + 150000; });
+  chainNext(it, st, ch); return true;
+}
+// 這段時間不找牠做別的（roamTick 看 next，js/roam2.js 挑朋友看 rest）
+function chainHold(st, ch, ms){ const end = Date.now() + ms; st.next = Math.max(st.next, end); ch.rest = st.rest = Math.max(st.rest, end); }
+function chainNext(it, st, ch){
+  const mine = () => RS[it.uid] === st && st.chain === ch;
+  if (!mine()) return;
+  clearTimeout(ch.wd);
+  if (!roamHas(it) || lifeBlock(it)){ lifeEnd(it, st); return; }
+  // 開著面板、正在拖東西、剛好被挪開：等一下再接；等太久就算了
+  if (roamPaused() || st.busy){ if (++ch.wait > 25){ lifeEnd(it, st); return; } chainHold(st, ch, 3000); st.lifeT = setTimeout(() => chainNext(it, st, ch), 1500); return; }
+  const p = ch.plan[++ch.i]; ch.wait = 0;
+  if (!p){ st.lifeNext = Date.now() + rnd(LIFE_GAP[0], LIFE_GAP[1]) * 1000; lifeEnd(it, st); return; }
+  const {s, f, k} = p, hold = (s.hold || 8) * 1000;
+  if (f && !items.includes(f)){ lifeEnd(it, st); return; }   // 家具剛被收走
+  if (s.out){ st.lifeNext = Date.now() + rnd(LIFE_GAP[0], LIFE_GAP[1]) * 1000; lifeEnd(it, st); roamVisit(it); return; }
+  chainHold(st, ch, hold + 9000);
+  let done = false;
+  const arrive = () => {
+    if (!mine()) return; done = true;
+    if (lifeBlock(it) || (f && !items.includes(f))){ lifeEnd(it, st); return; }   // 走過來的路上家具被收走：不要替它再畫一次
+    chainHold(st, ch, hold + 1500);
+    lifeArrive(it, st, Object.assign({}, s, {id: ch.a.id}), f, null, hold);
+    if (st.life !== ch.a.id){ lifeEnd(it, st); return; }
+    if (s.idle) roamIdle(it, s.idle);
+    if (s.call) chainCall(it, st, ch, hold);
+  };
+  // 走到一半被打斷（重畫、被挪走）就不會到：過了時間還沒到就收掉
+  const look = n => { ch.wd = setTimeout(() => { if (!mine() || done) return; if (st.busy && n < 3) look(n + 1); else lifeEnd(it, st); }, n ? 5000 : 12000); };
+  look(0);
+  if (s.carry) skfxProp(it.id, s.carry);
+  const go = (x, y) => { roamFree = !!f; try { roamHopTo(it, x, y, arrive); } finally { roamFree = false; } };
+  if (f && s.sit){
+    const [x, y] = seatPos(f, k); roamFree = true;
+    try { roamHopTo(it, x, Math.max(56, Math.min(95, y)), () => { if (!mine()) return; if (!items.includes(f) || roamSeatTaken(f, k, it.uid)){ lifeEnd(it, st); return; } st.x = null; st.y = null; st.sit = f.uid; st.seat = k; roamApply(it, elFor(it)); arrive(); }); } finally { roamFree = false; }
+  }
+  else if (f && FURN[f.id].floor) go(Math.max(12, Math.min(88, f.x + rnd(-3, 3))), Math.max(60, Math.min(94, f.y - 2)));
+  else if (f && FURN[f.id].wall) go(Math.max(12, Math.min(88, f.x + rnd(-3, 3))), rnd(61, 65));
+  else if (f) go(...cbSpot(it, f, s.side || (roamPos(it)[0] < f.x ? -1 : 1)));
+  else if (s.at === 'win') go(rnd(42, 52), rnd(60, 64));
+  else arrive();
+}
+// 叫一隻過來站旁邊，走到了回一句；中間誰先走開都沒關係
+function chainCall(it, st, ch, hold){
+  const l = lifePals(it); if (!l.length) return;
+  const o = l[Math.floor(Math.random() * l.length)], os = roamSt(o), [x, y] = roamPos(it);
+  os.next = Math.max(os.next, Date.now() + hold + 4000);
+  setTimeout(() => {
+    if (st.chain !== ch || RS[o.uid] !== os || os.busy || roamPaused() || lifeBlock(o) || !roamHas(o)) return;
+    roamHopTo(o, x > 60 ? x - 12 : x + 12, Math.max(60, Math.min(94, y + 1)), () => {
+      if (RS[o.uid] !== os || roamPaused() || lifeBlock(o)) return;
+      const c = LIFE_COME[o.id]; if (c) roamSay(o, c[Math.floor(Math.random() * c.length)]);
+      if (typeof palBump === 'function') try { palBump(it.id, o.id, 1); } catch (e) {}
+    });
+  }, 1800);
+}
 {
   const prev = roamAct;
   roamAct = function(it, st, canMove){ try { if (lifeTry(it, st, canMove)) return; } catch (e) { console.info('[lifeact]', e); } return prev(it, st, canMove); };
   // 被玩家抓起來：手上的東西放下
-  if (typeof roamDropped !== 'undefined' && Array.isArray(roamDropped)) roamDropped.push(it => { const st = RS[it.uid]; if (st && st.life) lifeEnd(it, st); });
+  if (typeof roamDropped !== 'undefined' && Array.isArray(roamDropped)) roamDropped.push(it => lifeStop(it));
   // 換房間、重畫這一間：家具上的效果收掉（娃娃身上的會跟著元素一起不見）
   const prevLoad = load;
   load = function(){ lifeFxOff(); Object.keys(lifeUse).forEach(k => delete lifeUse[k]); return prevLoad.apply(this, arguments); };
