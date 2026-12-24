@@ -94,50 +94,79 @@ const spShadow = (x, cx, cy, rx, ry, a) => { x.fillStyle = `rgba(60,40,30,${a ||
 
 const SPH = {};
 
-/* ---------- 烤麵包 ---------- */
+/* ---------- 烤麵包 ----------
+   第二版（12/24 使用者：「麵包可塑性不高欸」）。第一版是一個圓的 28 個半徑，只能捏成「有點歪的圓」。
+   現在麵團是一張 120×120 的格子，每格記「這裡有多少麵團」。手指推過去，附近的麵團整塊跟著走（跟拉花的牙籤同一個做法），
+   所以可以推成長條、彎成牛角、推開成兩塊；按著不動，麵團會從手指底下往旁邊擠開，壓出一個洞（貝果）。 */
 SPH.bakery = {
-  aria: '揉麵板。手指推拉麵團捏形狀，再撒料、送進烤箱',
-  M: 28, CX: 180, CY: 188,
-  init(){ const M = this.M; return {step: 0, r: Array(M).fill(78), vr: Array(M).fill(78), vv: Array(M).fill(0), knead: 0, top: 'choco', tops: [], fall: [], acc: 0, t: 0, lv: 0}; },
-  rad(s, ang){ const M = this.M, u = ((ang / (Math.PI * 2)) % 1 + 1) % 1 * M, i = Math.floor(u) % M, j = (i + 1) % M, k = u - Math.floor(u); return s.vr[i] * (1 - k) + s.vr[j] * k; },
-  inside(s, p){ const dx = p[0] - this.CX, dy = p[1] - this.CY; return Math.hypot(dx, dy) < this.rad(s, Math.atan2(dy, dx)) - 6; },
-  push(s, p, k){
-    const M = this.M, dx = p[0] - this.CX, dy = p[1] - this.CY, d = Math.max(42, Math.min(128, Math.hypot(dx, dy))), a = Math.atan2(dy, dx);
-    for (let i = 0; i < M; i++){ let da = Math.abs(i / M * Math.PI * 2 - ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)); if (da > Math.PI) da = Math.PI * 2 - da; const w = Math.exp(-(da / .55) * (da / .55)); s.r[i] += (d - s.r[i]) * w * k; }
-    const r2 = s.r.map((v, i) => v * .86 + (s.r[(i + M - 1) % M] + s.r[(i + 1) % M]) * .07), mean = r2.reduce((q, v) => q + v, 0) / M;
-    for (let i = 0; i < M; i++) s.r[i] = Math.max(40, Math.min(132, r2[i] * 78 / mean));   // 麵團的量不變：這邊拉長，別的地方就縮一點
+  aria: '揉麵板。手指推麵團，推到哪裡它就跟到哪裡；按著不動會壓出洞。再撒料、送進烤箱',
+  G: 120, CX: 180, CY: 188,
+  init(){
+    const G = this.G, a = new Float32Array(G * G);
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++){ const d = Math.hypot(i - 60, j - 62.7); a[j * G + i] = d < 25 ? 1 : d < 27 ? (27 - d) / 2 : 0; }
+    const cv = document.createElement('canvas'); cv.width = cv.height = G * 2;
+    return {step: 0, a, b: new Float32Array(G * G), cv, cx: cv.getContext('2d'), img: null, knead: 0, top: 'choco', tops: [], fall: [], acc: 0, t: 0, lv: 0, still: 0, poke: 0, bz: 0, bv: 0, snd: 0,
+      area(){ let n = 0; for (let k = 0; k < this.a.length; k++) if (this.a[k] > .5) n++; return n; }, at(x, y){ return this.a[Math.round(y / 3) * G + Math.round(x / 3)] || 0; }};
   },
-  down(s, p, f){ if (s.step === 0){ this.push(s, p, .3); spBlip(150, .09, .05); spBuzz(6); } else if (s.step >= 2 || !this.inside(s, p)){ for (let i = 0; i < this.M; i++) s.vv[i] += (Math.random() - .3) * 60; spBlip(190, .08, .04); } },
+  inside(s, p){ return s.at(p[0], p[1]) > .6; },
+  samp(s, u, v){ const G = this.G, a = s.a; if (u < 0 || v < 0 || u > G - 1.001 || v > G - 1.001) return 0; const i = u | 0, j = v | 0, fu = u - i, fv = v - j, k = j * G + i; return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + G] * (1 - fu) + a[k + G + 1] * fu) * fv; },
+  // 手指從 q 移到 p：附近的麵團跟著走。一次移太遠會撕開，所以切成小段
+  shove(s, p, q){
+    const G = this.G, SG = 9, R = 30; let dx = (p[0] - q[0]) / 3, dy = (p[1] - q[1]) / 3; const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3)); dx /= n; dy /= n;
+    for (let t = 1; t <= n; t++){
+      const cx = q[0] / 3 + dx * t, cy = q[1] / 3 + dy * t, i0 = Math.max(1, Math.floor(cx - R)), i1 = Math.min(G - 2, Math.ceil(cx + R)), j0 = Math.max(1, Math.floor(cy - R)), j1 = Math.min(G - 2, Math.ceil(cy + R));
+      s.b.set(s.a);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const ex = i - cx, ey = j - cy, g = Math.exp(-(ex * ex + ey * ey) / (2 * SG * SG)); if (g < .01) continue; let v = this.samp(s, i - dx * g, j - dy * g); v += (v * v * (3 - 2 * v) - v) * .18; s.b[j * G + i] = v; }   // 最後那一下把邊緣收利一點，不然越推越糊
+      const sw = s.a; s.a = s.b; s.b = sw;
+    }
+  },
+  // 按著不動：麵團從手指底下往旁邊擠開
+  dent(s, p, dt){
+    const G = this.G, cx = p[0] / 3, cy = p[1] / 3, R = 26, q0 = 46 * dt, i0 = Math.max(1, Math.floor(cx - R)), i1 = Math.min(G - 2, Math.ceil(cx + R)), j0 = Math.max(1, Math.floor(cy - R)), j1 = Math.min(G - 2, Math.ceil(cy + R));
+    s.b.set(s.a);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const ex = i - cx, ey = j - cy, d2 = ex * ex + ey * ey, q = q0 * Math.exp(-d2 / 240); if (d2 <= q){ s.b[j * G + i] = 0; continue; } const k = Math.sqrt((d2 - q) / d2); s.b[j * G + i] = this.samp(s, cx + ex * k, cy + ey * k); }
+    const sw = s.a; s.a = s.b; s.b = sw;
+  },
+  down(s, p, f){ s.still = 0; s.poke = 0; if (s.step === 0){ spNoise(240, .9, .09, .05); spBuzz(6); } else { s.bv += 5; spBlip(190, .08, .04); } },
   move(s, p, q, f){
     const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
-    if (s.step === 0){ this.push(s, p, .34); s.knead += d; s.snd = (s.snd || 0) + d; if (s.snd > 70){ s.snd = 0; spNoise(240, .9, .09, Math.min(.07, .02 + d * .004)); } if (!s.hint && s.knead > 500){ s.hint = 1; f.ui(); } }
-    else if (s.step === 1){ s.acc += d; while (s.acc > 13 && s.tops.length + s.fall.length < 70){ s.acc -= 13; const o = [p[0] + (Math.random() - .5) * 16, p[1] + (Math.random() - .5) * 16]; if (this.inside(s, o)) s.fall.push({x: o[0], y: o[1] - 46, ty: o[1], k: s.top, a: Math.random() * 6}); } }
+    if (s.step === 0){ if (d > .5){ this.shove(s, p, q); s.still = 0; s.poke = 0; } s.knead += d; s.snd += d; if (s.snd > 70){ s.snd = 0; spNoise(240, .9, .09, Math.min(.07, .02 + d * .004)); } if (!s.hint && s.knead > 600){ s.hint = 1; f.ui(); } }
+    else if (s.step === 1){ s.acc += d; while (s.acc > 13 && s.tops.length + s.fall.length < 80){ s.acc -= 13; const o = [p[0] + (Math.random() - .5) * 16, p[1] + (Math.random() - .5) * 16]; if (this.inside(s, o)) s.fall.push({x: o[0], y: o[1] - 46, ty: o[1], k: s.top, a: Math.random() * 6}); } }
   },
-  up(){},
+  up(s){ if (s.step === 0) s.bv += 3; },
   tick(s, dt, f){
-    for (let i = 0; i < this.M; i++){ s.vv[i] += ((s.r[i] - s.vr[i]) * 190 - s.vv[i] * 11) * dt; s.vr[i] += s.vv[i] * dt; }
-    for (let i = s.fall.length - 1; i >= 0; i--){ const o = s.fall[i]; o.y += 260 * dt; if (o.y >= o.ty){ s.fall.splice(i, 1); s.tops.push({x: o.x - this.CX, y: o.ty - this.CY, k: o.k, a: o.a}); if (s.tops.length % 3 === 0) spBlip(900 + Math.random() * 500, .03, .02, 'triangle'); } }
+    if (f.down && s.step === 0){ s.still += dt; if (s.still > .32 && s.poke < 1.5 && s.at(f.p[0], f.p[1]) + s.at(f.p[0] + 12, f.p[1]) + s.at(f.p[0] - 12, f.p[1]) + s.at(f.p[0], f.p[1] + 12) + s.at(f.p[0], f.p[1] - 12) > .5){ if (!s.poke){ spNoise(180, .8, .16, .06); spBuzz(10); } s.poke += dt; this.dent(s, f.p, dt); } }
+    s.bv += (-s.bz * 180 - s.bv * 10) * dt; s.bz += s.bv * dt;
+    for (let i = s.fall.length - 1; i >= 0; i--){ const o = s.fall[i]; o.y += 260 * dt; if (o.y >= o.ty){ s.fall.splice(i, 1); s.tops.push({x: o.x, y: o.ty, k: o.k, a: o.a}); if (s.tops.length % 3 === 0) spBlip(900 + Math.random() * 500, .03, .02, 'triangle'); } }
     if (s.step === 2){ s.t += dt; if (s.t >= 12) this.out(s, f); }
   },
   lvOf: t => t < 3.5 ? 0 : t < 8.2 ? 1 : 2,
-  out(s, f){ if (s.step !== 2) return; s.step = 3; s.lv = this.lvOf(s.t); for (let i = 0; i < this.M; i++) s.vv[i] += 40; f.finish('bakery.free.' + s.lv, ['軟軟的，我喜歡', '好香，可以吃一口嗎', '焦焦的地方最香'][s.lv], ['軟軟的，也很好吃。', '整間店都香香的。', '焦焦的地方最香。'][s.lv]); },
+  out(s, f){ if (s.step !== 2) return; s.step = 3; s.lv = this.lvOf(s.t); s.bv += 6; f.finish('bakery.free.' + s.lv, ['軟軟的，我喜歡', '好香，可以吃一口嗎', '焦焦的地方最香'][s.lv], ['軟軟的，也很好吃。', '整間店都香香的。', '焦焦的地方最香。'][s.lv]); },
   color(s){ const t = s.t; return t < 3.5 ? spMix('#f6e7c6', '#edc98a', t / 3.5) : t < 8.2 ? spMix('#edc98a', '#d9963f', (t - 3.5) / 4.7) : spMix('#d9963f', '#7d4f2c', (t - 8.2) / 3.8); },
   draw(x, s, f){
-    const {CX, CY, M} = this, oven = s.step >= 2;
-    x.fillStyle = oven ? (s.step === 2 ? '#5b4034' : '#e9dcc3') : '#e9dcc3'; x.fillRect(0, 0, 360, 360);
-    if (s.step === 2){ const g = x.createRadialGradient(CX, 330, 10, CX, 330, 300); g.addColorStop(0, `rgba(255,170,80,${.5 + Math.sin(f.t * 5) * .06})`); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 360, 360); x.fillStyle = '#3d2a22'; spRR(x, 40, 292, 280, 12, 6); x.fill(); }
+    const {CX, CY, G} = this;
+    x.fillStyle = s.step === 2 ? '#5b4034' : '#e9dcc3'; x.fillRect(0, 0, 360, 360);
+    if (s.step === 2){ const g = x.createRadialGradient(CX, 330, 10, CX, 330, 300); g.addColorStop(0, `rgba(255,170,80,${.5 + Math.sin(f.t * 5) * .06})`); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 360, 360); x.fillStyle = '#3d2a22'; spRR(x, 30, 318, 300, 12, 6); x.fill(); }
     else { x.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 26; i++){ x.beginPath(); x.arc((i * 97) % 340 + 10, (i * 61) % 330 + 14, 1.6 + i % 3, 0, 7); x.fill(); } }
-    const puff = s.step >= 2 ? 1 + Math.min(1, s.t / 6) * .1 : 1;
-    spShadow(x, CX + 4, CY + 86 * puff, 84 * puff, 12, .16);
-    const pt = i => { const a = i / M * Math.PI * 2, r = s.vr[(i + M) % M] * puff; return [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; };
-    const path = () => { x.beginPath(); for (let i = 0; i <= M; i++){ const a = pt(i), b = pt(i + 1), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!i) x.moveTo(m[0], m[1]); else x.quadraticCurveTo(a[0], a[1], m[0], m[1]); } x.closePath(); };
-    const c = this.color(s); path(); x.fillStyle = c; x.fill(); x.lineWidth = 4; x.strokeStyle = spMix(c, '#5e3a22', .28); x.stroke();
-    x.save(); path(); x.clip();
-    const g = x.createRadialGradient(CX - 30, CY - 40, 6, CX, CY, 130); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(94,58,34,.16)'); x.fillStyle = g; x.fillRect(0, 0, 360, 360);
-    for (const o of s.tops) this.topDraw(x, CX + o.x * puff, CY + o.y * puff, o.k, o.a);
+    // 麵團：格子 → 小圖（邊緣深一點、左上亮右下暗，看起來鼓鼓的）→ 放大
+    const c = this.color(s), h = v => parseInt(c.slice(v, v + 2), 16), cr = h(1), cg = h(3), cb = h(5), a = s.a;
+    // 小圖用格子的兩倍大來算（每一點在格子之間內插），邊緣才不會一格一格的
+    const W = G * 2; if (!s.img) s.img = s.cx.createImageData(W, W); const D = s.img.data;
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++){
+      const o = (j * W + i) * 4, u = i / 2, w = j / 2, v = this.samp(s, u, w); if (v < .3){ D[o + 3] = 0; continue; }
+      let al = (v - .34) / .28; al = al < 0 ? 0 : al > 1 ? 1 : al * al * (3 - 2 * al);
+      let e = 1 - (v - .5) / .42; e = e < 0 ? 0 : e > 1 ? 1 : e; e *= .4;
+      const li = (this.samp(s, u + 1.6, w + 1.6) - this.samp(s, u - 1.6, w - 1.6)) * 58;
+      D[o] = Math.max(0, Math.min(255, cr * (1 - e) + 94 * e + li)); D[o + 1] = Math.max(0, Math.min(255, cg * (1 - e) + 58 * e + li * .9)); D[o + 2] = Math.max(0, Math.min(255, cb * (1 - e) + 34 * e + li * .7)); D[o + 3] = al * 255;
+    }
+    s.cx.putImageData(s.img, 0, 0);
+    const puff = s.step >= 2 ? 1 + Math.min(1, s.t / 6) * .08 : 1, sx = puff * (1 + s.bz * .025), sy = puff * (1 - s.bz * .025);
+    x.save(); x.translate(CX, CY); x.scale(sx, sy); x.translate(-CX, -CY);
+    x.save(); x.shadowColor = 'rgba(60,40,30,.24)'; x.shadowBlur = 16; x.shadowOffsetY = 16; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(s.cv, 0, 0, 360, 360); x.restore();
+    for (const o of s.tops) if (s.at(o.x, o.y) > .3) this.topDraw(x, o.x, o.y, o.k, o.a);
     x.restore();
     for (const o of s.fall) this.topDraw(x, o.x, o.y, o.k, o.a);
-    if (s.step === 3){ x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 5; x.lineCap = 'round'; for (let i = 0; i < 3; i++){ const u = (f.t * .5 + i * .33) % 1; x.globalAlpha = Math.sin(u * Math.PI) * .7; x.beginPath(); x.moveTo(CX - 40 + i * 40, CY - 80 - u * 50); x.quadraticCurveTo(CX - 30 + i * 40, CY - 100 - u * 50, CX - 40 + i * 40, CY - 120 - u * 50); x.stroke(); } x.globalAlpha = 1; }
+    if (s.step === 3){ x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 5; x.lineCap = 'round'; for (let i = 0; i < 3; i++){ const u = (f.t * .5 + i * .33) % 1; x.globalAlpha = Math.sin(u * Math.PI) * .7; x.beginPath(); x.moveTo(CX - 40 + i * 40, 70 - u * 40); x.quadraticCurveTo(CX - 30 + i * 40, 52 - u * 40, CX - 40 + i * 40, 34 - u * 40); x.stroke(); } x.globalAlpha = 1; }
   },
   topDraw(x, a, b, k, r){
     x.save(); x.translate(a, b); x.rotate(r);
@@ -148,7 +177,7 @@ SPH.bakery = {
     x.restore();
   },
   msg(s, f){
-    return s.step === 0 ? (s.hint ? '捏成喜歡的樣子就可以了。圓的、長的、歪歪的都好。' : '用手指推、拉麵團，它會跟著變形。慢慢捏成喜歡的樣子。')
+    return s.step === 0 ? (s.hint ? '長條、牛角、麻花、貝果，或是分成好幾塊，都可以。捏到喜歡就好。' : '用手指推麵團，推到哪裡它就跟到哪裡。按著不動，會壓出一個洞。')
       : s.step === 1 ? '選一種料，手指在麵團上滑過去，就會撒下來。'
       : s.step === 2 ? '烤箱裡的顏色慢慢變深。覺得可以了就拿出來。'
       : `${['白白軟軟的', '金黃金黃的', '有點焦的'][s.lv]}麵包出爐了。<br>${f.end}`;
