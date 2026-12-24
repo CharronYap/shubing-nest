@@ -20,6 +20,19 @@ const spBlip = (f, dur, vol, type) => {
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03); o.onended = () => { try { g.disconnect(); out.disconnect(); } catch (e) {} };
   } catch (e) {}
 };
+// 材質的聲音：一小段濾過的雜訊。紙（高、短）、木頭（低）、軟的東西（悶）靠頻率分；音量可以跟著手的速度（Unpacking 的做法）
+let spNzBuf = null;
+const spNoise = (freq, q, dur, vol) => {
+  try {
+    if (typeof music === 'undefined' || !music.sfxOn || !music.sfxOn()) return;
+    const ac = music.ctx(), out = music.sfxNode(.5, 1); if (!ac || !out) return;
+    if (!spNzBuf || spNzBuf.sampleRate !== ac.sampleRate){ const n = Math.floor(ac.sampleRate * .3); spNzBuf = ac.createBuffer(1, n, ac.sampleRate); const d = spNzBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    src.buffer = spNzBuf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(out); src.start(t, Math.random() * .1, dur + .02); src.onended = () => { try { g.disconnect(); out.disconnect(); } catch (e) {} };
+  } catch (e) {}
+};
 const spBuzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const spMix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
 
@@ -97,7 +110,7 @@ SPH.bakery = {
   down(s, p, f){ if (s.step === 0){ this.push(s, p, .3); spBlip(150, .09, .05); spBuzz(6); } else if (s.step >= 2 || !this.inside(s, p)){ for (let i = 0; i < this.M; i++) s.vv[i] += (Math.random() - .3) * 60; spBlip(190, .08, .04); } },
   move(s, p, q, f){
     const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
-    if (s.step === 0){ this.push(s, p, .34); s.knead += d; if (!s.hint && s.knead > 500){ s.hint = 1; f.ui(); } }
+    if (s.step === 0){ this.push(s, p, .34); s.knead += d; s.snd = (s.snd || 0) + d; if (s.snd > 70){ s.snd = 0; spNoise(240, .9, .09, Math.min(.07, .02 + d * .004)); } if (!s.hint && s.knead > 500){ s.hint = 1; f.ui(); } }
     else if (s.step === 1){ s.acc += d; while (s.acc > 13 && s.tops.length + s.fall.length < 70){ s.acc -= 13; const o = [p[0] + (Math.random() - .5) * 16, p[1] + (Math.random() - .5) * 16]; if (this.inside(s, o)) s.fall.push({x: o[0], y: o[1] - 46, ty: o[1], k: s.top, a: Math.random() * 6}); } }
   },
   up(){},
@@ -164,17 +177,19 @@ SPH.flower = {
   inZone: p => p[1] > 96 && p[1] < 236 && Math.abs(p[0] - 180) < 40 + (236 - p[1]) * .5,
   down(s, p, f){
     if (f.done) return;
-    for (let i = s.fl.length - 1; i >= 0; i--) if (Math.hypot(p[0] - s.fl[i].x, p[1] - s.fl[i].y) < 26){ const o = s.fl.splice(i, 1)[0]; s.drag = {k: o.k, x: p[0], y: p[1], sw: 0, sv: 0}; spBlip(520, .06, .04); spBuzz(6); f.ui(); return; }
-    for (let i = 0; i < this.KS.length; i++){ const c = this.src(i); if (Math.hypot(p[0] - c[0], p[1] - c[1]) < 30){ if (s.fl.length >= this.MAX){ s.full = 1; f.ui(); return; } s.drag = {k: this.KS[i], x: p[0], y: p[1], sw: 0, sv: 0}; spBlip(600, .06, .04); spBuzz(6); return; } }
+    for (let i = s.fl.length - 1; i >= 0; i--) if (Math.hypot(p[0] - s.fl[i].x, p[1] - s.fl[i].y) < 26){ const o = s.fl.splice(i, 1)[0]; s.drag = {k: o.k, x: p[0], y: p[1], sw: 0, sv: 0}; spNoise(3200, .8, .07, .05); spBuzz(6); f.ui(); return; }
+    for (let i = 0; i < this.KS.length; i++){ const c = this.src(i); if (Math.hypot(p[0] - c[0], p[1] - c[1]) < 30){ if (s.fl.length >= this.MAX){ s.full = 1; f.ui(); return; } s.drag = {k: this.KS[i], x: p[0], y: p[1], sw: 0, sv: 0}; spNoise(3200, .8, .07, .05); spBuzz(6); return; } }
     if (p[1] > 240 && Math.abs(p[0] - 180) < 70){ const W = Object.keys(SP_WRAP); s.wrap = W[(W.indexOf(s.wrap) + 1) % W.length]; s.pop = 1; spBlip(330, .1, .05, 'triangle'); }
   },
   move(s, p, q){ if (s.drag){ s.drag.sv += (p[0] - q[0]) * .9; s.drag.x = p[0]; s.drag.y = p[1]; } },
   up(s, p, f){
     const d = s.drag; if (!d) return; s.drag = null;
-    if (this.inZone(p)){ s.fl.push({k: d.k, x: p[0], y: p[1], b: 1}); s.full = 0; spBlip(420, .12, .06); spBuzz(8); } else spBlip(260, .08, .03);
+    if (this.inZone(p)){ s.fl.push({k: d.k, x: p[0], y: p[1], b: 1}); s.full = 0; for (const o of s.fl) if (Math.hypot(o.x - p[0], o.y - p[1]) < 60) o.b = Math.max(o.b, .5); spNoise(2400, .7, .12, .07); spBlip(260, .1, .04); spBuzz(8); } else spBlip(260, .08, .03);
     f.ui();
   },
-  tick(s, dt){ if (s.drag){ const d = s.drag; d.sv += (-d.sw * 60 - d.sv * 6) * dt; d.sw += d.sv * dt * .02; } for (const o of s.fl) o.b = Math.max(0, o.b - dt * 3.2); s.pop = Math.max(0, s.pop - dt * 4); if (s.tied && s.tied < 1) s.tied = Math.min(1, s.tied + dt * 2.5); },
+  tick(s, dt){ if (s.drag){ const d = s.drag; d.sv += (-d.sw * 60 - d.sv * 6) * dt; d.sw += d.sv * dt * .02; } for (const o of s.fl) o.b = Math.max(0, o.b - dt * 3.2);
+    for (let i = 0; i < s.fl.length; i++) for (let j = i + 1; j < s.fl.length; j++){ const a = s.fl[i], b = s.fl[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d < 34){ const k = (34 - d) * Math.min(1, dt * 9) / d / 2; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }   // 擠在一起的花會互相讓開
+    for (const o of s.fl){ o.y = Math.max(104, Math.min(230, o.y)); const w = 34 + (236 - o.y) * .5; o.x = Math.max(180 - w, Math.min(180 + w, o.x)); } s.pop = Math.max(0, s.pop - dt * 4); if (s.tied && s.tied < 1) s.tied = Math.min(1, s.tied + dt * 2.5); },
   draw(x, s, f){
     x.fillStyle = '#efe6d6'; x.fillRect(0, 0, 360, 360);
     x.fillStyle = '#d9c7a6'; spRR(x, 8, 14, 344, 70, 12); x.fill(); x.fillStyle = '#c9b48f'; x.fillRect(8, 70, 344, 14);
@@ -221,7 +236,7 @@ SPH.ice = {
   tick(s, dt, f){
     s.av += (-s.ang * 46 - s.av * 3.2) * dt; s.ang += s.av * dt; s.ang = Math.max(-.3, Math.min(.3, s.ang));
     for (const o of s.sc){ o.sv += (-o.sq * 260 - o.sv * 14) * dt; o.sq += o.sv * dt; }
-    const o = s.fall; if (o){ o.vy += 1500 * dt; o.y += o.vy * dt; o.x += (o.tx - o.x) * Math.min(1, dt * 12); if (o.y >= o.ty){ const n = s.sc.length, px = n ? this.world(s, n - 1)[0] : 180; s.sc.push({k: o.k, ox: Math.max(-13, Math.min(13, o.tx - px)), sq: .34, sv: 0}); s.av += (o.tx - px) * .05 + (Math.random() - .5) * .5; s.fall = null; s.full = 0; spBlip(170, .14, .08); spBuzz(12); f.ui(); } }
+    const o = s.fall; if (o){ o.vy += 1500 * dt; o.y += o.vy * dt; o.x += (o.tx - o.x) * Math.min(1, dt * 12); if (o.y >= o.ty){ const n = s.sc.length, px = n ? this.world(s, n - 1)[0] : 180; s.sc.push({k: o.k, ox: Math.max(-13, Math.min(13, o.tx - px)), sq: .34, sv: 0}); s.av += (o.tx - px) * .05 + (Math.random() - .5) * .5; s.fall = null; s.full = 0; spBlip(130, .16, .09); spNoise(520, .6, .1, .06); spBuzz(12); f.ui(); } }
     s.tdrop = Math.max(0, s.tdrop - dt * 3);
   },
   draw(x, s, f){
@@ -257,13 +272,13 @@ SPH.book = {
   X0: 60, GAP: 48, BY: 292,
   init(){ let a; do { a = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5); } while (a.every((v, i) => v === i) || a.filter((v, i) => v === i).length > 2); return {a, x: a.reduce((m, id, i) => (m[id] = 60 + i * 48, m), {}), drag: null, hop: -1, lift: {}}; },
   h: id => 104 + id * 22,
-  down(s, p, f){ if (f.done) return; const i = Math.round((p[0] - this.X0) / this.GAP); if (i < 0 || i > 5) return; const id = s.a[i]; if (p[1] < this.BY - this.h(id) - 16 || p[1] > this.BY + 10) return; s.drag = {id, off: p[0] - s.x[id], vx: 0}; spBlip(440, .06, .04); spBuzz(6); },
+  down(s, p, f){ if (f.done) return; const i = Math.round((p[0] - this.X0) / this.GAP); if (i < 0 || i > 5) return; const id = s.a[i]; if (p[1] < this.BY - this.h(id) - 16 || p[1] > this.BY + 10) return; s.drag = {id, off: p[0] - s.x[id], vx: 0}; spNoise(3400, .8, .06, .05); spBuzz(6); },
   move(s, p, q){
     const d = s.drag; if (!d) return; d.vx = p[0] - q[0]; s.x[d.id] = Math.max(this.X0 - 14, Math.min(this.X0 + 5 * this.GAP + 14, p[0] - d.off));
     const to = Math.max(0, Math.min(5, Math.round((s.x[d.id] - this.X0) / this.GAP))), from = s.a.indexOf(d.id);
-    if (to !== from){ s.a.splice(from, 1); s.a.splice(to, 0, d.id); spBlip(300 + to * 40, .05, .035, 'triangle'); spBuzz(4); }
+    if (to !== from){ s.a.splice(from, 1); s.a.splice(to, 0, d.id); spNoise(1700, 1.2, .05, Math.min(.09, .025 + Math.abs(d.vx) * .006)); spBuzz(4); }
   },
-  up(s, p, f){ const d = s.drag; if (!d) return; s.drag = null; spBlip(200, .1, .06); if (s.a.every((v, i) => v === i)){ s.hop = 0; f.finish('book.tidy', '這樣找書快多了', '書架整整齊齊的，看了很舒服。'); } },
+  up(s, p, f){ const d = s.drag; if (!d) return; s.drag = null; spBlip(105, .13, .1); spNoise(700, .7, .06, .05); if (s.a.every((v, i) => v === i)){ s.hop = 0; f.finish('book.tidy', '這樣找書快多了', '書架整整齊齊的，看了很舒服。'); } },
   tick(s, dt){ s.a.forEach((id, i) => { if (!s.drag || s.drag.id !== id) s.x[id] += (this.X0 + i * this.GAP - s.x[id]) * Math.min(1, dt * 16); const want = s.drag && s.drag.id === id ? 1 : 0; s.lift[id] = (s.lift[id] || 0) + (want - (s.lift[id] || 0)) * Math.min(1, dt * 18); }); if (s.drag) s.drag.vx *= .8; if (s.hop >= 0) s.hop += dt; },
   draw(x, s, f){
     x.fillStyle = '#efe6d6'; x.fillRect(0, 0, 360, 360);
@@ -286,15 +301,15 @@ SPH.book = {
 /* ---------- 套圈圈 ---------- */
 SPH.night = {
   aria: '夜市套圈圈的攤子。把下面的圈圈往後拉，放開就丟出去',
-  H: [180, 304], PZ: [[92, 118], [180, 86], [268, 118]],
+  H: [180, 244], PZ: [[92, 118], [180, 86], [268, 118]],
   init(){ return {pull: null, fly: null, land: null, hitT: -1, hit: -1, n: 0, got: 0, say: ''}; },
-  aim(s){ const p = s.pull; return [this.H[0] - p[0] * 2.1, this.H[1] - p[1] * 2.1]; },
+  aim(s){ const p = s.pull; return [this.H[0] - p[0] * 2.3, this.H[1] - p[1] * 2.3]; },
   down(s, p){ if (!s.fly && !s.land && Math.hypot(p[0] - this.H[0], p[1] - this.H[1]) < 56){ s.pull = [0, 0]; spBlip(360, .06, .04); spBuzz(6); } },
   move(s, p){ if (s.pull){ let dx = p[0] - this.H[0], dy = Math.max(-6, p[1] - this.H[1]); const d = Math.hypot(dx, dy), m = 112; if (d > m){ dx *= m / d; dy *= m / d; } s.pull = [dx, dy]; } },
   up(s, p, f){
     const q = s.pull; if (!q) return; s.pull = null;
     if (Math.hypot(q[0], q[1]) < 14) return;
-    const t = [this.H[0] - q[0] * 2.1, this.H[1] - q[1] * 2.1]; s.fly = {t: 0, x0: this.H[0] + q[0], y0: this.H[1] + q[1], x1: t[0], y1: t[1]}; s.n++; spBlip(700, .22, .05, 'triangle'); spBuzz(8);
+    const t = [this.H[0] - q[0] * 2.3, this.H[1] - q[1] * 2.3]; s.fly = {t: 0, x0: this.H[0] + q[0], y0: this.H[1] + q[1], x1: t[0], y1: t[1]}; s.n++; spBlip(700, .22, .05, 'triangle'); spBuzz(8);
   },
   tick(s, dt, f){
     const o = s.fly;
