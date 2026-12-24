@@ -32,7 +32,7 @@
   const row = k => {
     const r = ROWS[k];
     return `<div class="set-row" data-k="${k}"><div class="set-h">${IC[k]}<b>${r.nm}</b><button type="button" class="roam-tg" role="switch" aria-label="${r.nm}"></button></div>
-      <div class="set-v"><input type="range" min="0" max="100" step="5" value="${pct(r)}" aria-label="${r.nm}音量"><output></output></div>${k === 'amb' ? `<div class="set-k">${amb.kinds().map(([id, n]) => `<button type="button" class="set-kb" data-kind="${id}" aria-pressed="false">${n}</button>`).join('')}</div><p class="set-n">下雨天有雨聲，晚上有蟲鳴，花園和陽台有風聲。咖啡店裡有店裡的聲音，娃娃在屋子裡走路有腳步聲。</p>` : ''}</div>`;
+      <div class="set-v"><input type="range" min="0" max="100" step="5" value="${pct(r)}" aria-label="${r.nm}音量"><output></output></div>${k === 'amb' ? `<div class="set-k">${amb.kinds().map(([id, n]) => `<button type="button" class="set-kb" data-kind="${id}" aria-pressed="false">${n}</button>`).join('')}</div><p class="set-n">下雨天有雨聲，晚上有蟲鳴，花園和陽台有風聲，廚房和浴室也有自己的聲音。咖啡店裡有店裡的聲音，娃娃在屋子裡走路有腳步聲。</p>` : ''}</div>`;
   };
   const paint = () => box.querySelectorAll('.set-row').forEach(e => {
     const r = ROWS[e.dataset.k], on = r.on(), t = e.querySelector('.roam-tg');

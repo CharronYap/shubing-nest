@@ -10,6 +10,12 @@ function skyPhase(){
   const h = new Date().getHours();
   return h >= 19 || h < 5 ? 'night' : h < 7 ? 'dawn' : h >= 17 ? 'dusk' : 'day';
 }
+// 白天再分早上（7–11 點）、中午、下午（14–17 點）：只管光從哪一邊照進來（css/life.css 的 .lf-beam、js/paper.js 的太陽）
+function skyPart(){
+  const ph = skyPhase(); if (ph !== 'day') return ph;
+  const h = VISIT && VISIT.card ? 12 : new Date().getHours();
+  return h >= 7 && h < 11 ? 'am' : h >= 14 && h < 17 ? 'pm' : 'noon';
+}
 const skyHash = s => { let h = 2166136261; for (const c of s){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 function skyWeather(t = todayStr()){ const r = skyHash('sky' + t) % 100; return r < 50 ? 'sun' : r < 80 ? 'cloud' : 'rain'; }
 function skyRainbow(){
@@ -17,7 +23,7 @@ function skyRainbow(){
   const ys = `${y.getFullYear()}-${p(y.getMonth() + 1)}-${p(y.getDate())}`;
   return skyWeather(ys) === 'rain' && skyWeather() !== 'rain' && d.getHours() >= 7 && d.getHours() < 11 && skyHash('bow' + todayStr()) % 100 < 60;
 }
-const skyKey = () => skyPhase() + skyWeather() + (skyRainbow() ? 'b' : '');
+const skyKey = () => skyPart() + skyWeather() + (skyRainbow() ? 'b' : '');
 
 /* 窗戶裡面：room.js 的 winSVG 會叫。回傳 {bg, inner} */
 function skyWin(){
@@ -52,7 +58,7 @@ function skyPaint(){
   const ph = skyPhase(), rain = !(VISIT && VISIT.card) && skyWeather() === 'rain';
   screen.classList.toggle('dawn', ph === 'dawn'); screen.classList.toggle('dusk', ph === 'dusk');
   screen.classList.toggle('rainy', rain && ph !== 'night');
-  screen.dataset.sky = skyKey();
+  screen.dataset.sky = skyKey(); screen.dataset.lt = skyPart();
 }
 
 /* 下雨天的小事和說的話。when:'rain' 的小事只在下雨天排進來（main.js 的 planDay），相簿裡做過才算 */

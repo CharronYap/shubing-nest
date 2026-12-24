@@ -671,24 +671,25 @@ if (PAPER_ON) (() => {
 
   /* ---------- 窗戶：割開的洞 ---------- */
   function winPaper(){
+    const lt = typeof skyPart === 'function' ? skyPart() : '';
     const night = C.dark, w = typeof skyWeather === 'function' && !(VISIT && VISIT.card) ? skyWeather() : 'sun';
     const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${both(ell(0, 0, 9, 3.6), ell(6, -2.6, 6.5, 4), ell(-5, -1.6, 5, 3))(w === 'rain' ? mix(C.cloud, C.ink, .25) : C.cloud)}</g>`;
     const sun = phase === 'night' ? circ(57, 19, 6.2)(C.sun) + circ(60, 16.6, 5.4)(C.sky)
-      : w === 'sun' ? circ(57, 19, 6)(C.sun) : '';
+      : w === 'sun' ? circ(...({dawn: [27, 32], am: [28, 19], dusk: [58, 32]}[lt] || [57, 19]), 6)(C.sun) : '';   // 早上在左邊、下午在右邊，清晨和傍晚低低的在山後面
     const stars = phase === 'night' ? [[18, 16], [30, 24], [46, 14], [24, 34], [64, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="${C.paper}" opacity=".85"/>`).join('') : '';
     const rain = w === 'rain' ? `<g stroke="${C.paper}" stroke-width="1.1" stroke-linecap="round" opacity=".5">${[[14, 14], [24, 24], [34, 12], [44, 28], [54, 16], [64, 26], [20, 36], [40, 40], [58, 38]].map(([x, y]) => `<path d="M${x} ${y}l-2 5"/>`).join('')}</g>` : '';
     return `<svg viewBox="0 0 80 62">
       ${L(rect(2, 2, 76, 54, 6), C.wood, 1.5)}
       <clipPath id="pp-win"><rect x="8" y="8" width="64" height="42" rx="3"/></clipPath>
       <g clip-path="url(#pp-win)">${rect(8, 8, 64, 42)(C.sky)}${stars}${sun}
-        ${w === 'sun' ? cloud(24, 21, 1) : cloud(22, 19, 1.15) + cloud(50, 25, .95)}
+        ${w === 'sun' ? cloud(lt === 'am' || lt === 'dawn' ? 55 : 24, 21, 1) : cloud(22, 19, 1.15) + cloud(50, 25, .95)}
         ${sh(path('M6 44Q24 28 40 39T74 34V52H6Z'), .8)}${path('M6 44Q24 28 40 39T74 34V52H6Z')(C.hill2)}
         ${sh(path('M6 48Q28 37 46 46T74 43V52H6Z'), .8)}${path('M6 48Q28 37 46 46T74 43V52H6Z')(C.hill)}
         ${rain}${typeof winSeason === 'function' && !(VISIT && VISIT.card) ? paperize(winSeason(phase === 'night'), 'win-season-' + todayStr().slice(5, 7) + (typeof calWinKey === 'function' ? calWinKey(phase === 'night') : ''), false) : ''}
         <path d="M8 8h64v3.6H11.6V50H8z" fill="${C.ink}" opacity=".26"/></g>
       ${rect(39.1, 8, 1.8, 42)(C.wood)}${rect(8, 28.1, 64, 1.8)(C.wood)}
       ${L(rect(0, 54, 80, 6, 2.5), C.wood2, 1.2)}
-      ${L(path('M1 0h15c1 19-3 40-9 54H1z'), C.a2, 1.6)}</svg>`;
+      <g class="w-cur">${L(path('M1 0h15c1 19-3 40-9 54H1z'), C.a2, 1.6)}</g></svg>`;
   }
   /* ---------- 門口：通往花園的門、通往隔壁的拱門 ---------- */
   const doorPaper = () => `<svg viewBox="0 0 60 100">

@@ -104,7 +104,7 @@ function trioStart(it, a, f, two){
   const who = [it, ...two];
   plNext = Date.now() + rnd(TRIO_GAP[0], TRIO_GAP[1]) * 1000;
   return plStart(who, trioSpots(it, a, f, two), f, [
-    [300, () => { if (a.prop) skfxProp(it.id, a.prop); roamSay(it, plOne(a.lead[it.id])); two.forEach(o => { if (a.at !== 'win') plLook(o, it); }); }],
+    [300, () => { if (a.prop){ skfxProp(it.id, a.prop); atSfx(AT_PROP[a.prop]); } roamSay(it, plOne(a.lead[it.id])); two.forEach(o => { if (a.at !== 'win') plLook(o, it); }); }],
     [2600, () => { if (a.p2) skfxProp(two[0].id, a.p2); roamSay(two[0], plOne(a.join[two[0].id])); }],
     [2600, () => { if (a.p2) skfxProp(two[1].id, a.p2); roamSay(two[1], plOne(a.join[two[1].id])); }],
     [2600, () => who.forEach(o => { skfxMark(o.id, a.mark); if (a.jump) roamIdle(o, 'jump'); })],
@@ -154,7 +154,7 @@ function pgMake(it){
   const o = palPick(it, l), k = plOne(PG_BY[it.id] || ['flower']), [x, y] = roamPos(it), d = todayStr();
   return plStart([it], [[Math.max(14, Math.min(86, x + (x > 50 ? -8 : 8))), Math.max(62, Math.min(92, y))]], null, [
     [300, () => { skfxProp(it.id, k); roamSay(it, pgText(PG_L[it.id].make, o.id, k)); }],
-    [3600, () => { skfxProp(it.id, 'gift'); skfxMark(it.id, 'spark'); pgSet({d, a: it.id, b: o.id, k}); }],   // 包好了才算準備好
+    [3600, () => { skfxProp(it.id, 'gift'); skfxMark(it.id, 'spark'); atSfx('paper'); pgSet({d, a: it.id, b: o.id, k}); }],   // 包好了才算準備好
     [3000, () => {}],
   ]);
 }
@@ -164,7 +164,7 @@ function pgGive(it){
   const [ox, oy] = roamPos(o), x = Math.max(26, Math.min(74, ox)), y = Math.max(62, Math.min(92, oy)), side = roamPos(it)[0] < x ? -1 : 1;
   const ok = plStart([it, o], [[x + side * 15, Math.min(94, y + 1)], [x, y]], null, [
     [300, () => { plLook(it, o); plLook(o, it); roamSay(it, pgText(PG_L[it.id].give, o.id, g.k)); }],
-    [2600, () => { const e = elFor(it); if (e) e.querySelectorAll('.skfx-prop').forEach(q => q.remove()); skfxProp(o.id, g.k); skfxMark(o.id, 'heart'); roamSay(o, PG_L[o.id].take); pgSet({...g, g: todayStr()}); if (typeof palBump === 'function') palBump(it.id, o.id, 3); }],
+    [2600, () => { const e = elFor(it); if (e) e.querySelectorAll('.skfx-prop').forEach(q => q.remove()); skfxProp(o.id, g.k); skfxMark(o.id, 'heart'); atSfx('paper'); roamSay(o, PG_L[o.id].take); pgSet({...g, g: todayStr()}); if (typeof palBump === 'function') palBump(it.id, o.id, 3); }],
     [2800, () => skfxMark(it.id, 'heart')],
     [3200, () => {}],
   ]);

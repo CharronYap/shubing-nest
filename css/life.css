@@ -302,3 +302,13 @@
 
 /* 互相找朋友（js/pallife.js） */
 .skfx-prop.hand.flower{width:26%;max-width:28px;min-width:15px;aspect-ratio:24/30}
+/* 早上、下午的光（js/sky.js 的 skyPart）：太陽在左邊，光斜斜照到右邊；下午換一邊、長一點、黃一點。中午照原本直直的 */
+.screen.ppon[data-lt="dawn"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="am"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="pm"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="dusk"]:not(.rainy) .room:not(.off) .lf-beam{width:84%}
+.screen.ppon[data-lt="dawn"]:not(.rainy) .room .lf-beam{height:44%;clip-path:polygon(35% 0,65% 0,100% 100%,58% 100%);background:linear-gradient(rgba(255,214,190,.42),rgba(255,214,190,0))}
+.screen.ppon[data-lt="am"]:not(.rainy) .room .lf-beam{height:36%;clip-path:polygon(35% 0,65% 0,94% 100%,50% 100%);background:linear-gradient(rgba(255,251,226,.46),rgba(255,251,226,0))}
+.screen.ppon[data-lt="pm"]:not(.rainy) .room .lf-beam{height:40%;clip-path:polygon(35% 0,65% 0,50% 100%,4% 100%);background:linear-gradient(rgba(255,222,158,.5),rgba(255,222,158,0))}
+.screen.ppon[data-lt="dusk"]:not(.rainy) .room:not(.off) .lf-beam{height:46%;clip-path:polygon(35% 0,65% 0,42% 100%,0 100%);background:linear-gradient(rgba(255,190,130,.42),rgba(255,190,130,0))}
+.screen.ppon[data-lt="am"]:not(.rainy) .room:not(.off) .nightov{opacity:1;background:rgba(255,248,222,.2)}
+.screen.ppon[data-lt="pm"]:not(.rainy) .room:not(.off) .nightov{opacity:1;background:rgba(255,228,186,.16)}
+/* 窗簾從上面的桿子擺（js/atmos.js） */
+.w-cur{transform-box:view-box;transform-origin:1px 0}
