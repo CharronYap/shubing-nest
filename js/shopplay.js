@@ -184,7 +184,7 @@ function spDraw(artOnly){
   const f = foc && [...pg.querySelectorAll('[data-sp]')].find(b => b.dataset.sp === foc[0] && (b.dataset.v || '') === (foc[1] || '') && !b.disabled);
   (f || pg.querySelector('.sp-ctl .btn.y') || pg.querySelector('[data-sp="close"]')).focus({preventScroll: true});
 }
-function spClose(){ spStop(); const pg = document.getElementById('spPg'); if (pg) pg.remove(); spK = ''; spSt = null; }
+function spClose(){ spStop(); if (typeof spFreeStop === 'function') spFreeStop(); const pg = document.getElementById('spPg'); if (pg) pg.remove(); spK = ''; spSt = null; }
 function spStart(){ const g = SP[spK]; spSt = g.init(); if (g.start) g.start(spSt, spDraw); spDraw(); }
 function spOpen(k){
   if (VISIT || !SP[k]) return;
@@ -202,11 +202,13 @@ function spOpen(k){
     const b = e.target.closest('[data-sp]'); if (!b || b.disabled) return;
     const a = b.dataset.sp;
     if (a === 'close'){ spClose(); return; }
+    if (g.free){ if (a === 'tool') spFree.tool = b.dataset.v === 'pick' ? 'pick' : 'milk'; g.act(a === 'tool' ? 'toolset' : a, pg); return; }
     if (a === 'again'){ spStart(); return; }
     if (a === 'pour' && pg.dataset.held){ const t0 = +pg.dataset.held; pg.dataset.held = ''; if (Date.now() - t0 > 260){ spDraw(); return; } }   // 剛剛是按住的：放開時的那一下不再多加
     g.on(a, b.dataset.v || '', spSt, spDraw); spDraw();
   });
   pg.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); spClose(); } });
+  if (g.free){ g.free(pg); return; }
   spStart();
 }
 // 店裡左下角的小鈕
@@ -226,10 +228,130 @@ if (typeof stwInPaint === 'function'){
 { const prev = typeof stwLeave === 'function' ? stwLeave : null; if (prev) stwLeave = function(){ spClose(); return prev.apply(this, arguments); }; }
 { const prev = typeof stwClose === 'function' ? stwClose : null; if (prev) stwClose = function(){ spClose(); return prev.apply(this, arguments); }; }
 
+/* ---------- 拉花：真的用手指做（12/24 使用者：「都沒有互動感的很不療癒」，原本是選項按一按） ----------
+   杯子就是畫布。手指按在咖啡上＝牛奶從那裡倒下去：按著不動奶泡慢慢變大，移動就拉出一條；倒的時候整杯的奶泡會慢慢往外流、杯子跟著手微微晃，有倒牛奶的聲音。
+   換成牙籤：手指劃過去會把奶泡帶著走（把前一點的那一小塊抹到現在這一點），可以拉出愛心的尖、葉子的紋。
+   沒有對錯、沒有步驟。牛奶倒到杯子滿就倒不下去了（還可以用牙籤），想重來就重來。鍵盤：方向鍵移動、空白鍵倒／劃。 */
+let spFree = null;
+function spFreeStop(){
+  const f = spFree; if (!f) return; spFree = null;
+  cancelAnimationFrame(f.raf); f.pourOff();
+  try { if (f.snd){ f.snd.src.stop(); f.snd.g.disconnect(); } } catch (e) {}
+}
+SP.cafe.free = function(pg){
+  spFreeStop();
+  const N = 360, R = 150, C = N / 2;
+  pg.classList.add('sp-freepg');
+  pg.querySelector('.sp-art').innerHTML = `<div class="sp-cup"><i class="sp-handle"></i><canvas width="${N}" height="${N}" tabindex="0" role="img" aria-label="咖啡杯。手指按在咖啡上倒牛奶，換成牙籤可以拉線。鍵盤用方向鍵移動、空白鍵倒"></canvas><span class="sp-steam" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+  const cv = pg.querySelector('canvas'), x = cv.getContext('2d');
+  const foam = document.createElement('canvas'); foam.width = foam.height = N; const fx = foam.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = N; const tx = tmp.getContext('2d');
+  const f = spFree = {tool: 'milk', down: false, px: C, py: C, lx: C, ly: C, used: 0, max: 7.5, t: 0, raf: 0, done: false, snd: null, moved: 0, who: '', pourOff(){}};
+  // 倒牛奶的聲音：細細的水聲，按著才有
+  const pourOn = () => {
+    try {
+      if (typeof music === 'undefined' || !music.sfxOn || !music.sfxOn()) return;
+      if (!f.snd){
+        const ac = music.ctx(), out = music.sfxNode(.5, 1); if (!ac || !out) return;
+        const n = Math.floor(ac.sampleRate * 2), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.4;
+        const g = ac.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(out); src.start();
+        f.snd = {ac, src, g, bp};
+      }
+      const s = f.snd; s.g.gain.cancelScheduledValues(s.ac.currentTime); s.g.gain.setTargetAtTime(f.tool === 'milk' ? .07 : 0, s.ac.currentTime, .06);
+    } catch (e) {}
+  };
+  f.pourOff = () => { try { if (f.snd) f.snd.g.gain.setTargetAtTime(0, f.snd.ac.currentTime, .08); } catch (e) {} };
+  const paint = () => {
+    x.clearRect(0, 0, N, N);
+    x.save(); x.beginPath(); x.arc(C, C, R, 0, 7); x.clip();
+    const g = x.createRadialGradient(C - 30, C - 40, 20, C, C, R); g.addColorStop(0, '#a8744e'); g.addColorStop(.75, '#8a5a3a'); g.addColorStop(1, '#6e442a');
+    x.fillStyle = g; x.fillRect(0, 0, N, N);
+    x.drawImage(foam, 0, 0);
+    x.globalAlpha = .16; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(C - 54, C - 70, 46, 22, -.6, 0, 7); x.fill(); x.globalAlpha = 1;   // 一點反光
+    x.restore();
+    if (f.down && !f.done){ x.fillStyle = f.tool === 'milk' ? 'rgba(255,255,255,.9)' : '#5e3a22'; x.beginPath(); x.arc(f.px, f.py, f.tool === 'milk' ? 5 : 3, 0, 7); x.fill(); }
+  };
+  const clampIn = (px, py) => { const dx = px - C, dy = py - C, d = Math.hypot(dx, dy), m = R - 6; return d > m ? [C + dx / d * m, C + dy / d * m] : [px, py]; };
+  const bar = () => { const b = pg.querySelector('.sp-milk i'); if (b) b.style.width = Math.max(0, (1 - f.used / f.max) * 100).toFixed(1) + '%'; const m = pg.querySelector('.sp-msg'); if (m && !f.done && f.used >= f.max && m.dataset.s !== 'full'){ m.dataset.s = 'full'; m.textContent = '牛奶倒完了，杯子滿滿的。可以用牙籤再拉一拉，或是按「好了」。'; } };
+  let last = performance.now();
+  const loop = now => {
+    if (spFree !== f) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now; f.t += dt;
+    if (f.down && !f.done){
+      if (f.tool === 'milk' && f.used < f.max){
+        f.used += dt;
+        // 整杯的奶泡慢慢往外流：把奶泡那一層放大一點點再蓋回去
+        tx.clearRect(0, 0, N, N); tx.drawImage(foam, 0, 0);
+        fx.clearRect(0, 0, N, N); const k = 1 + dt * .03; fx.drawImage(tmp, f.px - f.px * k, f.py - f.py * k, N * k, N * k);
+        // 手指這裡倒下去：一圈圈疊上去，中間最白
+        const steps = Math.max(1, Math.ceil(Math.hypot(f.px - f.lx, f.py - f.ly) / 5));
+        for (let i = 1; i <= steps; i++){
+          const sx = f.lx + (f.px - f.lx) * i / steps, sy = f.ly + (f.py - f.ly) * i / steps, r = 21 + Math.sin(f.t * 9) * 2;
+          const gg = fx.createRadialGradient(sx, sy, 0, sx, sy, r); gg.addColorStop(0, 'rgba(255,250,240,.5)'); gg.addColorStop(.6, 'rgba(250,238,220,.26)'); gg.addColorStop(1, 'rgba(246,230,207,0)');
+          fx.fillStyle = gg; fx.beginPath(); fx.arc(sx, sy, r, 0, 7); fx.fill();
+        }
+        bar();
+      } else if (f.tool === 'pick'){
+        // 牙籤：把前一點的奶泡（或咖啡）抹到現在這一點，一小步一小步帶過去
+        const d = Math.hypot(f.px - f.lx, f.py - f.ly), steps = Math.ceil(d / 3);
+        for (let i = 1; i <= steps; i++){
+          const ax = f.lx + (f.px - f.lx) * (i - 1) / steps, ay = f.ly + (f.py - f.ly) * (i - 1) / steps, bx = f.lx + (f.px - f.lx) * i / steps, by = f.ly + (f.py - f.ly) * i / steps, w = 9;
+          const soft = (c, cx, cy, op) => { const m = c.createRadialGradient(cx, cy, 0, cx, cy, w); m.addColorStop(0, 'rgba(0,0,0,.85)'); m.addColorStop(.55, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalCompositeOperation = op; c.fillStyle = m; c.beginPath(); c.arc(cx, cy, w, 0, 7); c.fill(); c.restore(); };
+          tx.clearRect(0, 0, w * 2, w * 2); tx.drawImage(foam, ax - w, ay - w, w * 2, w * 2, 0, 0, w * 2, w * 2); soft(tx, w, w, 'destination-in');   // 前一點的那一小塊，邊緣淡掉
+          soft(fx, bx, by, 'destination-out'); fx.drawImage(tmp, 0, 0, w * 2, w * 2, bx - w, by - w, w * 2, w * 2);
+        }
+        f.moved += d;
+      }
+      f.lx = f.px; f.ly = f.py;
+      const cup = pg.querySelector('.sp-cup'); if (cup && !REDUCE) cup.style.transform = `translate(${((f.px - C) * .025).toFixed(2)}px,${((f.py - C) * .025).toFixed(2)}px) rotate(${((f.px - C) * .012).toFixed(2)}deg)`;
+    }
+    paint();
+    f.raf = requestAnimationFrame(loop);
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); return clampIn((e.clientX - r.left) / r.width * N, (e.clientY - r.top) / r.height * N); };
+  cv.addEventListener('pointerdown', e => { if (f.done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} [f.px, f.py] = at(e); f.lx = f.px; f.ly = f.py; f.down = true; pourOn(); { const m = pg.querySelector('.sp-msg'); if (m && m.dataset.s === 'hint'){ m.dataset.s = ''; m.textContent = '手指按在咖啡上，牛奶就從那裡倒下去。按著不動會變大，慢慢移動會拉出一條。'; } } if (f.tool === 'milk' && f.used < f.max && navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} });
+  cv.addEventListener('pointermove', e => { if (f.down) [f.px, f.py] = at(e); });
+  const up = () => { if (!f.down) return; f.down = false; f.pourOff(); const cup = pg.querySelector('.sp-cup'); if (cup) cup.style.transform = ''; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+  cv.addEventListener('keydown', e => {
+    const d = {ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12]}[e.key];
+    if (d){ e.preventDefault(); [f.px, f.py] = clampIn(f.px + d[0], f.py + d[1]); if (!f.down){ f.lx = f.px; f.ly = f.py; } }
+    else if (e.key === ' ' && !f.done){ e.preventDefault(); if (!f.down){ f.down = true; f.lx = f.px; f.ly = f.py; pourOn(); } }
+  });
+  cv.addEventListener('keyup', e => { if (e.key === ' ') up(); });
+  f.ui = () => {
+    const m = pg.querySelector('.sp-msg'); m.dataset.s = '';
+    if (f.done){
+      m.innerHTML = `你的拉花做好了。<br>${spSay(f.who, f.moved > 300 ? '這是你畫的嗎？好厲害' : '白白的一朵，看起來好好喝', '熱熱的，還在冒煙。')}`;
+      pg.querySelector('.sp-ctl').innerHTML = '<button type="button" class="btn y" data-sp="again">再做一杯</button>';
+    } else {
+      m.textContent = f.tool === 'milk' ? '手指按在咖啡上，牛奶就從那裡倒下去。按著不動會變大，慢慢移動會拉出一條。' : '用牙籤劃過奶泡，可以把它拉出尖尖的角或紋路。';
+      pg.querySelector('.sp-ctl').innerHTML = `<div class="sp-milk" role="progressbar" aria-label="還有多少牛奶"><i></i></div><div class="sp-grp">${spBtn('tool', 'milk', '牛奶', f.tool === 'milk')}${spBtn('tool', 'pick', '牙籤', f.tool === 'pick')}</div><button type="button" class="btn" data-sp="again">重來</button><button type="button" class="btn y" data-sp="done">好了</button>`;
+      bar();
+    }
+    pg.classList.toggle('sp-done', f.done);
+  };
+  f.ui(); paint(); f.raf = requestAnimationFrame(loop);
+};
+SP.cafe.act = function(a, pg){
+  const f = spFree; if (!f) return;
+  if (a === 'again'){ SP.cafe.free(pg); return; }
+  if (a === 'toolset'){ f.ui(); const n = pg.querySelector(`[data-sp="tool"][data-v="${f.tool}"]`); if (n) n.focus({preventScroll: true}); return; }
+  if (a === 'done' && !f.done){
+    if (f.used < .15){ const m = pg.querySelector('.sp-msg'); m.textContent = '杯子裡還只有咖啡。先用手指按在咖啡上，倒一點牛奶。'; m.dataset.s = 'hint'; return; }
+    f.done = true; f.down = false; f.pourOff(); f.who = spWho(); spMade('cafe.free');
+    try { if (typeof music !== 'undefined' && music.chime) music.chime(2); } catch (e) {}
+    f.ui(); const n = pg.querySelector('[data-sp="again"]'); if (n) n.focus({preventScroll: true});
+  }
+};
+
 /* ---------- 回憶牆：店裡做的 ---------- */
 function spCard(key){
   const p = key.split('.'), ic = s => `<span class="wl-ic">${s}</span>`;
   try {
+    if (p[0] === 'cafe' && p[1] === 'free') return {img: ic(spCupSVG(70, 'heart')), t: '在咖啡店自己拉了一杯花。'};
     if (p[0] === 'cafe' && SP_PAT[p[1]]) return {img: ic(spCupSVG(60, p[1])), t: `在咖啡店拉了一杯${SP_PAT[p[1]]}。`};
     if (p[0] === 'bakery' && SP_SHAPE[p[1]]) return {img: ic(spBreadSVG(p[1], 'sesame', +p[2] || 0)), t: `烤了一個${['白白的', '金黃的', '有點焦的'][+p[2] || 0]}${SP_SHAPE[p[1]]}。`};
     if (p[0] === 'flower'){ const fl = p[1].split('+').filter(k => SP_FL[k]).slice(0, 3); if (fl.length) return {img: ic(spBouquetSVG(fl, p[2])), t: `包了一束${[...new Set(fl)].map(k => SP_FL[k][0]).join('、')}。`}; }

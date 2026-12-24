@@ -241,3 +241,18 @@
 .hm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .hm-two .gd-in{margin-top:0;min-height:44px;padding-left:6px;padding-right:6px}
 @media (prefers-reduced-motion:reduce){.dy-hold{animation:none}}
+
+/* 拉花：真的用手指做的版本 */
+.sp-freepg .sp-art{height:auto;padding:14px 0 10px;background:var(--p-paperd,#f1e9da)}
+.sp-cup{position:relative;width:min(78%,300px);aspect-ratio:1;border-radius:50%;background:#fffaf0;box-shadow:0 10px 0 rgba(60,40,30,.12),0 16px 22px rgba(60,40,30,.16);transition:transform .25s ease-out}
+.sp-cup canvas{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.sp-cup canvas:focus-visible{outline:3px solid var(--p-ink,#23264a);outline-offset:3px}
+.sp-handle{position:absolute;right:-13%;top:36%;width:22%;height:28%;border:10px solid #fffaf0;border-left:0;border-radius:0 50% 50% 0;box-shadow:4px 8px 0 rgba(60,40,30,.1)}
+.sp-milk{width:100%;height:10px;border-radius:5px;background:var(--p-paperd,#f1e9da);overflow:hidden}
+.sp-milk i{display:block;height:100%;width:100%;border-radius:5px;background:#e9d3ae;transition:width .15s linear}
+.sp-steam{position:absolute;left:50%;top:6%;width:40%;height:30%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .6s}
+.sp-done .sp-steam{opacity:1}
+.sp-steam i{position:absolute;bottom:0;width:10px;height:60%;border-radius:10px;background:linear-gradient(transparent,rgba(255,255,255,.75),transparent);animation:spSteam 2.6s ease-in-out infinite}
+.sp-steam i:nth-child(1){left:18%}.sp-steam i:nth-child(2){left:46%;animation-delay:.7s}.sp-steam i:nth-child(3){left:74%;animation-delay:1.3s}
+@keyframes spSteam{0%{transform:translateY(20%) scaleY(.7);opacity:0}40%{opacity:1}100%{transform:translateY(-90%) translateX(8px) scaleY(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sp-steam i{animation:none;opacity:.5}.sp-cup{transition:none}}
