@@ -52,7 +52,7 @@ button.fx.st-bk{pointer-events:auto;cursor:pointer;padding:0;border:0;background
 .stw-idoll.s2-fd{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;font:inherit}
 .stw-tag.s2-fdt{background:#eef6ff;border-color:#7aa6d9;color:#2f4f7a;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 /* 1203-130：冰淇淋的季節口味 */
-.stw-menu.g2 li.sz>b small{display:block;font-size:11px;font-weight:700;color:#d9709a;line-height:1.2}
+.stw-menu.g2 li.sz>b small{display:block;font-size:12px;font-weight:700;color:#d9709a;line-height:1.2}
 
 /* 街上的生活（js/stwlife.js，1203-130）：路人店員、店裡的客人、店門口的小怪朋友 */
 .stw-ppk{width:42%;transform:translate(-50%,-94.8%)}.stw-ppk .pp-in{display:block;position:relative;width:100%;aspect-ratio:400/290}.stw-ppk .pp-in svg{position:absolute;inset:0;width:100%;height:100%}.stw-ppk .stw-tag{white-space:nowrap}

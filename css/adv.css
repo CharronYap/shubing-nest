@@ -43,7 +43,7 @@
 .adv-bg .am-trl{fill:var(--a-leafl);opacity:.55}
 /* 1203-87 聖誕市集期間：樹頂和草叢上的雪（js/adv.js 的 advXm） */
 .adv-bg .am-sn{fill:#f8fbff}.adv.night .adv-bg .am-sn{fill:#d6e0f0}
-.adv-dx.un.w b{font-size:11px;color:var(--a-ink);opacity:.6}
+.adv-dx.un.w b{font-size:12px;color:var(--a-ink);opacity:.6}
 .adv-bg .am-we{fill:color-mix(in srgb,var(--a-sea) 55%,var(--a-ink))}
 .adv-bg .am-wt{fill:color-mix(in srgb,var(--a-sea) 70%,var(--a-paper))}
 .adv-bg .am-wv{fill:none;stroke:color-mix(in srgb,var(--a-sea) 25%,var(--a-paper));stroke-width:.7;stroke-linecap:round}
@@ -120,10 +120,10 @@
 .adv-svg{display:block;width:100%;height:100%;overflow:visible}
 .adv-svg.sil{filter:brightness(0);opacity:.2}
 .adv-img{display:block;width:100%;height:100%;object-fit:contain}
-.adv-ty{display:inline-block;padding:1px 6px;margin:0 1px;border-radius:6px;background:color-mix(in srgb,var(--c) 24%,var(--a-card));color:color-mix(in srgb,var(--c) 52%,var(--a-ink));font-style:normal;font-size:11px;font-weight:900;line-height:1.5;vertical-align:1px}
-.adv-st{display:inline-block;padding:1px 6px;border-radius:7px;font-style:normal;font-size:11px;font-weight:900;line-height:1.5;vertical-align:1px;background:#efe7f6;color:#7a5ea8}
+.adv-ty{display:inline-block;padding:1px 6px;margin:0 1px;border-radius:6px;background:color-mix(in srgb,var(--c) 24%,var(--a-card));color:color-mix(in srgb,var(--c) 52%,var(--a-ink));font-style:normal;font-size:12px;font-weight:900;line-height:1.5;vertical-align:1px}
+.adv-st{display:inline-block;padding:1px 6px;border-radius:7px;font-style:normal;font-size:12px;font-weight:900;line-height:1.5;vertical-align:1px;background:#efe7f6;color:#7a5ea8}
 .adv-st-wet{background:#dcefff;color:#3f7fae}.adv-st-stk{background:#fff0c9;color:#a8742a}.adv-st-ko{background:#f1e4e4;color:#a86a6a}
-.adv-got{display:inline-block;padding:1px 6px;border-radius:6px;font-style:normal;font-size:10px;font-weight:900;background:color-mix(in srgb,var(--a-a1) 22%,var(--a-card));color:var(--a-a1d)}
+.adv-got{display:inline-block;padding:1px 6px;border-radius:6px;font-style:normal;font-size:12px;font-weight:900;background:color-mix(in srgb,var(--a-a1) 22%,var(--a-card));color:var(--a-a1d)}
 
 /* 三選一 */
 .adv-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -131,7 +131,7 @@
 .adv-pick:active{transform:translateY(2px)}
 .adv-pp{display:block;width:70px;height:70px}
 .adv-pick b{font-size:14px}
-.adv-pick small{font-size:11px;line-height:1.5;color:var(--a-soft);font-weight:700}
+.adv-pick small{font-size:12px;line-height:1.5;color:var(--a-soft);font-weight:700}
 
 /* 清單 */
 .adv-list{display:flex;flex-direction:column;gap:6px;text-align:left;margin:6px 0}
@@ -157,7 +157,7 @@
 .adv-mvs{display:flex;flex-direction:column;gap:6px;text-align:left;margin-top:6px}
 .adv-mv{padding:7px 9px;border-radius:10px;background:var(--a-card);box-shadow:0 2px 0 var(--a-edge);font-size:13px;line-height:1.5}
 .adv-mv b{margin-left:4px}
-.adv-mv small{display:block;color:var(--a-soft);font-weight:700;font-size:11px}
+.adv-mv small{display:block;color:var(--a-soft);font-weight:700;font-size:12px}
 .adv-mv .adv-mvd{color:var(--a-ink);font-weight:600}
 .adv-fg{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .adv-fg:active .adv-mv{background:color-mix(in srgb,var(--a-sun) 30%,var(--a-card))}
@@ -166,7 +166,7 @@
 .adv-dexg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .adv-dx{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border:0;border-radius:10px;background:var(--a-card);box-shadow:0 2px 0 var(--a-edge);font:inherit;color:inherit;cursor:pointer}
 .adv-dx[disabled]{cursor:default}
-.adv-dx>small{position:absolute;left:7px;top:4px;font-size:10px;color:var(--a-soft);font-weight:800}
+.adv-dx>small{position:absolute;left:7px;top:4px;font-size:12px;color:var(--a-soft);font-weight:800}
 .adv-dx .adv-svg{width:58px;height:58px}
 .adv-dx b{font-size:12px}
 .adv-dx .adv-got{position:absolute;right:5px;top:4px}
@@ -211,7 +211,7 @@
 .adv-box .adv-hp{display:block;width:100%;max-width:none;margin:5px 0 2px}
 .adv-box.foe{left:12px;top:12px}
 .adv-box.me{right:12px;bottom:14px}
-.adv-hpn{font-size:11px;color:var(--a-soft);font-weight:800;font-variant-numeric:tabular-nums}
+.adv-hpn{font-size:12px;color:var(--a-soft);font-weight:800;font-variant-numeric:tabular-nums}
 .adv-exp{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--a-paperd) 80%,var(--a-ink));overflow:hidden;margin-top:3px}
 .adv-exp i{display:block;height:100%;background:var(--a-a2);transition:width .6s ease-out}
 /* 圖的大小看寬也看高，取小的：寬螢幕上才不會兩隻都變超大、擠到同一排（怪物在右上，自己的在左下） */
@@ -258,10 +258,10 @@
 .adv-mb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--a-edge)}
 .adv-mb[disabled]{opacity:.45;cursor:default}
 .adv-mb b{font-size:15px}
-.adv-mb small{display:flex;align-items:center;gap:6px;width:100%;font-size:11px;color:var(--a-soft);font-weight:800}
+.adv-mb small{display:flex;align-items:center;gap:6px;width:100%;font-size:12px;color:var(--a-soft);font-weight:800}
 .adv-mbt{font-style:normal;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,var(--a-card));color:color-mix(in srgb,var(--c) 55%,var(--a-ink))}
 .adv-mbp{margin-left:auto;font-variant-numeric:tabular-nums}
-.adv-mb em{position:absolute;right:8px;top:7px;font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px}
+.adv-mb em{position:absolute;right:8px;top:7px;font-style:normal;font-size:12px;font-weight:900;padding:1px 6px;border-radius:6px}
 .adv-mb em.good{background:color-mix(in srgb,var(--a-a1) 22%,var(--a-card));color:var(--a-a1d)}.adv-mb em.bad{background:var(--a-paperd);color:var(--a-soft)}
 .adv-mb.out{grid-column:1/-1}
 .adv-cmr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}

@@ -154,7 +154,7 @@
 .wl-ic{display:block;width:30px;height:30px;margin:0 auto;pointer-events:none}
 .wl-ic svg{display:block;width:100%;height:100%}
 .wl-n .wl-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px;font-size:12px;line-height:1.4;pointer-events:none}
-.wl-n small{display:block;margin-top:3px;font-size:11px;opacity:.6;pointer-events:none}
+.wl-n small{display:block;margin-top:3px;font-size:12px;opacity:.6;pointer-events:none}
 .wl-act{position:absolute;left:50%;bottom:calc(22px + var(--sab,0px));transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:var(--p-paper,#fffaf0);box-shadow:0 3px 0 var(--p-edge,#d8c8b0),0 8px 14px rgba(60,40,30,.2);z-index:5}
 .wl-act[hidden],.wl-pick[hidden]{display:none}
 .wl-pick{position:absolute;left:14px;right:14px;top:calc(74px + var(--sat,0px));bottom:14px;z-index:6;display:flex;flex-direction:column;border-radius:16px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 4px 0 var(--p-edge,#d8c8b0),0 12px 22px rgba(60,40,30,.28)}
@@ -330,3 +330,30 @@
 .skfx-prop.hand.sketch{width:44%}
 .screen.ppon .room.co-nap .lf-vig{opacity:1}
 .screen.ppon .room.co-nap .lf-beam{opacity:.35!important}
+/* ----- 手機操作（js/handy.js，2026-12-25）：小屋地圖分組、指南搜尋、收納架排序、復原 ----- */
+.hm-sec{margin-top:16px}
+.hm-grp{display:grid;gap:8px;margin-top:0;justify-items:stretch}
+.hm-grp>*{margin-top:0!important}
+.gd-q{height:44px;margin:10px 0 2px}
+.gd-it[hidden],.gd-box .al-sec[hidden]{display:none}
+.tf-sort{position:relative}
+.tf-sort select{position:absolute;inset:-5px 0;width:100%;height:calc(100% + 10px);opacity:0;font-size:16px;cursor:pointer}
+.tf-sort:focus-within{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+.tf-sort.on svg{fill:none}
+.undo-b{position:absolute;right:10px;bottom:10px;z-index:420;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 11px;border:0;border-radius:12px;background:var(--p-paper,#fff);color:var(--p-ink,#5b3a4a);font-family:var(--p-hand,inherit);font-size:16px;font-weight:700;box-shadow:0 3px 0 var(--p-edge,#ead9e2),0 6px 8px var(--p-shadow,rgba(35,38,74,.2));cursor:pointer;-webkit-tap-highlight-color:transparent;animation:trIn .25s ease-out}
+.undo-b[hidden],.md-photo .undo-b,.visiting .undo-b{display:none}
+.undo-b svg{width:20px;height:20px}
+.undo-b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p-edge,#ead9e2)}
+.undo-b:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.undo-b{animation:none}}
+/* 可點的範圍（M5）：按鈕看起來一樣大，旁邊的空位也算它的。上排、左右兩排 42 左右，電燈和幣 44 */
+.screen.ppon :is(.top>.ib,.topr>.ib,.topr>.cam,.hudwrap .ib,.hudwrap .cam,.hudwrap .rbtn,.top .coin,.mc-a,.mc-m){position:relative}
+.screen.ppon :is(.top>.ib,.topr>.ib,.topr>.cam,.hudwrap .ib,.hudwrap .cam,.hudwrap .rbtn)::after{content:'';position:absolute;inset:-4px -3px}
+.screen.ppon .top .coin::after{content:'';position:absolute;inset:-6px -2px}
+.screen.ppon .mc-a::after,.screen.ppon .mc-m::after{content:'';position:absolute;inset:-7px -1px}
+.screen.ppon .mc-a:first-child::after{left:-13px}
+.screen.ppon .mc-a:last-child::after{right:-13px}
+.screen.ppon #albBtn.alb-pic{overflow:visible}
+.screen.ppon .lsw::after{inset:-6px -16px -6px -3px}
+.screen.ppon .room[data-rid="study"] .lsw::after{bottom:-8%}
+.al-ydb small{font-size:12px}
