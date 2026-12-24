@@ -58,7 +58,13 @@ function kcData(){
 }
 const kcFood = s => { const [dish, by] = s.split('.'); return {dish, by: DOLL_NAME[by] ? by : ''}; };
 // 這一間、醒著、是自己家的娃娃（客人、去隔壁串門子的不算）
-const kcDolls = () => roamDolls().filter(i => items.includes(i) && !i.guest && DOLL_N[i.id] && !(typeof asleep === 'function' && asleep(i.id)));
+// 2026-12-24：來串門子的（js/roam2.js 的 RV，醒著的）畫面上就在這一間，也列出來（rv:1）；真的要牠煮、要牠吃的時候才正式搬過來（kcIt）
+const kcGuests = () => (VISIT || typeof RV === 'undefined' ? [] : Object.values(RV).filter(v => v.to === roomId && !v.nap && DOLL_N[v.id] && !(typeof asleep === 'function' && asleep(v.id))).map(v => ({kind: 'doll', id: v.id, rv: 1})));
+const kcDolls = () => [...roamDolls().filter(i => items.includes(i) && !i.guest && DOLL_N[i.id] && !(typeof asleep === 'function' && asleep(i.id))), ...kcGuests()];
+const kcIt = id => { if (kcGuests().some(g => g.id === id) && typeof rvSettle === 'function') rvSettle(id); return kcDolls().find(x => x.id === id && !x.rv) || null; };
+// 爐台、冰箱的面板開著時，房間裡的娃娃換了（從收納架叫過來）：面板跟著重畫
+let kcPanel = '';
+function kcRefresh(){ const s = document.getElementById('sheet'); if (!s || s.hidden || !kcPanel || !s.querySelector('.kc-mark-' + kcPanel)) return; const keep = typeof trayKeep !== 'undefined' ? trayKeep : false; try { trayKeep = true; if (kcPanel === 'stove') kcStove(); else kcFridge(); } finally { trayKeep = keep; } }
 const kcSleepy = () => items.some(i => i.kind === 'doll' && !i.guest && typeof asleep === 'function' && asleep(i.id));
 let kcWho = '', kcPick = -1;
 
@@ -101,12 +107,13 @@ function kcStove(){
   else if (!who.length) body = `<p class="kc-none">${kcSleepy() ? '這一間的娃娃都睡著了，明天再請牠們煮。' : '這一間沒有娃娃。把娃娃帶到爐台這一間，再點一次爐台。'}</p>`;
   else body = `<p class="kc-lab">誰來煮</p><div class="kc-who">${who.map(i => `<button class="kc-d ${i.id === kcWho ? 'on' : ''}" data-kcd="${i.id}" aria-pressed="${i.id === kcWho}"><img src="${SPR[i.id]}" alt=""><b>${DOLL_NAME[i.id]}</b></button>`).join('')}</div>
     <p class="kc-lab">煮什麼</p>${Object.entries(KC_DISH).map(([id, d]) => `<div class="er-it"><span class="ic">${d.svg}</span><span class="tx2"><b>${d.n}</b><small>${d.s}</small></span><button class="btn y sm" data-kcook="${id}" aria-label="煮${d.n}">煮</button></div>`).join('')}`;
+  kcPanel = 'stove';
   openSheet(`<div class="hd">${KC_ICON}<span>爐台</span></div>
-    <div class="er-box"><p class="er-hi">${left > 0 ? `今天還可以煮 ${left} 次。` : ''}煮好的會放進冰箱（現在 ${k.f.length}／${KC_MAX} 份）。${FURN_OWN.fridge ? '' : '還沒有冰箱：煮好的先收著，有了冰箱就拿得出來，火腿的小店每天都有賣。'}</p>${body}</div>`);
+    <div class="er-box kc-mark-stove"><p class="er-hi">${left > 0 ? `今天還可以煮 ${left} 次。` : ''}煮好的會放進冰箱（現在 ${k.f.length}／${KC_MAX} 份）。${FURN_OWN.fridge ? '' : '還沒有冰箱：煮好的先收著，有了冰箱就拿得出來，火腿的小店每天都有賣。'}</p>${body}</div>`);
   evOpen = false; alOpen = false;
 }
 function kcCook(dish){
-  const k = kcData(), d = KC_DISH[dish], it = items.find(i => i.kind === 'doll' && i.id === kcWho);
+  const k = kcData(), d = KC_DISH[dish], it = kcIt(kcWho);
   if (!d || !it || k.n >= KC_DAY || k.f.length >= KC_MAX || !kcDolls().includes(it)){ kcStove(); return; }
   // 先放進冰箱再演：演到一半換房間、按跳過，煮好的都不會不見
   k.n++; k.f.push(dish + '.' + it.id); save();
@@ -147,8 +154,9 @@ function kcFridge(){
         ${who.length ? '' : `<p class="kc-none">${kcSleepy() ? '這一間的娃娃都睡著了。' : '這一間沒有娃娃。'}可以自己吃，或帶一隻娃娃到冰箱這一間。</p>`}`;
     }
   }
+  kcPanel = 'fridge';
   openSheet(`<div class="hd">${KC_ICON}<span>冰箱</span></div>
-    <div class="er-box"><p class="er-hi">裡面有 ${k.f.length}／${KC_MAX} 份。不會壞，放著也沒關係。</p>${typeof fedNote === 'function' && fedNote() ? `<p class="kc-note">${fedNote()}</p>` : ''}${body}</div>`);
+    <div class="er-box kc-mark-fridge"><p class="er-hi">裡面有 ${k.f.length}／${KC_MAX} 份。不會壞，放著也沒關係。</p>${typeof fedNote === 'function' && fedNote() ? `<p class="kc-note">${fedNote()}</p>` : ''}${body}</div>`);
   evOpen = false; alOpen = false;
 }
 function kcEat(who){
@@ -165,7 +173,7 @@ function kcEat(who){
     if (cook) setTimeout(() => { if (!REDUCE) roamIdle(cook, 'jump'); roamSay(cook, '好吃嗎？'); }, 700);
     return;
   }
-  const it = kcDolls().find(x => x.id === who);
+  const it = kcIt(who);
   if (!it){ toast(`${DOLL_NAME[who] || '牠'}剛剛走開了，換一隻吧`); kcFridge(); return; }
   k.f.splice(i, 1); kcPick = -1;
   const pal = f.by && f.by !== who && typeof palBump === 'function';

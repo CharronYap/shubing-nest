@@ -116,13 +116,18 @@ async function cardSend(){
   if (!f || f.hasMe === false){ cardBusy = false; return; }
   try {
     // FIX-04：副本多帶 pz（姿勢）、q（原本的故事）、at（原本的時間）。規則還沒發布會擋（permission-denied，雲端什麼都沒寫），就拿掉這三格再寄一次，不會變兩張
-    const send = tv => net.cardSend({to: d.to, ...(tv ? {tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    const send = (tv, snap) => net.cardSend({to: d.to, ...(tv ? {tv} : {snap: snap || d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
     let cid;
     try { cid = await send(d.tv); }
     catch (e) {
+      if (!(e && e.code === 'permission-denied')) throw e;
       const base = d.tv && cardTvBase(d.tv);
-      if (!(e && e.code === 'permission-denied' && base && Object.keys(base).length < Object.keys(d.tv).length)) throw e;
-      cid = await send(base);
+      /* 2026-12-24 使用者回報聖誕期間房間明信片寄不出去（「雲端還沒開好這個功能」）：1203-72 起房間的擺法多帶 xm、xk（聖誕裝飾，js/xhome.js 的 xhSnap），
+         規則的 okCardSnap 還沒收這兩格，整張被擋。跟上面旅行明信片一樣：被擋的時候雲端什麼都沒寫，拿掉這兩格再寄一次，不會變兩張、張數也只算一次。
+         規則發布（okCardSnap 收 xm、xk）以後第一次就會過，朋友那邊才看得到聖誕裝飾。 */
+      if (base && Object.keys(base).length < Object.keys(d.tv).length) cid = await send(base);
+      else if (!d.tv && d.snap && ('xm' in d.snap || 'xk' in d.snap)){ const s2 = Object.assign({}, d.snap); delete s2.xm; delete s2.xk; cid = await send(null, s2); }
+      else throw e;
     }
     // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）；c、tv：這張的編號、分出去的是哪一張旅行明信片，留言串用（js/thread.js）
     if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null, s: !d.tv && d.snap && typeof thPack === 'function' ? thPack(d.snap) : ''});   // s：房間縮圖（1203-25）

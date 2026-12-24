@@ -129,7 +129,14 @@ async function picSend(f, sc, net){
   const day = +sc.pid.split('_')[0], g = sc.guest, only = `今天已經留一張在${f.name}家了，這張只存在你這裡`;
   try {
     if (await net.picMine(f.uid, day)){ toast(only); return; }
-    await net.picAdd(f.uid, day, {fromName: sc.from, doll: g.doll, look: g.look, x: g.x, y: g.y, snap: sc.snap});
+    const add = snap => net.picAdd(f.uid, day, {fromName: sc.from, doll: g.doll, look: g.look, x: g.x, y: g.y, snap});
+    try { await add(sc.snap); }
+    catch (e) {
+      // 2026-12-24：聖誕期間的擺法多帶 xm、xk，規則還沒收會整筆被擋（跟 js/card.js 的 cardSend 同一件事）。先確認不是今天已經留過，再拿掉這兩格寄一次
+      if (!(e && e.code === 'permission-denied' && sc.snap && ('xm' in sc.snap || 'xk' in sc.snap))) throw e;
+      if (await net.picMine(f.uid, day)){ toast(only); return; }
+      const s2 = Object.assign({}, sc.snap); delete s2.xm; delete s2.xk; await add(s2);
+    }
     memoAdd('picOut', f.uid, f.name, {id: 'po' + f.uid + sc.pid, d: SPR[g.doll] ? g.doll : '', c: sc.pid, day});
     toast(`拍好了，${f.name}的紀念冊也會有一張`);
   } catch (e) {

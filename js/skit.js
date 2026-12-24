@@ -32,6 +32,8 @@ function skitCan(sc, t){
   if (sc.need.room && (!home[sc.need.room] || !sc.cast.every(d => skitRoomOf(d) === sc.need.room))) return false;
   // 下雨天的：天氣是照日期算的，今天沒下雨就不排
   if (sc.need.rain && !(typeof skyWeather === 'function' && skyWeather(t) === 'rain')) return false;
+  // 週末才有的（1224 第三批，條件 wk）：星期六、星期日才排；每個週末都會再有，沒看到也不會不見
+  if (sc.need.wk && ![0, 6].includes(new Date(String(t) + 'T12:00:00').getDay())) return false;
   if (sc.serial){ const e = skitData().ep[sc.serial] || {n: 0}; if (sc.ep !== e.n + 1 || e.d === t) return false; }
   return true;
 }

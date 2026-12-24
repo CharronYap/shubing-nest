@@ -135,3 +135,17 @@ SK('ep-guest-2', '花園裡的神秘訪客（二）', ['dino', 'sloth'], {room: 
     ['放一點點心', ['o sloth cookie', 's sloth 放在這裡，牠會來的。', 's dino 那我躲在樹後面看。'], '薯餅在花圃旁邊放了點心，等神秘訪客來。'],
     ['留一張紙條', ['o dino paper', 's dino 我寫：你是誰？嘿嘿。', 's sloth 字要寫小一點喔。'], '龍龍留了一張很小的紙條給神秘訪客。']]}], '', {serial: 'guest', ep: 2});
 SK('ep-guest-3', '花園裡的神秘訪客（三）', ['dino', 'sloth'], {room: 'yard'}, ['a dino look', 's dino 東西不見了！', 's sloth 你看，牠留了東西。', 'o dino leaf', 's dino 是一片很小的葉子。', 'e dino heart', 's dino 嘿嘿，牠跟我一樣。', 's sloth 下次牠還會來喔。'], '神秘訪客留下一片很小的葉子，龍龍把它收好了。', {serial: 'guest', ep: 3});
+
+/* ================= 第三批（1224）：週末的事、花園野餐 =================
+   使用者 12/24：「設計電影之夜、跳蚤市場、花園野餐、娃娃交換會……不要設計錯過時間就永久失去獎勵的機制」。
+   條件 wk：星期六、日才排（js/skit.js 的 skitCan）。每個週末都會再排，看過的在相簿裡隨時可以重看。電影之夜是第二批的 rm-movie（晚上的客廳，不限週末）。 */
+SK('wk-flea', '跳蚤市場', ['piggy', 'dog'], {wk: true}, ['s piggy 週末跳蚤市場開張。', 'o dog slipper', 's dog 汪！我要賣這隻拖鞋！', 's piggy 只有一隻誰要買。',
+  {q: '要買嗎？', o: [
+    ['買下來', ['e dog heart', 's dog 汪！賣掉了！', 's piggy 手續費一枚。', 's dog 汪？那我賺多少？', 's piggy 零。'], '皮蛋在跳蚤市場賣掉一隻拖鞋，手續費剛好一枚。'],
+    ['用東西換', ['n （你拿了一片葉子跟牠換）', 's dog 汪！葉子好漂亮！', 's piggy 這樣我抽不到手續費。'], '你用一片葉子換了皮蛋的拖鞋，火腿抽不到手續費。']]}], '');
+SK('wk-swap', '交換會', ['dino', 'moodeng'], {wk: true}, ['s dino 今天是交換會。', 'o dino leaf', 's dino 我出一片葉子。', 's moodeng 我出一顆泡泡球！', 'a moodeng jump', 's dino 嘿嘿，成交。', 'o moodeng leaf', 'o dino -', 's moodeng 等一下，這片有洞！', 's dino 有洞的比較貴。'], '龍龍用一片有洞的葉子換到彈跳豬的泡泡球。');
+SK('wk-picnic', '花園野餐', ['sloth', 'dog', 'nyanko'], {room: 'yard', wk: true}, ['s sloth 今天在花園野餐喔。', 'm dog sloth', 's dog 汪！我帶了球！', 'm nyanko sloth', 's nyanko 本大爺帶了饅頭。',
+  {q: '你帶什麼？', o: [
+    ['帶果汁', ['s sloth 太好了，剛好口渴。', 'e nyanko heart', 's nyanko 嗯。配饅頭剛好。'], '週末在花園野餐，你帶了果汁，配貓咪老師的饅頭。'],
+    ['帶一條毯子', ['s sloth 吃飽可以睡午覺耶。', 'e sloth zzz', 's dog 汪？還沒吃耶！'], '週末在花園野餐，薯餅看到毯子就先睡了。']]}], '');
+SK('rm-pond', '池塘邊', ['moodeng', 'platy'], {room: 'yard'}, ['m moodeng r', 's moodeng 池塘裡有另一隻我！', 'm platy moodeng', 's platy 那是倒影。', 's moodeng 牠在學我！', 'a moodeng jump', 's moodeng 看，牠也跳！', 's platy ……牠跳得比你低。', 'e moodeng huff', 's moodeng 哼，當然！'], '彈跳豬跟池塘裡的倒影比賽，牠說自己跳得比較高。');

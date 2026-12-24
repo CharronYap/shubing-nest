@@ -159,6 +159,9 @@ function lifeMerge(m, g){
   if (ok(g.life.fav)){ if (!ok(m.life.fav)) m.life.fav = {}; Object.keys(g.life.fav).forEach(k => { if (g.life.fav[k]) m.life.fav[k] = 1; }); }
   // 小發現（js/secret.js）：兩邊找到的都留，日期留早的那一個
   if (ok(g.life.eggs)){ if (!ok(m.life.eggs)) m.life.eggs = {}; Object.keys(g.life.eggs).forEach(k => { const v = g.life.eggs[k]; if (typeof v === 'string' && (!m.life.eggs[k] || v < m.life.eggs[k])) m.life.eggs[k] = v; }); }
+  // 花園裡看到的（js/garden.js）：一樣兩邊都留
+  if (ok(g.life.yseen)){ if (!ok(m.life.yseen)) m.life.yseen = {}; Object.keys(g.life.yseen).forEach(k => { const v = g.life.yseen[k]; if (typeof v === 'string' && (!m.life.yseen[k] || v < m.life.yseen[k])) m.life.yseen[k] = v; }); }
+  if (typeof wallMerge === 'function') wallMerge(m.life, g.life);
   if (typeof lifeStoryMerge === 'function') lifeStoryMerge(m.life, g.life);
 }
 (function(){

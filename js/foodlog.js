@@ -185,7 +185,7 @@ function flFeed(who){
     toast(`你${fedDrink(f.key) ? '喝' : '吃'}了${nm}`);
     return;
   }
-  const it = kcDolls().find(x => x.id === who); if (!it){ toast(`${DOLL_NAME[who] || '牠'}剛剛走開了，換一隻吧`); kcFridge(); return; }
+  const it = kcIt(who); if (!it){ toast(`${DOLL_NAME[who] || '牠'}剛剛走開了，換一隻吧`); kcFridge(); return; }
   b.splice(i, 1); flPick = -1;
   fedSet(who, f.key, '', f.n);
   save(); $('#sheet').hidden = true;

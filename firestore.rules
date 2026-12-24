@@ -467,12 +467,15 @@ service cloud.firestore {
     //   一天寄幾張只在遊戲畫面上擋，這裡不檢查
     function okCardSnap(s) {
       return s is map
-        && s.keys().hasOnly(['rid', 'room', 'look', 'night'])
+        && s.keys().hasOnly(['rid', 'room', 'look', 'night', 'xm', 'xk'])
         && s.keys().hasAll(['rid', 'room'])
         && s.rid is string && s.rid.size() <= 10
         && okNestRoom(s.room)
         && (!('look' in s) || (s.look is map && s.look.size() <= 60))
-        && (!('night' in s) || s.night is bool);
+        && (!('night' in s) || s.night is bool)
+        // 2026-12-24：聖誕期間的擺法多兩格（js/xhome.js 的 xhSnap，1203-72 起就在寄，規則當時沒跟上，整張被擋）。xm 有裝飾（固定 1）、xk 小襪子掛到哪一步（0～2）
+        && (!('xm' in s) || s.xm == 1)
+        && (!('xk' in s) || (s.xk is int && s.xk >= 0 && s.xk <= 2));
     }
     // 旅行明信片寄一份給朋友（2026-11-28）：不放圖，放「哪裡的第幾張、哪幾隻娃娃」，收到的那邊照這個畫
     //   p 地方的鍵（1～20 字）、c 第幾張（0～50 的整數）、ds 娃娃用 + 接起來（1～120 字）、k 'pc' 明信片或 'pic' 回家的紀念合照

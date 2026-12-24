@@ -317,3 +317,27 @@ setInterval(() => {
   const f = S.album && S.album.fight;
   if (f && f.k && Date.now() - f.t >= FIGHT_MS) fightEnd(false);
 }, 1000);
+
+/* 來串門子的娃娃正式搬進這一間（2026-12-24 使用者錄影回報：蛋黃哥在廚房作客，爐台說「這一間沒有娃娃」；從收納架點牠會變成兩隻）。
+   作客只記在 RV，房間的擺設裡牠還在原本那一間。要牠在這一間做事（煮東西、吃東西），或玩家從收納架點牠的時候，就把牠從原本那間拿掉、
+   放進這一間，位置留在牠現在站的地方，畫面上從頭到尾只有一隻。回傳這一間的那一筆；牠不在這一間作客就回 null。
+   睡著來擠床的（v.nap）不搬，照原本的規則。 */
+function rvSettle(id){
+  if (VISIT || typeof RV === 'undefined') return null;
+  const e = Object.entries(RV).find(([, v]) => v.to === roomId && v.id === id && !v.nap); if (!e) return null;
+  const [u, v] = e, L = home[v.from] && home[v.from].items, src = L && L.find(i => String(i.uid) === String(u));
+  delete RV[u];
+  room.querySelectorAll('.rv').forEach(el => { if (el.dataset.rv === String(u)) el.remove(); });
+  if (!src) return null;
+  removeItem(src.uid, L);
+  const it = {uid: uid++, kind: 'doll', id, x: Math.max(6, Math.min(94, Math.round(v.x))), y: Math.max(60, Math.min(96, Math.round(v.y))), sit: null, seat: 0};
+  items.push(it); render(); save();
+  return it;
+}
+// 從收納架動到一隻娃娃之前：牠如果正在別間作客，先把作客那一筆收掉（不然那一間會留一隻沒有主人的）
+function rvDrop(id){
+  if (typeof RV === 'undefined') return;
+  let hit = false;
+  Object.entries(RV).forEach(([u, v]) => { if (v.id === id){ delete RV[u]; hit = true; room.querySelectorAll('.rv').forEach(el => { if (el.dataset.rv === String(u)) el.remove(); }); } });
+  if (hit && typeof rvPaws === 'function') try { rvPaws(); } catch (e) {}
+}

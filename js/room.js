@@ -509,13 +509,15 @@ $('#items').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t)return;
   // 選了東西就收起來（擺進房間、收回、搬過來、換壁紙地板、點外出或旅行中的）；點還沒有的那格只跳提示，不收
   if(t.dataset.doll){const id=t.dataset.doll;if(!DOLL_N[id]){toast('還沒來，'+trayHow('doll',id)[1]);return;}
+    // 2026-12-24：牠正在這一間作客（js/roam2.js 的 RV）→ 直接算搬過來，留在原地，不會多一隻；在別間作客 → 先把作客那一筆收掉
+    if(!VISIT&&typeof rvSettle==='function'){const s=rvSettle(id);if(s){trayDone(s.uid);if(typeof kcRefresh==='function')kcRefresh();return;}rvDrop(id);}
     const w=whereDoll(id);
     if(w===roomId){removeItem(items.find(i=>i.kind==='doll'&&i.id===id).uid);trayDone();return;}
     if(w==='out'){trayDone();if(typeof stayTap==='function')stayTap();return;}
     if(w==='trip'){trayDone();if(typeof tvNoteTap==='function')tvNoteTap(id);return;}   // 去旅行了（js/travel.js）
     if(w==='street'){trayDone();const o=S.album.street.out[id];if(typeof streetOpen==='function')streetOpen(o.w?'':o.s,{enter:!o.w});return;}   // 出門逛街了（js/street.js）：走到那間店
     if(w){const o=home[w].items.find(i=>i.kind==='doll'&&i.id===id);removeItem(o.uid,home[w].items);}
-    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);}
+    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);if(typeof kcRefresh==='function')kcRefresh();}
   else if(t.dataset.furn){const id=t.dataset.furn;if(!FURN_OWN[id]){toast(trayHow('furn',id)[1]);return;}
     const f=FURN[id];
     // 雲端存檔一間最多 300 樣（firestore.rules、js/account.js 的 checkSave），超過就存不上去
