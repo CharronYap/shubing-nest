@@ -299,3 +299,6 @@
 .cborb i{position:absolute;left:15px;top:-6px;width:14px;height:11px;rotate:62deg;filter:drop-shadow(0 1px 0 rgba(35,38,74,.35))}
 @keyframes lfOrb{to{rotate:360deg}}
 @media (prefers-reduced-motion:reduce){[class*="lf-u-"]>svg,.skfx-prop.cloth,.skfx-prop.crayon{animation:none!important}}
+
+/* 互相找朋友（js/pallife.js） */
+.skfx-prop.hand.flower{width:26%;max-width:28px;min-width:15px;aspect-ratio:24/30}

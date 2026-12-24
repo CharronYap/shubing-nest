@@ -21,7 +21,7 @@ const fightOf = (a, b) => { const f = fightNow(); return !!f && f.k === palKey(a
 function roamMeet(it, st){
   const others = roamDolls().filter(o => o !== it && !(RS[o.uid] && (RS[o.uid].busy || Date.now() < RS[o.uid].rest || roamOwnStay(o, RS[o.uid]))) && !(typeof asleep === 'function' && asleep(o.id)));   // 剛坐上專屬家具的不去打擾
   if (!others.length) return false;
-  const o = others[Math.floor(Math.random() * others.length)], os = roamSt(o), [ox, oy] = roamPos(o);
+  const o = typeof palPick === 'function' ? palPick(it, others) : others[Math.floor(Math.random() * others.length)], os = roamSt(o), [ox, oy] = roamPos(o);   // 看交情挑（js/pallife.js）
   st.trips++;
   os.next = Math.max(os.next, Date.now() + 9000);   // 對方先別走開
   roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -10 : 10))), Math.max(58, Math.min(94, oy + 1)), () => roamTogether(it, o));

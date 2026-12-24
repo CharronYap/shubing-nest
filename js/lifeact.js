@@ -82,7 +82,7 @@ function lifeCands(it, st){
     if (a.steps){ const p = lifePlan(it, a); if (p) out.push([w, a, null, null, p]); return; }
     let f = null, pal = null;
     if (a.furn){ const l = items.filter(o => o.kind === 'furn' && a.furn.includes(o.id) && !(lifeUse[o.uid] > now) && (a.on || a.wallOk || !FURN[o.id].wall)); if (!l.length) return; f = l[Math.floor(Math.random() * l.length)]; }
-    if (a.pal){ const l = roamDolls().filter(o => o !== it && !o.guest && !asleep(o.id) && !(RS[o.uid] && RS[o.uid].busy)); if (!l.length) return; pal = l[Math.floor(Math.random() * l.length)]; }
+    if (a.pal){ const l = roamDolls().filter(o => o !== it && !o.guest && !asleep(o.id) && !(RS[o.uid] && RS[o.uid].busy)); if (!l.length) return; pal = l.length > 1 && typeof palPick === 'function' ? palPick(it, l) : l[Math.floor(Math.random() * l.length)]; }
     out.push([w, a, f, pal]);
   });
   return out;
@@ -141,6 +141,7 @@ function lifeArrive(it, st, a, f, pal, hold){
 // 開演、組合表演要用到這一隻：正在做的事先收掉（手上的東西、家具上的效果）
 function lifeStop(it){ const st = it && RS[it.uid]; if (st && (st.life || st.chain)) lifeEnd(it, st); }
 function lifeEnd(it, st, pal, a){
+  if (st.trio && typeof plEnd === 'function') plEnd(st.trio);   // 幾隻一起的（js/pallife.js）：整組一起收
   const ch = st.chain; st.chain = null;
   if (ch){ clearTimeout(ch.wd); ch.plan.forEach(p => { if (p.f) delete lifeUse[p.f.uid]; }); if (st.rest === ch.rest) st.rest = Date.now(); }
   lifeOff(it, st, pal, a);
@@ -229,7 +230,7 @@ function chainNext(it, st, ch){
 // 叫一隻過來站旁邊，走到了回一句；中間誰先走開都沒關係
 function chainCall(it, st, ch, hold){
   const l = lifePals(it); if (!l.length) return;
-  const o = l[Math.floor(Math.random() * l.length)], os = roamSt(o), [x, y] = roamPos(it);
+  const o = typeof palPick === 'function' ? palPick(it, l) : l[Math.floor(Math.random() * l.length)], os = roamSt(o), [x, y] = roamPos(it);
   os.next = Math.max(os.next, Date.now() + hold + 4000);
   setTimeout(() => {
     if (st.chain !== ch || RS[o.uid] !== os || os.busy || roamPaused() || lifeBlock(o) || !roamHas(o)) return;

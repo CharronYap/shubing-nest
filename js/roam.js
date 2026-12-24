@@ -221,7 +221,7 @@ function roamAct(it, st, canMove){
   if (act === 'move'){ st.trips++; if (Math.random() < .5) roamWalk(it, st, x, y); else roamHopTo(it, Math.max(10, Math.min(90, x + rnd(-28, 28))), Math.max(60, Math.min(94, y + rnd(-14, 14)))); }
   else if (act === 'sit'){ st.trips++; const [f, k] = seats[Math.floor(Math.random() * seats.length)]; roamSitOn(it, f, k); }
   else if (act === 'own'){ st.trips++; st.ownOn = true; st.ownAt = Date.now(); st.ownStay = rnd(20, 40) * 1000; const [f, k] = own[0]; roamSitOn(it, f, k); }
-  else if (act === 'follow'){ st.trips++; const o = others[Math.floor(Math.random() * others.length)], [ox, oy] = roamPos(o); roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -9 : 9))), Math.max(60, Math.min(94, oy + 1))); }
+  else if (act === 'follow'){ st.trips++; const o = typeof palPick === 'function' ? palPick(it, others) : others[Math.floor(Math.random() * others.length)], [ox, oy] = roamPos(o); roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -9 : 9))), Math.max(60, Math.min(94, oy + 1))); }
   else if (act === 'hide'){
     // 躲在家具後面：故意被擋住，躲一下就出來（js/seen.js 過 7 秒會讓牠跳到看得到的地方）
     st.trips++; const f = cover[Math.floor(Math.random() * cover.length)];
@@ -452,7 +452,7 @@ const roamRelease = () => {
     quiet = true; render(); quiet = false;
   }
   // 點了一下正在做一連串事情的那隻：手上的先放下，不接著做（js/lifeact.js）
-  if (!moved && (g.away || st.chain) && typeof lifeStop === 'function') try { lifeStop(it); } catch (e) { console.info('[roam]', e); }
+  if (!moved && (g.away || st.chain || st.trio) && typeof lifeStop === 'function') try { lifeStop(it); } catch (e) { console.info('[roam]', e); }
   // 玩家把別隻放到某個座位上：原本晃過去坐在那裡的讓開，回自己家
   roamDolls().forEach(o => { const s = RS[o.uid]; if (s && s.sit !== null && items.some(q => q !== o && q.kind === 'doll' && q.sit === s.sit && q.seat === s.seat)) roamHome(o); });
 
