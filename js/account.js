@@ -297,7 +297,8 @@ function mergeBack(remote, local, acct) {
 // 雲端那份就是這台自己傳的，只是那時候沒收到回應：對上就好，不用合併
 function ownBack(remote, local, acct) {
   if (!local.base && !(local.t > 0) || !ledFind(acct, remote, local).own) return false;
-  local.base = remote.t; local.earn = local.earn || {}; local.earn.vc = { ...((remote.earn && remote.earn.vc) || {}) };
+  local.base = remote.t; local.t = Math.max(local.t || 0, remote.t + 1);   // 沒收到回應之後可能又改過，而時鐘慢時 t 會一樣：一律當成還有要傳的
+  local.earn = local.earn || {}; local.earn.vc = { ...((remote.earn && remote.earn.vc) || {}) };
   ledBase(acct, remote);
   return true;
 }

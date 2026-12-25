@@ -45,8 +45,9 @@ function ledTry(u, d){
   const vc = {...ledObj(d.earn.vc)}; vc[ledDev()] = L.n;
   Object.keys(vc).filter(k => k !== ledDev()).sort((a, b) => ledInt(vc[a]) - ledInt(vc[b])).slice(0, Math.max(0, Object.keys(vc).length - 30)).forEach(k => delete vc[k]);
   // 離線時會一直重試：內容沒變的記成同一筆（第 m 次到第 n 次），不佔空間
-  const x = ledObj(L.y[L.y.length - 1]), y = ledDig({...d, earn: {...d.earn, vc}}); y.m = x.t === y.t ? x.m : y.n;
-  d.earn.vc = vc; L.y = [...(x.t === y.t ? L.y.slice(0, -1) : L.y), y].slice(-40); ledPut(u, L);
+  // 只看時間不夠：這台時鐘比較慢時，不同內容的 t 會一樣（js/save.js 的 save），所以連內容一起比
+  const x = ledObj(L.y[L.y.length - 1]), y = ledDig({...d, earn: {...d.earn, vc}}), eq = JSON.stringify({...x, n: 0, m: 0}) === JSON.stringify({...y, n: 0, m: 0}); y.m = eq ? x.m : y.n;
+  d.earn.vc = vc; L.y = [...(eq ? L.y.slice(0, -1) : L.y), y].slice(-40); ledPut(u, L);
 }
 function ledDone(u, d){ const n = ledSeq(d); ledBase(u, d); const L = ledGet(u); L.y = L.y.filter(x => x.n > n); ledPut(u, L); }
 /* 雲端那份不是這台上次對上的那一版：看它有沒有這台後來傳的
