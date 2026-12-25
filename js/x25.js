@@ -1,4 +1,4 @@
-/* ================= 聖誕彩蛋：定格短片〈今年換我們去找你〉（1203-160；1203-162 九隻全部到齊，2026-12-25） =================
+/* ================= 聖誕彩蛋：定格短片〈今年換我們去找你〉（1203-160；1203-162 九隻全部到齊；1203-163 每個要你動手的地方都一直等你，2026-12-25） =================
    使用者 12/25：「今天是聖誕節我想要一個很屌很屌的彩蛋 你給我想然後找 看下可以做什麼劇情或者漂亮好看的東西 不要敷衍我」。
    看完以後：「可是沒有史努比 貓咪老師和火腿」「他們的個性也有寫在裏面了可以參考」→ 三隻加上蛋黃哥都寫進來，九隻都有戲、有台詞（個性照 docs/gpt/）。
    大聖誕樹上有 24 個掛吊飾的位置；聖誕節那天多一個：樹頂的星星。點它三下，它掉下來，短片就開始（觸發、線索、紀念品在 js/x25in.js）。
@@ -34,17 +34,18 @@ const X25 = (() => {
 .x25-on>*:not(.x25):not(.phov):not(#toast){visibility:hidden!important}.x25-on>.phov{z-index:1300}.x25-on>#toast{visibility:hidden}.x25-on:has(>.phov)>#toast{visibility:visible;z-index:1310}
 .x25.on{opacity:1}.x25.bye{opacity:0;transition:opacity .7s}
 .x25 canvas.x25-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.x25-b{position:absolute;left:0;top:0;max-width:74%;width:max-content;padding:7px 13px 8px;border-radius:16px;background:#fffaf0;color:#23264a;font-family:var(--f-say,inherit);font-size:16px;line-height:1.45;font-weight:700;text-align:center;box-shadow:0 3px 0 rgba(12,14,34,.28);pointer-events:none;will-change:transform;animation:x25pop .26s cubic-bezier(.3,1.6,.5,1);white-space:pre-line}
+.x25-b{position:absolute;left:0;top:0;max-width:74%;width:max-content;padding:7px 13px 8px;border-radius:16px;background:#fffaf0;color:#23264a;font-family:var(--f-say,inherit);font-size:16px;line-height:1.45;font-weight:700;text-align:center;box-shadow:0 3px 0 rgba(12,14,34,.28);pointer-events:none;will-change:transform;transform-origin:calc(50% + var(--ax,0px)) 100%;animation:x25pop .16s ease-out;white-space:pre-line}
 .x25-b::after{content:"";position:absolute;left:calc(50% + var(--ax,0px));bottom:-6px;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px;box-shadow:3px 3px 0 rgba(12,14,34,.18)}
-.x25-b.up::after{bottom:auto;top:-6px;box-shadow:none}.x25-b.no::after{display:none}
+.x25-b.up{transform-origin:calc(50% + var(--ax,0px)) 0}.x25-b.up::after{bottom:auto;top:-6px;box-shadow:none}.x25-b.no{transform-origin:50% 50%}.x25-b.no::after{display:none}
 .x25-b.dk{background:#232a55;color:#e9edff;box-shadow:0 3px 0 rgba(0,0,0,.35)}.x25-b.big{font-size:19px;padding:9px 16px 10px}.x25-b.sm{font-size:13.5px;padding:5px 10px 6px}
+.x25-b.wh{font-size:14.5px;padding:8px 14px 9px}.x25-b.wh::before{content:"";position:absolute;inset:3.5px;border:1.5px dashed rgba(112,98,158,.5);border-radius:12.5px}.x25-b.dk.wh::before{border-color:rgba(172,184,244,.5)}.x25-b.wh.sm{font-size:12.5px;padding:7px 12px 8px}
 .x25-b.out{opacity:0;transition:opacity .22s}
-@keyframes x25pop{0%{opacity:0;scale:.5}100%{opacity:1;scale:1}}
+@keyframes x25pop{0%{opacity:0}100%{opacity:1}}
 .x25-cap{position:absolute;left:8%;right:8%;bottom:calc(15% + var(--sab,0px));text-align:center;color:#fff6e2;font-family:var(--f-say,inherit);font-size:19px;line-height:1.7;font-weight:700;text-shadow:0 2px 10px rgba(6,8,22,.75),0 1px 2px rgba(6,8,22,.8);pointer-events:none;opacity:0;transition:opacity .6s;white-space:pre-line}
 .x25-cap.on{opacity:1}.x25-cap.mid{bottom:auto;top:44%}
 .x25-hint{position:absolute;left:50%;bottom:calc(6.5% + var(--sab,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px 17px 9px 13px;border-radius:999px;background:rgba(255,250,240,.94);color:#23264a;font-family:var(--f-body,inherit);font-size:15px;font-weight:800;box-shadow:0 4px 0 rgba(12,14,34,.3);pointer-events:none;opacity:0;transition:opacity .35s;white-space:nowrap}
 .x25-hint.on{opacity:1}.x25-hint svg{width:22px;height:22px;flex:none;animation:x25tap 1.25s ease-in-out infinite}
-.x25-hint.drag svg{animation-name:x25drag}
+.x25-hint.drag svg{animation-name:x25drag}.x25-hint.nd{animation:x25nd .8s ease-out}@keyframes x25nd{0%,100%{transform:translateX(-50%)}30%{transform:translateX(-50%) scale(1.075)}60%{transform:translateX(-50%) scale(.985)}}
 @keyframes x25tap{0%,100%{transform:translateY(-2px)}45%{transform:translateY(3px) scale(.9)}}
 @keyframes x25drag{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
 .x25-skip{position:absolute;right:12px;top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));padding:7px 14px;border:0;border-radius:999px;background:rgba(255,250,240,.18);color:#fffaf0;font:800 13.5px/1.2 var(--f-body,inherit);cursor:pointer;z-index:3;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -56,6 +57,7 @@ const X25 = (() => {
 @keyframes x25fade{0%{opacity:0}100%{opacity:1}}
 .x25-note>div{width:min(80%,330px);padding:30px 26px 22px;background:#fff6d8;color:#4a2f2a;border-radius:6px;box-shadow:0 10px 0 rgba(8,10,26,.28),0 18px 40px rgba(8,10,26,.45);font-family:var(--f-say,inherit);font-size:20px;line-height:2;font-weight:700;rotate:-2.2deg;animation:x25note .7s cubic-bezier(.2,1.2,.4,1);background-image:repeating-linear-gradient(transparent 0 39px,rgba(185,144,90,.28) 39px 40px)}
 @keyframes x25note{0%{transform:translateY(70px) rotate(9deg) scale(.55);opacity:0}100%{transform:none;opacity:1}}
+.x25.rd .x25-bs{position:absolute;inset:0;z-index:5;pointer-events:none}.x25.rd .x25-hint{z-index:5}@media (max-height:520px) and (min-width:640px){.x25.rd .x25-hint{left:calc(50% + 252px);bottom:42%}}
 .x25-note p{margin:0}.x25-note .s{margin-top:8px;font-size:15px;text-align:right;line-height:1.7}.x25-note .ps{margin-top:12px;font-size:14px;color:#8a6a52;line-height:1.6}
 .x25-ttl{position:absolute;left:0;right:0;top:calc(7.5% + var(--sat,env(safe-area-inset-top,0px)));text-align:center;color:#fff3d0;pointer-events:none;font-family:var(--f-head,inherit)}
 .x25-ttl b{display:block;font-size:clamp(34px,11.4vmin,54px);font-weight:900;letter-spacing:.12em;text-indent:.12em;line-height:1.25;text-shadow:0 0 22px rgba(255,206,110,.75),0 3px 0 rgba(120,60,20,.5)}
@@ -67,15 +69,16 @@ const X25 = (() => {
 .x25-end button.y{background:#ffd75e}.x25-end button:active,.x25-sk:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(12,14,34,.32)}
 .x25-sk{position:absolute;right:14px;bottom:calc(138px + var(--sab,0px));padding:0;width:54px;height:54px;display:grid;place-items:center}.x25-sk svg{width:32px;height:32px}
 .x25-x{position:absolute;right:12px;top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,250,240,.92);color:#23264a;display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:0 3px 0 rgba(12,14,34,.3)}
-@media (prefers-reduced-motion:reduce){.x25-b,.x25-note>div,.x25-ttl b i,.x25-hint svg{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.x25-b,.x25-note>div,.x25-ttl b i,.x25-hint,.x25-hint svg{animation:none}}`;
   const IC = {tap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500V5.200a1.700 1.700 0 0 1 3.400 0v5.300l4.300.900a2.600 2.600 0 0 1 2 2.900l-.6 3.700A3.600 3.600 0 0 1 14.500 21h-2.700a4 4 0 0 1-3-1.400L5 15.200a1.600 1.600 0 0 1 2.400-2.100z" fill="#ffd75e"/></svg>',
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.800 1.600 7.100L12 17.400l-6.400 3.700 1.600-7.100L1.800 9.200 9 8.400z" fill="#ffd75e"/><path d="M12 1.800V17.400l-6.400 3.700 1.600-7.100L1.800 9.200 9 8.400z" fill="#f4bd3a" opacity=".55"/></svg>',
     shake: '<svg viewBox="0 0 32 32" fill="none" stroke="#23264a" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="13.500" r="8.500" fill="#cfe6f7"/><path d="M10.500 23.500h11l1.800 4H8.700z" fill="#c98f56" stroke-linejoin="round"/><path d="M4 9q-2 4.500 0 9M28 9q2 4.500 0 9"/><path d="M16 8.500l3 6h-6z" fill="#4c9a78" stroke="none"/><path d="M11 17.500q5-2 10 0" stroke="#fff"/></svg>'};
 
   /* ---------- 時間：等幾秒、慢慢變、等到某件事 ---------- */
-  const wait = s => new Promise(r => F.q.push({t: F.t + s, r}));
-  const until = (f, max) => new Promise(r => F.u.push({f, r, t: max ? F.t + max : 1e9}));
-  const tw = (d, f, e = E.io) => new Promise(r => { if (d <= 0){ f(1); r(); return; } F.w.push({a: F.t, d, f, e, r}); });
+  // z：是哪一段「等你動手」的小段子排的（見 idle），動手的時候整批拿掉；平常是空的
+  const wait = s => new Promise(r => F.q.push({t: F.t + s, r, z: F.z}));
+  const until = (f, max) => new Promise(r => F.u.push({f, r, t: max ? F.t + max : 1e9, z: F.z}));
+  const tw = (d, f, e = E.io) => new Promise(r => { if (d <= 0){ f(1); r(); return; } F.w.push({a: F.t, d, f, e, r, z: F.z}); });
   const every = f => { F.k.push(f); return () => { const i = F.k.indexOf(f); if (i >= 0) F.k.splice(i, 1); }; };
 
   /* ---------- 演員 ---------- */
@@ -101,19 +104,19 @@ const X25 = (() => {
   const hop = (a, to, d = .8, o = {}) => { const p0 = a.p.slice(), y0 = a.yaw, n = o.n || Math.max(1, Math.round(Math.hypot(to[0] - p0[0], to[2] - p0[2]) / .9)), h = o.h === undefined ? .42 : o.h, y1 = o.yaw === undefined ? y0 : o.yaw; let last = -1; return tw(d, t => { a.p = V.mix(p0, to, o.ease ? o.ease(t) : t); a.yaw = mix(y0, y1, Math.min(1, t * 2.2)); const u = t * n, f = u % 1, k = Math.floor(u); a.up = t >= 1 ? 0 : Math.sin(f * PI) * h; a.sq = t >= 1 ? 1 : f < .14 || f > .88 ? .86 : 1.05; if (o.lean) a.pit = t >= 1 ? 0 : Math.sin(f * PI) * o.lean; if (k !== last && t < 1){ last = k; if (k > 0 || !o.quiet) F.snd.hop(o.v || .8); } }, E.lin); };
   const pose = (a, o, d = .3, e = E.io) => { const f = {}; Object.keys(o).forEach(k => { f[k] = k === 'p' ? a.p.slice() : a[k]; }); return tw(d, t => Object.keys(o).forEach(k => { if (k === 'p') a.p = V.mix(f.p, o.p, t); else a[k] = mix(f[k], o[k], t); }), e); };
   const jump = (a, h = .5, d = .36, n = 1) => tw(d * n, t => { const f = (t * n) % 1; a.up = t >= 1 ? 0 : Math.sin(f * PI) * h; a.sq = t >= 1 ? 1 : f < .16 || f > .86 ? .84 : 1.07; }, E.lin);
-  const chat = (a, d) => tw(d, t => { a.sq = t >= 1 ? 1 : 1 + Math.sin(t * d * 27) * .04 * (1 - t * .6); }, E.lin);
+  const chat = (a, d, k = .04) => tw(d, t => { a.sq = t >= 1 ? 1 : 1 + Math.sin(t * d * 27) * k * (1 - t * .6); }, E.lin);
   const shiver = (a, d = .5, k = .09) => { const r = a.rol; return tw(d, t => { a.rol = t >= 1 ? r : r + Math.sin(t * d * 46) * k * (1 - t * .5); }, E.lin); };
 
   const camTo = (eye, at, d, f, e) => { const k = F.ck = (F.ck || 0) + 1, e0 = F.cam.eye.slice(), a0 = F.cam.at.slice(); return tw(d, t => { if (k !== F.ck) return; F.cam.eye = V.mix(e0, eye, t); F.cam.at = V.mix(a0, at, t); if (f) f(t); }, e || E.io); };
 
   /* ---------- 講話、字幕、提示 ---------- */
   const readT = s => .75 + s.replace(/[\s…。！？，]/g, '').length * .13 + (s.match(/[。！？…]/g) || []).length * .08;
-  // at：娃娃的名字，或 () => 立體的位置，或 {x, y}（畫面上的比例，聲音從看不到的地方來）
+  // at：娃娃的名字，或 () => 立體的位置，或 {x, y}（畫面上的比例，聲音從看不到的地方來）。wh：悄悄話（虛線框、氣音）
   async function say(at, text, o = {}){
-    const a = typeof at === 'string' ? A(at) : null, el = document.createElement('div'); el.className = 'x25-b' + (o.dk ? ' dk' : '') + (o.big ? ' big' : '') + (o.sm ? ' sm' : '') + (at && at.x !== undefined ? ' no' : ''); el.textContent = text; F.el.querySelector('.x25-bs').appendChild(el); try { if (window.fontFix) fontFix(el); } catch (e) {}
-    const b = {el, w: 0, h: 0, under: !!o.under, pos: typeof at === 'function' ? at : a ? () => (o.under ? M4.pt(a.n.M, CHIN[a.id]) : a.top(o.o)).slice(0, 3) : null, fix: at && at.x !== undefined ? at : null, dy: o.dy || 0}; F.b.push(b); place(b);
-    const who = o.who || (a && a.id); if (who && !o.mute) F.snd.talk(who, text.replace(/[^\u4e00-\u9fff]/g, '').length || 2, o.dk);
-    if (a && !o.still && !CALM) chat(a, Math.min(1.1, .25 + text.length * .06));
+    const a = typeof at === 'string' ? A(at) : null, el = document.createElement('div'); el.className = 'x25-b' + (o.wh ? ' wh' : '') + (o.dk ? ' dk' : '') + (o.big ? ' big' : '') + (o.sm ? ' sm' : '') + (at && at.x !== undefined ? ' no' : ''); el.textContent = text; F.el.querySelector('.x25-bs').appendChild(el); try { if (window.fontFix) fontFix(el); } catch (e) {}
+    const b = {el, a: F.t, w: 0, h: 0, under: !!o.under, pos: typeof at === 'function' ? at : a ? () => (o.under ? M4.pt(a.n.M, CHIN[a.id]) : a.top(o.o)).slice(0, 3) : null, fix: at && at.x !== undefined ? at : null, dy: o.dy || 0}; F.b.push(b); place(b);
+    const who = o.who || (a && a.id); if (who && !o.mute) F.snd.talk(who, text.replace(/[^\u4e00-\u9fff]/g, '').length || 2, o.wh ? 2 : o.dk);
+    if (a && !o.still && !CALM) chat(a, Math.min(1.1, .25 + text.length * .06), o.wh ? .022 : .04);
     const bye = () => { const i = F ? F.b.indexOf(b) : -1; if (i >= 0) F.b.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 260); };
     const T = o.d || readT(text); if (o.keep){ wait(T).then(bye); return wait(o.keep); } const t0 = F.t; F.tap = 0; await until(() => F.tap && F.t > t0 + .35, T); F.tap = 0; bye(); await wait(o.gap === undefined ? .12 : o.gap);
   }
@@ -121,14 +124,34 @@ const X25 = (() => {
     const W = F.W, H = F.H; if (!b.w){ b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
     let x, top;
     if (b.fix){ x = b.fix.x * W; top = b.fix.y * H - b.h / 2; } else { const q = b.pos && F.G.w ? F.G.proj(F.S, b.pos()) : null; if (!q){ b.el.style.visibility = 'hidden'; return; } b.el.style.visibility = ''; x = q[0] * W; top = b.under ? q[1] * H + 12 + b.dy : q[1] * H - 12 + b.dy - b.h; }
-    top = clamp(top, 54, H - b.h - 18); const cx = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10);
-    b.el.style.transform = `translate(${(cx - b.w / 2).toFixed(1)}px,${top.toFixed(1)}px)`; b.el.style.setProperty('--ax', clamp(x - cx, -b.w / 2 + 16, b.w / 2 - 16).toFixed(1) + 'px'); b.el.classList.toggle('up', b.under);
+    top = clamp(top, 54, (F.ask && F.hy ? F.hy - 8 : H - 18) - b.h); const cx = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10);
+    const u = CALM ? 1 : clamp((F.t - b.a) / .24); b.el.style.transform = `translate(${(cx - b.w / 2).toFixed(1)}px,${top.toFixed(1)}px)` + (u < 1 ? ` scale(${(.45 + .55 * E.back(u)).toFixed(3)})` : ''); b.el.style.setProperty('--ax', clamp(x - cx, -b.w / 2 + 16, b.w / 2 - 16).toFixed(1) + 'px'); b.el.classList.toggle('up', b.under);
   }
   let capT = 0;
   function cap(text, mid){ const e = F.el.querySelector('.x25-cap'); clearTimeout(capT); if (!text){ e.classList.remove('on'); return; } e.textContent = text; e.classList.toggle('mid', !!mid); try { if (window.fontFix) fontFix(e); } catch (x) {} void e.offsetWidth; e.classList.add('on'); }
-  function hint(text, kind){ const e = F.el.querySelector('.x25-hint'); if (!text){ e.classList.remove('on'); return; } e.innerHTML = IC[kind === 'star' ? 'star' : 'tap'] + `<span>${text}</span>`; e.classList.toggle('drag', kind === 'drag' || kind === 'star'); e.classList.add('on'); }
-  // 等你點一下（max 秒沒點就自己往下）
-  const tapped = max => { F.tap = 0; return until(() => F.tap, max).then(() => { F.tap = 0; }); };
+  function hint(text, kind){ const e = F.el.querySelector('.x25-hint'); if (!text){ e.classList.remove('on'); return; } e.innerHTML = IC[kind === 'star' ? 'star' : 'tap'] + `<span>${text}</span>`; e.classList.toggle('drag', kind === 'drag' || kind === 'star'); e.classList.add('on'); F.hy = e.offsetTop; }
+  /* ---------- 等你動手（1203-163） ----------
+     使用者 12/25：「開燈關燈要等我自己操作不然我會錯過劇情 然後等太久的時候可以有一些小互動 比如說他們講悄悄話這樣」。
+     提示出來以後一直等，不會自己往下。等一陣子沒動手，輪流演 bits 裡的小段子；一動手，段子馬上停、大家回到原位，劇情照原本的接下去。
+     ok：怎樣算動手了（沒給就是點一下畫面；提示剛出來那一下不算，多半是在點掉上一句）。
+     bits：一段是一串步驟，數字＝停幾秒，函式＝做一件事（回傳 Promise 就等它做完）。loop：從第幾段開始重複，前面的只演一次。
+     amb：等的時候一直在的東西（時鐘、窗外的星星），回傳收掉的函式。end：動手的時候要順便收的。fit：等到一半轉手機，重新對鏡頭。 */
+  async function ask(text, o = {}){
+    const f = F, t0 = f.t; let r0 = f.W / f.H; f.tap = 0; f.ask = f.at = t0; hint(text, o.kind); const stop = idle(o.bits, o), amb = o.amb && o.amb(), fit = o.fit && every(() => { const r = f.W / f.H; if (Math.abs(r - r0) > .02){ r0 = r; o.fit(); } });
+    await until(o.ok || (() => { if (f.tap && f.t < t0 + .4) f.tap = 0; return f.tap; }));
+    f.tap = f.ask = 0; if (!f.lock) awake(); stop(); if (amb) amb(); if (fit) fit(); if (o.end) o.end(); hint('');
+  }
+  const KEEP = ['p', 'yaw', 'pit', 'rol', 'sq', 'up', 's', 'vis', 'par', 'jit', 'sway', 'live'], copy = v => (Array.isArray(v) ? v.slice() : v);
+  // 回傳「停下來」：把這些段子排的東西整批拿掉、每一隻放回開始等的時候的樣子
+  function idle(bits, {loop = 0, first = 6, gap = 4.5, ok} = {}){
+    const f = F, z = {}, was = Object.values(f.act).map(a => [a, KEEP.map(k => copy(a[k]))]); let on = !!(bits && bits.length);
+    const put = () => was.forEach(([a, v]) => KEEP.forEach((k, i) => { a[k] = copy(v[i]); })), run = g => { f.z = z; try { return typeof g === 'number' ? wait(g) : g(); } finally { f.z = null; } }, off = () => !on || F !== f || !ok && f.tap;
+    const home = () => Promise.all(was.map(([a, v]) => a.vis ? pose(a, {p: v[0], yaw: v[1], pit: v[2], rol: v[3]}, .28) : null));
+    const go = async () => { await run(first); for (let i = 0, n = 0;;){ await run(() => until(() => !f.pt.down && f.t - f.at > 3)); for (const g of [...bits[i], home]){ if (off()) return; await run(g); } if (off()) return; put(); nudge(); if (++i >= bits.length){ i = Math.min(loop, bits.length - 1); n++; } await run(gap + Math.min(n, 3) * 2.5); } };   // 越等越久，段子就隔越開
+    if (on) go().catch(e => console.warn('[x25] 小段子', e)); return () => { if (!on) return; on = false; ['q', 'w', 'u'].forEach(k => { f[k] = f[k].filter(e => e.z !== z); }); put(); hushAll(); };
+  }
+  const nudge = () => { const e = F.el.querySelector('.x25-hint'); e.classList.remove('nd'); void e.offsetWidth; e.classList.add('nd'); };   // 講完一段，提示輕輕跳一下
+  const Wh = (k, t, o) => () => say(k, t, Object.assign({wh: 1, still: 1}, o)), Wd = (k, t, o) => () => say(k, t, Object.assign({wh: 1, dk: 1}, o));   // 悄悄話：開著燈（裝睡，身體不能動）、關著燈
 
   const hushAll = () => { F.b.splice(0).forEach(b => { b.el.classList.add('out'); setTimeout(() => b.el.remove(), 260); }); };
 
@@ -174,6 +197,9 @@ const X25 = (() => {
     // 開燈、關燈
     const drop = (a, o, dl = 0) => wait(dl).then(() => { a.up = 0; a.sq = 1; return pose(a, o, .2, E.in).then(() => { snd.thud(.7); return pose(a, {sq: .84}, .07).then(() => pose(a, {sq: 1}, .12)); }); });
     const lamp = async on => { hushAll(); snd.click(on ? 1 : 0); F.buzz(12); const a = Object.assign({}, S.env), b = Object.assign({}, on ? ROOM.lit : ROOM.dark); delete a.pl; delete b.pl; R.bulb.vis = !!on; lampSw = on ? .05 : lampSw; if (on){ snd.score.stop(); S.env = mixE(a, b, .8); bulbK = .8; await wait(.05); S.env = mixE(a, b, .25); bulbK = .3; await wait(.06); } S.env = Object.assign({}, b); bulbK = on ? 1 : 0; S.post.bloom = on ? .5 : .85; S.post.vig = on ? .42 : .72; S.post.th = on ? .85 : .5; };
+    // 開著燈、大家都不敢動的時候，只聽得到時鐘
+    const clock = () => { let n = F.t + 2.2, k = 0; return every(() => { if (F.t > n){ n += 1; snd.tick(k++ % 2); } }); };
+    const all = (L, t, o) => () => Promise.all(L.map((k, i) => say(k, t, Object.assign({still: 1, mute: i > 0, d: 1, gap: 0}, o))));
     const wake = () => { snd.score.play('sneak'); Object.keys(HOME).forEach(k => { const a = A(k); pose(a, {pit: PIT[k] || 0, rol: 0, sq: 1}, .22); }); lidT = .30; };
     // 史努比：轉成側面，從正面看只剩一條線；轉回來
     const thin = (on, t = .2) => { snd.paper(); return pose(y, {yaw: on ? PI / 2 : .16}, t, E.out); };
@@ -187,7 +213,15 @@ const X25 = (() => {
     // 火腿去找薯餅講話，跳到牠頭上；牠一走開，貓咪老師就咬了一塊
     hop(g, [-.55, Y, 3.05], .9, {n: 4, h: .2, yaw: 2.8, v: .4}).then(() => { const q = g.p.slice(), to = M4.pt(s.n.M, HEAD); snd.hop(.7); return tw(.4, t => { g.p = V.mix(q, [to[0], to[1], to[2]], t); g.up = Math.sin(t * PI) * .7; g.yaw = mix(2.8, .2, t); }, E.lin); }).then(() => { g.up = 0; g.par = () => s.n.M; g.p = HEAD.slice(); snd.coin(.7); pose(s, {sq: .9}, .07).then(() => pose(s, {sq: 1}, .2, E.back)); }); await wait(.5); await nib();
     camTo([-.1, 2.45, 7.7], [-.12, 1.5, 1.8], 1.5, t => foc(mix(11.4, 5.9, t), 2.2)); await wait(.6); await say('piggy', '我跟你講，\n這個計畫有三個漏洞。'); say('piggy', '第一個漏洞，就是……', {d: 9, keep: .01}); await wait(.9);
-    hint('有聲音……點一下，開燈看看'); await tapped(8); hint('');
+    await ask('有聲音……點一下，開燈看看', {loop: 1, bits: [
+      [Wd('sloth', '……就是？', {under: 1}), .5, Wd('piggy', '等一下，我在想要怎麼講，\n你才不會難過。'), .3, Wd('sloth', '好。慢慢來。', {under: 1})],
+      // 小聲的汪
+      [Wd('sloth', '皮蛋，你汪一個，\n要很小聲喔。', {under: 1}), () => { jump(d, .3, .26); return say('dog', '汪！！', {big: 1}); }, .3, Wd('sloth', '……再小一點。', {under: 1}), Wd('dog', '汪。'), Wd('sloth', '再小一點點。', {under: 1}), () => { shiver(d, 1.1, .07); return say('dog', '……（搖尾巴）', {wh: 1, dk: 1, sm: 1, still: 1, mute: 1}); }, .2, Wd('sloth', '對，就是這樣。', {under: 1})],
+      // 有人在聽：全部轉過來看你
+      [Wd('dino', '欸欸，你們有沒有覺得，\n有人在聽？'), Wd('piggy', '我跟你講，\n就在那邊。'), .25, () => { snd.hop(.35); pose(s, {yaw: -.02, pit: .05}, .22); pose(g, {yaw: -.05}, .22); pose(n, {yaw: .26, pit: .04}, .25); return pose(d, {yaw: -.12, pit: -.38}, .25); }, 1.5, Wd('sloth', '……太暗了，看不到。', {under: 1}), .3],
+      // 貓咪老師又在偷吃（在畫面下面，看不到）
+      [() => { snd.crunch(.7); return say({x: .70, y: .80}, '喀滋。', {wh: 1, dk: 1, sm: 1, mute: 1, d: 1}); }, .3, Wd('sloth', '什麼聲音？', {under: 1}), .2, () => say({x: .70, y: .80}, '……風啦。', {who: 'nyanko', wh: 1, dk: 1}), Wd('piggy', '風會喀滋喔。')],
+    ]});
 
     /* 第一次開燈：大家倒地裝睡，星星被薯餅坐在屁股下面 */
     lamp(1); wide(); fly(); s.p = [-.35, .30, 3.0]; s.yaw = .06; sg = 1; hid = 1; sp = [-.35, .16, 3.0]; lidT = .0; c.jit = 0; c.sway = 0; pose(c, {yaw: -.12, pit: 0, p: CP}, .12); wait(.34).then(() => thin(1));
@@ -196,22 +230,54 @@ const X25 = (() => {
     // 蓋子彈起來，史努比飛上去轉一圈
     lidT = .32; tilt = 0; snd.pop(.5); snd.whoosh(.4, .12); y.live = 1; tw(.74, t => { y.up = Math.sin(t * PI) * 1.25; y.yaw = PI / 2 + t * PI * 2; y.pit = lid * .8 + Math.sin(t * PI * 2) * .2; }, E.lin).then(() => { y.up = 0; y.yaw = PI / 2; y.live = 0; tilt = 1; snd.paper(.1); });
     await say('moodeng', '喂！！\n睡著的不會講話！！', {big: 1}); await say('moodeng', '看不到的也不會！！', {big: 1}); lidT = 0; snd.thud(.6); await wait(.35); await say('dino', '喔。', {still: 1, d: .8}); snd.snore(.8); say('dino', '呼。', {still: 1, d: 1.1}); await wait(.5);
-    pose(F.dum, {}, 0); await say('platy', '薯餅，你的屁股在發光……', {still: 1, sm: 1}); await say('sloth', '……那是月亮。', {still: 1, sm: 1}); hint('……把燈關掉'); await tapped(7); hint('');
+    pose(F.dum, {}, 0); await say('platy', '薯餅，你的屁股在發光……', {still: 1, sm: 1}); await say('sloth', '……那是月亮。', {still: 1, sm: 1}); 
+    // 站在那邊一直看：牠們裝睡裝到真的睡著
+    const zz = (k, f, t, o) => () => { snd.snore(f); return say(k, t, Object.assign({wh: 1, still: 1, mute: 1}, o)); };
+    await ask('……把燈關掉', {loop: 7, amb: clock, fit: wide, bits: [
+      [Wh('platy', '……還在看嗎？'), .3, Wh('dino', '不知道，我在睡覺。')],
+      [() => { shiver(s, .7, .05); return Wh('sloth', '……屁股有點燙。')(); }, .2, Wh('platy', '月亮會燙喔？'), .4, Wh('sloth', '今天的會。')],
+      [() => say('egg', '……好亮喔。', {still: 1, sm: 1}), .9, () => say('egg', '有人可以幫我關一下嗎。', {still: 1, sm: 1})],
+      [() => { lidT = .25; snd.pop(.5); return say('moodeng', '走了沒！！！', {big: 1}); }, all(['dino', 'sloth', 'platy'], '噓！！'), () => { lidT = 0; snd.thud(.4); }, 1.1, Wh('moodeng', '……喔！！', {sm: 1})],
+      [Wh('piggy', '不是我要講啦，\n燈一直開著很貴欸。'), Wh('sloth', '噓，你在睡覺。'), .2, Wh('piggy', '我在說夢話啦。')],
+      [() => { snd.paper(.12); pose(y, {yaw: 1.12}, .3); return Wh('snoopy', '欸，側面演久了，\n脖子好痠。')(); }, .3, () => { snd.paper(.12); return pose(y, {yaw: PI / 2}, .22, E.out); }, Wh('snoopy', '好啦，\n再演一下下。')],
+      // 真的睡著了：之後都是夢話
+      [zz('dino', .8, '呼……'), zz('platy', 1.3, '呼……嚕……'), zz('sloth', 1, '……Zzz'), 1.2, () => { F.nap = 1; return Wh('egg', '……牠們真的睡著了。')(); }, .7, Wh('egg', '那我也繼續。')],
+      [zz('dino', .8, '呼……'), .6, Wh('dino', '……不是我做的……')], [zz('sloth', 1, '呼……'), .6, Wh('sloth', '……那朵雲……\n好像吐司……')], [zz('piggy', 1.6, '嚕……'), .5, () => { snd.coin(.3); return Wh('piggy', '……錢……\n要存起來……')(); }], [zz('platy', 1.3, '咕嚕……咕嚕……')],
+      [() => { shiver(d, .6, .05); return Wh('dog', '……拖鞋……汪……')(); }], [zz('nyanko', 1.5, '呼……'), .5, Wh('nyanko', '……饅頭……')],
+    ]});
 
     /* 關燈：爬起來，把緞帶綁上星星 */
-    lamp(0); await wait(.5); wake(); hid = 0; sp = [-.5, .5, 3.75]; c.jit = c.sway = 1; hop(s, HOME.sloth[0], .6, {n: 2, yaw: .06}); hop(n, HOME.dino[0], .5, {n: 1, yaw: .62}); hop(p, HOME.platy[0], .5, {n: 1, yaw: -.62}); d.p[1] = Y; hop(d, HOME.dog[0], .5, {n: 1, yaw: -.82}); thin(0); pose(g, {rol: 0, yaw: 2.6, p: GP}, .25).then(() => snd.coin(.4)); await wait(.8);
+    lamp(0); await wait(.5); wake(); hid = 0; sp = [-.5, .5, 3.75]; c.jit = c.sway = 1; hop(s, HOME.sloth[0], .6, {n: 2, yaw: .06}); hop(n, HOME.dino[0], .5, {n: 1, yaw: .62}); hop(p, HOME.platy[0], .5, {n: 1, yaw: -.62}); d.p[1] = Y; hop(d, HOME.dog[0], .5, {n: 1, yaw: -.82}); thin(0); pose(g, {rol: 0, yaw: 2.6, p: GP}, .25).then(() => snd.coin(.4)); await wait(.8); if (F.nap){ F.nap = 0; await say('sloth', '……啊，我剛剛\n真的睡著了。', {dk: 1, under: 1}); await say('dino', '吼，我也是。', {dk: 1}); await wait(.2); }
     await say('platy', '走了嗎？', {dk: 1}); await say('sloth', '好險。差一點就被發現了。', {dk: 1, under: 1}); await say('piggy', '不是我要講啦，\n剛剛那個叫差一點喔。', {dk: 1}); await say('snoopy', '演得真好。\n沒有人鼓掌嗎。', {dk: 1}); await wait(.7); nib(); await say('platy', '蛋黃哥，可以起來了喔。', {dk: 1}); await say('egg', '我沒有在裝。', {dk: 1, still: 1}); await say('moodeng', '快點！！緞帶綁上去！！');
     F.rib.vis = true; let rb = 0; const rOff = every(() => { const q = starAt(), a = M4.pt(bx, [0, 1.5, 2.1]); F.ribbon([[a[0], a[1], a[2]], [mix(a[0], q[0], .4), Math.max(.12, mix(a[1], q[1], .4) - .7 * (1 - rb)), mix(a[2], q[2], .4) + .2], q], null, .05); });
     await hop(d, [.75, Y, 1.75], .5, {n: 2, yaw: -2.4}); snd.paper(); nib({hold: 1}); await hop(d, [.55, Y, 3.3], .5, {n: 2, yaw: -.75}); snd.paper(.2); snd.spark(5); F.burst([-.5, .6, 3.75], 14, [1, .86, .45], .7);
     // 星星往上飄，皮蛋咬著緞帶一起上去
-    const sway = {a: 0}; tw(2.6, t => { sp = [mix(-.5, .35, t), mix(.5, 5.2, t), mix(3.75, 2.9, t)]; rb = t; }, E.io); await wait(.62); d.jit = .5; const hang = every(() => { d.p = [sp[0] + .24 + Math.sin(F.t * 2.3) * sway.a * .9, sp[1] - 1.72, sp[2] + .12]; d.pit = -.78; d.yaw = -1.0 + Math.sin(F.t * .8) * .12; d.rol = Math.sin(F.t * 2.3) * sway.a; }); tw(1.5, t => { sway.a = t * .2; }); await wait(.5); await say('dog', '汪？'); await say('dog', '汪、汪汪？'); hint('又有聲音了！'); await tapped(8); hint('');
+    const sway = {a: 0}; tw(2.6, t => { sp = [mix(-.5, .35, t), mix(.5, 5.2, t), mix(3.75, 2.9, t)]; rb = t; }, E.io); await wait(.62); d.jit = .5; const hang = every(() => { d.p = [sp[0] + .24 + Math.sin(F.t * 2.3) * sway.a * .9, sp[1] - 1.72, sp[2] + .12]; d.pit = -.78; d.yaw = -1.0 + Math.sin(F.t * .8) * .12; d.rol = Math.sin(F.t * 2.3) * sway.a; }); tw(1.5, t => { sway.a = t * .2; }); await wait(.5); await say('dog', '汪？'); await say('dog', '汪、汪汪？'); 
+    await ask('又有聲音了！開燈看看', {fit: wide, bits: [
+      [Wd('sloth', '皮蛋，你先下來。', {under: 1}), Wd('dog', '嗚汪……\n（翻譯：放不開。）'), Wd('platy', '不要放喔，\n放了會掉下來。')],
+      // 剪刀石頭布：布娃娃的手只有一種
+      [Wd('dino', '我有一個計畫。\n剪刀石頭布，輸的上去接牠。'), .2, Wd('sloth', '剪刀、石頭、布。', {under: 1, gap: 0}), () => { snd.hop(.6); jump(s, .26, .26); jump(n, .26, .26); return jump(p, .26, .26); }, .7, Wd('platy', '……又平手。'), .2, Wd('sloth', '我們都只有石頭。', {under: 1})],
+      [Wd('platy', '我們不是有梯子嗎？'), Wd('piggy', '有啊，我拿去退錢了。'), () => snd.coin(.7), .8, Wd('sloth', '……喔。', {under: 1})],
+      [Wd('egg', '掛著……\n也算躺著吧。', {still: 1})],
+      [Wd('snoopy', '欸，那個位子\n本來是我的。'), Wd('piggy', '那換你上去啊。'), .5, () => { snd.paper(.1); return pose(y, {yaw: .5}, .25); }, Wd('snoopy', '……好啦其實，\n作家有點怕高。')],
+    ]});
 
     /* 第二次開燈：皮蛋掛在半空中，貓咪老師咬著餅乾 */
     lamp(1); lidT = 0; c.jit = c.sway = 0; c.yaw = -.1; tilt = 0; snd.paper(.1); pose(y, {pit: -PI / 2, yaw: 0}, .2, E.in); drop(s, {rol: 1.42, p: [.5, .78, 2.3], yaw: 0}); drop(n, {rol: -.4, p: [-2.25, .16, 1.4], yaw: .3}, .05); drop(p, {pit: .04, yaw: -.3}, .08); g.yaw = .3; drop(g, {rol: 1.5, p: [GP[0], .25, GP[2]]}, .1).then(() => snd.coin(.7));
     await wait(2.2); await say('sloth', '……牠在夢遊。', {still: 1}); await say('dino', '對，夢遊。', {still: 1}); await wait(.3); await say('dog', '汪……呼……', {still: 1, sm: 1}); await wait(.4);
     // 鏡頭慢慢低下去：餅乾旁邊那一隻
     snd.crunch(.8); await camTo([.40, .92, ZF + 4.15], [.30, mix(1.28, .86, ak), ZF - .1], 1.8, t => foc(mix(11.5, 4.25, t), mix(3.4, 1.0, t))); await wait(.7); await say('nyanko', '看什麼。\n本大爺是擺飾。', {still: 1}); await wait(.25); await say('piggy', '擺飾不會吃餅乾啦。', {still: 1}); await wait(.6); await say('nyanko', '……本大爺在試毒。', {still: 1}); snd.crunch(1); tw(.5, t => { c.sq = t >= 1 ? 1 : 1 + Math.sin(t * PI * 6) * .06; }, E.lin); mouth.k = 0; await wait(.75);
-    hang(); d.jit = 1; wide(); const y0 = d.p[1]; await tw(.42, t => { d.p[1] = mix(y0, .1, t * t); d.pit = mix(-.78, 0, t); d.yaw = mix(-1.0, -.6, t); d.rol = mix(0, PI * .98, t); d.p[0] = mix(sp[0] + .24, .7, t); d.p[2] = 3.2; }, E.lin); d.p[1] = .98; snd.thud(1.2); F.shakeCam(.1, .3); F.buzz(20); jump(g, .3, .24).then(() => snd.coin(.8)); jump(c, .22, .24); await jump(d, .3, .24); await wait(.7); snd.snore(.9); snd.snore(1.2); say('platy', '呼——', {still: 1, d: 1.2, keep: .12}); say('dino', '呼——', {still: 1, d: 1.2, keep: .12}); await say('sloth', '呼——', {still: 1, d: 1.3}); hint('……當作沒看到，關燈'); await tapped(7); hint('');
+    hang(); d.jit = 1; wide(); const y0 = d.p[1]; await tw(.42, t => { d.p[1] = mix(y0, .1, t * t); d.pit = mix(-.78, 0, t); d.yaw = mix(-1.0, -.6, t); d.rol = mix(0, PI * .98, t); d.p[0] = mix(sp[0] + .24, .7, t); d.p[2] = 3.2; }, E.lin); d.p[1] = .98; snd.thud(1.2); F.shakeCam(.1, .3); F.buzz(20); jump(g, .3, .24).then(() => snd.coin(.8)); jump(c, .22, .24); await jump(d, .3, .24); await wait(.7); snd.snore(.9); snd.snore(1.2); say('platy', '呼——', {still: 1, d: 1.2, keep: .12}); say('dino', '呼——', {still: 1, d: 1.2, keep: .12}); await say('sloth', '呼——', {still: 1, d: 1.3}); 
+    await ask('……當作沒看到，關燈', {amb: clock, fit: wide, bits: [
+      [Wh('dino', '欸欸，星星還在上面。'), Wh('platy', '快點，說那是燈。'), .4, () => say('sloth', '……那是燈。', {still: 1}), () => say('dino', '對，燈。', {still: 1})],
+      [() => say('dog', '汪……汪汪……', {still: 1, sm: 1}), .2, () => say('platy', '牠在說夢話。', {still: 1}), () => say('dog', '汪。\n（翻譯：對。）', {still: 1, sm: 1})],
+      // 只剩一塊餅乾，忍不住一直看
+      [() => pose(c, {yaw: -.72}, 1.5, E.lin), .5, Wh('piggy', '擺飾會自己\n轉過去喔。'), () => { snd.hop(.25); return pose(c, {yaw: -.1}, .12); }, .5, Wh('nyanko', '……風吹的。')],
+      [Wh('piggy', '我跟你講，\n剛剛一定被看到了。'), .2, Wh('sloth', '可是上次，\n燈有幫我們關掉耶。'), .4, Wh('sloth', '所以是好人。')],
+      [() => { snd.knock(); return say('moodeng', '我腳麻了！！！', {big: 1}); }, 1.3, Wh('snoopy', '……剛剛那是旁白。')],
+      // 三拍子的打呼
+      [...[0, 1, 2, 3].flatMap(i => [() => { snd.snore(.8); tw(.4, t => { n.sq = 1 + Math.sin(t * PI) * .05; }); say('dino', '呼', {still: 1, sm: 1, mute: 1, d: .42, keep: .01}); }, .5, () => { snd.snore(1.5); say('platy', '嚕', {still: 1, sm: 1, mute: 1, d: .3, keep: .01}); }, .42, () => { snd.snore(1.2); say('sloth', '嚕', {still: 1, sm: 1, mute: 1, d: .3, keep: .01}); }, .46]), .3, Wh('piggy', '打呼打得\n也太整齊了吧。')],
+    ]});
 
     /* 關燈：門打開，月光照進來，大家的影子一隻一隻從門口溜出去（沙發背就是布偶戲的舞台） */
     hushAll(); snd.click(0); R.bulb.vis = false; bulbK = 0; S.env = Object.assign({}, ROOM.black); S.post.bloom = .4; S.post.vig = .9; tw(.2, t => { F.moon = 1 - t; sg = 1 - t; }); await wait(1.0);
@@ -243,11 +309,28 @@ const X25 = (() => {
     seat(); mOn = true; [B.body, B.lid, F.rib].forEach(q => { q.vis = true; }); snd.whoosh(1.7, .22); snd.jingle(6); { const P = X3.Geo.curve([[4.9, 1.7, -3.72], [4.35, 2.65, -3.74], [3.75, 3.15, -3.78], [3.95, 3.52, -3.84], [4.45, 3.62, -3.9]], 12); let lb = 0; await tw(3.0, t => { const x = t * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)); sq = V.mix(P[i], P[i + 1], x - i); sk = mix(.185, .012, 1 - (1 - t) ** 1.25); os = Math.min(1, t * 5); if (F.t > lb){ lb = F.t + .05; F.burst(sq, 1, [1, .86, .45], .12, .30); } }, t => 1 - (1 - t) ** 1.5); }
     LEAD.forEach(k => { A(k).vis = false; }); mOn = false; [B.body, B.lid, F.rib].forEach(q => { q.vis = false; }); sk = 0; snd.ding(2093, .16); snd.wind(3, .14); await tw(.9, t => { os = 1 - t * .45; });
     Object.values(F.act).forEach(a => { a.vis = false; }); mOn = false; dl = os = sk = 0; snowIn = .16; sg = 0; R.note.vis = true; S.env = Object.assign({}, ROOM.black); S.dof = [11.5, 3.4, 9, .45, .45]; F.ck++; F.cam = {eye: [0, 3.2, 12.2], at: [.25, AY + .08, -.6], fov: 40, roll: 0}; C.plate.vis = C.crumbs.vis = true;
-    hint('……好安靜。開燈看看'); await tapped(9); hint('');
+    // 還沒開燈：飛走的又繞回來，在窗戶外面看。鏡頭慢慢走到窗邊；只看得到剪影：壓扁了夾在窗外的夜景和窗框中間，腳被窗台擋住（SILL 再低就會露在牆上）
+    const pane = M4.trs([0, 0, R.wz + .035], 0, 0, 0, 1, 1, .012), SILL = 2.9, cam5 = () => { F.ck++; F.cam = {eye: [0, 3.2, 12.2], at: [.25, mix(2.72, 1.6, asp()) + .08, -.6], fov: 40, roll: 0}; S.dof = [11.5, 3.4, 9, .45, .45]; }; let gw = 0, gx = -1.3, gy = 5.9, at5 = 0;
+    const star5 = (x, y, d) => { const g0 = gw, x0 = gx, y0 = gy; if (!at5){ at5 = 1; camTo([0, 4.0, 4.6], [0, mix(4.25, 3.65, asp()), R.wz], 4, t => { S.dof = [mix(11.5, 8.8, t), 3.4, 9, .45, .45]; }); } return tw(d, t => { gw = mix(g0, 1, t); gx = mix(x0, x, t); gy = mix(y0, y, t); }); };
+    const pop = (a, x, o = {}) => { const y1 = SILL + (o.y || 0); Object.assign(a, {par: a === m ? () => M4.mul(M4.trs([0, y1 - m.p[1], 0]), pane) : () => pane, p: [x, y1, 0], yaw: o.yaw || 0, pit: 0, rol: o.rol || 0, sq: .05, up: 0, s: o.s || 1, jit: .8, sway: 1, vis: true}); if (a === m) mOn = true; snd.hop(.4); return tw(.28, t => { a.sq = Math.max(.05, t); }, E.back); }, duck = (...L) => { snd.hop(.3); return Promise.all(L.map(a => tw(.16, t => { a.sq = 1 - .95 * t; if (t >= 1){ a.vis = false; if (a === m) mOn = false; } }, E.in))); };
+    const Win = (a, t, o) => () => say(() => [a.p[0], SILL, R.wz + .6], t, Object.assign({who: a.id, dk: 1, wh: 1, under: 1}, o));
+    await ask('……好安靜。開燈看看', {gap: 4, end: () => { mOn = false; cam5(); }, fit: () => { if (!at5) cam5(); }, amb: () => every(() => { if (gw < .01) return; const x = gx + Math.sin(F.t * .9) * .1, y = gy + Math.sin(F.t * 1.4) * .08, X = F.G.sprites; X.add(x, y, R.wz + .5, 1.7, [1, .80, .40], .5 * gw, 0, 1); X.add(x, y, R.wz + .5, 1.0 * (1 + .1 * Math.sin(F.t * 5)), [1, .95, .72], .8 * gw, 2, 1, F.t * .4); S.env.pl[1] = [x, y, R.wz + .9, 3.0, [.42 * gw, .28 * gw, .11 * gw]]; }), bits: [
+      [() => star5(-.7, 5.55, 2.4), () => pop(s, -.72), .15, () => pop(p, .74, {y: .3}), .4, Win(p, '怎麼還沒有人開燈？'), .2, Win(s, '可能還在找開關。'), .6, () => duck(s, p), .2],
+      [() => star5(-1.0, 5.7, .8), () => pop(m, .5, {y: .3}), .1, Win(m, '喂！！開燈啦！！', {wh: 0, big: 1}), () => pop(s, -.9, {s: .9}), Win(s, '噓，我們現在不在家。'), .15, () => duck(s, m), .2],
+      [() => star5(-.8, 5.6, .8), () => pop(n, .55, {s: .95}), .2, Win(n, '裡面好暗喔。'), () => pop(d, -.95, {yaw: .3, y: .4}), Win(d, '汪？'), .4, () => duck(n, d), .2],
+      [() => star5(.1, 5.7, .8), () => pop(y, .75, {y: .25}), .3, Win(y, '這一章，\n怎麼都是黑的。'), .3, () => duck(y), .2],
+    ]});
 
     /* 第三次開燈：空的，餅乾也空了 */
     lamp(1); F.moon = 1; snowIn = 1; tw(1, () => 0); const wd = every(() => { if (F.t > (wd.n || 0)){ wd.n = F.t + 2.4; snd.wind(3, .09); } }); await wait(1.9); cap('……咦？'); await wait(1.5); cap('');
-    const e0 = F.cam.eye.slice(), a0 = F.cam.at.slice(); await tw(2.4, t => { F.cam.eye = V.mix(e0, [0, 4.6, 6.4], t); F.cam.at = V.mix(a0, [0, .1, 1.5], t); S.dof = [mix(11.5, 6.6, t), 2.2, 9, .6, .6]; }, E.io); hint('看看地上那張紙'); await tapped(9); hint('');
+    const e0 = F.cam.eye.slice(), a0 = F.cam.at.slice(); await tw(2.4, t => { F.cam.eye = V.mix(e0, [0, 4.6, 6.4], t); F.cam.at = V.mix(a0, [0, .1, 1.5], t); S.dof = [mix(11.5, 6.6, t), 2.2, 9, .6, .6]; }, E.io); 
+    // 風把紙條掀了一下；聲音從門外面來
+    const flap = () => { const at = R.note.at; snd.paper(.25); snd.wind(1.2, .1); return tw(1.1, t => { const k = Math.sin(t * PI) * (.7 + .3 * Math.sin(t * 21)); R.note.M = M4.trs([at[0] + k * .10, at[1] + k * .16, at[2]], .16 + k * .10, -PI / 2 + k * .30, k * .12); }, E.lin); }, Out = (k, y, t) => () => say({x: .70, y}, t, {who: k, wh: 1});
+    await ask('看看地上那張紙', {end: () => { R.note.M = M4.trs(R.note.at, .16, -PI / 2); }, bits: [
+      [flap, Out('sloth', .17, '有看到嗎？'), Out('platy', .17, '在地上，在地上。'), Out('sloth', .17, '噓，不可以提示。')],
+      [Out('dino', .17, '早知道就貼牆上。'), Out('piggy', .17, '膠帶很貴欸。')],
+      [flap, Out('nyanko', .17, '盤子上，\n還有沒有剩。'), Out('piggy', .17, '你自己吃光的啦。')],
+    ]});
     snd.paper(.3); await F.note(); snd.whoosh(1.1, .24); await tw(.9, t => { S.post.flash = [.82, .9, 1, t]; F.cam.eye = V.mix([0, 4.6, 6.4], [2.6, 3.2, 1.0], t); F.cam.at = V.mix([0, .1, 1.5], [4.1, 2.4, -4], t); }, E.in);
     off(); mv(); wd(); C.nodes.forEach(q => { q.vis = false; }); mouth.k = 0; S.post.flash = [.82, .9, 1, 1];
   }
@@ -333,13 +416,20 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     let ct = 0; const FZ = () => Math.max(1, 1.64 * Math.min(.8, F.W / F.H)), cmTo = (z, y, d) => { const k = ++ct, z0 = cm.z, y0 = cm.y; tw(d, t => { if (k === ct){ cm.z = mix(z0, z * FZ(), t); cm.y = mix(y0, y, t); } }); };
     F.wipeClear(1); tw(1.2, t => { S.post.fade = [0, 0, 0, 1 - t]; }); snd.wind(3, .08); await wait(1.2);
     await say({x: .55, y: .34}, '汪！看得到光！', {who: 'dog'}); snd.squish(); await say({x: .42, y: .76}, '吼……好重。', {who: 'dino'}); await say({x: .40, y: .60}, '別看本大爺，\n是餅乾重。', {who: 'nyanko'}); await say({x: .6, y: .66}, '再高一點點……', {who: 'platy'}); snd.knock(); await wait(.7); await say({x: .5, y: .47}, '咦，玻璃起霧了。', {who: 'sloth'}); await say({x: .5, y: .47}, '外面如果有人的話……', {who: 'sloth'}); await say({x: .5, y: .47}, '可以幫我們擦一下嗎？', {who: 'sloth', d: 2.2});
-    hint('用手指擦擦看', 'drag'); F.wiping = true; await until(() => F.clear > .34, 14); hint(''); if (F.clear <= .34) await tw(1.4, t => F.wipeAuto(t)); F.wiping = false; snd.wipe(0);
+    F.wiping = true; await ask('用手指擦擦看', {kind: 'drag', ok: () => F.clear > .34, bits: [
+      [() => snd.knock(), .5, () => say({x: .55, y: .34}, '汪？有人在嗎？', {who: 'dog'})],
+      [() => say({x: .5, y: .47}, '用手指頭擦，\n就可以了喔。', {who: 'sloth'})],
+      [() => { snd.squish(); return say({x: .42, y: .76}, '吼……快一點，\n我的頭扁掉了。', {who: 'dino'}); }, () => say({x: .6, y: .66}, '再撐一下下。', {who: 'platy'})],
+      [() => say({x: .40, y: .60}, '擦乾淨一點，\n本大爺要看清楚。', {who: 'nyanko'})],
+    ]}); F.wiping = false; snd.wipe(0);
     /* 牠們一起轉過來 */
     tw(1.6, t => { S.post.fog = 1 - t; }); await wait(.35); wob = 0; UP.forEach((k, i) => wait(i * .08).then(() => { const a = A(k); if (k === 'egg'){ pose(a, {yaw: TOW[k][1]}, 1.6); return; } pose(a, {yaw: TOW[k][1]}, .16, E.out).then(() => jump(a, .16, .2)); snd.hop(.4); })); await wait(1.7); await say('dog', '……汪？', {still: 1}); await wait(.5); await say('sloth', '啊。', {still: 1, d: 1.1}); await wait(.3); snd.score.play('tender', {L: {mel: 1, bass: .5, pad: .5, arp: .35}}); wob = 1;
     cmTo(8.4, -1.35, 5.5); await say('sloth', '找到你了。', {big: 1, d: 2.4, under: 1}); jump(A('dog'), .3, .24, 3); await say('dog', '汪！是你！是你！'); await say('egg', '喔，是你喔。', {still: 1}); await say('snoopy', '報告，\n前方發現讀者。'); await wait(.3); snd.whoosh(.35, .16); await tw(.36, t => { pig = Math.max(.02, t); }, E.in); snd.thud(1); F.buzz(18); F.shakeCam(.07, .25); UP.forEach((k, i) => wait(i * .03).then(() => pose(A(k), {sq: .78}, .07).then(() => pose(A(k), {sq: 1}, .22, E.back)))); wait(.12).then(() => snd.coin(.5)); await pose(A('moodeng'), {sq: .82}, .07); pose(A('moodeng'), {sq: 1}, .2, E.back); await say('moodeng', '原來你這麼大！！！', {big: 1});
     cmTo(7.1, -1.2, 6.5); await say('sloth', '每次小窩亮起來，\n我們都在猜，是誰開的燈。', {d: 3.6, under: 1}); snd.coin(.55); await say('piggy', '每一次，\n我都有存起來喔。', {d: 2.6}); await wait(.2); await say('sloth', '原來是你呀。', {big: 1, d: 2.6, under: 1});
     /* 把手指放上來 */
-    cmTo(7.4, -1.2, 2.6); hint('把手指放在玻璃上'); let hold = 0; F.touch = true; let hb = 0; const hd = every(dt => { const on = F.pt.down; if (on){ const q = F.pt, h = Math.tan(20 * PI / 180) * cm.z, asp = F.W / F.H; lean.x += ((q.x / F.W * 2 - 1) * h * Math.min(1, asp / .8 + 0) - lean.x) * .2; lean.y += (cm.y + (1 - q.y / F.H * 2) * h / asp * Math.min(1, asp / .8 + 0) - lean.y) * .2; hold += dt; if (F.t > hb){ hb = F.t + .95; snd.heart(); F.buzz(15); } } lean.k += ((on ? 1 : 0) - lean.k) * Math.min(1, dt * 3.2); }); await until(() => hold > 2.3, 12); hint(''); lean.k = Math.max(lean.k, .6); say('platy', '……是溫的。', {d: 2.0, under: 1}); await wait(1.7); say('nyanko', '哼，還可以啦。', {d: 1.9, still: 1}); await wait(2.1); F.touch = false; hd();
+    cmTo(7.4, -1.2, 2.6); let hold = 0; F.touch = true; F.held = 0; let hb = 0; const hd = every(dt => { const on = F.pt.down; if (on){ const q = F.pt, h = Math.tan(20 * PI / 180) * cm.z, asp = F.W / F.H; lean.x += ((q.x / F.W * 2 - 1) * h * Math.min(1, asp / .8 + 0) - lean.x) * .2; lean.y += (cm.y + (1 - q.y / F.H * 2) * h / asp * Math.min(1, asp / .8 + 0) - lean.y) * .2; hold += dt; if (F.t > hb){ hb = F.t + .95; snd.heart(); F.buzz(15); } } lean.k += ((on ? 1 : 0) - lean.k) * Math.min(1, dt * 3.2); }); await ask('把手指放在玻璃上', {ok: () => hold > 2.3 || F.held, bits: [
+      [() => { jump(A('dog'), .3, .24, 2); return say(() => L([1.85, .95, .6]), '汪！手！手！', {who: 'dog'}); }], [() => say('platy', '會涼涼的喔。', {wh: 1, under: 1})], [() => say('nyanko', '……本大爺沒有在等喔。', {still: 1})], [() => say('sloth', '放一下下就好。', {wh: 1, under: 1})],
+    ]}); lean.k = Math.max(lean.k, .6); say('platy', '……是溫的。', {d: 2.0, under: 1}); await wait(1.7); say('nyanko', '哼，還可以啦。', {d: 1.9, still: 1}); await wait(2.1); F.touch = false; hd();
     snd.spark(8, .13); snd.whoosh(1.6, .2); await tw(1.5, t => { S.post.flash = [1, .93, .74, t]; lean.k = 1; }, E.in); off(); A('moodeng').live = 0; A('moodeng').n.tint = mt; F.camFrom = {eye: F.S.cam.eye.slice(), at: F.S.cam.at.slice()}; Object.values(F.act).forEach(a => { a.sway = 1; });
   }
 
@@ -392,14 +482,22 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     const vo = () => { const q = M4.pt(F.BM, [0, 3.2, 0]); return [q[0], q[1], q[2]]; };   // 聲音從盒子那邊來
     await wait(.8); await say(vo, '原來星星，是你掛的燈。', {who: 'platy', d: 2.6}); await say(vo, '月亮是檯燈！！', {who: 'moodeng'}); await say(vo, '吼，極光是窗簾！', {who: 'dino'}); await say(vo, '……這個我早就知道了。', {who: 'piggy'}); await wait(.5); await say(vo, '原來一直都是你，\n捧著我們的小窩。', {who: 'sloth', d: 3.8, big: 1}); await wait(.9);
     await say(vo, '那你搖一下看看！！！', {who: 'moodeng'}); await say(vo, '欸，不要亂教啦——', {who: 'sloth', d: 1.6});
-    F.spin = true; F.shook = 0; F.showShake(1); hint('左右快速滑，搖一搖', 'drag'); await until(() => F.shook > 0, 16); hint(''); F.showShake(0); F.shake(1.15);
+    F.spin = true; F.shook = 0; F.showShake(1); await ask('左右快速滑，搖一搖', {kind: 'drag', ok: () => F.shook > 0, first: 7, bits: [
+      [() => say(vo, '搖嘛！！搖嘛！！', {who: 'moodeng'})], [() => say(vo, '先講好喔，\n錢掉出來算我的。', {who: 'piggy'})],
+      [() => say(vo, '不搖也可以喔。', {who: 'sloth'}), () => say(vo, '要搖！！！', {who: 'moodeng', big: 1})], [() => say(vo, '……用看的就好。', {who: 'egg'})],
+    ]}); F.showShake(0); F.shake(1.15);
     /* 盒子在裡面滾，掉下來 */
     snd.score.stop(); LEAD.forEach(k => { A(k).vis = false; }); bs.lid = 1; B.lidBow.vis = true; snd.thud(.7); snd.roll(); const rv = k => () => { const q = M4.pt(F.GM, [bs.p[0], bs.p[1] + k * (bs.s * 3.4 + .2), bs.p[2]]); return [q[0], q[1], q[2]]; };   // 盒子在滾：一句在上面、一句在下面，不要疊在一起
     say(rv(1), '哇啊啊啊啊——', {who: 'sloth', big: 1, d: 1.9, keep: .5}); wait(.5).then(() => say(rv(-1), '再一次！！！', {who: 'moodeng', d: 1.2, keep: .1, under: 1}));
     const RP = X3.Geo.curve([[0, 14.2, 2.2], [6.2, 10.5, 1.5], [3.5, 5.2, 6.8], [-5.8, 8.4, 4.4], [-3.0, 13.2, -1], [5.2, 11.6, 3.2], [1.6, 6.4, 8.2], [.1, F.T.TH(0, 6.0) + .02, 6.0]], 12); await tw(2.5, t => { const x = Math.min(RP.length - 1.001, t * (RP.length - 1)), i = Math.floor(x); bs.p = V.mix(RP[i], RP[i + 1], x - i); bs.s = mix(.30, .92, sm(t * 1.3)); bs.rx = t * PI * 4; bs.rz = Math.sin(t * PI * 3) * 1.4 * (1 - t); bs.ry = mix(.3, 0, t); }, t => t * t * .35 + t * .65); bs.rx = bs.rz = 0; snd.thud(1.4); F.shakeCam(.9, .4); F.buzz(35); F.puff([0, F.T.TH(0, 6) + .2, 7.4]); await tw(.5, t => { bs.p[1] = RP[RP.length - 1][1] + Math.abs(Math.sin(t * PI * 2)) * .5 * (1 - t); }, E.lin); bs.p[1] = RP[RP.length - 1][1];
     camTo([0, 6.6 * K, 27 * K], [0, 2.5 * K, 2 * K], 3.4); await wait(1.3); const mu = () => { const q = M4.pt(F.BM, [0, 3.1, 0]); return [q[0], q[1], q[2]]; }, rat = () => tw(.4, t => { bs.rz = Math.sin(t * 26) * .035 * (1 - t); });
     await say(mu, '咳咳，這裡是機長。\n我們已經安全降落。', {who: 'snoopy', dk: 1}); await say(mu, '這叫安全喔。', {who: 'piggy', dk: 1}); rat(); snd.coin(.4); await say(mu, '誰踩到我？', {who: 'dog', dk: 1}); await say(mu, '吼，對不起。', {who: 'dino', dk: 1}); await say(mu, '可以不要動嗎。', {who: 'egg', dk: 1}); rat(); snd.thud(.4); await say(mu, '有人在外面嗎！！開門！！', {who: 'moodeng', dk: 1}); const gl = every(() => { const q = M4.pt(F.BM, [1.1, 1.1, 2.3]); F.G.sprites.add(q[0], q[1], q[2], 1.5 * K * (1 + .25 * Math.sin(F.t * 5)), [1, .85, .5], .45, 0, 1); });
-    hint('打開禮物'); await tapped(14); hint(''); gl();
+    const In = (k, t, o) => () => say(mu, t, Object.assign({who: k, dk: 1, wh: 1}, o));
+    await ask('打開禮物', {end: () => { bs.rz = 0; }, bits: [
+      [In('sloth', '是不是捨不得拆？'), In('piggy', '包裝紙不要撕破喔，\n明年還可以用。')],
+      [() => { rat(); snd.thud(.5); return In('moodeng', '開門！！開門！！', {wh: 0})(); }, .2, In('egg', '……裡面滿舒服的。')],
+      [In('snoopy', '各位旅客，\n請等艙門完全打開。', {wh: 0}), () => { rat(); snd.thud(.4); return In('dino', '我已經站起來了！')(); }],
+    ]}); gl();
     /* 打開！ */
     snd.paper(.3); await tw(.5, t => { bs.rz = Math.sin(t * 40) * .05; bs.ly = Math.abs(Math.sin(t * 30)) * .15; }, E.lin); bs.rz = 0; snd.pop(1.4); snd.spark(8, .14); F.buzz(45); F.confetti(); F.shakeCam(.5, .35); S.post.flash = [1, .95, .8, .6]; tw(.7, t => { S.post.flash = [1, .95, .8, .6 * (1 - t)]; });
     tw(1.4, t => { bs.ly = t * 7 - t * t * 10.2 + .15; bs.lz = -t * 5.5; bs.la = t * 6.2; bs.lr = t * 2; if (t >= 1){ bs.ly = -2.15; bs.lz = -5.2; bs.la = .1; bs.lr = .4; } }, E.lin); B.tag.vis = false;
@@ -450,7 +548,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     const el = document.createElement('div'); el.className = 'x25'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.globe ? '聖誕水晶球' : '今年換我們去找你');
     el.innerHTML = `<canvas class="x25-cv"></canvas><div class="x25-bs"></div><div class="x25-cap" role="status"></div><div class="x25-hint" role="status"></div><div class="x25-load">${IC.star}<span>${o.globe ? '雪正在落下來……' : '噓……不要出聲'}</span><div class="x25-bar"><i></i></div></div><button type="button" class="x25-skip"${o.globe ? ' hidden' : ''}>跳過</button>`;
     host.appendChild(el); void el.offsetWidth; el.classList.add('on'); const cv = el.querySelector('canvas'), G = X3.create(cv, {gl1: o.gl1, noms: o.noms}); if (!G){ why = 'gl'; el.remove(); return null; }
-    F = {G, el, cv, o, t: 0, k: [], q: [], w: [], u: [], b: [], act: {}, S: {t: 0, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40}, env: {}, nodes: [], post: {}}, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40, roll: 0}, pt: {x: 0, y: 0, down: false}, st: {x: 0, y: 0}, kick: {p: 0, r: 0}, moon: 1, go: 1, dum: {p: [0, 0, 0]}, fxs: [], shk: null, stepK: -1, tap: 0, treeLit: 1, dead: false, GM: M4.trs([0, 0, 0], 0, 0, 0, K), BM: M4.id()}; const f = F;
+    F = {G, el, cv, o, t: 0, k: [], q: [], w: [], u: [], b: [], act: {}, S: {t: 0, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40}, env: {}, nodes: [], post: {}}, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40, roll: 0}, pt: {x: 0, y: 0, down: false}, st: {x: 0, y: 0}, kick: {p: 0, r: 0}, moon: 1, go: 1, dum: {p: [0, 0, 0]}, fxs: [], shk: null, stepK: -1, tap: 0, at: 0, ask: 0, z: null, treeLit: 1, dead: false, GM: M4.trs([0, 0, 0], 0, 0, 0, K), BM: M4.id()}; const f = F;
     /* 聲音 */
     const hasM = typeof music !== 'undefined'; let ac = null, bgm = null, sfx = null; try { ac = o.ac || (hasM && music.ctx ? music.ctx() : null); if (ac){ if (o.ac){ bgm = ac.createGain(); bgm.gain.value = .9; bgm.connect(ac.destination); sfx = ac.createGain(); sfx.gain.value = .8; sfx.connect(ac.destination); } else { if (!hasM || music.isOn()){ bgm = ac.createGain(); bgm.gain.value = Math.min(2, 1.1 * (hasM && music.musicVol ? music.musicVol() / (music.volOk ? .5 : 1) : 1)); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .18; bgm.connect(lim); lim.connect(ac.destination); } if (!hasM || music.sfxOn()) sfx = music.sfxNode ? music.sfxNode(.75, 1.4) : null; } } } catch (e) { console.info('[x25] 沒有聲音', e); }
     F.snd = ac ? X25Snd.create(ac, bgm, sfx, o.now) : new Proxy({}, {get: (t, k) => (k === 'score' ? {play(){}, stop(){}, layer(){}, tempo(){}} : () => {})}); F.bgm = bgm; F.ac = ac;
@@ -477,7 +575,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     f.el.classList.add('bye'); setTimeout(() => { f.G.free(); f.el.remove(); }, fast ? 60 : 720); if (f.o.done) try { f.o.done(f.watched); } catch (e) { console.info('[x25]', e); }
   }
   /* ---------- 每一格 ---------- */
-  function size(){ const f = F; if (!f) return; const r = f.el.getBoundingClientRect(); f.W = Math.max(50, r.width || 390); f.H = Math.max(50, r.height || 844); const d = Math.min(2, f.o.dpr || devicePixelRatio || 1) * f.G.scale; f.cv.width = Math.round(f.W * d); f.cv.height = Math.round(f.H * d); f.G.size(f.cv.width, f.cv.height); }
+  function size(){ const f = F; if (!f) return; const r = f.el.getBoundingClientRect(); f.W = Math.max(50, r.width || 390); f.H = Math.max(50, r.height || 844); const d = Math.min(2, f.o.dpr || devicePixelRatio || 1) * f.G.scale; f.cv.width = Math.round(f.W * d); f.cv.height = Math.round(f.H * d); f.G.size(f.cv.width, f.cv.height); f.hy = f.el.querySelector('.x25-hint').offsetTop; }
   function tick(dt){
     const f = F; f.t += dt; f.S.t = f.t; const k = Math.floor(f.t * FPS); f.stepped = k !== f.stepK; f.G.sprites.clear();
     for (let i = f.w.length - 1; i >= 0; i--){ const w = f.w[i], u = Math.min(1, (f.t - w.a) / w.d); w.f(w.e(u)); if (u >= 1){ f.w.splice(i, 1); w.r(); } if (F !== f) return; }
@@ -492,17 +590,17 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     if (!DBG.still) f.G.draw(f.S); f.snd.pump && f.snd.pump(); f.b.forEach(place);
   }
   // 每隔一兩秒看一次最近幾格的中位數（偶爾卡一下不算），太慢就請 G.tune 降解析度
-  function loop(){ let last = 0, sum = 0, a = [], warm = 0; const f = F; const fr = now => { if (F !== f) return; f.raf = requestAnimationFrame(fr); if (document.hidden){ last = 0; return; } const ms = last ? now - last : 16; last = now; if (f.G.lost()){ close(true); if (typeof toast === 'function') toast('畫面被手機收走了，再打開一次就好'); return; } tick(Math.min(.05, ms / 1000)); if (F !== f) return; if (++warm > 12 && f.t > 1.2){ sum += ms; a.push(ms); if (a.length >= 45 || (sum > 2000 && a.length >= 9)){ a.sort((x, y) => x - y); if (f.G.tune(a[a.length >> 1])) size(); a = []; sum = 0; } } }; f.raf = requestAnimationFrame(fr); }
-  function vis(){ if (F && F.ac && !F.o.ac && !document.hidden) try { F.ac.resume(); } catch (e) {} if (F && !document.hidden) awake(); }
-  // 看的時候螢幕不要自己暗掉（飛行、擦玻璃前面有一分鐘左右不用碰）
+  function loop(){ let last = 0, sum = 0, a = [], warm = 0; const f = F; const fr = now => { if (F !== f) return; f.raf = requestAnimationFrame(fr); if (document.hidden){ last = 0; return; } const ms = last ? now - last : 16; last = now; if (f.G.lost()){ close(true); if (typeof toast === 'function') toast('畫面被手機收走了，再打開一次就好'); return; } tick(Math.min(.05, ms / 1000)); if (F !== f) return; if (f.ask && f.lock && f.t - f.at > 150){ try { f.lock.release(); } catch (e) {} f.lock = null; } if (++warm > 12 && f.t > 1.2){ sum += ms; a.push(ms); if (a.length >= 45 || (sum > 2000 && a.length >= 9)){ a.sort((x, y) => x - y); if (f.G.tune(a[a.length >> 1])) size(); a = []; sum = 0; } } }; f.raf = requestAnimationFrame(fr); }
+  function vis(){ if (F && F.ac && !F.o.ac && !document.hidden) try { F.ac.resume(); } catch (e) {} if (F && !document.hidden){ F.at = F.t; awake(); } }
+  // 看的時候螢幕不要自己暗掉（飛行那一段有一分鐘左右不用碰）。等你動手等了兩分半都沒碰（可能睡著了）就放掉，讓手機照自己的設定關螢幕；動手再拿回來
   function awake(){ const f = F; try { if (f && !f.o.now && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (F === f) f.lock = l; else l.release(); }).catch(() => {}); } catch (e) {} }
   const leave = () => { quit = true; close(true); };
-  function key(e){ if (!F) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); F.free1 ? close() : F.ready ? F.skip() : leave(); } else if (e.key === ' ' || e.key === 'Enter'){ if (e.target && e.target.closest && e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); F.tap = 1; F.clear = Math.max(F.clear || 0, .4); if (F.spin) F.shook = 1; } }
+  function key(e){ if (!F) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); F.free1 ? close() : F.ready ? F.skip() : leave(); } else if (e.key === ' ' || e.key === 'Enter'){ if (e.target && e.target.closest && e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); F.tap = 1; F.at = F.t; F.held = 1; F.clear = Math.max(F.clear || 0, .4); if (F.noteOk) F.noteOk(); if (F.spin) F.shook = 1; } }
 
   /* ---------- 手指 ---------- */
   function wire(){
     const f = F, el = f.el, at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; let lx = 0, ly = 0, sx = 0, sy = 0, bx = 0, by = 0, lt = 0, flips = [], dir = 0, moved = 0, multi = false, pd = 0; const P = new Map(), gap = () => { const [a, b] = [...P.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-    ['pointerdown', 'pointerup', 'click'].forEach(t => el.addEventListener(t, () => { if (f.ac && !f.o.ac && f.ac.state !== 'running') try { f.ac.resume().catch(() => {}); } catch (e) {} }, true));   // 聲音睡著了（接電話、一開始沒叫醒）：碰一下畫面就回來
+    ['pointerdown', 'pointerup', 'click'].forEach(t => el.addEventListener(t, () => { f.at = f.t; if (f.ac && !f.o.ac && f.ac.state !== 'running') try { f.ac.resume().catch(() => {}); } catch (e) {} }, true));   // 聲音睡著了（接電話、一開始沒叫醒）：碰一下畫面就回來
     el.addEventListener('wheel', e => { e.preventDefault(); if (f.free1) f.zt = clamp(f.zt - e.deltaY * .0016); }, {passive: false});
     el.querySelector('.x25-skip').onclick = e => { e.stopPropagation(); f.ready ? f.skip() : leave(); };
     el.addEventListener('pointerdown', e => { if (e.target.closest('button,.x25-note')) return; const [x, y] = at(e); P.set(e.pointerId, [x, y]); if (P.size > 1){ multi = true; pd = gap(); return; } multi = false; Object.assign(f.pt, {x, y, down: true}); lx = sx = x; ly = sy = y; bx = f.st.x; by = f.st.y; lt = performance.now(); moved = 0; dir = 0; try { el.setPointerCapture(e.pointerId); } catch (q) {} if (f.wiping) stroke(x, y, x, y, .3); });
@@ -531,17 +629,20 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     // 星星拉著盒子：緞帶綁在盒子外側前面的兩個角，先往上再收到星星（綁在裡面會穿過薯餅和鴨比）
     f.towRibbon = s => { const t = f.t, B = f.BM, at = (...p) => M4.pt(B, p).slice(0, 3), W = X3Set.BX.w / 2, D = X3Set.BX.d / 2, mk = k => { const a = at(k * (W + .1), 2.18, D - .32), u = at(k * (W + .34), 3.75, D + .12), m = V.mix(u, s, .46), r = at(k, 0, 0), o = at(0, 0, 0); return [a, u, [m[0] + (r[0] - o[0]) * .42 + Math.sin(t * 2.2 + k) * .3, m[1] - .4, m[2] + (r[2] - o[2]) * .42 + Math.cos(t * 1.8) * .3], s]; }; f.ribbon(mk(-1), mk(1), .085); };
     f.wipeClear = () => { const m = f.mask; m.x.fillStyle = '#000'; m.x.fillRect(0, 0, m.c.width, m.c.height); f.maskDirty = true; f.clear = 0; f.n1 = 0; };
+    // 自己擦玻璃：只有錄預覽影片、跑測試的時候用，短片裡一定等你擦
     f.wipeAuto = t => { const y = .32 + .42 * t, x = .5 + .36 * Math.sin(t * PI * 5); if (f.wx !== undefined) stroke(f.wx * f.W, f.wy * f.H, x * f.W, y * f.H, .5); f.wx = x; f.wy = y; };
     f.shake = v => { const g = f.gl; g.snow.e = Math.min(9, g.snow.e + 6.5 * v); g.snow.w = Math.random() < .5 ? -1 : 1; g.tilt = .22 * (Math.random() < .5 ? -1 : 1); f.snd.shake(1); f.buzz([18, 40, 18]); f.shakeCam(.6, .5); };
     f.react = () => { LEAD.forEach((k, i) => { const a = A(k), r = a.rol; jump(a, 1.0 + Math.random() * .9, .5, 1); tw(1.1, t => { a.rol = r * (1 - t) + Math.sin(t * PI * 3 + i) * .34 * (1 - t); if (t >= 1) a.rol = 0; }, E.lin); }); if (!f.b.length){ const [k, s] = SHK[Math.floor(Math.random() * SHK.length)]; say(k, s); f.next = f.t + 9; } f.snd.thud(.4); };
     f.all = async text => { say({x: .5, y: .29}, text, {d: 2.4, keep: .01, big: 1, who: 'sloth'}); if (F.H > 480) ['dino', 'dog', 'platy'].forEach((k, i) => say(k, text, {d: 2.2, keep: .01, sm: 1, mute: i > 0, dy: k === 'dog' ? 4 : 0, still: 1})); LEAD.forEach(k => jump(A(k), .8, .34, 3)); await wait(2.4); };
     f.showShake = on => { let b = f.el.querySelector('.x25-sk'); if (!on){ if (b) b.remove(); return; } if (b) return; b = document.createElement('button'); b.type = 'button'; b.className = 'x25-sk'; b.setAttribute('aria-label', '搖一搖'); b.innerHTML = IC.shake; b.onclick = e => { e.stopPropagation(); askMotion(); if (f.free1) hitShake(); else f.shook = 1; }; f.el.appendChild(b); };
-    f.note = () => new Promise(r => { const n = document.createElement('div'); n.className = 'x25-note'; n.innerHTML = `<div><p>每天都是你來小窩，<br>找我們玩。</p><p>今年，<br>換我們去找你。</p><p class="s">薯餅　皮蛋　龍龍　鴨比<br>彈跳豬　史努比　蛋黃哥<br>火腿　貓咪老師</p><p class="ps">P.S. 剛剛我們真的有在睡覺。<br>P.P.S. 餅乾不是本大爺吃的。</p></div>`; f.el.appendChild(n); try { if (window.fontFix) fontFix(n); } catch (e) {} const ok = () => { if (!n.isConnected) return; n.style.transition = 'opacity .4s'; n.style.opacity = 0; setTimeout(() => n.remove(), 420); r(); }; let armed = false; wait(1.4).then(() => { armed = true; hint('去找牠們'); }); n.onclick = () => { if (armed){ hint(''); ok(); } }; wait(16).then(() => { hint(''); ok(); }); f.noteOk = () => { hint(''); ok(); }; });
+    const NOTE = [[['sloth', '慢慢看，沒關係。']], [['nyanko', '最下面那一行，\n有看到吧。'], ['piggy', '不用特別講啦。']], [['moodeng', '快點來找我們啦！！']]].map(b => b.map(([k, t]) => () => say({x: .5, y: .824}, t, {who: k, wh: 1})));
+    f.note = () => new Promise(r => { const n = document.createElement('div'); n.className = 'x25-note'; n.innerHTML = `<div><p>每天都是你來小窩，<br>找我們玩。</p><p>今年，<br>換我們去找你。</p><p class="s">薯餅　皮蛋　龍龍　鴨比<br>彈跳豬　史努比　蛋黃哥<br>火腿　貓咪老師</p><p class="ps">P.S. 剛剛我們真的有在睡覺。<br>P.P.S. 餅乾不是本大爺吃的。</p></div>`; f.el.appendChild(n); f.el.classList.add('rd'); try { if (window.fontFix) fontFix(n); } catch (e) {} const ok = () => { if (!n.isConnected) return; f.el.classList.remove('rd'); n.style.transition = 'opacity .4s'; n.style.opacity = 0; setTimeout(() => n.remove(), 420); r(); }; let stop = null; wait(1.4).then(() => { hint('去找牠們'); f.ask = f.at = f.t; stop = f.H < 600 ? () => {} : idle(NOTE, {ok: 1, first: 15, gap: 8}); });   // 慢慢看，看完自己點掉
+      n.onclick = f.noteOk = () => { if (!stop) return; stop(); stop = null; f.ask = 0; hint(''); ok(); }; });
     // 演完：大字、按鈕
     f.finish = () => { f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) { console.info('[x25]', e); } const t = document.createElement('div'); t.className = 'x25-ttl'; const s = '聖誕快樂'; t.innerHTML = `<b>${[...s].map((c, i) => `<i style="animation-delay:${i * .14}s">${c}</i>`).join('')}</b><small></small>`; t.querySelector('small').textContent = f.o.sub || ''; f.el.appendChild(t); globeMode(); f.free(); };
     f.free = () => { const k = f.el.querySelector('.x25-skip'); if (k) k.remove(); if (f.el.querySelector('.x25-x')) return; const x = document.createElement('button'); x.type = 'button'; x.className = 'x25-x'; x.setAttribute('aria-label', '關閉'); x.innerHTML = '<svg viewBox="0 0 14 14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>'; x.onclick = e => { e.stopPropagation(); close(); }; f.el.appendChild(x); const d = document.createElement('div'); d.className = 'x25-end'; (f.o.btns || []).forEach(([label, fn, y]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (y) b.className = 'y'; b.onclick = e => { e.stopPropagation(); fn(X25); }; d.appendChild(b); }); if (d.children.length) f.el.appendChild(d); };
     // 跳過：直接到最後的水晶球
-    f.skip = () => { if (f.free1 || f.dead) return; f.q = []; f.w = []; f.u = []; f.k = []; f.fxs = []; f.b.slice().forEach(b => b.el.remove()); f.b = []; const n = f.el.querySelector('.x25-note'); if (n) n.remove(); cap(''); hint(''); f.showShake(0); f.steer = f.wiping = f.touch = false; f.kick.p = f.kick.r = 0; f.moon = 1; f.snd.wipe && f.snd.wipe(0); f.snd.score.stop(); S.post = {}; globeStart(); f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) {} };
+    f.skip = () => { if (f.free1 || f.dead) return; f.q = []; f.w = []; f.u = []; f.k = []; f.fxs = []; f.b.slice().forEach(b => b.el.remove()); f.b = []; const n = f.el.querySelector('.x25-note'); if (n) n.remove(); f.el.classList.remove('rd'); cap(''); hint(''); f.showShake(0); f.ask = 0; f.steer = f.wiping = f.touch = false; f.kick.p = f.kick.r = 0; f.moon = 1; f.snd.wipe && f.snd.wipe(0); f.snd.score.stop(); S.post = {}; globeStart(); f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) {} };
   }
 
   /* ---------- 對外 ---------- */
