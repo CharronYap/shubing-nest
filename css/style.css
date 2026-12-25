@@ -2910,3 +2910,14 @@ span.yd-kind{cursor:default}
 .dw-ws .dw-t{margin-left:0}
 .dw-w{width:38px;height:38px}
 .dw-t.sure{background:#ffd9d2;box-shadow:0 0 0 3px #e2483d}
+/* 花園挖挖土（試玩版 2026-12-22，js/dig.js）：三塊土、野花、噴起來的土粒 */
+.yd-dig{z-index:6;transform:translate(-50%,-62%);background:none;border:0;padding:0}
+.yd-dig svg{display:block;width:100%;height:auto}
+.yd-dig::after{content:"";position:absolute;inset:-30% -8% -20%}
+.yd-dig .yd-wild{position:absolute;left:50%;bottom:52%;width:62%;transform:translateX(-50%);transform-origin:50% 100%;animation:ydWildIn .45s cubic-bezier(.3,1.5,.6,1)}
+.yd-dig .yd-ready{top:-118%;width:22%}
+.yd-dig.g1{animation:ydDigIn .28s ease-out}
+@keyframes ydDigIn{from{scale:.8}to{scale:1}}
+@keyframes ydWildIn{from{transform:translateX(-50%) scale(.2)}to{transform:translateX(-50%) scale(1)}}
+.yd-crumb{position:absolute;z-index:58;width:7px;height:7px;border-radius:50%;background:#8a5a45;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.yd-dig.g1,.yd-dig .yd-wild{animation:none}}
