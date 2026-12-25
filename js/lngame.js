@@ -38,7 +38,7 @@ function lgCover(w = 100, title = '火腿的蓋章本'){
     + `${lnRound(77, 40, 6.2, c, '#ffb13c', false)}<image href="${SPR.piggy}" x="20" y="48" width="48" height="48"/>`
     + '<path d="M26 102h58" stroke="#f2c14e" stroke-width="2" stroke-dasharray="4 3"/></svg>';
 }
-// 火腿抱著印章（先用簡單的：現有的火腿照片，兩隻手圈住一個木頭印章。使用者還沒看過）
+// 火腿抱著印章（先用簡單的：現有的火腿照片，兩隻手圈住一個木頭印章。使用者 12/25 定案）
 const lgPig = () => `<svg viewBox="-30 -46 60 80" aria-hidden="true"><image href="${SPR.piggy}" x="-27" y="-44" width="54" height="54"/>`
   + `<g transform="translate(0 6)"><rect x="-4" y="-14" width="8" height="11" rx="2.6" fill="#b07a4a"/><rect x="-11" y="-5" width="22" height="11" rx="2.4" fill="#8a5a3c"/><rect x="-12" y="6" width="24" height="4.4" rx="1.2" fill="${XG_INK}"/></g>`
   + '<path d="M-17-6Q-15 3-7 2M17-6Q15 3 7 2" fill="none" stroke="#f2a6a8" stroke-width="6.5" stroke-linecap="round"/></svg>';

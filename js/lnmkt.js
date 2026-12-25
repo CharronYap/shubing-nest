@@ -211,7 +211,7 @@ function lnRound(x, y, k, c, col, glow = true){
 }
 const lnTassel = (x, y, k, c) => { const f = lnF; return `<rect x="${f(x - .9 * k)}" y="${f(y)}" width="${f(1.8 * k)}" height="${f(.7 * k)}" rx="${f(.25 * k)}" fill="${c.gold}"/>`
   + `<path d="M${f(x - .45 * k)} ${f(y + .7 * k)}v${f(1.3 * k)}M${f(x)} ${f(y + .7 * k)}v${f(1.7 * k)}M${f(x + .45 * k)} ${f(y + .7 * k)}v${f(1.3 * k)}" stroke="${c.gold}" stroke-width="${f(.3 * k)}" stroke-linecap="round"/>`; };
-// 金魚燈：橘紅的胖身體、大尾巴往右上飄、金色鱗片（12/25 新畫，使用者還沒看過）
+// 金魚燈：橘紅的胖身體、大尾巴往右上飄、金色鱗片（使用者 12/25 定案）
 function lnFish(x, y, k, c, glow = true){
   const f = lnF, body = c.lit ? '#ff9a5c' : c.dk('#ff7a3c'), dp = c.lit ? '#e8542a' : c.dk('#e2502a'), line = ydMix(dp, c.ink, .2), cx = x - .35 * k, cy = y + 3 * k;
   const p = (a, b) => `${f(cx + a * k)} ${f(cy + b * k)}`;
@@ -224,7 +224,7 @@ function lnFish(x, y, k, c, glow = true){
     + `<circle cx="${f(cx - 1.3 * k)}" cy="${f(cy - .35 * k)}" r="${f(.5 * k)}" fill="#fff"/><circle cx="${f(cx - 1.38 * k)}" cy="${f(cy - .32 * k)}" r="${f(.26 * k)}" fill="#2a1a2e"/><path d="M${p(-2.1, .5)}q${f(.35 * k)} ${f(.3 * k)} ${f(.75 * k)} ${f(.05 * k)}" stroke="${line}" stroke-width="${f(.2 * k)}" fill="none" stroke-linecap="round"/>`
     + `<path d="M${p(-.7, 1.5)}v${f(1.5 * k)}M${p(-.25, 1.55)}v${f(1.9 * k)}M${p(.2, 1.5)}v${f(1.5 * k)}" stroke="${c.gold}" stroke-width="${f(.3 * k)}" stroke-linecap="round"/>`;
 }
-// 兔子燈：米白色的圓身體、長耳朵、紅臉頰、紅圍巾（12/25 新畫，使用者還沒看過）
+// 兔子燈：米白色的圓身體、長耳朵、紅臉頰、紅圍巾（使用者 12/25 定案）
 function lnRabbit(x, y, k, c, glow = true){
   const f = lnF, body = c.lit ? '#fff0c4' : c.dk('#fff6ea'), edge = ydMix(body, c.dk('#c98a7a'), .45), pk = c.dk('#f79ab0'), cy = y + 3.35 * k;
   const ear = s => `<ellipse cx="${f(x + s * .85 * k)}" cy="${f(y + 1.35 * k)}" rx="${f(.52 * k)}" ry="${f(1.35 * k)}" transform="rotate(${s * 14} ${f(x + s * .85 * k)} ${f(y + 1.35 * k)})" fill="${body}" stroke="${edge}" stroke-width="${f(.16 * k)}"/><ellipse cx="${f(x + s * .87 * k)}" cy="${f(y + 1.4 * k)}" rx="${f(.24 * k)}" ry="${f(.85 * k)}" transform="rotate(${s * 14} ${f(x + s * .87 * k)} ${f(y + 1.4 * k)})" fill="${pk}"/>`;
