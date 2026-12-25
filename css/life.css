@@ -357,3 +357,13 @@
 .screen.ppon .lsw::after{inset:-6px -16px -6px -3px}
 .screen.ppon .room[data-rid="study"] .lsw::after{bottom:-8%}
 .al-ydb small{font-size:12px}
+/* 雨天的熱飲、旅行的照片（js/gather.js） */
+.fx.ga{position:absolute;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;animation:trIn .5s ease-out}
+.fx.ga::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%)}
+.fx.ga>svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1.5px 0 rgba(35,38,74,.25))}
+.ga-st path{animation:gaSteam 2.4s ease-in-out infinite}
+.ga-st path+path{animation-delay:-1.2s}
+@keyframes gaSteam{0%{transform:translateY(5px);opacity:0}45%{opacity:.95}100%{transform:translateY(-5px);opacity:0}}
+.fx.ga-pic{border:3px solid var(--p-paper,#fbf6ea);border-radius:4px;box-shadow:0 2px 0 var(--p-edge,#d8c8b0),0 5px 8px rgba(35,38,74,.25);overflow:visible;rotate:-4deg}
+.fx.ga-pic .tvpc{pointer-events:none;width:100%;margin:0;border-radius:2px;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.fx.ga,.ga-st path{animation:none}}
