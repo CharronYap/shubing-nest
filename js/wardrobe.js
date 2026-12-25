@@ -130,8 +130,8 @@ function dollPic(d, look){
 // 換了衣服：房間裡那隻重畫
 function redressRoom(d){
   document.querySelectorAll('#room .doll').forEach(el => {
-    const it = items.find(i => String(i.uid) === el.dataset.u);
-    if (it && (!d || it.id === d)) el.querySelector('.body').innerHTML = dollPic(it.id);
+    const it = items.find(i => String(i.uid) === el.dataset.u), id = it ? it.id : el.classList.contains('rv') ? el.dataset.pd : '';   // rv：從別間來串門子的（js/roam2.js），不在 items 裡，也要跟著換
+    if (id && (!d || id === d)) el.querySelector('.body').innerHTML = dollPic(id);
   });
 }
 
