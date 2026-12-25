@@ -256,7 +256,9 @@ async function lcPost(d){
     const cid = await net.cardSend({to: d.to, xc: code, msg, fromName: net.me.name});
     S.coins -= LC_P; cardMail().pcn.n++;
     if (typeof letterWrote === 'function') letterWrote('pc', d.to, msg, {c: typeof cid === 'string' ? cid : '', xc: code});   // 朋友回這張時，留言串最上面畫這張（js/thread.js）
-    save(); lcBusy = false; lcClose();
+    save(); lcBusy = false;
+    if (lcDraft === d && $('#sheet .lc-box') && !$('#sheet').hidden) lcClose();   // 等的時候已經換開別的面板、或在寫另一張：不要關掉
+    else { if (lcDraft === d) lcDraft = null; if (lcDraft && $('#sheet .lc-box')) lcPaint(); if (stwIn === 'lncard') stwAfterBuy(); else renderHud(); }
     toast('賀年卡寄出去了');
   } catch (e) {
     sQuiet('lncard', e); lcBusy = false;

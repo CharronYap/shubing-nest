@@ -153,7 +153,7 @@ function lnMerge(st, g){
   if (!lnObj(mx.o)) mx.o = {};
   if (!lnObj(mx.b)) mx.b = {};
   if (lnObj(gx.o)) Object.entries(gx.o).forEach(([k, v]) => { if (!mx.o[k]){ mx.o[k] = v; if (lnObj(gx.b) && gx.b[k]) mx.b[k] = gx.b[k]; } });
-  if (gx.full) mx.full = 1;
+  if (gx.full || !lnFree(mx).length) mx.full = 1;   // 兩邊各掛一部分、合起來剛好滿了也算
   const dd = typeof gx.dd === 'string' ? gx.dd : '', md = typeof mx.dd === 'string' ? mx.dd : '';
   if (dd && (dd > md || (dd === md && (gx.dn || 0) > (mx.dn || 0)))){ mx.dd = dd; mx.dn = gx.dn || 0; }
 }
