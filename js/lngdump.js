@@ -13,7 +13,7 @@ const LGD_YES = {
   dino: '嘿嘿，我有偷看你包，最胖的那顆是我的！', snoopy: '這個味道值得寫進小說，章名就叫〈水餃〉。', piggy: '這個我知道，餡跟我點的一模一樣，一顆都沒少。', platy: '好多顆喔，都是我的嗎？謝謝你～ (・ω・)',
 };
 const LGD_OK = '沒關係，這樣我也喜歡。', LGD_NOFILL = '還沒放餡喔';
-const LGD_TMP = {num: ['', '一顆', '兩顆', '三顆'], more: n => `還有${LGD_TMP.num[n]}喔`, noPinch: '還沒捏喔'};   // 規格沒列到、先用的字
+const LGD_TMP = {num: ['', '一顆', '兩顆', '三顆'], more: n => `還有${LGD_TMP.num[n]}喔`, noPinch: '還沒捏喔'};   // 規格沒列到的字，使用者 12/25 定案
 const LGD_LO = .62, LGD_HI = .9;   // 捏到幾成算剛好
 const lgdGood = p => p >= LGD_LO - .02 && p <= LGD_HI + .03;
 
