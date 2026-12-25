@@ -367,3 +367,9 @@
 .fx.ga-pic{border:3px solid var(--p-paper,#fbf6ea);border-radius:4px;box-shadow:0 2px 0 var(--p-edge,#d8c8b0),0 5px 8px rgba(35,38,74,.25);overflow:visible;rotate:-4deg}
 .fx.ga-pic .tvpc{pointer-events:none;width:100%;margin:0;border-radius:2px;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.fx.ga,.ga-st path{animation:none}}
+/* 時間軸、那年今天（js/timeline.js） */
+.tl-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px}
+.tl-go svg,.tl-alb .yd-phg svg{width:22px;height:22px}
+.tl-mem{padding:2px 10px 6px;margin-bottom:8px;border-radius:12px;background:var(--p-paperd,#f1e9da)}
+button.tl-cd{width:100%;min-height:46px;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rc-allb,.tl-more{display:block;min-height:40px;margin:2px auto 10px}

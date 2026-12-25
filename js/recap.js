@@ -11,13 +11,22 @@ const rcYm = d => { const m = /^(\d{4})-(\d\d)/.exec(String(d || '')); return m 
 const rcMd = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? `${+m[1]}月${+m[2]}日` : ''; };
 const rcLife = () => (S.album && S.album.life && typeof S.album.life === 'object' ? S.album.life : {});
 // 一個月裡的每一類：[標題, [{t 文字, d 日期}]]
-function rcMonth(ym){
-  const A = S.album || {}, L = rcLife(), inM = d => rcYm(d) === ym, out = [];
+const rcMonth = ym => rcGroups(d => rcYm(d) === ym);
+// inM(日期) 說要不要這一天的。js/timeline.js 的時間軸、那年今天也用這一份
+function rcGroups(inM){
+  const A = S.album || {}, L = rcLife(), out = [];
   const add = (ttl, rows) => { rows = rows.filter(r => r && inM(r.d)).sort((a, b) => (a.d < b.d ? -1 : 1)); if (rows.length) out.push([ttl, rows]); };
   add('來到小窩', Object.entries(A.met || {}).filter(([d]) => DOLL_NAME[d]).map(([d, t]) => ({t: `${DOLL_NAME[d]}來了`, d: t, who: [d]})));
   add('做完的小事', Object.entries(A.cards || {}).map(([id, t]) => { const e = typeof EVENTS !== 'undefined' && EVENTS.find(x => x.id === id); return e && e.end ? {t: e.end, d: t, who: e.d || []} : null; }));
   { const days = {}; Object.entries(A.photos || {}).forEach(([d, a]) => { if (DOLL_NAME[d] && Array.isArray(a)) a.forEach(t => { if (typeof t === 'string') (days[t] = days[t] || []).push(d); }); });
     add('一起拍照', Object.entries(days).map(([t, ds]) => ({t: `和${typeof andJoin === 'function' ? andJoin(ds.map(d => DOLL_NAME[d])) : ds.map(d => DOLL_NAME[d]).join('、')}拍了照`, d: t, who: ds}))); }
+  // 旅行：同一趟（第八格的 id 一樣）的娃娃寫在同一筆。更早的在旅行相簿（js/keep.js 搬到雲端），這裡只列主存檔有的
+  if (typeof TV_PLACES !== 'undefined'){
+    const trips = {};
+    Object.entries((A.tv && A.tv.log) || {}).forEach(([d, l]) => { if (DOLL_NAME[d] && Array.isArray(l)) l.forEach((x, i) => { if (typeof x !== 'string') return; const c = x.split('|'); if (!TV_PLACES[c[1]]) return; const k = c[7] || d + i; (trips[k] = trips[k] || {d: c[0], p: c[1], who: []}).who.push(d); }); });
+    add('旅行回來', Object.values(trips).map(t => ({t: `${andJoin(t.who.map(d => DOLL_NAME[d]))}從${TV_PLACES[t.p].name}回來`, d: t.d, who: t.who})));
+  }
+  add('去朋友家過夜', Object.entries(A.trips || {}).flatMap(([d, l]) => (DOLL_NAME[d] && Array.isArray(l) ? l : []).filter(x => typeof x === 'string').map(x => ({t: `${DOLL_NAME[d]}去朋友家過夜`, d: x.split('|')[0], who: [d]}))));
   add('第一次吃到', Object.entries(A.ate || {}).map(([k, v]) => { const x = typeof v === 'string' ? v.split('|') : []; const nm = typeof fedName === 'function' ? fedName(k) : ''; return nm && x[1] ? {t: `${DOLL_NAME[x[0]] ? DOLL_NAME[x[0]] : '你'}第一次吃${nm}`, d: x[1], who: DOLL_NAME[x[0]] ? [x[0]] : []} : null; }));
   add('小發現', [...(typeof SC_EGGS !== 'undefined' ? Object.entries(L.eggs || {}).map(([k, t]) => (SC_EGGS[k] ? {t: SC_EGGS[k][0], d: t} : null)) : []), ...(typeof GD_SEEN !== 'undefined' ? Object.entries(L.yseen || {}).map(([k, t]) => (GD_SEEN[k] ? {t: GD_SEEN[k][0], d: t} : null)) : [])]);
   add('店裡做的', typeof spCard === 'function' ? Object.entries(L.mk || {}).map(([k, v]) => { const c = spCard(k); return c && typeof v === 'string' ? {t: c.t.replace(/。$/, ''), d: v.split('|')[0]} : null; }) : []);
@@ -32,17 +41,17 @@ function rcMonths(){
   for (let i = 0; i < 240; i++){ const k = y + '-' + String(m).padStart(2, '0'); L.push(k); if (k >= now) break; if (++m > 12){ m = 1; y++; } }
   return L;
 }
-let rcCur = '';
+let rcCur = '', rcAll = new Set();   // rcAll：按了「看全部」的那幾類，換月份就收回去
 function rcOpen(ym){
   if (VISIT) return;
   const M = rcMonths(), now = M[M.length - 1];
   rcCur = ym && M.includes(ym) ? ym : now;
   const i = M.indexOf(rcCur), G = rcMonth(rcCur), n = G.reduce((a, g) => a + g[1].length, 0), [y, m] = rcCur.split('-');
-  const body = G.length ? G.map(([ttl, rows]) => `<div class="al-sec">${ttl}　${rows.length}</div>` + rows.slice(0, 6).map(r => `<div class="al-cd rc-cd">${r.who && r.who.length ? `<span class="fa">${r.who.slice(0, 3).filter(d => SPR[d]).map(d => `<img src="${SPR[d]}" alt="">`).join('')}</span>` : '<span class="fa rc-dot"></span>'}<p>${r.t}</p><small>${rcMd(r.d)}</small></div>`).join('') + (rows.length > 6 ? `<p class="rc-more">還有 ${rows.length - 6} 件</p>` : '')).join('')
+  const body = G.length ? G.map(([ttl, rows]) => `<div class="al-sec">${ttl}　${rows.length}</div>` + rows.slice(0, rcAll.has(ttl) ? rows.length : 6).map(r => `<div class="al-cd rc-cd">${r.who && r.who.length ? `<span class="fa">${r.who.slice(0, 3).filter(d => SPR[d]).map(d => `<img src="${SPR[d]}" alt="">`).join('')}</span>` : '<span class="fa rc-dot"></span>'}<p>${r.t}</p><small>${rcMd(r.d)}</small></div>`).join('') + (rows.length > 6 ? `<button type="button" class="btn sm rc-allb" data-rcall="${ttl}">${rcAll.has(ttl) ? '收起來' : `看全部 ${rows.length} 件`}</button>` : '')).join('')
     : `<p class="al-em">${rcCur === now ? '這個月還沒有記下什麼。慢慢來，想到再來看。' : '這個月沒有記下什麼。'}</p>`;
   openSheet(`<div class="hd">${RC_ICON}<span>${rcCur === now ? '這個月的小窩' : '那個月的小窩'}</span></div>
     <div class="rc-nav"><button type="button" class="btn sm" data-rc="${i > 0 ? M[i - 1] : ''}" ${i > 0 ? '' : 'disabled'} aria-label="上個月">‹</button><b>${+y} 年 ${+m} 月</b><button type="button" class="btn sm" data-rc="${i < M.length - 1 ? M[i + 1] : ''}" ${i < M.length - 1 ? '' : 'disabled'} aria-label="下個月">›</button></div>
-    <div class="rc-bd">${n ? `<p class="rc-sum">這個月記下了 ${n} 件事。</p>` : ''}${body}</div>`);
+    <div class="rc-bd">${typeof tlTop === 'function' ? tlTop(rcCur === now) : ''}${n ? `<p class="rc-sum">這個月記下了 ${n} 件事。</p>` : ''}${body}</div>`);
   if (typeof evOpen !== 'undefined') evOpen = false; if (typeof alOpen !== 'undefined') alOpen = false;
 }
 if (typeof mapOpen === 'function'){
@@ -60,8 +69,9 @@ if (typeof mapOpen === 'function'){
     return r;
   };
   document.getElementById('sheet').addEventListener('click', e => {
-    if (e.target.closest('[data-rcopen]')){ rcOpen(); return; }
-    const b = e.target.closest('[data-rc]'); if (b && !b.disabled && b.dataset.rc){ rcOpen(b.dataset.rc); const f = document.querySelector('#sheet [data-rc]:not([disabled])'); if (f) f.focus({preventScroll: true}); }
+    if (e.target.closest('[data-rcopen]')){ rcAll.clear(); rcOpen(); return; }
+    const al = e.target.closest('[data-rcall]'); if (al){ const k = al.dataset.rcall; if (!rcAll.delete(k)) rcAll.add(k); rcOpen(rcCur); const n = [...document.querySelectorAll('#sheet [data-rcall]')].find(x => x.dataset.rcall === k); if (n) n.focus({preventScroll: true}); return; }
+    const b = e.target.closest('[data-rc]'); if (b && !b.disabled && b.dataset.rc){ rcAll.clear(); rcOpen(b.dataset.rc); const f = document.querySelector('#sheet [data-rc]:not([disabled])'); if (f) f.focus({preventScroll: true}); }
   });
 }
 
