@@ -6,7 +6,7 @@
      每次上傳給一個序號，寫在存檔的 earn.vc = {這台的代號: 第幾次}，別台接著存也會帶著。看雲端收到這台的第幾次，就用那一次當起點。
      代號是亂數（shubingNest.dev），跟人、跟裝置型號都沒有關係。
    - 跟蛋蛋島共用的錢包：S.coins − earn.wb 是「還沒放進錢包的」。合併的是這個數字，已經放進去的不會再放一次。錢包本身（js/wallet.js）沒有改。
-   - 同一筆獎勵兩台各領了一次（里程碑、店員、朋友的愛心、今天的小事、小心願、紅包、信裡的幣）：只算一次。
+   - 同一筆獎勵兩台各領了一次（里程碑、店員、朋友的愛心、今天的小事、小心願、同一朵野花、紅包、信裡的幣）：只算一次。
    - 訪客的進度第一次帶進帳號不走這裡，照舊取比較多的。找不到起點（剛更新、清過資料）：ledMerge 裡有寫怎麼退回原本的算法。 */
 const LED_DEV = 'shubingNest.dev', LED_KEY = u => 'shubingNest.led.' + u, LED_MAX = 1000000;
 const ledObj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), ledArr = x => (Array.isArray(x) ? x : []), ledInt = x => (Number.isInteger(x) ? x : 0);
@@ -36,7 +36,7 @@ function ledDig(d){
   return {t: d.t, n: ledSeq(d), c: ledInt(d.coins), w: Number.isInteger(e.wb) && e.wu ? e.wb : null, u: e.wu || '', ms: ledArr(e.ms).slice(),
     wk: Object.fromEntries(ledArr(e.work).filter(w => w && w.d).map(w => [w.d, w.t])), hc: [ledInt(hc.d), ledInt(hc.n)], day: [day.date || '', ledArr(day.done).slice()],
     se: ledArr(d.season).slice(), bag: [ledInt(bag.flower), ledInt(bag.fruit)], ml: ledMail(d), hg: ledArr(ledObj(d.album).hideGot).slice(-30),
-    hp: (h => (h.ok === 1 && typeof h.d === 'string' ? h.d : ''))(ledObj(ledObj(d.album).hope))};   // 小心願（js/hope.js）：完成的是哪一天的
+    hp: ledArr(ledObj(ledObj(d.album).hope).dn).slice(-14), pk: ledArr(ledObj(d.yard).pk).slice(-40)};   // 小心願完成的日子（js/hope.js）、收過的野花（js/dig.js）
 }
 // 跟雲端的這一版對上了
 function ledBase(u, d){ const L = ledGet(u); L.b = [ledDig(d), ...L.b.filter(x => x.t !== d.t)].slice(0, 5); ledPut(u, L); }
@@ -69,7 +69,8 @@ function ledDup(R, G, b){
   Object.keys(R.wk).forEach(d => { if (b.wk[d] && R.wk[d] === G.wk[d] && R.wk[d] > b.wk[d]) n += EARN_WORK_PAY; });
   if (R.hc[0] && R.hc[0] === G.hc[0]) n += Math.max(0, Math.min(R.hc[1], G.hc[1]) - (b.hc[0] === R.hc[0] ? b.hc[1] : 0));
   both(R.se, G.se, b.se).forEach(k => { const s = SEASONS.find(x => x.coins && k.endsWith('-' + x.id)); if (s) n += s.coins; });
-  if (R.hp && R.hp === G.hp && b.hp !== R.hp && typeof HOPE_COINS !== 'undefined') n += HOPE_COINS;   // 同一天的小心願
+  if (typeof HOPE_COINS !== 'undefined') n += both(R.hp, G.hp, ledArr(b.hp)).length * HOPE_COINS;   // 同一天的小心願
+  { const P = l => new Map(ledArr(l).map(s => { const x = String(s).split('|'); return [x[0] + '|' + x[1], +x[2] || 0]; })), r = P(R.pk), g = P(G.pk), o = P(b.pk); r.forEach((c, k) => { if (g.has(k) && !o.has(k)) n += Math.min(c, g.get(k)); }); }   // 同一朵野花
   n += both(R.hg, G.hg, b.hg).length * HIDE_COIN;   // 朋友找到躲貓貓（js/hide.js）
   const g = new Set(G.ml.map(x => x[0])), o = new Set(b.ml.map(x => x[0])); R.ml.forEach(([k, c]) => { if (g.has(k) && !o.has(k)) n += c; });
   return n;

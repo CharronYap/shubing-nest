@@ -77,6 +77,7 @@ function xwWear(d, k){
   if (!l.hat && !l.outfit) delete S.look[d];
   save(); if (typeof redressRoom === 'function') redressRoom(d);
   stwInPaint();
+  if (!off && typeof hopeHit === 'function') hopeHit('wear', d, k);   // 娃娃的小心願（js/hope.js）：在攤位換上也算
   if (!off) setTimeout(() => xwSay(d, dressLine(d, k)), 250);
 }
 // 清單開著的時候，娃娃頭上的泡泡會蓋到清單，改放在清單裡「○○在這裡」下面（1203-77，1209 回報）

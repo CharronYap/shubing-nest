@@ -2,11 +2,11 @@
    企劃：花園挖坑種花企劃_1222.md。使用者 12/22 玩過試玩版後說「做成正式版」，第九節的七題沒有一題一題回，全部照建議。
    玩法借自 4388.fun 收錄的《貓咪填坑》（挖坑、有人來填、等開花）；畫面、程式、角色都是小窩自己的。
    排在 NEST_JS 最後面，把 ydPaint、yardBookOpen 包一層，js/yard.js 不用改。
-   存檔：S.yard.hole 三塊土（null 平的；{s:1} 有坑；{s:2} 土包，到時間就開花）、S.yard.wild 收過的野花、S.yard.fill 每隻娃娃填過幾次。
+   存檔：S.yard.hole 三塊土（null 平的；{s:1} 有坑；{s:2} 土包，到時間就開花）、S.yard.wild 收過的野花、S.yard.fill 每隻娃娃填過幾次、S.yard.pk 最近收過的 40 朵（'第幾塊|填土時間|幾枚'）。
      只在自己的存檔裡，朋友家不畫、不上公開房間。皮蛋自己挖洞（S.yard.dig）不動。
    收齊 8 種送戶外家具「野花小花環」（ydwreath，定義在 js/yard.js 的戶外家具那一段，gift:1 所以不進扭蛋、小店不賣）。
    聲音：借 js/homefx.js 已經有的四種（window.hfxPlay），沒有新的檔：挖坑＝走進花園的草聲、填好＝放下娃娃、開花＝做完小事、收花＝撿小東西；幣的聲音 renderHud 本來就有。
-   雲端：三欄都在 S.yard 裡，自己的存檔照 okNestExtra（200 項以內）收得下，規則不用改；公開房間（waterPublic）不帶。換裝置合併存檔在最下面包 yardMerge。
+   雲端：四欄都在 S.yard 裡，自己的存檔照 okNestExtra（200 項以內）收得下，規則不用改；公開房間（waterPublic）不帶。換裝置合併存檔在最下面包 yardMerge。
    測試用：網址加 ?dig=fast，開花從 4 小時變成 20 秒（記在這個分頁，關掉分頁就恢復）；digDebug。
    沒做：舊風格的畫法、去朋友家幫忙填、小客人來填、小心願。 */
 (() => {
@@ -185,7 +185,8 @@
       if (!fill(i)) toast(helper() ? '等一下，牠正在忙' : '拖一隻娃娃進來，牠會幫忙填');
     } else if (g === 4){
       const w = WILD[h.k] || WILD.clover, first = !y.wild[h.k], n = 1 + (first ? 3 : 0);
-      y.wild[h.k] = (y.wild[h.k] || 0) + 1; y.hole[i] = null; S.coins += n;
+      y.wild[h.k] = (y.wild[h.k] || 0) + 1; S.coins += n;
+      y.pk = [...(Array.isArray(y.pk) ? y.pk : []), `${i}|${h.t}|${n}`].slice(-40); y.hole[i] = null;   // 收過哪一朵、拿幾枚：兩台合併時同一朵不會再長回來、幣只算一次（下面的 yardMerge、js/ledger.js）
       snd('pluck');
       // 8 種都收過：送野花小花環（只送一次；另一台裝置已經有就不再送）
       const all = WILD_KEYS.every(k => y.wild[k]), gift = all && FURN[WREATH] && !FURN_OWN[WREATH];
@@ -232,13 +233,15 @@
   if (typeof yardMerge === 'function'){
     const ym = yardMerge;
     yardMerge = function(m, g){
-      const hm = m && m.hole, wm = m && m.wild, fm = m && m.fill;
+      const pm = m && m.pk, hm = m && m.hole, wm = m && m.wild, fm = m && m.fill;
       const r = ym.apply(this, arguments);
       try {
         const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), arr = x => (Array.isArray(x) ? x : []);
         ['wild', 'fill'].forEach(k => { const a = obj(k === 'wild' ? wm : fm), b = obj(g[k]), o = {}; [...Object.keys(a), ...Object.keys(b)].forEach(id => { o[id] = Math.max(a[id] | 0, b[id] | 0); }); if (Object.keys(o).length) m[k] = o; });
         const a = arr(hm), b = arr(g.hole);
         if (a.length || b.length) m.hole = [0, 1, 2].map(i => { const x = a[i] || null, z = b[i] || null; return x && z ? (z.t > x.t ? z : x) : x || z; });
+        const pk = [...new Set([...arr(pm), ...arr(g.pk)])].filter(s => typeof s === 'string').sort((s, t) => s.split('|')[1] - t.split('|')[1]).slice(-40);
+        if (pk.length){ m.pk = pk; const gone = new Set(pk.map(s => s.split('|').slice(0, 2).join('|'))); if (Array.isArray(m.hole)) m.hole = m.hole.map((h, i) => (h && gone.has(i + '|' + h.t) ? null : h)); }   // 有一台收走了：不要長回來
       } catch (e) { console.info('[dig] 合併', e); }
       return r;
     };

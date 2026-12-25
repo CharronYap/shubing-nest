@@ -6,7 +6,7 @@
      js/kitchen.js kcCook、js/adv.js advEnd、js/room.js 收納架把娃娃點到這一間）。娃娃自己走到、自己去逛街、自己偷吃都不算；
      但牠已經自己到了那一間（或兩隻已經自己待在一起），玩家打開卡片時直接算完成。
    - 台詞（HOPES 的 ask、ok）照 娃娃的小心願_台詞初稿_1222.md 一字不改。12/22 使用者看過台詞；同一天照 台詞審查_1211/審查規則.md 第 7 條重看，換了 24 句（18 個心願），使用者定案。顏文字不是每隻都放（使用者：「不要每隻娃娃都放，你要看他是什麼性格」）：只有軟軟的、孩子氣的四隻用，薯餅、鴨比、皮蛋、龍龍共 7 句；蛋黃哥（懶、厭世）、貓咪老師（嘴硬）、彈跳豬（脾氣大）、史努比（作家）、火腿（愛吐槽）不用。之後新寫的句子要照那份規則、先給使用者看。
-   存檔：S.album.hope = {d:'哪一天排的', w:'心願編號', x:'這次挑到的目標', ok:0|1, n:{娃娃:完成過幾個}, last:'前一次的娃娃|種類'}。
+   存檔：S.album.hope = {d:'哪一天排的', w:'心願編號', x:'這次挑到的目標', ok:0|1, n:{娃娃:完成過幾個}, last:'前一次的娃娃|種類', dn:[最近 14 個完成的日子，兩台對帳用]}。
      都是字串和數字，放在相簿裡，不加最上層欄位、不用改雲端規則。舊存檔沒有這一格就當作空的。
    這個檔排在 js/homefx.js 前面（音效要包 hopeDone），要用 food、foodlog、street、stw2、kitchen、wardrobe、photo、guide 的函式和圖示，所以在它們後面。
    只做紙雕的家（資料夾 CLAUDE.md 12/19）；樣式在 css/style.css 最後面。 */
@@ -101,6 +101,7 @@ function hopeData(){
   if (!h || typeof h !== 'object' || Array.isArray(h)) h = a.hope = {};
   for (const k of ['d', 'w', 'x', 'last']) if (typeof h[k] !== 'string') h[k] = '';
   h.ok = h.ok === 1 ? 1 : 0;
+  if ('dn' in h) h.dn = Array.isArray(h.dn) ? h.dn.filter(x => typeof x === 'string').slice(-14) : [];
   if (!h.n || typeof h.n !== 'object' || Array.isArray(h.n)) h.n = {};
   for (const d of Object.keys(h.n)) if (!DOLL_NAME[d] || !Number.isInteger(h.n[d]) || h.n[d] < 0) delete h.n[d];
   return h;
@@ -175,7 +176,7 @@ function hopeTargets(o, homeDolls){
 }
 function hopePlan(){
   if (VISIT || (typeof nestAway !== 'undefined' && nestAway)) return;
-  const h = hopeData(), today = todayStr();
+  const h = hopeData(), today = todayStr(), fresh = h.d !== today;
   if (h.d === today && h.w) return;                 // 今天排過了。今天還沒排出來的（w 是空的）下次再試一次
   if (h.d !== today){ if (h.w && HOPES[h.w]) h.last = `${HOPES[h.w].d}|${HOPES[h.w].k}`; h.d = today; h.w = ''; h.x = ''; h.ok = 0; }
   if (!S.seed) S.seed = Math.floor(Math.random() * 1e9);
@@ -191,7 +192,7 @@ function hopePlan(){
     const c = pool[Math.floor(rnd() * pool.length)];
     h.w = c.id; h.x = c.t[Math.floor(rnd() * c.t.length)] || '';
   }
-  save();
+  if (fresh || h.w) save();   // 大家都不在、排不出來：每 30 秒會再試，不要一直存檔
 }
 
 /* ---------- 畫面上的字 ---------- */
@@ -394,7 +395,7 @@ function hopeHit(k, d, v){
 function hopeDone(){
   const n = hopeNow(); if (!n || n.ok) return false;
   const h = hopeData();
-  h.ok = 1; h.n[n.d] = (h.n[n.d] || 0) + 1;
+  h.ok = 1; h.dn = [...(h.dn || []).filter(x => x !== h.d), h.d].slice(-14); h.n[n.d] = (h.n[n.d] || 0) + 1;
   S.coins += HOPE_COINS;
   if (n.k === 'pal' && typeof palBump === 'function') palBump(n.d, n.x, 2);
   save();
@@ -490,6 +491,7 @@ function hopeMerge(m, g){
   const same = str(a.d) === str(b.d);
   const p = str(b.d) > str(a.d) || (same && b.ok === 1 && a.ok !== 1) ? b : a;
   m.hope = {d: str(p.d), w: str(p.w), x: str(p.x), ok: p.ok === 1 || (same && (a.ok === 1 || b.ok === 1)) ? 1 : 0, n, last: str(p.last)};
+  const dn = [...new Set([a, b].flatMap(h => Array.isArray(h.dn) ? h.dn.filter(x => typeof x === 'string') : []))].sort().slice(-14); if (dn.length) m.hope.dn = dn;
 }
 
 /* ---------- 開始 ---------- */
