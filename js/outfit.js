@@ -551,16 +551,16 @@ function cape(d, key, c, fold) {
 }
 const ease = u => Math.min(1, Math.min(u, 1 - u) / .2) ** .7;   // 兩端收細
 const WEAR = {
-  // 水手領：一圈白線，前面打紅領結；看得到背的三隻，後面那片寬寬的披在背上
+  // 水手領：一圈白線，前面打紅領結；看得到背的三隻，後面那片寬寬的披在背上（鴨比正面看，領子繞在頭的兩邊，那裡要細一點，不然像戴頭巾）
   sailor(d, F, v) {
-    const side = F.side, m = knotU(d), p = band(d, u => F.T * (side ? .9 + 1.1 * Math.sin(Math.PI * u) ** .8 : .86 + 1.02 * hump(u, m, .27)), 'B');
+    const side = F.side, m = knotU(d), p = band(d, u => F.T * (side ? .9 + 1.1 * Math.sin(Math.PI * u) ** (d === 'platy' ? 4 : .8) : .86 + 1.02 * hump(u, m, .27)), 'B');
     p.line(along(p.W, u => Math.max(.4, p.t(u) - 2.6), side ? .08 : .02, side ? .92 : .98, 22), '#fff', 1.4).under();
     return [p, tieKnot(d, 'R', .74)];
   },
   // 生日派對：緞帶加點點蝴蝶結
   party(d, F, v) {
     const c = v ? 'K' : 'B';
-    return [band(d, F.T * .5, c), bow(d, c, .92, '#fff')];
+    return [band(d, F.T * (d === 'moodeng' ? .8 : .5), c), bow(d, c, .92, '#fff')];   // 彈跳豬的寬一點，才蓋得住圖底下的兩個角
   },
   // 雪地毛帽：條紋圍巾，尾巴有流蘇
   snow(d, F, v) {
