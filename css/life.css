@@ -169,7 +169,8 @@
 .wl-row small{flex:none;font-size:12px;opacity:.6}
 
 /* ===== 1224 第四批：店裡的小互動、手作桌、每月回顧、回憶牆照片 ===== */
-.sp{position:absolute;inset:0;z-index:650;display:grid;place-items:center;padding:calc(12px + var(--sat,0px)) 12px calc(12px + var(--sab,0px));background:rgba(35,38,74,.42)}
+/* 只給彈出視窗（js/shopplay.js、js/diy.js）：收納架裡也有一個叫 sp 的空格（index.html），少了 [role=dialog] 會整片蓋住收納架，點不到（1203-147～156） */
+.sp[role=dialog]{position:absolute;inset:0;z-index:650;display:grid;place-items:center;padding:calc(12px + var(--sat,0px)) 12px calc(12px + var(--sab,0px));background:rgba(35,38,74,.42)}
 .sp-card{display:flex;flex-direction:column;width:min(100%,420px);max-height:100%;padding:12px 14px 16px;border-radius:18px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 4px 0 var(--p-edge,#d8c8b0),0 14px 26px rgba(35,38,74,.3);overflow:auto;-webkit-overflow-scrolling:touch}
 .sp-hd{flex:none;display:flex;align-items:center;gap:8px}
 .sp-hd>svg{flex:none;width:22px;height:22px}
