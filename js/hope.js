@@ -479,7 +479,7 @@ if (typeof GUIDE !== 'undefined' && Array.isArray(GUIDE)){
 
 /* ---------- 兩台裝置合在一起（js/account.js 的 mergeSave 會叫；m 是雲端那份的 album，g 是這台的） ----------
    次數每隻取大的。日期不同留新的那一天；同一天有一邊完成了就是完成，心願和目標留完成的那一邊的。
-   幣不在這裡加：mergeSave 的幣是兩邊取大的，兩台同一天各完成一次，合起來還是只多一次的 5 枚（跟今天的小事一樣）。 */
+   幣不在這裡加：由 js/ledger.js 算，兩台同一天各完成一次，合起來只多一次的 5 枚（ledDig 的 hp、ledDup；跟今天的小事一樣）。 */
 function hopeMerge(m, g){
   const ok = h => h && typeof h === 'object' && !Array.isArray(h);
   if (!ok(g.hope)) return;

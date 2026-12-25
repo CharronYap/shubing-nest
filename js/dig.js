@@ -121,9 +121,12 @@
   }
 
   /* ---------- 挑哪一隻來填：在花園、醒著、沒被拿著的；照填過的次數少的先，讓每隻都輪得到 ---------- */
-  function helper(){
+  // ready：真的要叫牠過來的時候。正在走路的、早上還沒起床的先不叫（兩段路會疊在一起，下一輪再叫）；閒著的先，都在忙才打斷正在做生活小動作的（call 會先收掉）
+  const rs = it => (typeof RS !== 'undefined' && RS[it.uid]) || {};
+  function helper(ready){
     const y = st();
-    const ds = items.filter(it => it.kind === 'doll' && !it.guest && DIG_DOLL[it.id] && !(typeof asleep === 'function' && asleep(it.id)) && elFor(it));
+    let ds = items.filter(it => it.kind === 'doll' && !it.guest && DIG_DOLL[it.id] && !(typeof asleep === 'function' && asleep(it.id)) && elFor(it));
+    if (ready){ ds = ds.filter(it => !rs(it).busy && !rs(it).morn); const fr = ds.filter(it => { const s = rs(it); return !(s.life || s.chain || s.trio); }); if (fr.length) ds = fr; }
     if (!ds.length) return null;
     ds.sort((a, b) => (y.fill[a.id] || 0) - (y.fill[b.id] || 0) || (a.sit ? 1 : 0) - (b.sit ? 1 : 0));
     const least = ds.filter(d => (y.fill[d.id] || 0) === (y.fill[ds[0].id] || 0));
@@ -138,8 +141,9 @@
   }
   // 叫一隻娃娃走到第 i 塊土旁邊做動作；then 在動作做完、人還在花園時跑
   function call(i, then){
-    if (busy >= 0 || roomId !== 'yard' || moving() || (typeof drag !== 'undefined' && drag) || (typeof skitOn !== 'undefined' && skitOn)) return false;
-    const it = helper(); if (!it || typeof roamHopTo !== 'function') return false;
+    if (busy >= 0 || roomId !== 'yard' || moving() || (typeof drag !== 'undefined' && drag) || (typeof skitOn !== 'undefined' && skitOn) || (typeof cbRun !== 'undefined' && cbRun)) return false;
+    const it = helper(true); if (!it || typeof roamHopTo !== 'function') return false;
+    if (typeof lifeStop === 'function') lifeStop(it);   // 手上還拿著東西的先放下（js/lifeact.js，2026-12-25 合併時補）
     const [x, yy] = DIG_POS[i], side = roamPos(it)[0] < x ? -7 : 7;
     busy = i; cur = {it, acting: false};
     const free = setTimeout(() => { if (busy === i) busy = -1; }, 9000);   // 娃娃半路被拿走、換房間：不要卡住
@@ -147,6 +151,7 @@
       roamHopTo(it, Math.max(8, Math.min(92, x + side)), Math.max(58, Math.min(95, yy + 1)), () => {
         if (roomId !== 'yard'){ clearTimeout(free); busy = -1; return; }
         puff(i, 5); cur.acting = true;
+        { const s = rs(it); s.next = Math.max(s.next || 0, Date.now() + 4000); }   // 填土的時候別被叫去做別的（js/roam.js 照 next 排下一件事）
         act(it, () => { clearTimeout(free); busy = -1; if (roomId === 'yard') then(it); });
       });
     } catch (e) { clearTimeout(free); busy = -1; return false; }
