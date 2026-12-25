@@ -81,8 +81,8 @@ const ACCESSORY_TUNING = {
              chef: { offsetX: -0.205, offsetY: 0.143, scale: 0.82, rot: 0 },
              halo: { offsetX: -0.16, offsetY: 0.093, scale: 1, rot: 0 },
              bow: { offsetX: -0.477, offsetY: 0.2, scale: 1, rot: 0 },
-             shades: { offsetX: -0.221, offsetY: -0.017, scale: 0.88, rot: 0 },
-             blush: { offsetX: -0.247, offsetY: 0.055, scale: 1, rot: 0 },
+             shades: { offsetX: -0.143, offsetY: -0.017, scale: 0.73, rot: -3 },   // 墨鏡、腮紅：小窩的皮蛋是 3/4 側面，照原本的會超出臉的左邊（1203-164）
+             blush: { offsetX: -0.131, offsetY: -0.012, scale: 0.76, rot: -3 },
              clip: { offsetX: -0.451, offsetY: 0.105, scale: 1, rot: 0 },
              eggshell: { offsetX: -0.181, offsetY: 0.23, scale: 0.82, rot: 0 } },
   sloth:   { crown: { offsetX: -0.094, offsetY: -0.022, scale: 1.2, rot: -10 },
@@ -208,8 +208,6 @@ Object.assign(ACCESSORY_PLACE, {
 // ---------- 小窩加的 ----------
 // 龍龍：蛋蛋島沒有這隻，照小窩的 img/dino.png 量（2026-11-28 換成 3D 掃描的新圖後重量；臉偏左，因為取景是 3/4 側面）
 TOY_FACE.dino = { x: 0.39, top: 0.08, eyes: 0.6, cheeks: 0.7, w: 0.5 };
-// 龍龍沒有脖子，圍巾照原本的大小會橫過整個身體，像腰帶：縮小，只圍在嘴巴下面（圍巾在 js/season.js）
-ACCESSORY_TUNING.dino = { scarf: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 } };
 // 鴨比（2026-12-08 加入；同一天改成正面）：3D 掃描，趴著，嘴巴正對前面，兩隻眼睛在嘴巴上面兩邊，往右歪大約 5 度
 TOY_FACE.platy = { x: 0.559, top: 0.26, eyes: 0.574, cheeks: 0.654, w: 0.61 };
 ACCESSORY_TUNING.platy = {
@@ -226,10 +224,34 @@ ACCESSORY_TUNING.platy = {
   santa: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
   shades: { offsetX: 0, offsetY: -0.025, scale: 0.85, rot: 6 },
   heartglasses: { offsetX: 0, offsetY: -0.025, scale: 0.85, rot: 6 },
-  blush: { offsetX: 0, offsetY: 0, scale: 0.9, rot: 6 },
-  scarf: { offsetX: 0, offsetY: 0, scale: 0.75, rot: 0 } };   // 圍巾（js/season.js）縮小，圍在嘴巴下面
+  blush: { offsetX: 0, offsetY: 0, scale: 0.9, rot: 6 } };
 // 彈跳豬：小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
 ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot: 18 };
+/* 戴在頭上的帽子（1203-164）：照每一隻量好的頭戴（js/outfit.js 的 FORM.hat：帽沿的中點、半個頭寬、頭歪幾度），跟衣服那幾頂帽子同一個位置。
+   以前是照身體的外框和上面的 ACCESSORY_TUNING 算，頭不在正中間、頭比身體小很多的（皮蛋、史努比、彈跳豬、龍龍）戴起來太大、浮在頭上。
+   w 圖有多寬（頭寬的幾倍）、b 圖裡貼著帽沿的那條線（0 上緣、1 下緣）、x y 再往右、往下挪多少（半個頭寬的幾倍）、r 多歪幾度、lo 圖裡最低的那條線（會蓋到眼睛的話往上挪）。
+   蝴蝶結、星星髮夾、墨鏡、愛心眼鏡、腮紅照舊用上面的微調（使用者在對齊台調過） */
+const SEAT = {
+  crown:    { w: 1.08, b: .9,  y: -.08 },
+  tophat:   { w: .92,  b: .83, y: -.06 },
+  chef:     { w: 1.12, b: .9,  y: -.04 },
+  beret:    { w: 1.16, b: .86, y: -.02, x: .04 },
+  bunny:    { w: 1.12, b: .94, y: .06 },
+  antler:   { w: 1.3,  b: .91, y: .04 },
+  flowers:  { w: 1.06, b: .5,  y: -.1, lo: .93 },
+  eggshell: { w: 1.08, b: .82, y: -.04 },
+  santa:    { w: 1.14, b: .84, y: -.04 },
+  halo:     { w: 1.2,  b: .5,  y: -.98 },
+  holly:    { w: .72,  b: .5,  y: -.3, x: .5, r: 14 },
+};
+// 小花圈戴上去只看得到前面那一半（後面那一半被頭擋住）。衣櫃格子上的小圖照舊畫一整圈
+const leaf = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">${S('M-7 0Q0 -5.6 7 0Q0 5.6 -7 0Z', '#63c94f', '#2f8a2a', 1.8)}</g>`;
+const WORN = {
+  flowers: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 64">${GRAD}${L('M8 31A57 16 0 0 0 122 31', '#2f8a2a', 7)}${L('M8 31A57 16 0 0 0 122 31', '#63c94f', 4)}`
+    + leaf(25, 34, 0) + leaf(26, 44, 40) + leaf(51, 38, -20) + leaf(52, 52, 24) + leaf(79, 38, 20) + leaf(78, 52, -24) + leaf(105, 34, 0) + leaf(104, 44, -40)
+    + flower(13, 34, 11, '#ffd0e6', '#ffd23c', '#f0468f') + flower(37.5, 43.5, 13, '#fff', '#ffd23c', '#a9a2bf') + flower(65, 46.5, 14.5, '#ffe36e', '#ff86bd', '#e48a00')
+    + flower(92.5, 43.5, 13, '#ffd0e6', '#ffd23c', '#f0468f') + flower(117, 34, 11, '#cfe2ff', '#ffd23c', '#5b8ef0') + '</svg>',
+};
 // 衣服（14 套）在 js/outfit.js：1203-164 起九隻各自量身畫，不再共用薯餅的圖
-return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG };
+return { TOY_FACE, ACCESSORY_PLACE, ACCESSORY_TUNING, accTune, ACCESSORY_SVG, SEAT, WORN };
 })();

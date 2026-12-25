@@ -66,22 +66,31 @@ const NEST_BOX = {
 const svgSrc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 const pc = v => (v * 100).toFixed(2) + '%';
 
+const OUT_NECK = ['sailor', 'party', 'snow', 'chef', 'pumpkin', 'king', 'xcape'];   // 脖子上有東西的那幾套
 // 穿了衣服就不戴頭頂的帽子（會疊在一起），臉上的照戴；太空頭盔全部不戴
 // 從蛋蛋島 js/main.js hatHiddenBy() 複製（2026-11-25，commit 5b53aff）
 function hatHiddenBy(outfit, hat){
   outfit = String(outfit || 'none').replace(/^outfit\./, '');
   if (outfit === 'none' || !hat || hat === 'none') return false;
   if (outfit === 'space') return true;
+  if (hat === 'scarf') return OUT_NECK.includes(outfit);   // 脖子上已經有領子、圍巾、披風的，紅圍巾先收起來
   if (outfit === 'xcape') return false;   // 聖誕小斗篷只有領子以下，帽子照戴
   return ((LOOKS.ACCESSORY_PLACE[hat] && LOOKS.ACCESSORY_PLACE[hat].anchor) || 'top') === 'top';
 }
 // 帽子的位置：照蛋蛋島 js/main.js avatarHat() 的算法，外框換成小窩的圖
 // data-a（對齊頭頂還是臉）、data-u（帽子中心離圖正中間多遠）、data-fw（臉寬）：娃娃轉身時 js/spin.js 用這三個算帽子該挪到哪
 function hatImg(name, d){
-  const svg = name && name !== 'none' ? LOOKS.ACCESSORY_SVG[name] : '';
+  const svg = name && name !== 'none' ? LOOKS.WORN[name] || LOOKS.ACCESSORY_SVG[name] : '';
   const face = LOOKS.TOY_FACE[d], b = NEST_BOX[d];
   if (!svg || !face || !b) return '';
   const vb = /viewBox="([^"]+)"/.exec(svg), v = vb ? vb[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 1, 1];
+  const seat = LOOKS.SEAT[name], H = seat && OUTFIT.FORM[d] && OUTFIT.FORM[d].hat;
+  if (H){   // 戴在頭上的：照量好的頭（js/looks.js 的 SEAT）
+    const w = H.w * 2 * seat.w, h = w * (v[3] || 1) / (v[2] || 1), a = (H.r || 0) * Math.PI / 180, b = a + (seat.r || 0) * Math.PI / 180;
+    const px = (seat.x || 0) * H.w, up = (seat.b - .5) * h, py = Math.min(seat.y * H.w, seat.lo && H.lim ? H.lim * H.w / 20 - (seat.lo - seat.b) * h : 99);   // 貼著帽沿的那一點，再往上到圖的正中間
+    const x = H.x + px * Math.cos(a) - py * Math.sin(a) + up * Math.sin(b), y = H.y + px * Math.sin(a) + py * Math.cos(a) - up * Math.cos(b), rot = +((H.r || 0) + (seat.r || 0)).toFixed(1);
+    return `<img class="dz-hat" alt="" data-a="top" data-u="${(x / 100 - .5).toFixed(3)}" data-fw=".4" src="${svgSrc(svg)}" style="left:${pc((x - w / 2) / 100)};top:${pc((y - h / 2) / 100)};width:${pc(w / 100)};height:${pc(h / 100)};${rot ? `transform:rotate(${rot}deg);` : ''}">`;
+  }
   const place = LOOKS.ACCESSORY_PLACE[name] || {anchor:'top', size:.6, ay:.8, dx:0}, tune = LOOKS.accTune(d, name);
   const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   const fw = face.w * bw, aw = place.size * fw * tune.scale, ah = aw * (v[3] || 1) / (v[2] || 1);
@@ -94,24 +103,28 @@ function hatImg(name, d){
 // 衣服的圖比配件複雜，只跳脫一定要跳脫的字，網址短一半
 const OUT_FRAME = {x: -.2, y: -.2, k: 1.4};
 const outSrc = svg => 'data:image/svg+xml;charset=utf-8,' + svg.replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E');
-const OUT_IMG = {};   // 畫過的留著：'sailor|sloth' → {back, front}
-function outfitImg(id, layer, d){
+const OUT_SRC = {};   // 畫過的留著：'sailor|sloth|0' → {back, front}（圖的網址；沒有那一層的是空字串）
+// f：身體轉到第幾格，-2～2（一格 15 度）。每個角度各畫一張，js/spin.js 轉到哪就換哪一張
+function outfitSrc(id, d, f){
   id = String(id || '').replace(/^outfit\./, '');
-  const k = id + '|' + d;
-  if (!OUT_IMG[k]){
-    const g = OUTFIT.draw(id, d), im = svg => svg && `<img class="dz-out" alt="" src="${outSrc(svg)}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">`;
-    OUT_IMG[k] = {back: im(g.back), front: im(g.front)};
-  }
-  return OUT_IMG[k][layer] || '';
+  const k = `${id}|${d}|${f || 0}`;
+  if (!OUT_SRC[k]){ const g = OUTFIT.draw(id, d, f || 0); OUT_SRC[k] = {back: g.back && outSrc(g.back), front: g.front && outSrc(g.front)}; }
+  return OUT_SRC[k];
+}
+function outfitImg(id, layer, d){
+  const src = outfitSrc(id, d, 0)[layer];
+  return src ? `<img class="dz-out" alt="" data-o="${id}" data-y="${layer}" src="${src}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">` : '';
 }
 // 穿好的娃娃：房間、相簿、衣櫃都用這個。look 沒給就用存檔裡那隻穿的
 function dollPic(d, look){
   const l = look || lookOf(d);
   const outfit = OUTFIT_OK(d) && l.outfit && l.outfit !== 'none' ? l.outfit : '';
   const back = outfit ? outfitImg(outfit, 'back', d) : '', front = outfit ? outfitImg(outfit, 'front', d) : '';
-  const hat = (back || front) && hatHiddenBy(outfit, l.hat) ? '' : hatImg(l.hat, d);
-  if (!back && !front && !hat) return `<img src="${SPR[d]}" alt="">`;
-  return `<span class="dz">${back}<img src="${SPR[d]}" alt="">${front}${hat}</span>`;
+  const worn = (back || front) && hatHiddenBy(outfit, l.hat) ? 'none' : l.hat;
+  // 紅圍巾沿著脖子畫，每個角度一張，跟衣服同一種做法（js/outfit.js 的 scarf）；其他配件是一張圖
+  const sc = worn === 'scarf' && OUTFIT_OK(d), hat = sc ? '' : hatImg(worn, d);
+  if (!back && !front && !hat && !sc) return `<img src="${SPR[d]}" alt="">`;
+  return `<span class="dz">${back}${sc ? outfitImg('scarf', 'back', d) : ''}<img src="${SPR[d]}" alt="">${sc ? outfitImg('scarf', 'front', d) : ''}${front}${hat}</span>`;
 }
 // 換了衣服：房間裡那隻重畫
 function redressRoom(d){

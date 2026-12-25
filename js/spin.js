@@ -11,7 +11,8 @@
      轉的時候一格一格過去。停下來一陣子，慢慢轉回正面或 3/4 側面。點牠、抓起牠：轉回正面。
    - 相簿那一隻的頁面：手指左右滑可以轉 360 度。
    - 帽子跟著轉：戴頭頂的照頭的位置挪，戴臉上的（墨鏡、腮紅）跟著臉移、轉到側面淡出。
-   - 衣服是照正面畫的：穿著衣服的娃娃在房間裡最多轉 30 度，不做轉圈；相簿裡轉超過 30 度衣服先淡出，轉回來再出現。
+   - 衣服每個角度各畫一張（js/outfit.js：正面、左右各 15 度和 30 度，1203-164），轉到哪一格就換哪一張。再過去沒有畫，
+     所以穿著衣服的娃娃在房間裡最多轉 30 度，不做轉圈；相簿裡轉超過 30 度衣服先淡出，轉回來再出現。
    - 彈跳豬、史努比沒有 3D 掃描：移動時左右翻面朝移動的方向。
    角度只記在記憶體，不存檔。拍照、明信片照按下快門那一刻的角度畫（側身就畫旋轉圖的那一格，js/photo.js），不先轉回正面。
    這個檔要放在 roam.js、roam2.js、skit.js 後面載入（包它們的函式）。 */
@@ -19,17 +20,17 @@ const SPIN = {
   sloth: {src: 'img/spin/sloth.webp', fr: .5},
   egg: {src: 'img/spin/egg.webp', fr: .42},
   // 皮蛋的旋轉圖取景比 img/dog.png 遠（趴著的狗轉起來比較佔位置），放大、挪一點對回原本的大小；頭不在轉軸上（hz＝頭在轉軸前面多少）
-  dog: {src: 'img/spin/dog.webp', fit: 'translate(1.7%,-.4%) scale(1.28)', fr: .3, hz: .16},
+  dog: {src: 'img/spin/dog.webp', fit: 'translate(1.8%,.1%) scale(1.33)', fr: .3, hz: .16},
   nyanko: {src: 'img/spin/nyanko.webp', fr: .4},
   // 龍龍的臉長在大圓身體的正面，離轉軸遠（照旋轉圖第 0～4 格眼睛的位置推的）；
   // 臉跑得快，墨鏡、腮紅轉 2 格就會跑到身體邊緣外面，所以早一點淡出：轉 1 格照常，2 格剩三成，3 格不見（fade：開始淡、全不見的 cos）
   dino: {src: 'img/spin/dino.webp?v=1128-08', fr: 1.2, fade: [.96, .82]},
   // 火腿的身體長，轉到側面很佔位置，旋轉圖取景比 img/piggy.png 遠（跟皮蛋一樣放大、挪回來）；頭在身體前面（hz），
   // 眼睛的位置照旋轉圖第 0～3 格量的；轉 3 格（45 度）只看得到一隻眼睛，墨鏡、腮紅在那裡淡掉
-  piggy: {src: 'img/spin/piggy.webp?v=1203-59', fit: 'translate(3.3%,-1.3%) scale(1.25)', fr: .2, hz: .3, fade: [.9, .7]},
+  piggy: {src: 'img/spin/piggy.webp?v=1203-59', fit: 'translate(3.3%,-1.3%) scale(1.25)', fr: .2, hz: .3, tz: 12, fade: [.9, .7]},
   // 鴨比（2026-12-08 加入，同一天照使用者的照片改成正面）：第 0 格嘴巴正對前面，正面比側面窄很多，取景放大 1.5 倍、挪回來；
   // 身體很長，頭在身體最前面，離轉軸遠（hz 是頭頂、fr 是眼睛再往前多少，照第 1～6、18～23 格量的）；鏡頭低（俯角 10 度），頭頂轉到側面不太會往上移（tz）；嘴巴伸得很前面，墨鏡、腮紅跟龍龍一樣轉 1 格照常、3 格不見
-  platy: {src: 'img/spin/platy.webp?v=1203-61', fit: 'translate(4.1%,-1.8%) scale(1.5)', fr: .3, hz: .32, tz: 12, fade: [.96, .82]},
+  platy: {src: 'img/spin/platy.webp?v=1203-61', fit: 'translate(4%,-1.5%) scale(1.5)', fr: .3, hz: .32, tz: 12, fade: [.96, .82]},
 };
 const SPIN_N = 24, SPIN_STEP = 42;                       // 一格 42 毫秒：轉 90 度大約四分之一秒
 const SPIN_FLAT = {snoopy: 'l', moodeng: 'r'};   // 沒有 3D 的兩隻：照片本來臉朝哪邊
@@ -79,31 +80,56 @@ function spinDraw(host, st){
   sp.style.backgroundPosition = `${(f % 6) * 20}% ${Math.floor(f / 6) * 100 / 3}%`;
   spinWear(host, st.d, f);
 }
+// 衣服只畫到左右各 30 度（-2～2 格）
+const spinOutF = f => Math.max(-2, Math.min(2, spinSigned(f)));
+// 頭頂轉到第幾格時在哪（跟正面差多少，都是佔圖的 %；r 是歪幾度）。30 度以內照量好的（js/outfit.js 的 FORM，每一格都量過）；
+// 再過去用算的：頭在轉軸前面 hz 那麼遠，繞著轉軸走（tz：往前轉時頭頂往下移多少，照取景的俯角），跟 30 度那一格接起來，越往背面差越少
+function spinHead(d, f){
+  const P = SPIN[d], g = spinSigned(f), B = OUTFIT.FORM[d].hat, u = B.x / 100 - .5, w = P.hz || 0;
+  const calc = n => { const a = n * 15 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [(u * c + w * s - u) * 100, (-u * s + w * c - w) * (P.tz || 30), (B.r || 0) * (c - 1)]; };   // 從背面看，頭歪的方向相反
+  const G = spinOutF(f), H = G ? OUTFIT.FORM[OUTFIT.turned(d, G)].hat : B, m = {x: H.x - B.x, y: H.y - B.y, r: (H.r || 0) - (B.r || 0)};
+  if (G === g) return m;
+  const k = Math.max(0, 1 - (Math.abs(g) - 2) / 6), [x, y, r] = calc(g), [x2, y2, r2] = calc(G);
+  return {x: x + (m.x - x2) * k, y: y + (m.y - y2) * k, r: r + (m.r - r2) * k};
+}
+// 衣服換成這個角度的那一張。有的衣服轉到某個角度才有「身體後面」那一層（皮蛋轉正以後，披風跑到後面）：沒有的補一個，用不到的拿掉
+function spinClothes(host, d, f){
+  const all = [...host.querySelectorAll('.dz-out')].filter(e => spinOwn(host, e)); if (!all.length) return;
+  const box = all[0].parentElement, G = spinOutF(f); if ((+box.dataset.g || 0) === G) return;
+  box.dataset.g = G;
+  [...new Set(all.map(e => e.dataset.o))].forEach(o => {   // 一套衣服，可能再加一條紅圍巾
+    const src = outfitSrc(o, d, G), mine = all.filter(e => e.dataset.o === o);
+    ['back', 'front'].forEach(y => {
+      let e = mine.find(x => x.dataset.y === y);
+      if (!src[y]){ if (e) e.remove(); return; }
+      if (!e){ e = mine[0].cloneNode(); e.dataset.y = y; if (y === 'back') box.prepend(e); else box.insertBefore(e, box.querySelector(':scope > .dz-hat')); }
+      e.src = src[y];
+    });
+  });
+}
 // 帽子、衣服跟著角度調整。位置原本是照正面算的（left、top 是百分比），第一次先記下來
 function spinWear(host, d, f){
+  spinClothes(host, d, f);
   const list = [...host.querySelectorAll('.dz-hat,.dz-out')].filter(e => spinOwn(host, e)); if (!list.length) return;
-  const a = f * 15 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), P = SPIN[d];
+  const a = f * 15 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), P = SPIN[d], H = spinHead(d, f);
   list.forEach(e => {
     if (e.dataset.l === undefined){ e.dataset.l = parseFloat(e.style.left) || 0; e.dataset.t = parseFloat(e.style.top) || 0; }
     const L = +e.dataset.l, T = +e.dataset.t;
     if (e.classList.contains('dz-out')){
-      // 衣服：30 度以內照常，再過去淡出（60 度全部不見）。
-      // 1203-97（使用者 12/11「鴨比的帽子也是歪的」）：頭離轉軸遠的（鴨比、火腿、皮蛋，hz）轉 45 度時頭跑到旁邊，衣服留在背上。
-      // 改成整張衣服跟頭頂的帽子一樣繞著轉軸走（頭的位置照 looks.js OUT_NEST 的 hat）；頭在轉軸上的照舊只往旁邊挪一點
+      // 衣服：30 度以內就是那個角度畫的，位置不用動；再過去跟著頭走、淡出（60 度全部不見）
+      const E = spinHead(d, spinMod(spinOutF(f)));
       e.style.opacity = Math.max(0, Math.min(1, (c - .5) / .36)).toFixed(2);
-      const w = P.hz || 0;
-      if (!w){ e.style.left = (L + s * 3) + '%'; return; }
-      const F = typeof LOOKS !== 'undefined' && LOOKS.OUTFIT_FIT[d], hx = F && F.nest && F.nest.hat ? F.nest.hat.x : .5, u = hx - .5, x = u * c + w * s, z = -u * s + w * c;
-      e.style.left = (L + (x - u) * 100).toFixed(2) + '%';
-      e.style.top = (T + (z - w) * (P.tz || 30)).toFixed(2) + '%';
+      e.style.left = (L + H.x - E.x).toFixed(2) + '%';
+      e.style.top = (T + H.y - E.y).toFixed(2) + '%';
       return;
     }
     const u = +e.dataset.u || 0, fw = +e.dataset.fw || .4;
     if (e.dataset.a === 'top'){
-      // 頭頂的帽子：頭在轉軸上就留在原地；偏一邊的（蝴蝶結、髮夾）或頭不在轉軸上的（皮蛋）繞著轉軸走
-      const w = P.hz || 0, x = u * c + w * s, z = -u * s + w * c;
-      e.style.left = (L + (x - u) * 100).toFixed(2) + '%';
-      e.style.top = (T + (z - w) * (P.tz || 30)).toFixed(2) + '%';   // tz：往前轉時頭頂往上移多少（照取景的俯角，鴨比的鏡頭比較低）
+      // 頭頂的帽子：跟著頭頂走，頭歪它也歪；偏一邊的（髮夾、星星）再繞著頭轉
+      const o = u - (OUTFIT.FORM[d].hat.x / 100 - .5), h = parseFloat(e.style.height) || 0;
+      e.style.left = (L + H.x + o * (c - 1) * 100 + Math.sin(H.r * Math.PI / 180) * h / 2).toFixed(2) + '%';   // 歪的時候以帽子底部為中心
+      e.style.top = (T + H.y - o * s * (P.tz || 30)).toFixed(2) + '%';
+      e.style.rotate = H.r ? H.r.toFixed(1) + 'deg' : '';
     } else {
       // 臉上的（墨鏡、腮紅）：跟著臉往旁邊移、變窄，轉到側面淡出
       const r = fw * (P.fr || .45), w = P.hz || 0;
@@ -129,8 +155,8 @@ function spinStep(){
   });
   if (!spinLive.size){ clearInterval(spinTimer); spinTimer = 0; }
 }
-// 穿著衣服的娃娃在房間裡最多轉 30 度（衣服是照正面畫的）
-const spinDressed = host => [...host.querySelectorAll('.dz-out')].some(e => spinOwn(host, e));
+// 穿著衣服的娃娃在房間裡最多轉 30 度（衣服只畫到那裡）
+const spinDressed = host => [...host.querySelectorAll('.dz-out:not([data-o="scarf"])')].some(e => spinOwn(host, e));   // 只圍紅圍巾的照樣轉，轉到側面圍巾淡出
 function spinLimit(host, f){
   f = spinMod(f);
   if (!spinDressed(host) || host.classList.contains('al-ph')) return f;
