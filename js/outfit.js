@@ -7,7 +7,9 @@
    - 領子、圍巾沿著下巴和脖子走，被頭擋住的地方不畫；披風、毯子貼著身體，蓋掉娃娃那圈白邊，不會像貼在貼紙後面
    - 露在娃娃外面的部分，外圍一樣有一圈白邊和淡影子，跟娃娃是同一張貼紙
    - 皮蛋、史努比跟薯餅是一對（2026-12-04 使用者要的）：同一個主題，換顏色或換一個小地方
-   對外：OUTFIT.draw(哪一套, 哪一隻) 回傳 {back 畫在娃娃後面的 SVG, front 前面的}、OUTFIT.has(哪一隻)、OUTFIT.FORM（js/spin.js 轉身時要頭的位置） */
+   - 有 3D 的七隻，正面和左右各 15 度、30 度各有一份版型（TURN），轉到哪就畫哪一張；彈跳豬、史努比只有正面，轉身是左右翻面
+   對外：OUTFIT.draw(哪一套, 哪一隻, 轉到第幾格 -2～2) 回傳 {back 畫在娃娃後面的 SVG, front 前面的}、OUTFIT.has(哪一隻)、
+   OUTFIT.FORM 和 OUTFIT.turned(哪一隻, 第幾格)（js/spin.js、js/wardrobe.js 要頭和脖子的位置） */
 const OUTFIT = (() => {
 const n1 = v => Math.round(v * 10) / 10, n2 = v => Math.round(v * 100) / 100;
 
@@ -297,7 +299,7 @@ function piece(tf, k) {
     // 一根棍子（外面也有白邊）
     rod(d, c, w) { P.line(d, ink(c), w + LINE * 1.6); P.line(d, PAL[c][1], w); edge.push([d, w + LINE * 1.6, 0]); return P; },
     dot(x, y, r, f, c, w) { out.push(`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}"${c ? ` stroke="${c}" stroke-width="${n2((w || LINE) / P.k)}"` : ''}/>`); return P; },
-    // 毛毛：邊線淡一點，才不會像蕾絲
+    // 毛毛：邊線淡一點，才不會像花邊
     fur(d) { P.fill(d, fl('W')); return P.rim(d, FUR, LINE * .85); },
     // 毛球
     pom(x, y, r, c, n) { return P.cut(puff(x, y, r, n || 9), c, LINE * .9).fill(puff(x - r * .22, y - r * .26, r * .5, 7), '#fff', c === 'W' ? .9 : .28); },
@@ -314,7 +316,7 @@ function aP(w, y, s, t) { const u = 1 - t; return [u * u * u * -w + 3 * u * u * 
 const cuff = (w, h, s, b) => `M${-w} ${-h}${aR(w, -h, s)}Q${n2(w + (b == null ? 1.6 : b))} ${n2(-h / 2)} ${w} 0${aL(w, 0, s)}Q${n2(-w - (b == null ? 1.6 : b))} ${n2(-h / 2)} ${-w} ${-h}Z`;
 // 圓頂
 const dome = (w, top, s, b) => `M${-w} 0C${n2(-w * (b || 1.08))} ${n2(top * .6)} ${n2(-w * .62)} ${top} 0 ${top}C${n2(w * .62)} ${top} ${n2(w * (b || 1.08))} ${n2(top * .6)} ${w} 0${aL(w, 0, s)}Z`;
-// 毛茸茸的圓
+// 毛毛的圓
 function puff(x, y, r, n) {
   let p = ''; const a = 2 * Math.PI / n, rr = r * 1.02 * Math.sin(a / 2) * 1.18;
   for (let i = 0; i <= n; i++) { const t = i * a - Math.PI / 2; p += (i ? `A${n2(rr)} ${n2(rr)} 0 0 1 ` : 'M') + `${n2(x + r * .93 * Math.cos(t))} ${n2(y + r * .93 * Math.sin(t))}`; }
@@ -367,9 +369,9 @@ function fluff(W, t0, t1, size, a, b) {
   a = a || 0; b = b == null ? 1 : b;
   const n = Math.max(3, Math.round(W.len * (b - a) / size)), P = (t, i) => W.at(a + (b - a) * i / n, val(t, a + (b - a) * i / n));
   let q = P(t1, 0), s = `M${n1(q[0])} ${n1(q[1])}`;
-  const go = c => { const r = Math.hypot(c[0] - q[0], c[1] - q[1]) * .56; s += `A${n1(r)} ${n1(r)} 0 0 0 ${n1(c[0])} ${n1(c[1])}`; q = c; };
+  const go = c => { const r = Math.hypot(c[0] - q[0], c[1] - q[1]) * .64; s += `A${n2(r)} ${n2(r)} 0 0 0 ${n1(c[0])} ${n1(c[1])}`; q = c; };
   for (let i = 1; i <= n; i++) go(P(t1, i));
-  for (let i = n; i >= 0; i--) go(P(t0, i));
+  go(P(t0, n)); for (let i = n - .5; i > 0; i--) go(P(t0, i)); go(P(t0, 0));   // 裡面那一排錯開半格：對齊的話像一串珠珠
   go(P(t1, 0));
   return s + 'Z';
 }
@@ -410,7 +412,6 @@ const HAT = {
     p.cut(dome(20.6, -26, s, 1.12), c);
     [[-14.6, -5.4], [-5, -4.6], [5, -4.6], [14.6, -5.4], [-10.2, -11.4], [0, -10.6], [10.2, -11.4], [-15, -14.6], [15, -14.6]].forEach(([x, y]) => p.fill(`M${x} ${n2(y + b(x) * .8 - 1.7)}q1.9 1.9 0 3.5q-1.9 -1.6 0 -3.5Z`, '#fff0b8'));
     p.cut('M-15.6 -17.4C-13.6 -20.8 -12 -23.4 -8.6 -25.4C-5.6 -27.6 5.6 -27.6 8.6 -25.4C12 -23.4 13.6 -20.8 15.6 -17.4C12.4 -17 10.8 -17.8 9 -19.4C9 -16.4 8 -14.6 5.6 -12.6C3.4 -14 2.6 -15.6 2.4 -18C1.4 -15.6 .4 -14.4 -1.4 -13.2C-3.2 -14.8 -3.6 -16.4 -3.4 -18.4C-4.8 -16 -6.2 -15 -8.8 -14.4C-9.6 -16.4 -9.4 -17.8 -8.8 -19.6C-11 -17.8 -12.8 -17 -15.6 -17.4Z', 'G', LINE * .95);
-    p.seam('M-15.6 -9.4C-15.4 -12 -14.8 -13.4 -14 -15', '#fff', 1.7, 0);
   },
   // 雪地毛帽：反摺一圈、頂上一顆毛球，沒有耳罩（皮蛋、史努比白帽紅邊，一朵雪花）
   snow(p, s, u, v, low, to) {
@@ -446,11 +447,11 @@ const HAT = {
     const y = -9.4, x0 = to(0, 17);
     p.shade = [`M-17 .4${aR(17, .4, s + 1.4)}`, 3.4];
     p.cut(`M-17.4 ${y}C-28 -9.6 -30 -22 -20 -24.4C-20.4 -34 -6.8 -37.4 -1 -31.4C6 -38 20.6 -34 20 -24.4C30 -22 28 -9.6 17.4 ${y}${aL(17.4, y, s)}Z`, 'W');
-    p.seam(`M-8.6 ${n2(y + s * .7)}Q-10.6 -15 -9.4 -20M8.6 ${n2(y + s * .7)}Q10.6 -15 9.4 -20M0 ${n2(y + s)}V-18.6`, PAL.W[3], 1.1, .5).seam('M-22.6 -17.4C-22.4 -20 -20.6 -21.8 -17.6 -22.2', '#fff', 1.6, 0);
+    p.seam(`M-8.6 ${n2(y + s * .7)}Q-10.6 -15 -9.4 -20M8.6 ${n2(y + s * .7)}Q10.6 -15 9.4 -20M0 ${n2(y + s)}V-18.6`, PAL.W[3], 1.1, .5);
     p.cut(cuff(18, 10, s, .5), 'W');
     p.cut(heartP(x0, n2(-5.2 + s * (1 - x0 * x0 / 400)), 3.5), v ? 'R' : 'K', LINE * .8);
   },
-  // 南瓜帽：一瓣一瓣的，梗旁邊一片葉子（皮蛋、史努比有笑臉）
+  // 南瓜帽：一瓣一瓣的，柄旁邊一片葉子（皮蛋、史努比有笑臉）
   pumpkin(p, s, u, v, low, to) {
     p.rod('M.2 -22C-.6 -26 .4 -29.4 3.6 -31.4', 'G', 3.4);
     p.cut(`M-19.6 -.6C-28 -7 -26 -20.4 -14.6 -22C-10.4 -25 -4.6 -25 0 -22.8C4.6 -25 10.4 -25 14.6 -22C26 -20.4 28 -7 19.6 -.6${aL(19.6, -.6, s)}Z`, 'O');
@@ -543,7 +544,7 @@ function cape(d, key, c, fold) {
   p.clip = front ? (F.H ? 'T' : '') : 'out';
   if (front) p.shade = [curve(mix(d, key, 1.05)), 3.4];
   p.cut(between(d, key, front ? u => .16 * ease(u) : 0, 1), c);
-  fold.forEach(u => {   // 摺痕：蓋在背上的從脖子往外；披在身後的從肩膀往下
+  fold.forEach(u => {   // 摺線：蓋在背上的從脖子往外；披在身後的從肩膀往下
     const A = front ? mix(d, key, .34, u, u, 0)[0] : W.at(u < .5 ? .1 : .9), B = W.at(u, -1.5), m = u < .5 ? 1 : -1;
     p.line(`M${n1(A[0])} ${n1(A[1])}Q${n1((A[0] + B[0]) / 2 + m * (front ? 1 : -2.4))} ${n1((A[1] + B[1]) / 2 + 1.4)} ${n1(B[0])} ${n1(B[1])}`, ink(c), 1.3, .4);
   });
@@ -562,7 +563,7 @@ const WEAR = {
     const c = v ? 'K' : 'B';
     return [band(d, F.T * (d === 'moodeng' ? .8 : .5), c), bow(d, c, .92, '#fff')];   // 彈跳豬的寬一點，才蓋得住圖底下的兩個角
   },
-  // 雪地毛帽：條紋圍巾，尾巴有流蘇
+  // 雪地毛帽：條紋圍巾，尾巴有穗子
   snow(d, F, v) {
     const p = band(d, F.T * 1.06, 'R'), W = p.W, n = Math.round(W.len / 9), h = 1.25 / W.len;
     for (let i = 0; i < n; i++) { const u = (i + .5) / n; p.fill(ribbon(W, 0, w => Math.max(.3, p.t(w) - .5), u - h, u + h), '#fff', .92); }
@@ -574,7 +575,7 @@ const WEAR = {
     q.cut('M-4.4 -4Q0 -5.6 4.4 -4Q5.4 0 4.2 3.4Q0 5 -4.2 3.4Q-5.4 0 -4.4 -4Z', 'R');
     return [p, q];
   },
-  // 紅圍巾（衣櫃的配件，十二月送的那條）：素紅色，一條白線，尾巴兩道白條、有流蘇
+  // 紅圍巾（衣櫃的配件，十二月送的那條）：素紅色，一條白線，尾巴兩道白條、有穗子
   scarf(d, F, v) {
     const p = band(d, F.T * 1.04, 'R'), [x, y, r] = F.tie, q = at(x, y, r, F.T / 6.4);
     p.line(along(p.W, u => p.t(u) * .36, F.side ? .08 : .03, F.side ? .92 : .97), '#fff', 1.2, .75).under();
@@ -631,7 +632,7 @@ const WEAR = {
     });
     return [p];
   },
-  // 國王：白毛領、金別針，披風鑲一圈毛邊
+  // 國王：白毛領、金別針，披風滾一圈毛邊
   king(d, F, v) {
     const c = v ? 'K' : 'R', p = cape(d, 'K', c, F.over ? [.3, .5, .7] : [.24, .31, .69, .76]), W = line(d, 'K'), t = u => 4.4 * ease(u), n = Math.round(W.len / 9);
     p.cut(ribbon(W, u => -t(u), .7), 'W');
@@ -645,10 +646,10 @@ const WEAR = {
   },
   // 聖誕小斗篷：紅色小斗篷，毛毛領、毛毛邊、兩顆毛球（沒有帽子，可以再戴別的）
   xcape(d, F, v) {
-    const p = cape(d, 'X', 'R', [.3, .5, .7]), W = line(d, 'X'), N = line(d, 'N'), t0 = wide(d, F.T * .8), t = u => t0(u) * (.3 + .7 * ease(u)), q = piece('', 1);
-    p.fur(fluff(W, u => -2.2 * ease(u), .8, 6.6, .02, .98));
+    const p = cape(d, 'X', 'R', [.3, .5, .7]), W = line(d, 'X'), N = line(d, 'N'), t0 = wide(d, F.T * .56), t = u => t0(u) * (.3 + .7 * ease(u)), q = piece('', 1);
+    p.fur(F.side ? fluff(W, u => -1.7 * ease(u), .9, 6.6, .02, .98) : fluff(W, u => -1.7 * Math.max(.7, ease(u)), 1, 6.6));   // 坐著、站著的：毛邊一路包到領子，兩端才不會露出紅布的角
     q.clip = F.clip || ''; q.shade = [along(N, u => t(u) + .6, 0, 1), 3];
-    q.fur(fluff(N, u => -.4 * ease(u), t, 6)).line(along(N, .7, .03, .97), '#2a1233', 2.4, .1);
+    q.fur(fluff(N, u => -.4 * ease(u), t, 6.4)).line(along(N, .7, .03, .97), '#2a1233', 2.2, .1);
     const [x, y, r] = F.knot, j = at(x, y, r, 1), s = 'M-.4 -3C-1.4 0 -3 2.6 -4.4 4.6M.4 -3C1.4 0 3 2.6 4.4 4.6';
     j.seam(s, FUR, 2.3).seam(s, '#fff', 1.1).fur(puff(-4.8, 6.8, 3.5, 8)).fur(puff(4.8, 6.8, 3.5, 8));
     return [p, q, j];

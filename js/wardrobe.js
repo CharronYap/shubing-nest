@@ -86,9 +86,9 @@ function hatImg(name, d){
   const vb = /viewBox="([^"]+)"/.exec(svg), v = vb ? vb[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 1, 1];
   const seat = LOOKS.SEAT[name], H = seat && OUTFIT.FORM[d] && OUTFIT.FORM[d].hat;
   if (H){   // 戴在頭上的：照量好的頭（js/looks.js 的 SEAT）
-    const w = H.w * 2 * seat.w, h = w * (v[3] || 1) / (v[2] || 1), a = (H.r || 0) * Math.PI / 180, b = a + (seat.r || 0) * Math.PI / 180;
+    const w = H.w * 2 * seat.w, h = w * (v[3] || 1) / (v[2] || 1), a = (H.r || 0) * Math.PI / 180, q = a + (seat.r || 0) * Math.PI / 180;
     const px = (seat.x || 0) * H.w, up = (seat.b - .5) * h, py = Math.min(seat.y * H.w, seat.lo && H.lim ? H.lim * H.w / 20 - (seat.lo - seat.b) * h : 99);   // 貼著帽沿的那一點，再往上到圖的正中間
-    const x = H.x + px * Math.cos(a) - py * Math.sin(a) + up * Math.sin(b), y = H.y + px * Math.sin(a) + py * Math.cos(a) - up * Math.cos(b), rot = +((H.r || 0) + (seat.r || 0)).toFixed(1);
+    const x = H.x + px * Math.cos(a) - py * Math.sin(a) + up * Math.sin(q), y = H.y + px * Math.sin(a) + py * Math.cos(a) - up * Math.cos(q), rot = +((H.r || 0) + (seat.r || 0)).toFixed(1);
     return `<img class="dz-hat" alt="" data-a="top" data-u="${(x / 100 - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc((x - w / 2) / 100)};top:${pc((y - h / 2) / 100)};width:${pc(w / 100)};height:${pc(h / 100)};${rot ? `transform:rotate(${rot}deg);` : ''}">`;
   }
   const place = LOOKS.ACCESSORY_PLACE[name] || {anchor:'top', size:.6, ay:.8, dx:0}, tune = LOOKS.accTune(d, name);
@@ -97,7 +97,7 @@ function hatImg(name, d){
   const ax = b.x0 + face.x * bw + place.dx * fw + tune.offsetX * bw;
   const ay = b.y0 + (face[place.anchor] != null ? face[place.anchor] : face.top) * bh - place.ay * ah + tune.offsetY * bh;
   const rot = tune.rot ? `transform:rotate(${tune.rot}deg);` : '';
-  const F = OUTFIT.FORM[d], neck = place.anchor === 'top' && F && (ay + ah / 2) * 100 > (F.hat.y + F.knot[1]) / 2;   // 蝴蝶結有的繫在脖子上
+  const F = OUTFIT.FORM[d], neck = place.anchor === 'top' && F && (ay + ah / 2) * 100 > (F.hat.y + F.knot[1]) / 2;   // 蝴蝶結有的綁在脖子上
   return `<img class="dz-hat" alt="" data-a="${neck ? 'neck' : place.anchor}" data-u="${(ax - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
 }
 // 衣服（js/outfit.js）：框直接蓋在娃娃的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉。

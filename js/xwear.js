@@ -5,7 +5,7 @@
    - 點進去是 3 件的清單，已經有的寫「已經有了」；身邊有娃娃（一起出門的、在攤位裡的）就多「幫○○穿上」，直接穿
    - 買了就永遠是你的（放進 S.closet，跟衣櫃一樣），收攤以後照樣能穿；明年 12/11 再賣。不倒數、不提醒最後幾天
    - 衣櫃看得到這 3 件，標「聖誕限定」，還沒買的寫哪裡買得到（js/wardrobe.js 的 xwWhere），扭蛋開不到
-   - 圖、位置在 js/looks.js（OUTFITS.xcape、ACCESSORY_SVG 的 antler、holly）
+   - 圖：小斗篷在 js/outfit.js（WEAR.xcape），麋鹿角、冬青在 js/looks.js（ACCESSORY_SVG、SEAT）
    存檔不加新的欄位（S.closet、S.look 本來就有） */
 
 // 招牌、攤位裡用的小斗篷（街的座標；x、y 是領子中間，k 大小）
@@ -13,8 +13,8 @@ function xwCape(x, y, k, c){
   const red = c.dk('#e2483d'), dk = c.dk('#a82a24'), w = c.dk('#fff');
   return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2.2-.6Q0-1.2 2.2-.6L3.6 4.2Q3.8 5 3 5Q2.4 5.6 1.6 5.1Q.8 5.7 0 5.2Q-.8 5.7-1.6 5.1Q-2.4 5.6-3 5Q-3.8 5-3.6 4.2Z" fill="${red}" stroke="${dk}" stroke-width=".35" stroke-linejoin="round"/>`
     + [-2, -1, 0, 1, 2].map(i => `<circle cx="${i}" cy="${(-.5 + Math.abs(i) * -.08 + (i === 0 ? .25 : 0)).toFixed(2)}" r=".62" fill="${w}"/>`).join('')
-    + `<path d="M-1.8 1.6Q0 2.4 1.8 1.6" fill="none" stroke="${dk}" stroke-width=".22" opacity=".45"/>`   // 小圖不畫毛球：兩顆白點看起來像眼睛
-    + `<path d="M-2.4 4.1l.3-.5.3.5-.3.5zM2.4 4.1l.3-.5.3.5-.3.5z" fill="${w}"/></g>`;
+    + `<path d="M-1.4 1L-2.1 3.6M0 1.2V3.8M1.4 1L2.1 3.6" fill="none" stroke="${dk}" stroke-width=".22" stroke-linecap="round" opacity=".45"/>`   // 小圖不畫毛球：兩顆白點看起來像眼睛
+    + [-3.3, -2.36, -1.42, -.47, .47, 1.42, 2.36, 3.3].map(i => `<circle cx="${i}" cy="${(4.95 - Math.abs(i) * .1).toFixed(2)}" r=".6" fill="${w}"/>`).join('') + `</g>`;
 }
 const xwImg = (svg, x, y, w, h) => `<image href="${svgSrc(svg)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
 // 街上的小木屋：招牌是斗篷，窗裡掛兩件小斗篷、一個麋鹿角
