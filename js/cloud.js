@@ -6,7 +6,7 @@
 //   cloud.ready / cloud.isReady / cloud.user / cloud.onUser(cb)
 //   cloud.signInWithName(name, password) / cloud.signUpWithName(name, password) / cloud.signOut()
 //   cloud.load()             讀自己的小窩存檔 → 物件或 null
-//   cloud.save(data, uid)    寫自己的小窩存檔（整份覆蓋）；目前登入的不是 uid 就不寫
+//   cloud.save(data, uid, base)  寫自己的小窩存檔（整份覆蓋）；目前登入的不是 uid 就不寫；雲端那份不是 base 那一版也不寫，回傳雲端那份
 //   cloud.player(uid)        讀一個人的公開資料（players）
 //   cloud.ensurePlayer()     還沒有公開資料（第一次登入）就建一份最基本的；已經有就不動
 //   cloud.addFriend(uid)     把 uid 加進自己的好友名單（只動 friends 這一欄）
@@ -94,6 +94,10 @@ export function friendCode(uid) {
   for (let i = 0; i < 6; i++) { s += CODE_ABC[h & 31]; h >>>= 5; }
   return s;
 }
+
+// 兩份存檔內容一不一樣（雲端回來的欄位順序會變，先排好再比）
+const sortKeys = x => Array.isArray(x) ? x.map(sortKeys) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortKeys(x[k])])) : x;
+export const sameSave = (a, b) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
 
 export function createCloud(config, { emulator = false } = {}) {
   let A = null, F = null, auth = null, db = null, user = null, isReady = false;
@@ -197,13 +201,23 @@ export function createCloud(config, { emulator = false } = {}) {
       return s.exists() ? s.data() : null;
     },
     // uid：呼叫的人以為現在是誰。登入狀態剛換人、上一個人的存檔還排著要寫的時候，不會寫到下一個人的雲端存檔裡
-    async save(data, uid) {
+    // base：這台上次看到的雲端那一版（t），雲端還沒有就給 0。S16（2026-12-25）：以前是先 load 看版本、再 setDoc，
+    // 兩步中間別台剛好存了就會被蓋掉。現在讀和寫放在同一次交易裡：
+    // 雲端是 base 那一版（或還沒有）→ 寫進去，回傳 null；不是 → 不寫，回傳雲端那一份讓呼叫的人合併。
+    // 雲端已經是一模一樣的這一份（寫成功了但沒收到回應，又試一次）也算好了。只看時間不夠：兩台時鐘都慢時，合併後的時間可能剛好一樣
+    async save(data, uid, base) {
       await ready;
       if (uid && (!user || user.uid !== uid)) throw Object.assign(new Error('account changed'), { code: 'cloud/account-changed' });
       // 以前這裡有一段保險：被規則擋住就拿掉 earn 和新房間（kitchen、attic）再寫一次。規則早就都收了（2026-11-26 發布），
       // 留著反而危險：如果是別的原因暫時被擋（例如登入剛好過期），第二次寫成功，雲端那份的房間和賺幣紀錄就被誤刪，
       // 下次同步房間就不見了。2026-11-27 拿掉，被擋就照實丟出去，等一下會自己重試（js/account.js 的 failState）
-      await F.setDoc(ref(), data);
+      const r = ref();
+      return F.runTransaction(db, async tx => {
+        const s = await tx.get(r), cur = s.exists() ? s.data() : null;
+        if (cur && cur.t !== base) return cur.t === data.t && sameSave(cur, data) ? null : cur;
+        tx.set(r, data);
+        return null;
+      });
     },
     // ---------- 好友（players/{uid}，只在小窩裡） ----------
     friendCode,

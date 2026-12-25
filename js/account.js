@@ -309,16 +309,16 @@ async function push() {
   pushing = (async () => {
     setState('syncing');
     try {
-      const remote = await cloud.load();
+      // 讀版本和寫入是同一次交易（js/cloud.js save）：雲端不是這台上次看到的那一版就沒有寫，回來的是雲端那份
+      const d = packSave();
+      const remote = await cloud.save(d, who, S.base || 0);
       // 這份沒有同步過的時間（存檔讀不出來重新開始、那時又連不上雲端）：雲端有東西就不能直接蓋過去
-      if (remote && remote.t !== S.base) {
+      if (remote) {
         // 別台裝置改過。這台也有還沒傳的進度：合併（以雲端為底，這台領到的東西留著），重新整理後再傳
         if (S.base ? S.t > S.base : guestPlayed(S)) { writeLocal(); useSave(mergeBack(remote, JSON.parse(JSON.stringify(S))), who, '另一台裝置也改過，兩邊的進度合在一起了', remote.t); }
         else useSave(remote, who, '另一台裝置改過，換成最新的進度');
         return;
       }
-      const d = packSave();
-      await cloud.save(d, who);
       S.base = d.t; writeLocal();
       okState();
       flushSaved();
@@ -566,15 +566,19 @@ async function afterLogin(u) {
   if (!remote) {
     // 帳號裡還沒有小窩：這台的進度直接搬上去
     const d = packSave(); d.t = Date.now();
-    try { await cloud.save(d, u.uid); }
+    let now;
+    try { now = await cloud.save(d, u.uid, 0); }
     catch (e) {
       await cloud.signOut().catch(() => {});
       me = null; paintBtn();
       return e && e.code === 'permission-denied' ? '帳號登入了，但雲端存檔還沒開好（管理員還沒發布規則），先用訪客玩' : '連不上雲端，晚點再試';
     }
-    if (!useSave(d, u.uid, '這台的進度已經存進帳號')) return noRoom();
-    adoptGuest(u.uid);
-    return;
+    if (!now) {
+      if (!useSave(d, u.uid, '這台的進度已經存進帳號')) return noRoom();
+      adoptGuest(u.uid);
+      return;
+    }
+    remote = now;   // 剛剛那一下另一台先存了一份：照「帳號裡已經有小窩」走
   }
   if (!guestPlayed(S)) return useSave(remote, u.uid, `歡迎回來，${u.name}`) ? undefined : noRoom();
   askMerge(remote, u);
@@ -594,10 +598,13 @@ function askMerge(remote, u) {
     const a = e.target.closest('[data-a]'); if (!a) return;
     box.querySelectorAll('button').forEach(b => b.disabled = true);
     if (a.dataset.a === 'skip') { if (!useSave(remote, u.uid, `歡迎回來，${u.name}`)) openLogin('in', await noRoom()); return; }
-    const m = mergeSave(remote, S);
+    let m = mergeSave(remote, S);
     // 剛好斷線沒寫上去：這台先用合好的那份，記成「從雲端那一版來的、還沒傳」，連上再傳（以前記成已經同步，重新整理就被雲端舊的蓋掉）
     let up = true;
-    try { await cloud.save(m, u.uid); } catch (err) { up = false; console.warn('[account] 帶進帳號時沒寫上雲端，等一下再傳', err); }
+    try {
+      // 想的時候另一台又存了：換用新的那份重新合一次。連三次都被搶先就先用合好的，之後再傳
+      for (let i = 0; i < 3; i++) { const now = await cloud.save(m, u.uid, remote.t); up = !now; if (up) break; remote = now; m = mergeSave(remote, S); }
+    } catch (err) { up = false; console.warn('[account] 帶進帳號時沒寫上雲端，等一下再傳', err); }
     if (useSave(m, u.uid, '這台的進度已經帶進帳號', up ? undefined : remote.t)) adoptGuest(u.uid);
     else openLogin('in', await noRoom());
   };
