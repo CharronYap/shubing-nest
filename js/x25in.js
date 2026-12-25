@@ -268,6 +268,8 @@ if (typeof renderGlow === 'function'){ const prev = renderGlow; renderGlow = fun
         const [w, h] = sizeOf(l), y = roomY(l.y), g = document.createElement('div'); g.className = 'glow x5-gl'; g.style.left = l.x + '%'; g.style.top = (y - .6 * h) + '%'; room.appendChild(g);
         const u = String(l.uid); keep.add(u); let e = room.querySelector(`:scope > .x5-lit[data-u="${u}"]`); if (!e){ e = document.createElement('div'); e.className = 'x5-lit'; e.dataset.u = u; e.setAttribute('aria-hidden', 'true'); const T = mbTone(); e.innerHTML = `<svg viewBox="0 0 64 75">${x5Ball(T, mbKit(T))}</svg>`; room.appendChild(e); }
         e.style.left = l.x + '%'; e.style.top = y + '%'; e.style.width = w + '%';
+        // 有娃娃或家具站在前面：球裡面的光就不要疊上去（疊在最上面會透過牠），只留旁邊那一圈
+        e.style.display = items.some(o => { if (o === l || o.y <= l.y || (o.kind === 'furn' && FURN[o.id] && (FURN[o.id].floor || FURN[o.id].wall))) return false; const [ow, oh] = sizeOf(o); return Math.abs(o.x - l.x) < (ow + w) * .4 && roomY(o.y) - oh < y - h * .15; }) ? 'none' : '';
       });
       room.querySelectorAll(':scope > .x5-lit').forEach(e => { if (!keep.has(e.dataset.u)) e.remove(); });
     } catch (e) { console.info('[x25in]', e); }
