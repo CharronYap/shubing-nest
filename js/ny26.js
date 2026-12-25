@@ -291,7 +291,7 @@ const NY26 = (() => {
     put('platy', [1.95, Y, 2.0], .06); put('dog', [.15, Y, 2.3], .1); put('piggy', [-1.22, TB.y + .01, 4.85], .5); cut({at: [.1, 1.02, 5.15], pit: .5, w: 3.5, h: 2.5, sy: .53, r: 1.6, nt: 0}); await wait(.4); const o = M4.trs(CAM.p, 0), sl = M4.pt(o, T.cam.slot);
     const go = (c, i) => { const h = K.hs(i * 3.7), g = K.hs(i * 5.3 + 1), to = [.12 + (h - .5) * 2.2, TB.y + .024 + i * .006, 5.92 + (g - .5) * .85], r = (h - .5) * 1.1; c.vis(true); snd.eject(); return tw(.34, t => { const u = E.out(t); c.set(M4.trs([mix(sl[0], to[0], u), mix(sl[1], to[1], t * t), mix(sl[2] - .2, to[2], u)], 0, mix(-.12, -PI / 2, sm(t * 1.3)), r * u)); }, E.lin); };
     for (let i = 0; i < cs.length; i++){ go(cs[i], i); f.press = .4; await wait(i < 3 ? .3 : i > cs.length - 3 ? .22 : .1); } await wait(.8);
-    pose(A('platy'), {pit: .06}, .2); await say('platy', '咦，怎麼有這麼多張？'); face('piggy', 'platy'); await say('piggy', '你剛剛按了連拍啦。'); await wait(.3); await say('platy', '原來不是洗比較多張喔。');
+    pose(A('platy'), {pit: .06}, .2); await say('platy', '咦，怎麼有這麼多張？'); face('piggy', 'platy'); await say('piggy', '你剛剛按了連拍啦。'); await wait(.3); await say('platy', '喔，難怪它停不下來。');
     // 全體沉默
     group(); put('platy', [2.55, Y, 3.0], -.2); put('piggy', [-.95, TB.y + .01, 4.75], .9); f.lift = 1; cut({at: [0, 1.0, 1.9], pit: .26, w: 7.0, h: 4.2, sy: .53, r: 6, blur: .3, push: 0, nt: 0}); ['dog', 'dino', 'snoopy', 'moodeng', 'sloth', 'nyanko'].forEach(k => face(k, 'platy', .3)); await wait(1.9);
   }
@@ -391,7 +391,7 @@ const NY26 = (() => {
   }
 
   /* ================= 第四幕：把今天帶到明年 ================= */
-  const WN = {dino: [-2.7, Y, -1.7], platy: [2.35, Y, -1.45], dog: [-1.4, Y, -1.15], moodeng: [-1.7, .85, -3.12], snoopy: [1.72, .85, -3.12], nyanko: [-.3, .85, -3.0], egg: [.72, .80, -3.05]}, LOOK = PI;
+  const WN = {dino: [-2.7, Y, -1.7], platy: [2.35, Y, -1.45], dog: [-1.4, Y, -1.15], moodeng: [-1.7, .85, -3.12], snoopy: [1.80, .85, -3.12], nyanko: [-.36, .85, -3.0], egg: [.13, .80, -3.05]}, LOOK = PI;
   async function act4(){
     const {T, snd, S} = f; f.nt = 0; f.S.env = Object.assign({}, ENV.eve); f.S.post = post(); T.clock.set(-2.2); f.keepOut = null; f.fw = []; const fresh = !f.book || !f.flip;
     if (fresh){ round(); f.book = S26.book(f.G, f.tx); f.bookM = M4.trs([-.02 - PW / 2 - .02, TB.y + .02, 5.92]); f.S.nodes = [...f.base, ...f.book.nodes]; f.book.st.open = 1; for (let i = 0; i < f.book.n - 1; i++) f.book.st.turn[i] = 1; f.bookStar = () => M4.mul(f.book.front.M, M4.mul(M4.trs(f.book.starAt, 0, 0, 0, .78), M4.trs([0, 0, 0], 0, -PI / 2))); T.star.on = 'book'; f.flip = flipper(f.book, f.bookM); f.flip.p = f.book.n - 1; f.flip.on = 0; }
