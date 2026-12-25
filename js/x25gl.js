@@ -425,7 +425,7 @@ c=mix(c,uFl.rgb,uFl.a);c=mix(c,uFd.rgb,uFd.a);gl_FragColor=vec4(c,1.);}`;
     const VER = typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : '', img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
     G.img = img;
     // 有 3D 掃描的七隻。yaw：先轉幾度臉才朝前（跟 js/wash.js 的 WS_SCAN 一樣）；gm：貼圖太暗的調亮
-    const SCAN = {sloth: {}, egg: {}, dog: {yaw: Math.PI / 2, gm: .6}, nyanko: {}, dino: {}, piggy: {}, platy: {yaw: -Math.PI / 2, gm: .92}};
+    const SCAN = {sloth: {}, egg: {}, dog: {yaw: Math.PI / 2, gm: .6}, nyanko: {}, dino: {}, piggy: {yaw: .62}, platy: {yaw: -Math.PI / 2, gm: .92}};   // 火腿的掃描檔臉歪一邊，轉正
     G.hasScan = id => !!SCAN[id];
     G.doll = async (id, wide) => {   // wide：從正面看多寬
       const c = SCAN[id]; if (!c) return G.stand(id, wide);
@@ -438,13 +438,24 @@ c=mix(c,uFl.rgb,uFl.a);c=mix(c,uFd.rgb,uFd.a);gl_FragColor=vec4(c,1.);}`;
       for (let i = 0; i < n; i++){ P[i * 3] = (P[i * 3] - cx) * k; P[i * 3 + 1] = (P[i * 3 + 1] - lo[1]) * k; P[i * 3 + 2] = (P[i * 3 + 2] - cz) * k; }
       return {id, m: G.mesh({P, N, U: Uv, I: new Uint16Array(ab, 16 + n * 20, ni)}), tex: G.tex(im), mode: 1, gm: c.gm || 1, w: wide, h: (hi[1] - lo[1]) * k, d: (hi[2] - lo[2]) * k, k, P};
     };
-    // 沒有掃描的兩隻：照片做成有厚度的紙立牌（照片本來就有白邊）
+    // 照片的外框：沿著不透明的邊走一圈（從最上面那一點開始，順時針摸著邊走），回傳一圈點 [x, y, 往外的方向 x, y]
+    const outline = (D, W, st) => {
+      const n = Math.floor(W / st), on = (x, y) => x >= 0 && y >= 0 && x < n && y < n && D[(y * st * W + x * st) * 4 + 3] > 128, DR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      let sx = -1, sy = 0; for (; sy < n && sx < 0; sy++) for (let x = 0; x < n; x++) if (on(x, sy)){ sx = x; break; } if (sx < 0) return []; sy--;
+      const L = []; let x = sx, y = sy, d = 0; for (let g = 0; g < 4000; g++){ L.push([x, y]); let k = 0, q = (d + 6) % 8; for (; k < 8 && !on(x + DR[q][0], y + DR[q][1]); k++) q = (q + 1) % 8; if (k > 7) break; x += DR[q][0]; y += DR[q][1]; d = q; if (x === sx && y === sy) break; }
+      const m = L.length, S = L.map((_, i) => { let a = 0, b = 0; for (let j = -3; j <= 3; j++){ const e = L[(i + j + m) % m]; a += e[0]; b += e[1]; } return [a / 7, b / 7]; });   // 抹平鋸齒
+      return S.filter((_, i) => i % 2 === 0).map((e, i, A) => { const a = A[(i + A.length - 1) % A.length], b = A[(i + 1) % A.length], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [(e[0] + .5) * st, (e[1] + .5) * st, ty / l, -tx / l]; });
+    };
+    // 沒有掃描的兩隻（彈跳豬、史努比）：照片做成有厚度的紙立牌（照片本來就有白邊）。側面也封起來：轉過去看得到一條白白的紙邊
     G.stand = async (id, wide) => {
-      const im = await img(typeof SPR !== 'undefined' && SPR[id] ? SPR[id] : `img/${id}.png`), W = 512, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, W);
-      const D = x.getImageData(0, 0, W, W).data; let x0 = W, x1 = 0, y0 = W, y1 = 0; for (let y = 0; y < W; y += 2) for (let q = 0; q < W; q += 2) if (D[(y * W + q) * 4 + 3] > 128){ if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      const s = wide / (x1 - x0), P = [], N = [], Uv = [], I = [], cx = (x0 + x1) / 2, L = 7, th = .09;
-      for (let l = 0; l < L; l++){ const z = (l / (L - 1) - .5) * th, i0 = P.length / 3; [[0, 0], [W, 0], [W, W], [0, W]].forEach(([a, b]) => { P.push((a - cx) * s, (y1 - b) * s, z); N.push(0, .12, .99); Uv.push(a / W, b / W); }); I.push(i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2); }
-      return {id, m: G.mesh({P, N, U: Uv, I}), tex: G.tex(c, {pre: false}), mode: 2, gm: 1, w: wide, h: (y1 - y0) * s, d: th, flat: true, k: 1};
+      const im = await img(typeof SPR !== 'undefined' && SPR[id] ? SPR[id] : `img/${id}.png`), W = 512, H = 472, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H);
+      const D = x.getImageData(0, 0, W, W).data; let x0 = W, x1 = 0, y0 = W, y1 = 0; for (let y = 0; y < H; y += 2) for (let q = 0; q < W; q += 2) if (D[(y * W + q) * 4 + 3] > 128){ if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      x.fillStyle = '#efe9dd'; x.fillRect(0, H + 6, W, W - H - 6);   // 貼圖最下面留一條紙的顏色，給側面用
+      const s = wide / (x1 - x0), sy = s * W / H, P = [], N = [], Uv = [], I = [], cx = (x0 + x1) / 2, th = .1, ol = outline(D, W, 4), n = ol.length;
+      ol.forEach(([a, b, nx, ny], i) => [-1, 1].forEach(k => { P.push((a - cx) * s, (y1 - b) * sy, k * th / 2); N.push(nx, -ny, 0); Uv.push(.1 + .8 * i / n, .97); })); for (let i = 0; i < n; i++){ const a = i * 2, b = (i + 1) % n * 2; I.push(a, a + 1, b, b, a + 1, b + 1); }
+      // 正反兩面只留照片那一塊（整張方的從側面看，照片外面會多出一條線）
+      const X0 = Math.max(0, x0 - 3), X1 = Math.min(W, x1 + 3), Y0 = Math.max(0, y0 - 3), Y1 = Math.min(H, y1 + 3); [-1, 1].forEach(k => { const i0 = P.length / 3; [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].forEach(([a, b]) => { P.push((a - cx) * s, (y1 - b) * sy, k * th / 2); N.push(0, .12, .99); Uv.push(a / W, b / W); }); I.push(i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2); });
+      return {id, m: G.mesh({P, N, U: Uv, I}), tex: G.tex(c, {pre: false}), mode: 2, gm: 1, w: wide, h: (y1 - y0) * sy, d: th, flat: true, k: 1};
     };
     return G;
   }

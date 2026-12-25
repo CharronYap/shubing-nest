@@ -1,20 +1,24 @@
-/* ================= 聖誕彩蛋：定格短片〈今年換我們去找你〉（1203-160，2026-12-25） =================
+/* ================= 聖誕彩蛋：定格短片〈今年換我們去找你〉（1203-160；1203-162 九隻全部到齊，2026-12-25） =================
    使用者 12/25：「今天是聖誕節我想要一個很屌很屌的彩蛋 你給我想然後找 看下可以做什麼劇情或者漂亮好看的東西 不要敷衍我」。
+   看完以後：「可是沒有史努比 貓咪老師和火腿」「他們的個性也有寫在裏面了可以參考」→ 三隻加上蛋黃哥都寫進來，九隻都有戲、有台詞（個性照 docs/gpt/）。
    大聖誕樹上有 24 個掛吊飾的位置；聖誕節那天多一個：樹頂的星星。點它三下，它掉下來，短片就開始（觸發、線索、紀念品在 js/x25in.js）。
-   主角是薯餅、皮蛋、龍龍、鴨比（真的娃娃的 3D 掃描，models/wash）和彈跳豬（沒有掃描，照片做成紙立牌）。五隻一定都出場，不看家裡有沒有。
+   七隻是真的娃娃的 3D 掃描（models/wash），彈跳豬和史努比沒有掃描，用照片做成紙立牌（FLAT）。九隻一定都出場，不看家裡有沒有。大小照小窩裡的比例（WIDE）。
    四幕：
      一 半夜的客廳：牠們偷偷包禮物。你開燈，大家倒地裝睡；關燈又爬起來。第三次開燈，房間空了，門開著，地上一張紙條。
      二 坐著禮物盒，被星星拉著飛過小鎮，穿過雲、極光。拖著走可以撿路上的小星星（撿不到也不會怎樣）。
      三 咚，天空是硬的。畫面起霧（玻璃就是你的螢幕），要你用手指擦；擦開是牠們的臉。把手指放在玻璃上，牠們湊過來。
      四 鏡頭拉遠：整個小窩在一顆水晶球裡；星星是你掛的燈串、極光是窗簾、月亮是檯燈。搖一搖，禮物盒掉下來；打開，牠們跳出來，樹上的燈從下面一路亮到星星。
+   從頭串到尾的幾條線：火腿的「三個漏洞」（沒有人會開 → 天空是硬的 → 盒子裡只有我們，所以把我們送給你）；貓咪老師偷吃餅乾，最後一塊當伴手禮送你；
+     史努比每次都等人鼓掌，最後第一個拍手的是蛋黃哥；蛋黃哥從頭到尾沒有自己動過（在裝睡的那一段，牠是真的在睡）；史努比是紙做的，轉成側面就看不到。
    - 定格動畫：娃娃一秒只動 12 格（鏡頭照常滑順），每格有一點點抖，像真的一張一張拍的。
    - 畫面在 js/x25gl.js、場景在 js/x25set.js、聲音在 js/x25snd.js。這一檔：演員、台詞、鏡頭、互動、結束的面板、水晶球模式。
-   - 台詞是初稿，使用者還沒看過。右上角可以跳過；減少動態效果時鏡頭不晃、飛得慢一點。 */
+   - 台詞是初稿，使用者可以改。右上角可以跳過；減少動態效果時鏡頭不晃、飛得慢一點。 */
 const X25 = (() => {
   'use strict';
   if (typeof X3 === 'undefined') return null;
   const {M4, V, lin, hex} = X3, PI = Math.PI, K = 4.6;   // K：飛行和水晶球裡，小鎮放大幾倍（娃娃是原本的大小）
-  const LEAD = ['sloth', 'dog', 'dino', 'platy', 'moodeng'], WIDE = {dino: 2.1, platy: 1.95, moodeng: 1.9, sloth: 1.87, dog: 1.1};
+  const LEAD = ['sloth', 'dog', 'dino', 'platy', 'moodeng', 'snoopy', 'egg', 'piggy', 'nyanko'], FLAT = ['moodeng', 'snoopy'];   // FLAT：沒有掃描的
+  const WIDE = {dino: 2.1, platy: 1.95, moodeng: 1.9, sloth: 1.87, snoopy: 1.24, dog: 1.1, egg: .87, piggy: .54, nyanko: .48};   // 從正面看多寬：跟小窩裡看起來的比例一樣（js/data.js 的 DOLL_FIT × 照片裡佔多少）
   const CALM = typeof REDUCE !== 'undefined' && REDUCE, FPS = 12;
   const NAME = id => (typeof DOLL_NAME !== 'undefined' && DOLL_NAME[id]) || id;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -76,20 +80,21 @@ const X25 = (() => {
 
   /* ---------- 演員 ---------- */
   class Actor {
-    constructor(d){ Object.assign(this, {d, id: d.id, p: [0, 0, 0], yaw: 0, pit: 0, rol: 0, s: 1, sq: 1, up: 0, vis: true, par: null, hat: 0, sway: 1, jit: 1, seed: Math.random() * 99}); this.n = {m: d.m, tex: d.tex, mode: d.mode, gm: d.gm, M: M4.id(), fuzz: d.id === 'dog' ? 2.2 : 1.25, tint: d.id === 'dog' ? [1.55, 1.5, 1.5, 0] : d.id === 'moodeng' ? [1.3, 1.26, 1.24, 0] : null}; this.hn = null; this.head = [0, d.h, 0]; }
+    constructor(d){ Object.assign(this, {d, id: d.id, p: [0, 0, 0], yaw: 0, pit: 0, rol: 0, s: 1, sq: 1, up: 0, vis: true, par: null, hat: 0, sway: 1, jit: 1, seed: Math.random() * 99}); this.n = {m: d.m, tex: d.tex, mode: d.mode, gm: d.gm, M: M4.id(), fuzz: d.id === 'dog' ? 2.2 : 1.25, tint: d.id === 'dog' ? [1.55, 1.5, 1.5, 0] : d.id === 'moodeng' ? [1.3, 1.26, 1.24, 0] : null}; this.hn = null; this.on = []; this.head = [0, d.h, 0]; }   // on：帶在身上的東西（貓咪老師的餅乾、史努比的圍巾）[{n, loc, k}]
     // 一秒 12 格才重新算一次姿勢；中間停著不動
     pose(k){
       const j = CALM ? 0 : this.jit, n = this.seed + k, b = Math.sin(k / FPS * 2.1 + this.seed) * .012 * this.sway, y = this.p[1] + this.up;
       const M = M4.trs([this.p[0] + (hs(n) - .5) * .012 * j, y, this.p[2] + (hs(n + 7) - .5) * .012 * j], this.yaw + (hs(n + 3) - .5) * .02 * j, this.pit + (hs(n + 5) - .5) * .014 * j, this.rol + (hs(n + 9) - .5) * .016 * j, this.s * (1 + (1 - this.sq) * .5), this.s * (this.sq + b), this.s * (1 + (1 - this.sq) * .5));
       this.n.M = this.par ? M4.mul(this.par(), M) : M; this.n.vis = this.vis && this.s > .01;
+      this.on.forEach(q => { q.n.vis = this.n.vis && q.k > .02; if (q.n.vis) q.n.M = q.loc ? M4.mul(this.n.M, q.loc) : this.n.M; });
       if (this.hn){ this.hn.vis = this.n.vis && this.hat > .02; if (this.hn.vis){ const h = HAT[this.id]; this.hn.M = M4.mul(this.n.M, M4.trs(h.p, h.y || 0, h.x || 0, h.r || 0, h.s * this.hat)); } }
     }
     top(o = .12){ const q = M4.pt(this.n.M, [this.head[0], this.head[1] + o / this.s, this.head[2]]); return [q[0], q[1], q[2]]; }
   }
   // 聖誕帽戴在哪（娃娃自己的座標，沒縮放前）
-  const HAT = {sloth: {p: [-.02, 1.27, -.08], s: .88, r: .1}, dog: {p: [.02, .90, .30], s: .56, x: .1, r: -.12}, dino: {p: [.42, 1.52, -.02], s: .86, x: -.04, r: -.24}, platy: {p: [.02, .93, .66], s: .68, x: .02, r: .16}, moodeng: {p: [.05, 1.13, 0], s: .70, r: -.06}};
-  const CHIN = {sloth: [0, .60, .5], dog: [0, .1, .9], dino: [0, .35, 1.4], platy: [0, .1, 1.7], moodeng: [0, .2, .1]};   // 下巴（泡泡放在臉下面時用）
-  const PIT = {dog: -.26};                                        // 皮蛋是趴著的，臉朝下：平常就把頭抬起來一點
+  const HAT = {sloth: {p: [-.02, 1.27, -.08], s: .88, r: .1}, dog: {p: [.02, .90, .30], s: .56, x: .1, r: -.12}, dino: {p: [.42, 1.52, -.02], s: .86, x: -.04, r: -.24}, platy: {p: [.02, .93, .66], s: .68, x: .02, r: .16}, moodeng: {p: [.05, 1.13, 0], s: .70, r: -.06}, snoopy: {p: [-.02, 1.20, 0], s: .58, r: .06}, egg: {p: [0, .93, 0], s: .47, r: -.12}, nyanko: {p: [0, .615, 0], s: .30, r: .1}, piggy: {p: [0, .50, .06], s: .30, r: -.1}};
+  const CHIN = {sloth: [0, .60, .5], dog: [0, .1, .9], dino: [0, .35, 1.4], platy: [0, .1, 1.7], moodeng: [0, .2, .1], snoopy: [0, .1, .1], egg: [0, .2, .4], nyanko: [0, .05, .3], piggy: [0, .05, .5]};   // 下巴（泡泡放在臉下面時用）
+  const PIT = {dog: -.26, egg: -.3};                                        // 皮蛋是趴著的，臉朝下：平常就把頭抬起來一點
   const A = id => F.act[id];
   const bk = (p, d) => { const e = F.S.cam.eye; return V.add(p, V.mul(V.nrm([p[0] - e[0], p[1] - e[1], p[2] - e[2]]), d)); };   // 往鏡頭的反方向推 d：星星的光要在星星後面，不然光片插在星星中間，一半被擋住
   // 跳著走過去：一共 n 下，落地壓扁一點
@@ -125,6 +130,8 @@ const X25 = (() => {
   // 等你點一下（max 秒沒點就自己往下）
   const tapped = max => { F.tap = 0; return until(() => F.tap, max).then(() => { F.tap = 0; }); };
 
+  const hushAll = () => { F.b.splice(0).forEach(b => { b.el.classList.add('out'); setTimeout(() => b.el.remove(), 260); }); };
+
   /* ---------- 燈光：幾組設定，可以慢慢換 ---------- */
   const mixE = (a, b, t) => { const o = {}; Object.keys(b).forEach(k => { const x = a[k], y = b[k]; o[k] = typeof y === 'number' ? mix(x === undefined ? y : x, y, t) : Array.isArray(y) && typeof y[0] === 'number' && Array.isArray(x) ? y.map((v, i) => mix(x[i], v, t)) : t < .5 && x !== undefined ? x : y; }); return o; };
   const ROOM = {
@@ -135,20 +142,30 @@ const X25 = (() => {
   };
 
   /* ---------- 第一幕：半夜的客廳 ---------- */
+  // 九隻的位置：薯餅坐中間，火腿站在牠頭上監工（跟使用者拍的照片一樣）；史努比站在紅盒子上面，當成牠的屋頂；蛋黃哥躺在地毯上，從頭到尾沒有動過；
+  // 貓咪老師坐在最前面，旁邊是留給聖誕老人的一盤餅乾。每關一次燈，餅乾就少一點。
   async function act1(){
-    const {S, R, B, snd} = F, st = F.star, P = F.fx; S.nodes = [...R.nodes, B.body, B.lid, B.lidBow, st, F.rib, ...F.cast()]; B.tag.vis = false; F.rib.vis = false; S.glass = null; S.env = Object.assign({}, ROOM.dark); S.dof = [11.5, 3.4, 9, .45, .45]; S.post = {ts: [.42, .3, .85, 0], bloom: .85, vig: .72, th: .5, fade: [0, 0, 0, 1]};
+    const {S, R, B, C, snd} = F, st = F.star; S.nodes = [...R.nodes, B.body, B.lid, B.lidBow, st, F.rib, ...C.nodes, ...F.cast()]; B.tag.vis = false; F.rib.vis = false; S.glass = null; S.env = Object.assign({}, ROOM.dark); S.post = {ts: [.42, .3, .85, 0], bloom: .85, vig: .72, th: .5, fade: [0, 0, 0, 1]};
     const bx = M4.trs([0, .04, -1.0], -.05); B.body.M = bx; let lid = .02, lidT = .30, hid = 0; R.note.vis = false; R.bulb.vis = false; R.door.M = M4.trs(R.door.at, 0); R.lamp.M = M4.trs(R.lamp.at); R.bulb.M = M4.trs(R.bulb.at); [B.body, B.lid, B.lidBow].forEach(n => { n.vis = true; n.kill = 0; });
-    F.cam = {eye: [0, 3.0, 12.6], at: [0, 2.72, -.6], fov: 38, roll: 0};
-    const s = A('sloth'), d = A('dog'), n = A('dino'), p = A('platy'), m = A('moodeng'); Object.values(F.act).forEach(a => { a.par = null; a.s = 1; a.sq = 1; a.up = 0; a.pit = a.rol = 0; a.vis = true; a.hat = 0; a.sway = 1; });
+    // 鏡頭：直的畫面，地板前面有一大塊空的（放餅乾）；比較短或橫的畫面就往下看一點，前面那幾隻才不會被切掉。ZF：最前面那一排站多前面
+    const asp = () => clamp((F.W / F.H - .47) / .33), ak = asp(), ZF = mix(5.85, 4.6, ak); let AY = 0; const wide = (z = 11.4) => { AY = mix(2.72, 1.6, asp()); F.ck = (F.ck || 0) + 1; F.cam = {eye: [0, 3.0, z], at: [0, AY, -.6], fov: 38, roll: 0}; S.dof = [z + .1, 3.4, 9, .45, .45]; }, foc = (d, r = 1.6, far = .8) => { S.dof = [d, r, 6, .8, far]; };
+    wide(12.6);
+    const s = A('sloth'), d = A('dog'), n = A('dino'), p = A('platy'), m = A('moodeng'), y = A('snoopy'), e = A('egg'), g = A('piggy'), c = A('nyanko'); Object.values(F.act).forEach(a => { a.par = null; a.s = 1; a.sq = 1; a.up = 0; a.pit = a.rol = 0; a.vis = true; a.hat = 0; a.sway = 1; a.jit = 1; }); F.wind = .06;
     const Y = .07, HOME = {sloth: [[-.12, Y, 1.85], .06], dino: [[-2.3, Y, 1.25], .62], platy: [[2.3, Y, 1.15], -.62], dog: [[.95, Y, 3.25], -.82]}; Object.keys(HOME).forEach(k => { A(k).p = HOME[k][0].slice(); A(k).yaw = HOME[k][1]; });
     d.p = [6.4, 0, 3.0]; d.yaw = -1.25; d.pit = PIT.dog; m.par = () => bx; m.p = [.1, 1.62, 1.55]; m.yaw = 0;
+    y.par = () => B.lid.M; y.p = [-1.42, .37, 3.3]; y.yaw = .16;
+    e.p = [mix(-1.15, -1.7, ak), .45, ZF - 1.2]; e.rol = 1.38; e.yaw = .12; e.sway = .5; e.jit = .35;   // 蛋黃哥：真的在睡，開燈、關燈都是這個姿勢
+    // 餅乾：火腿在左邊顧著，貓咪老師在右邊看著
+    const HEAD = [-.02, 1.33, .02], GP = [-.62, 0, ZF - .2]; g.p = GP.slice(); g.yaw = 1.15;
+    const pl = M4.trs([.36, 0, ZF], .3, 0, 0, .85), CP = [1.2, 0, ZF - .1]; C.plate.M = C.crumbs.M = pl; C.cs.forEach(q => { q.M = M4.mul(pl, q.loc); q.vis = true; }); C.plate.vis = true; C.crumbs.vis = false; c.p = CP.slice(); c.yaw = -.75; const mouth = c.on[0]; mouth.k = 0; let left = 4;
+    const nib = async (o = {}) => { snd.hop(.3); await pose(c, {yaw: -1.25, pit: .34, p: [CP[0] - .16, 0, CP[2]]}, .22); C.cs[--left].vis = false; C.crumbs.vis = true; if (o.hold){ mouth.k = 1; pose(c, {yaw: -.1, pit: 0, p: CP}, .2); return; } pose(c, {yaw: -.75, pit: 0, p: CP}, .2); for (let i = 0; i < 2; i++){ snd.crunch(.8); tw(.3, t => { c.sq = t >= 1 ? 1 : 1 + Math.sin(t * PI * 4) * .06; }, E.lin); if (!i) say('nyanko', '喀滋。', {dk: 1, sm: 1, d: .9, keep: .01, mute: 1, still: 1}); await wait(.42); } };
     // 星星：皮蛋叼著跑進來；放在地毯上會發光
-    st.vis = true; st.par = null; let sp = null, sg = 1, bulbK = 0, snowIn = 0, lampSw = 0; const starAt = () => (sp ? sp : [d.p[0] + Math.sin(d.yaw) * 1.25, d.p[1] + d.up + .72, d.p[2] + Math.cos(d.yaw) * 1.25]);
+    st.vis = true; st.par = null; let sp = null, sg = 1, bulbK = 0, snowIn = 0, lampSw = 0, tilt = 1; const starAt = () => (sp ? sp : [d.p[0] + Math.sin(d.yaw) * 1.25, d.p[1] + d.up + .72, d.p[2] + Math.cos(d.yaw) * 1.25]);
     const off = every(() => {
-      const t = F.t, q = starAt(), e = S.env; st.M = M4.trs(q, Math.sin(t * .9) * .5, 0, .16 + Math.sin(t * 1.3) * .1, .9); st.vis = sg > .02 && !hid;
-      lid += (lidT - lid) * .35 * (F.stepped ? 1 : 0); B.lid.M = M4.mul(bx, M4.trs([0, 2.3, -1.95], 0, -lid)); B.lidBow.M = B.lid.M; m.vis = lid > .06; m.p[1] = 1.62 + (lid - .30) * 2.6;
+      const t = F.t, q = starAt(), v = S.env; st.M = M4.trs(q, Math.sin(t * .9) * .5, 0, .16 + Math.sin(t * 1.3) * .1, .9); st.vis = sg > .02 && !hid;
+      lid += (lidT - lid) * .35 * (F.stepped ? 1 : 0); B.lid.M = M4.mul(bx, M4.trs([0, 2.3, -1.95], 0, -lid)); B.lidBow.M = B.lid.M; m.vis = lid > .06; m.p[1] = 1.62 + (lid - .30) * 2.6; if (tilt) y.pit = lid * .8;
       const fl = CALM ? 1 : .94 + .06 * hs(Math.floor(t * 12)); lampSw *= .97; R.lamp.M = M4.trs(R.lamp.at, 0, 0, Math.sin(t * 2.4) * lampSw); R.bulb.M = R.lamp.M;
-      e.pl = [[q[0], q[1] + .25, q[2] + .35, 5.2, [2.1 * sg * fl, 1.45 * sg * fl, .55 * sg * fl]], [0, 5.5, .8, 10, [1.25 * bulbK, .86 * bulbK, .46 * bulbK]], [0, 4.7, -2.5, 7, [.26, .38, .85].map(v => v * (1 - bulbK * .7) * F.moon)], [-2.95, 2.1, -1.7, 3.6, [.9, .48, .2].map(v => v * (.5 + .5 * F.moon))], [4.1, 2.2, -2.6, 6, [.4, .62, 1.2].map(v => v * snowIn)], [0, 3.4, 9, 13, [.10, .13, .26].map(v => v * F.moon)]];
+      v.pl = [[q[0], q[1] + .25, q[2] + .35, 5.2, [2.1 * sg * fl, 1.45 * sg * fl, .55 * sg * fl]], [0, 5.5, .8, 10, [1.25 * bulbK, .86 * bulbK, .46 * bulbK]], [0, 4.7, -2.5, 7, [.26, .38, .85].map(v => v * (1 - bulbK * .7) * F.moon)], [-2.95, 2.1, -1.7, 3.6, [.9, .48, .2].map(v => v * (.5 + .5 * F.moon))], [4.1, 2.2, -2.6, 6, [.4, .62, 1.2].map(v => v * snowIn)], [0, 3.4, 9, 13, [.10, .13, .26].map(v => v * F.moon)]];
       const X = F.G.sprites; X.add(q[0], q[1], q[2], 1.5 * sg, [1, .84, .42], .55 * sg, 0, 1); if (!hid) X.add(q[0], q[1], q[2], .95 * sg * (1 + .15 * Math.sin(t * 5)), [1, .95, .7], .5 * sg, 2, 1, t * .3); else for (let i = 0; i < 7; i++){ const a = -.5 + i * .69 + Math.sin(t * .7 + i) * .1; X.add(q[0] + Math.cos(a) * .8, q[1] + .04 + Math.max(0, Math.sin(a)) * .16, q[2] + .5, .62, [1, .82, .36], .34 + .14 * Math.sin(t * 3 + i * 2), 0, 1, 0, .16); }   // 被坐住的星星：光從屁股底下漏出來
       R.lights.forEach((l, i) => { const k = (.45 + .55 * Math.sin(t * 1.9 + i * 1.7) ** 2) * F.moon; X.add(...l, .30, LC[i % 5], .55 * k, 0, 1); X.add(...l, .075, [1, .95, .86], .3 + .7 * k, 0, 1); }); R.tree.forEach((l, i) => { const k = (.4 + .6 * Math.sin(t * 1.5 + i * 2.3) ** 2) * F.moon; X.add(...l, .19, LC[(i + 2) % 5], .6 * k, 0, 1); X.add(...l, .05, [1, .95, .86], .3 + .7 * k, 0, 1); });
       for (let i = 0; i < 26; i++){ const u = (hs(i) + t * (.045 + hs(i + 9) * .03)) % 1, x = mix(R.win.x[0], R.win.x[1], (hs(i + 31) + Math.sin(t * .7 + i) * .03 + 1) % 1), y = mix(R.win.y[1], R.win.y[0], u); X.add(x, y, R.win.z, .035 + hs(i + 3) * .03, [.92, .96, 1], .8 * Math.sin(u * PI), 0, 0); }   // 窗外的雪
@@ -156,63 +173,83 @@ const X25 = (() => {
     });
     // 開燈、關燈
     const drop = (a, o, dl = 0) => wait(dl).then(() => { a.up = 0; a.sq = 1; return pose(a, o, .2, E.in).then(() => { snd.thud(.7); return pose(a, {sq: .84}, .07).then(() => pose(a, {sq: 1}, .12)); }); });
-    const lamp = async on => { snd.click(on ? 1 : 0); F.buzz(12); const a = Object.assign({}, S.env), b = Object.assign({}, on ? ROOM.lit : ROOM.dark); delete a.pl; delete b.pl; R.bulb.vis = !!on; lampSw = on ? .05 : lampSw; if (on){ snd.score.stop(); S.env = mixE(a, b, .8); bulbK = .8; await wait(.05); S.env = mixE(a, b, .25); bulbK = .3; await wait(.06); } S.env = Object.assign({}, b); bulbK = on ? 1 : 0; S.post.bloom = on ? .5 : .85; S.post.vig = on ? .42 : .72; S.post.th = on ? .85 : .5; };
+    const lamp = async on => { hushAll(); snd.click(on ? 1 : 0); F.buzz(12); const a = Object.assign({}, S.env), b = Object.assign({}, on ? ROOM.lit : ROOM.dark); delete a.pl; delete b.pl; R.bulb.vis = !!on; lampSw = on ? .05 : lampSw; if (on){ snd.score.stop(); S.env = mixE(a, b, .8); bulbK = .8; await wait(.05); S.env = mixE(a, b, .25); bulbK = .3; await wait(.06); } S.env = Object.assign({}, b); bulbK = on ? 1 : 0; S.post.bloom = on ? .5 : .85; S.post.vig = on ? .42 : .72; S.post.th = on ? .85 : .5; };
     const wake = () => { snd.score.play('sneak'); Object.keys(HOME).forEach(k => { const a = A(k); pose(a, {pit: PIT[k] || 0, rol: 0, sq: 1}, .22); }); lidT = .30; };
+    // 史努比：轉成側面，從正面看只剩一條線；轉回來
+    const thin = (on, t = .2) => { snd.paper(); return pose(y, {yaw: on ? PI / 2 : .16}, t, E.out); };
+    // 火腿從薯餅頭上飛出去，掉在餅乾旁邊；肚子裡的錢響一下
+    const fly = () => { const q = M4.pt(g.n.M, [0, 0, 0]), a = [q[0], q[1], q[2]], b = [GP[0], .25, GP[2]]; g.par = null; g.live = 1; return tw(.52, t => { g.p = V.mix(a, b, t); g.p[1] += Math.sin(t * PI) * .75; g.rol = mix(0, 1.5 + PI * 2, t); g.yaw = mix(.25, .3, t); }, E.lin).then(() => { g.live = 0; g.rol = 1.5; snd.thud(.6); snd.coin(1); return jump(g, .16, .2); }); };
 
     /* 開場 */
-    tw(1.6, t => { S.post.fade = [0, 0, 0, 1 - t]; }); tw(9, t => { F.cam.eye = [0, 3.0, mix(12.6, 11.4, t)]; }); await wait(.7); cap('聖誕節的半夜'); await wait(2.2); cap(''); snd.score.play('sneak');
+    tw(1.6, t => { S.post.fade = [0, 0, 0, 1 - t]; }); camTo([0, 3.0, 11.4], [0, AY, -.6], 9, () => { S.dof[0] = F.cam.eye[2] + .1; }, E.lin); await wait(.7); cap('聖誕節的半夜'); await wait(2.2); cap(''); snd.score.play('sneak');
     await hop(d, [.95, Y, 3.25], 2.1, {n: 6, h: .5}); { const q = starAt(); sp = q; await tw(.22, t => { sp = V.mix(q, [-.5, .5, 3.75], t); sp[1] += Math.sin(t * PI) * .35; }, E.lin); } snd.ding(1568); pose(d, {yaw: -.82}, .2);
     await say('dog', '汪！我撿到了！\n是樹上最上面那顆！'); await say('sloth', '噓……小聲一點，會被聽到。', {dk: 1}); await say('dino', '吼。', {big: 1}); await say('sloth', '吼也要小聲。', {dk: 1}); await say('dino', '……吼。', {sm: 1, dk: 1});
-    hint('有聲音……點一下，開燈看看'); await tapped(9); hint('');
+    // 火腿去找薯餅講話，跳到牠頭上；牠一走開，貓咪老師就咬了一塊
+    hop(g, [-.55, Y, 3.05], .9, {n: 4, h: .2, yaw: 2.8, v: .4}).then(() => { const q = g.p.slice(), to = M4.pt(s.n.M, HEAD); snd.hop(.7); return tw(.4, t => { g.p = V.mix(q, [to[0], to[1], to[2]], t); g.up = Math.sin(t * PI) * .7; g.yaw = mix(2.8, .2, t); }, E.lin); }).then(() => { g.up = 0; g.par = () => s.n.M; g.p = HEAD.slice(); snd.coin(.7); pose(s, {sq: .9}, .07).then(() => pose(s, {sq: 1}, .2, E.back)); }); await wait(.5); await nib();
+    camTo([-.1, 2.45, 7.7], [-.12, 1.5, 1.8], 1.5, t => foc(mix(11.4, 5.9, t), 2.2)); await wait(.6); await say('piggy', '我跟你講，\n這個計畫有三個漏洞。'); say('piggy', '第一個漏洞，就是……', {d: 9, keep: .01}); await wait(.9);
+    hint('有聲音……點一下，開燈看看'); await tapped(8); hint('');
 
     /* 第一次開燈：大家倒地裝睡，星星被薯餅坐在屁股下面 */
-    lamp(1); s.p = [-.35, .30, 3.0]; s.yaw = .06; sg = 1; hid = 1; sp = [-.35, .16, 3.0]; lidT = .0;
+    lamp(1); wide(); fly(); s.p = [-.35, .30, 3.0]; s.yaw = .06; sg = 1; hid = 1; sp = [-.35, .16, 3.0]; lidT = .0; c.jit = 0; c.sway = 0; pose(c, {yaw: -.12, pit: 0, p: CP}, .12); wait(.34).then(() => thin(1));
     drop(s, {rol: -.30, pit: -.10}); drop(n, {rol: .36, p: [-2.12, .18, 1.4], yaw: .24}, .06); drop(p, {yaw: -.22, pit: .05}, .03); drop(d, {rol: PI * .98, pit: 0, p: [1.6, .98, 3.2], yaw: -.62}, .1); await wait(1.7);
-    snd.snore(1); await say('sloth', '呼……', {still: 1, d: 1.0}); snd.snore(1.3); await say('platy', '呼……', {still: 1, d: .9}); await say('dino', '我睡著了。', {still: 1}); await wait(.7);
-    lidT = .3; snd.pop(.5); await say('moodeng', '喂！！\n睡著的不會講話！！', {big: 1}); lidT = 0; snd.thud(.6); await wait(.35); await say('dino', '喔。', {still: 1, d: .8}); snd.snore(.8); say('dino', '呼。', {still: 1, d: 1.1}); await wait(.5);
+    snd.snore(1); await say('sloth', '呼……', {still: 1, d: 1.0}); snd.snore(1.3); await say('platy', '呼……', {still: 1, d: .9}); await say('dino', '我睡著了。', {still: 1}); await wait(.3); await say('snoopy', '報告，\n沒有人看得到我。', {still: 1}); await wait(.45);
+    // 蓋子彈起來，史努比飛上去轉一圈
+    lidT = .32; tilt = 0; snd.pop(.5); snd.whoosh(.4, .12); y.live = 1; tw(.74, t => { y.up = Math.sin(t * PI) * 1.25; y.yaw = PI / 2 + t * PI * 2; y.pit = lid * .8 + Math.sin(t * PI * 2) * .2; }, E.lin).then(() => { y.up = 0; y.yaw = PI / 2; y.live = 0; tilt = 1; snd.paper(.1); });
+    await say('moodeng', '喂！！\n睡著的不會講話！！', {big: 1}); await say('moodeng', '看不到的也不會！！', {big: 1}); lidT = 0; snd.thud(.6); await wait(.35); await say('dino', '喔。', {still: 1, d: .8}); snd.snore(.8); say('dino', '呼。', {still: 1, d: 1.1}); await wait(.5);
     pose(F.dum, {}, 0); await say('platy', '薯餅，你的屁股在發光……', {still: 1, sm: 1}); await say('sloth', '……那是月亮。', {still: 1, sm: 1}); hint('……把燈關掉'); await tapped(7); hint('');
 
     /* 關燈：爬起來，把緞帶綁上星星 */
-    lamp(0); await wait(.5); wake(); hid = 0; sp = [-.5, .5, 3.75]; hop(s, HOME.sloth[0], .6, {n: 2, yaw: .06}); hop(n, HOME.dino[0], .5, {n: 1, yaw: .62}); hop(p, HOME.platy[0], .5, {n: 1, yaw: -.62}); d.p[1] = Y; hop(d, HOME.dog[0], .5, {n: 1, yaw: -.82}); await wait(.8);
-    await say('platy', '走了嗎？', {dk: 1}); await say('sloth', '好險。差一點就被發現了。', {dk: 1}); await say('moodeng', '快點！！緞帶綁上去！！');
+    lamp(0); await wait(.5); wake(); hid = 0; sp = [-.5, .5, 3.75]; c.jit = c.sway = 1; hop(s, HOME.sloth[0], .6, {n: 2, yaw: .06}); hop(n, HOME.dino[0], .5, {n: 1, yaw: .62}); hop(p, HOME.platy[0], .5, {n: 1, yaw: -.62}); d.p[1] = Y; hop(d, HOME.dog[0], .5, {n: 1, yaw: -.82}); thin(0); pose(g, {rol: 0, yaw: 2.6, p: GP}, .25).then(() => snd.coin(.4)); await wait(.8);
+    await say('platy', '走了嗎？', {dk: 1}); await say('sloth', '好險。差一點就被發現了。', {dk: 1, under: 1}); await say('piggy', '不是我要講啦，\n剛剛那個叫差一點喔。', {dk: 1}); await say('snoopy', '演得真好。\n沒有人鼓掌嗎。', {dk: 1}); await wait(.7); nib(); await say('platy', '蛋黃哥，可以起來了喔。', {dk: 1}); await say('egg', '我沒有在裝。', {dk: 1, still: 1}); await say('moodeng', '快點！！緞帶綁上去！！');
     F.rib.vis = true; let rb = 0; const rOff = every(() => { const q = starAt(), a = M4.pt(bx, [0, 1.5, 2.1]); F.ribbon([[a[0], a[1], a[2]], [mix(a[0], q[0], .4), Math.max(.12, mix(a[1], q[1], .4) - .7 * (1 - rb)), mix(a[2], q[2], .4) + .2], q], null, .05); });
-    await hop(d, [.75, Y, 1.75], .5, {n: 2, yaw: -2.4}); snd.paper(); await hop(d, [.55, Y, 3.3], .5, {n: 2, yaw: -.75}); snd.paper(.2); snd.spark(5); F.burst([-.5, .6, 3.75], 14, [1, .86, .45], .7);
+    await hop(d, [.75, Y, 1.75], .5, {n: 2, yaw: -2.4}); snd.paper(); nib({hold: 1}); await hop(d, [.55, Y, 3.3], .5, {n: 2, yaw: -.75}); snd.paper(.2); snd.spark(5); F.burst([-.5, .6, 3.75], 14, [1, .86, .45], .7);
     // 星星往上飄，皮蛋咬著緞帶一起上去
     const sway = {a: 0}; tw(2.6, t => { sp = [mix(-.5, .35, t), mix(.5, 5.2, t), mix(3.75, 2.9, t)]; rb = t; }, E.io); await wait(.62); d.jit = .5; const hang = every(() => { d.p = [sp[0] + .24 + Math.sin(F.t * 2.3) * sway.a * .9, sp[1] - 1.72, sp[2] + .12]; d.pit = -.78; d.yaw = -1.0 + Math.sin(F.t * .8) * .12; d.rol = Math.sin(F.t * 2.3) * sway.a; }); tw(1.5, t => { sway.a = t * .2; }); await wait(.5); await say('dog', '汪？'); await say('dog', '汪、汪汪？'); hint('又有聲音了！'); await tapped(8); hint('');
 
-    /* 第二次開燈：皮蛋掛在半空中 */
-    lamp(1); lidT = 0; drop(s, {rol: 1.42, p: [.5, .78, 2.3], yaw: 0}); drop(n, {rol: -.4, p: [-2.25, .16, 1.4], yaw: .3}, .05); drop(p, {pit: .04, yaw: -.3}, .08); await wait(2.3); await say('sloth', '……牠在夢遊。', {still: 1}); await say('dino', '對，夢遊。', {still: 1}); await wait(.4); await say('dog', '汪……呼……', {still: 1, sm: 1}); await wait(.5);
-    hang(); d.jit = 1; const y0 = d.p[1]; await tw(.42, t => { d.p[1] = mix(y0, .1, t * t); d.pit = mix(-.78, 0, t); d.yaw = mix(-1.0, -.6, t); d.rol = mix(0, PI * .98, t); d.p[0] = mix(sp[0] + .24, .7, t); d.p[2] = 3.2; }, E.lin); d.p[1] = .98; snd.thud(1.2); F.shakeCam(.1, .3); F.buzz(20); await jump(d, .3, .24); await wait(.7); snd.snore(.9); snd.snore(1.2); say('platy', '呼——', {still: 1, d: 1.2, keep: .12}); say('dino', '呼——', {still: 1, d: 1.2, keep: .12}); await say('sloth', '呼——', {still: 1, d: 1.3}); hint('……當作沒看到，關燈'); await tapped(7); hint('');
+    /* 第二次開燈：皮蛋掛在半空中，貓咪老師咬著餅乾 */
+    lamp(1); lidT = 0; c.jit = c.sway = 0; c.yaw = -.1; tilt = 0; snd.paper(.1); pose(y, {pit: -PI / 2, yaw: 0}, .2, E.in); drop(s, {rol: 1.42, p: [.5, .78, 2.3], yaw: 0}); drop(n, {rol: -.4, p: [-2.25, .16, 1.4], yaw: .3}, .05); drop(p, {pit: .04, yaw: -.3}, .08); g.yaw = .3; drop(g, {rol: 1.5, p: [GP[0], .25, GP[2]]}, .1).then(() => snd.coin(.7));
+    await wait(2.2); await say('sloth', '……牠在夢遊。', {still: 1}); await say('dino', '對，夢遊。', {still: 1}); await wait(.3); await say('dog', '汪……呼……', {still: 1, sm: 1}); await wait(.4);
+    // 鏡頭慢慢低下去：餅乾旁邊那一隻
+    snd.crunch(.8); await camTo([.40, .92, ZF + 4.15], [.30, mix(1.28, .86, ak), ZF - .1], 1.8, t => foc(mix(11.5, 4.25, t), mix(3.4, 1.0, t))); await wait(.7); await say('nyanko', '看什麼。\n本大爺是擺飾。', {still: 1}); await wait(.25); await say('piggy', '擺飾不會吃餅乾啦。', {still: 1}); await wait(.6); await say('nyanko', '……本大爺在試毒。', {still: 1}); snd.crunch(1); tw(.5, t => { c.sq = t >= 1 ? 1 : 1 + Math.sin(t * PI * 6) * .06; }, E.lin); mouth.k = 0; await wait(.75);
+    hang(); d.jit = 1; wide(); const y0 = d.p[1]; await tw(.42, t => { d.p[1] = mix(y0, .1, t * t); d.pit = mix(-.78, 0, t); d.yaw = mix(-1.0, -.6, t); d.rol = mix(0, PI * .98, t); d.p[0] = mix(sp[0] + .24, .7, t); d.p[2] = 3.2; }, E.lin); d.p[1] = .98; snd.thud(1.2); F.shakeCam(.1, .3); F.buzz(20); jump(g, .3, .24).then(() => snd.coin(.8)); jump(c, .22, .24); await jump(d, .3, .24); await wait(.7); snd.snore(.9); snd.snore(1.2); say('platy', '呼——', {still: 1, d: 1.2, keep: .12}); say('dino', '呼——', {still: 1, d: 1.2, keep: .12}); await say('sloth', '呼——', {still: 1, d: 1.3}); hint('……當作沒看到，關燈'); await tapped(7); hint('');
 
     /* 關燈：門打開，月光照進來，大家的影子一隻一隻從門口溜出去（沙發背就是布偶戲的舞台） */
-    snd.click(0); R.bulb.vis = false; bulbK = 0; S.env = Object.assign({}, ROOM.black); S.post.bloom = .4; S.post.vig = .9; tw(.2, t => { F.moon = 1 - t; sg = 1 - t; }); await wait(1.0);
+    hushAll(); snd.click(0); R.bulb.vis = false; bulbK = 0; S.env = Object.assign({}, ROOM.black); S.post.bloom = .4; S.post.vig = .9; tw(.2, t => { F.moon = 1 - t; sg = 1 - t; }); await wait(1.0);
     await say({x: .42, y: .62}, '好了，走囉。', {who: 'sloth', dk: 1}); await say({x: .60, y: .54}, '門！！先開門！！', {who: 'moodeng', dk: 1, gap: 0});
-    rOff(); [B.body, B.lid, B.lidBow].forEach(q => { q.vis = false; }); F.rib.vis = false; Object.values(F.act).forEach(a => { a.vis = false; a.par = null; }); let mOn = false, os = 0, sk = 0, blk = 0, dl = 0, sq = [4.1, 3, -3.8]; const DY = 2.06, DZ = -3.5;
+    rOff(); [B.body, B.lid, B.lidBow, ...C.nodes].forEach(q => { q.vis = false; }); left = 0; F.rib.vis = false; tilt = 0; Object.values(F.act).forEach(a => { a.vis = false; a.par = null; a.jit = a.sway = 1; a.live = 0; }); let mOn = false, os = 0, sk = 0, blk = 0, dl = 0, sq = [4.1, 3, -3.8]; const DY = 2.06, DZ = -3.5;
     const mv = every(() => {
-      m.vis = mOn; if (!(dl > 0)) return; const e = S.env.pl, X = F.G.sprites; e[0] = [3.5, 4.3, -2.1, 3.6, [.17, .22, .38].map(v => v * dl)]; e[4] = [4.1, 2.9, -4.7, 5.4, [.62, .92, 1.75].map(v => v * dl * (1 - blk * .7))]; e[5] = [sq[0], sq[1], -3.4, 4, [1.5, .95, .38].map(v => v * os)]; X.add(4.1, 3.0, -4.06, 3.0, [.40, .58, 1], .26 * dl * (1 - blk * .6), 0, 1);
+      m.vis = mOn; if (!(dl > 0)) return; const v = S.env.pl, X = F.G.sprites; v[0] = [3.5, 4.3, -2.1, 3.6, [.17, .22, .38].map(v => v * dl)]; v[4] = [4.1, 2.9, -4.7, 5.4, [.62, .92, 1.75].map(v => v * dl * (1 - blk * .7))]; v[5] = [sq[0], sq[1], -3.4, 4, [1.5, .95, .38].map(v => v * os)]; X.add(4.1, 3.0, -4.06, 3.0, [.40, .58, 1], .26 * dl * (1 - blk * .6), 0, 1);
       // 盒子載著大家飛走：在門外面的天空越飛越小，最後變成一顆星星
       if (sk > 0){ const c = [sq[0], sq[1] - sk * 7.6, sq[2]]; F.BM = M4.trs(c, .5 + Math.sin(F.t * 1.6) * .12, -.05, Math.sin(F.t * 2.2) * .06 + .10, sk); B.body.M = F.BM; B.lid.M = M4.mul(F.BM, M4.trs([0, -.06, 1.95], 0, PI)); st.vis = true; st.M = M4.trs(sq, Math.sin(F.t) * .4, 0, Math.sin(F.t * 1.3) * .15, 1.9 * sk); const g = k => { const q = M4.pt(F.BM, [k * 1.95, 2.3, 1.7]); return [[q[0], q[1], q[2]], [mix(q[0], sq[0], .5) + k * sk * .5, mix(q[1], sq[1], .5) - sk * .5, mix(q[2], sq[2], .5)], sq]; }; F.ribbon(g(-1), g(1), .10 * sk); }
       if (os > .01){ X.add(...sq, .30 + sk * 5.5, [1, .80, .40], .55 * os, 0, 1); X.add(...sq, .34 + sk * 3.4, [1, .95, .72], .8 * os, 2, 1, F.t * .4); }
     });
-    F.cam = {eye: [3.1, 3.3, 1.0], at: [4.08, 2.96, -4], fov: 38, roll: 0}; S.env = Object.assign({}, ROOM.door); S.dof = [4.4, 1.75, 1.0, .95, .95]; S.post.bloom = .6; S.post.vig = .85;
+    F.ck++; F.cam = {eye: [3.1, 3.3, 1.0], at: [4.08, 2.96, -4], fov: 38, roll: 0}; S.env = Object.assign({}, ROOM.door); S.dof = [4.4, 1.75, 1.0, .95, .95]; S.post.bloom = .6; S.post.vig = .85;
     const sil = (a, x, yaw) => { Object.assign(a, {vis: true, p: [x, DY, DZ], yaw, pit: 0, rol: 0, sq: 1, up: 0, s: 1, jit: 1}); }, leap = (a, d = .42, h = .75) => { snd.hop(.9); return tw(d, t => { a.up = Math.sin(Math.min(1, t * 1.25) * PI) * h - t * t * 2.0; a.s = 1 - t * .28; if (t >= 1){ a.vis = false; if (a === m) mOn = false; } }, E.lin); };
-    snd.door(); tw(9, t => { F.cam.eye = [mix(3.1, 3.35, t), 3.3, mix(1.0, .5, t)]; }); await tw(1.0, t => { R.door.M = M4.trs(R.door.at, -1.9 * t); snowIn = .5 * t; dl = t; }, E.io); await wait(.25);
+    snd.door(); camTo([3.35, 3.3, .5], [4.08, 2.96, -4], 24, null, E.lin); await tw(1.0, t => { R.door.M = M4.trs(R.door.at, -1.9 * t); snowIn = .5 * t; dl = t; F.wind = .06 + .4 * t; }, E.io); await wait(.2);
+    // 王牌飛行員：架式十足，在半空中停了一下，然後直直掉下去
+    sil(y, 2.2, .22); await hop(y, [4.05, DY, DZ], .75, {n: 3, h: .3, yaw: .05}); snd.paper(); await say('snoopy', '王牌飛行員，\n準備起飛。', {dk: 1, under: 1}); snd.whoosh(.45, .2); await tw(.34, t => { y.up = t * .62; y.rol = -t * .16; }, E.out3); await wait(.42); await tw(.3, t => { y.up = .62 - t * 3.4; if (t >= 1) y.vis = false; }, E.in); snd.thud(.9); snd.paper(.05); F.shakeCam(.03, .2); await wait(.35); await say({x: .60, y: .66}, '……沒事。', {who: 'snoopy', dk: 1, sm: 1});
     sil(d, 2.1, 1.35); d.pit = -.12; hop(d, [4.05, DY, DZ], .55, {n: 3, h: .38}).then(() => leap(d)); await wait(.42); sil(m, 2.0, .15); mOn = true; await hop(m, [4.0, DY, DZ], .7, {n: 2, h: .45}); await wait(.18); await leap(m, .46, 1.0);
+    // 蛋黃哥不想動：鴨比用滾的
+    const egg = (x, r, k = 0) => { const R = .43 + .07 * Math.cos(r) ** 2, h = e.d.h / 2; e.p = [x + Math.sin(r) * h, DY + R + k - Math.cos(r) * h, DZ]; e.rol = r; }; sil(e, 3.2, .1); e.jit = .3; e.vis = false; await wait(.1); e.vis = true; sil(p, .3, 1.3); hop(p, [1.66, DY, DZ + .1], .6, {n: 2, h: .16}); await tw(.6, t => egg(mix(2.1, 3.78, t), 0), E.out); snd.squish(); await say('egg', '……不想動。', {dk: 1, still: 1}); await say({x: .24, y: .62}, '那用滾的喔。', {who: 'platy', dk: 1}); snd.squish(); tw(.3, t => { p.p[0] = 1.66 + Math.sin(t * PI) * .5; }, E.lin); await wait(.12);
+    e.live = 1; await tw(.95, t => egg(mix(3.78, 4.62, t), -(4.62 - 3.78) * t / .46), E.in); await tw(.34, t => egg(4.62 + t * .25, -1.83 - t * 1.6, -t * t * 2.4), E.lin); e.vis = false; e.live = 0; snd.thud(.6); hop(p, [.3, DY, DZ + .1], .5, {n: 1, h: .16}).then(() => { p.vis = false; }); await wait(.3);
+    // 龍龍卡住
     sil(n, 1.9, .5); await hop(n, [4.1, DY - .06, DZ - .12], .85, {n: 2, h: .22, yaw: 0}); snd.squish(); F.buzz(15); tw(.16, t => { n.sq = 1 + .10 * t; n.s = 1 + .06 * t; blk = t; }); await wait(.3); await say('dino', '吼……我卡住了。', {dk: 1, under: 1}); shiver(n, .5, .05); snd.squish();
     sil(p, 1.7, 1.2); hop(p, [2.62, DY, DZ + .55], .4, {n: 1, h: .25}); await wait(.45); await say({x: .30, y: .70}, '我推你喔。', {who: 'platy', dk: 1}); const push = k => { snd.squish(); return tw(.3, t => { const q = Math.sin(t * PI); p.p[0] = 2.62 + q * .5; n.rol = q * .06 * k; n.sq = 1.10 + q * .07; }, E.lin); }; await push(1); await wait(.1); await push(-1); await wait(.14);
     snd.pop(1); F.buzz(25); F.shakeCam(.09, .25); tw(.12, t => { blk = 1 - t; }); hop(p, [4.05, DY, DZ], .42, {n: 1, h: .5}).then(() => leap(p, .4, .4)); await tw(.5, t => { n.s = 1.06 - t * .74; n.rol = t * 3.6; n.p = [4.1 + t * .3, DY + .3 + Math.sin(t * PI) * .7 - t * .5, DZ - .3]; n.sq = 1; if (t >= 1) n.vis = false; }, E.lin); snd.thud(.5); await wait(.35);
+    // 最後一塊餅乾
+    sil(c, 2.2, 1.35); mouth.k = 1; sil(g, 1.9, 1.3); hop(g, [3.05, DY, DZ], 1.0, {n: 4, h: .14, v: .4}); wait(.5).then(() => snd.coin(.4)); await hop(c, [3.95, DY, DZ], 1.0, {n: 5, h: .16, v: .4}); await say('piggy', '欸，那塊餅乾放回去啦。', {dk: 1}); await pose(c, {yaw: -1.15}, .16); await say('nyanko', '這是伴手禮。', {dk: 1}); await pose(c, {yaw: 1.35}, .16); await leap(c, .36, .4); await wait(.35); hop(g, [4.0, DY, DZ], .5, {n: 2, h: .16, v: .4}).then(() => leap(g, .36, .4)).then(() => snd.coin(.7)); await wait(.75);
     sil(s, 2.15, 1.0); await hop(s, [4.1, DY, DZ], 1.5, {n: 3, h: .13, v: .5}); await pose(s, {yaw: -.12}, .35); await say('sloth', '紙條放好了嗎？', {dk: 1, under: 1}); sil(d, 4.78, -.62); d.pit = -.2; d.p[1] = .9; await tw(.16, t => { d.p[1] = mix(.9, DY - .18, t); }, E.out); await say('dog', '汪！', {dk: 1, sm: 1}); tw(.2, t => { d.p[1] = mix(DY - .18, .7, t); if (t >= 1) d.vis = false; }, E.in); await pose(s, {yaw: 1.2}, .3); await leap(s, .6, .3); await wait(.25);
     // 門外面：星星亮起來，拉著盒子和大家飛上去
     seat(); mOn = true; [B.body, B.lid, F.rib].forEach(q => { q.vis = true; }); snd.whoosh(1.7, .22); snd.jingle(6); { const P = X3.Geo.curve([[4.9, 1.7, -3.72], [4.35, 2.65, -3.74], [3.75, 3.15, -3.78], [3.95, 3.52, -3.84], [4.45, 3.62, -3.9]], 12); let lb = 0; await tw(3.0, t => { const x = t * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)); sq = V.mix(P[i], P[i + 1], x - i); sk = mix(.185, .012, 1 - (1 - t) ** 1.25); os = Math.min(1, t * 5); if (F.t > lb){ lb = F.t + .05; F.burst(sq, 1, [1, .86, .45], .12, .30); } }, t => 1 - (1 - t) ** 1.5); }
     LEAD.forEach(k => { A(k).vis = false; }); mOn = false; [B.body, B.lid, F.rib].forEach(q => { q.vis = false; }); sk = 0; snd.ding(2093, .16); snd.wind(3, .14); await tw(.9, t => { os = 1 - t * .45; });
-    Object.values(F.act).forEach(a => { a.vis = false; }); mOn = false; dl = os = sk = 0; snowIn = .16; sg = 0; R.note.vis = true; S.env = Object.assign({}, ROOM.black); S.dof = [11.5, 3.4, 9, .45, .45]; F.cam = {eye: [0, 3.2, 12.2], at: [.25, 2.8, -.6], fov: 40, roll: 0};
+    Object.values(F.act).forEach(a => { a.vis = false; }); mOn = false; dl = os = sk = 0; snowIn = .16; sg = 0; R.note.vis = true; S.env = Object.assign({}, ROOM.black); S.dof = [11.5, 3.4, 9, .45, .45]; F.ck++; F.cam = {eye: [0, 3.2, 12.2], at: [.25, AY + .08, -.6], fov: 40, roll: 0}; C.plate.vis = C.crumbs.vis = true;
     hint('……好安靜。開燈看看'); await tapped(9); hint('');
 
-    /* 第三次開燈：空的 */
+    /* 第三次開燈：空的，餅乾也空了 */
     lamp(1); F.moon = 1; snowIn = 1; tw(1, () => 0); const wd = every(() => { if (F.t > (wd.n || 0)){ wd.n = F.t + 2.4; snd.wind(3, .09); } }); await wait(1.9); cap('……咦？'); await wait(1.5); cap('');
     const e0 = F.cam.eye.slice(), a0 = F.cam.at.slice(); await tw(2.4, t => { F.cam.eye = V.mix(e0, [0, 4.6, 6.4], t); F.cam.at = V.mix(a0, [0, .1, 1.5], t); S.dof = [mix(11.5, 6.6, t), 2.2, 9, .6, .6]; }, E.io); hint('看看地上那張紙'); await tapped(9); hint('');
     snd.paper(.3); await F.note(); snd.whoosh(1.1, .24); await tw(.9, t => { S.post.flash = [.82, .9, 1, t]; F.cam.eye = V.mix([0, 4.6, 6.4], [2.6, 3.2, 1.0], t); F.cam.at = V.mix([0, .1, 1.5], [4.1, 2.4, -4], t); }, E.in);
-    off(); mv(); wd(); S.post.flash = [.82, .9, 1, 1];
+    off(); mv(); wd(); C.nodes.forEach(q => { q.vis = false; }); mouth.k = 0; S.post.flash = [.82, .9, 1, 1];
   }
 
   /* ---------- 小鎮和水晶球共用：樹燈、窗戶、天空、雪 ---------- */
@@ -234,14 +271,15 @@ const X25 = (() => {
   function snowTick(vx = 0, n = 300, a = .9){ const X = F.G.sprites, e = F.S.cam.eye, t = F.t, L = 34; for (let i = 0; i < n; i++){ const f = 1 + hs(i + 11) * .9, w = (v, k) => ((v % L) + L) % L - L / 2 + k, x = w(hs(i) * L + Math.sin(t * .5 + i) * 1.4 + t * vx - e[0], e[0]), y = w(hs(i + 77) * L - t * f * 1.7 - e[1], e[1]), z = w(hs(i + 154) * L - e[2], e[2]), d = Math.hypot(x - e[0], y - e[1], z - e[2]); if (d < 1.2) continue; X.add(x, y, z, .05 + hs(i + 5) * .085, [.93, .96, 1], a * clamp((L / 2 - d) / 6) * clamp((d - 1.2) / 2), i % 9 ? 0 : 3, 0, t * .4 + i); } }
 
   /* ---------- 第二幕：坐著禮物盒飛 ---------- */
-  const SEAT = {dino: [[.08, 2.05, -.72], -.05, -.04, 0], dog: [[-.05, 3.62, -.35], .72, -.26, 0], sloth: [[-1.12, 1.92, 1.28], .10, -.02, .05], platy: [[1.14, 2.34, .34], -.12, .03, -.05], moodeng: [[-1.48, 2.92, -.85], .12, 0, .10]};
-  const seat = () => LEAD.forEach(k => { const a = A(k), q = SEAT[k]; a.par = () => F.BM; a.p = q[0].slice(); a.yaw = q[1]; a.pit = q[2]; a.rol = q[3]; a.s = 1; a.sq = 1; a.up = 0; a.vis = true; a.jit = 1; a.sway = 1.6; });
+  const SEAT = {dino: [[.08, 2.05, -.72], -.05, -.04, 0], dog: [[-.58, 3.54, -.29], .45, -.26, 0], sloth: [[-1.03, 1.92, 1.28], .10, -.02, .05], platy: [[1.14, 2.34, .34], -.12, .03, -.05], moodeng: [[-1.74, 3.10, -.75], .12, 0, .12],
+    snoopy: [[1.05, 3.32, .30], -.06, 0, -.05], egg: [[1.50, 3.02, 1.30], -.28, -.30, -.14], nyanko: [[.13, 2.30, 1.86], -.04, 0, 0], piggy: [[-.02, 1.33, .02], .12, 0, 0]};   // 史努比站在鴨比背上，最高的地方（機長）；蛋黃哥癱在鴨比頭上；貓咪老師抱著餅乾坐在盒子前緣；火腿站在薯餅頭上（位置是薯餅身上的）。鏡頭一直在盒子的左前方，站後面的會往左跑：史努比和皮蛋要一樣前面，才不會被皮蛋擋住
+  const seat = () => { LEAD.forEach(k => { const a = A(k), q = SEAT[k]; a.par = k === 'piggy' ? () => A('sloth').n.M : () => F.BM; a.p = q[0].slice(); a.yaw = q[1]; a.pit = q[2]; a.rol = q[3]; a.s = 1; a.sq = 1; a.up = 0; a.vis = true; a.jit = 1; a.live = 0; a.sway = k === 'piggy' ? .6 : 1.6; }); A('nyanko').on[0].k = 1; };
   const PATH = [[-19, 5, -13], [-18.5, 15, -9], [-15, 25, 3], [-3, 27, 19], [13, 26, 21], [27, 30, 4], [18, 38, -22], [-6, 46, -27], [-26, 53, -8], [-17, 60, 15], [2, 65, 19], [4, 69.5, 11]];
   async function act2(){
     const {S, B, T, snd} = F, st = F.star; F.GM = M4.trs([0, 0, 0], 0, 0, 0, K); F.treeLit = 1; S.nodes = [...T.nodes, B.body, B.lid, B.tag, st, F.rib, ...F.cast()]; S.glass = null; B.body.vis = B.lid.vis = B.tag.vis = true; B.lidBow.vis = false; st.vis = true; F.rib.vis = true; T.nodes.forEach(n => { n.vis = true; }); F.moon = 1;
     S.env = Object.assign({}, NIGHT, {sky: Object.assign({}, SKY)}); S.dof = [16, 11, 70, .6, .15]; S.post = {ts: [.5, .3, .8, 0], bloom: .95, vig: .55, th: .5, flash: [.82, .9, 1, 1]};
     const cur = X3.Geo.curve(PATH, 14), at = u => { const x = clamp(u) * (cur.length - 1), i = Math.min(cur.length - 2, Math.floor(x)); return V.mix(cur[i], cur[i + 1], x - i); }; seat();
-    let u = 0, ox = 0, oy = 0, vx = 0, tx = 0, ty = 0, yaw = 2.6, roll = 0, sp = 0; const DUR = CALM ? 40 : 34, pos = at(0); F.BM = M4.trs(pos, 0); const cam = {az: .5, el: -.1, d: 15}; let camK = 0, starP = V.add(pos, [0, 8, 0]), got = 0; const trail = [];
+    let u = 0, ox = 0, oy = 0, vx = 0, tx = 0, ty = 0, yaw = 2.6, roll = 0, sp = 0; const DUR = CALM ? 52 : 45, pos = at(0); F.wind = 1; F.BM = M4.trs(pos, 0); const cam = {az: .5, el: -.1, d: 15}; let camK = 0, starP = V.add(pos, [0, 8, 0]), got = 0; const trail = [];
     // 路上的小星星：24 顆，跟樹上的位置一樣多
     const P24 = Array.from({length: 24}, (_, i) => { const v = .20 + i * .0245, c = at(v), n = at(v + .01), f = V.nrm(V.sub(n, c)), r = V.nrm(V.crs(f, [0, 1, 0])); return {v, p: V.add(V.add(c, V.mul(r, Math.sin(i * .62) * 2.7)), [0, Math.cos(i * .47) * 1.5 + 1.6, 0]), on: 1, n: {m: F.slet, M: M4.id(), cast: false}}; }); S.nodes.push(...P24.map(q => q.n));
 const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8, .45], [.38, -.4, .36, 9.6, .62], [.49, 0, .52, 12.5, .7], [.58, .45, .12, 9, .4], [.68, .5, -.08, 9.2, .2], [.79, .2, .60, 13, .6], [.89, -.35, -.06, 8.8, .1], [1, 0, -.15, 9.8, 0]], ck = v => { let i = 0; while (i < CAM.length - 2 && CAM[i + 1][0] < v) i++; const a = CAM[i], b = CAM[i + 1], t = sm((v - a[0]) / (b[0] - a[0])); return [1, 2, 3, 4].map(k => mix(a[k], b[k], t)); };
@@ -269,18 +307,21 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
       cloudTurn(dt); townTick(); skyTick({star: 1, a: 1, dust: 1}); snowTick(-f[0] * 2, 300, mix(.95, .5, sm((u - .55) / .3)));
     });
     snd.score.play('waltz', {L: {mel: 0, arp: .8, bass: .8, pad: .5}}); tw(1.3, t => { S.post.flash = [.82, .9, 1, 1 - t]; }); snd.whoosh(1.4, .3); snd.jingle(5);
-    F.go = 1; await until(() => u > .13); say('moodeng', '飛起來了！！！', {big: 1}); snd.score.layer({mel: 1}); await until(() => u > .215); hint('拖著走，撿星星', 'star'); wait(5).then(() => hint(''));
-    await wait(.6); await say('dino', '吼……有一點擠。', {under: 1}); await wait(.5); await say('platy', '下面的燈好小喔，\n好像撒了一地的糖。', {under: 1}); snd.score.layer({bell: 1}); await until(() => u > .45); await say('sloth', '從上面看，\n我們家這麼小呀。', {d: 2.6, under: 1}); await until(() => u > .575); await say('dog', '汪！星星說往上！'); snd.score.layer({hi: 1, pad: .9}); await until(() => u > .665); await say('moodeng', '再快一點！！再高一點！！'); await until(() => u > .79); await say('dog', got >= 24 ? '汪！二十四顆都撿到了！' : '汪！撿到好多顆！', {d: 2}); await until(() => u > .895); await say('sloth', '它說，你就在那邊。', {d: 2.6, under: 1});
+    F.go = 1; await until(() => u > .11); say('moodeng', '飛起來了！！！', {big: 1}); snd.score.layer({mel: 1}); await until(() => u > .155);
+    await say('piggy', '我剛剛講到一半。\n第一個漏洞，沒有人會開。'); await say('snoopy', '咳咳，這裡是機長。\n本班機的目的地，是你。', {d: 3.2}); hint('拖著走，撿星星', 'star'); wait(5).then(() => hint('')); await say('piggy', '是星星在拉啦。');
+    await wait(.5); await say('dino', '吼……有一點擠。', {under: 1}); await say('egg', '到了再叫我。', {still: 1}); await wait(.4); say('platy', '下面的燈好小喔，\n好像撒了一地的糖。', {under: 1, d: 3.6, keep: .01}); snd.score.layer({bell: 1}); await wait(2.2); await say('nyanko', '糖？在哪裡。', {d: 1.6, under: 1, dy: 64});
+    await until(() => u > .52); await say('sloth', '從上面看，\n我們家這麼小呀。', {d: 2.6, under: 1}); await until(() => u > .605); await say('dog', '汪！星星說往上！'); snd.score.layer({hi: 1, pad: .9}); await until(() => u > .675); await say('moodeng', '再快一點！！再高一點！！', {dy: -26}); await until(() => u > .745); await say('nyanko', '先講好，\n本大爺只是順路。', {under: 1}); await until(() => u > .825); await say('dog', got >= 24 ? '汪！二十四顆都撿到了！' : '汪！撿到好多顆！', {d: 2}); await until(() => u > .90); await say('sloth', '它說，你就在那邊。', {d: 2.6, under: 1});
     await until(() => u >= .999, 12);
     /* 咚 */
     F.steer = false; hint(''); snd.score.stop(); const s0 = starP.slice(); snd.whoosh(.5, .22); F.go = 0; await tw(.34, t => { F.starP = V.mix(s0, V.add(F.bp, [0, 11, -1]), t); }, E.in);
     snd.glass(1); F.buzz(40); F.shakeCam(.55, .7); F.ring = {p: V.add(F.bp, [0, 11, -1]), a: F.t}; S.post.flash = [1, .97, .86, .55]; tw(.5, t => { S.post.flash = [1, .97, .86, .55 * (1 - t)]; }); const rg = every(() => { const k = (F.t - F.ring.a) / 1.6; if (k > 1) return; [0, .18, .36].forEach(q => { const h = clamp(k - q); if (h > 0) F.G.sprites.add(...F.ring.p, 1 + h * 16, [.8, .92, 1], .55 * (1 - h), 5, 1); }); });
-    tw(1.5, t => { F.kick.p = Math.sin(t * 15) * .24 * (1 - t); F.kick.r = Math.sin(t * 12 + 1) * .2 * (1 - t); }, E.lin); LEAD.forEach((k, i) => jump(A(k), .5 + i * .06, .34)); await wait(1.9);
-    await say('dog', '汪？'); await wait(.3); await say('dino', '……天空，是硬的。'); await say('platy', '涼涼的……滑滑的。'); await say('moodeng', '上面有東西！！\n亮亮的！！'); await say('sloth', '……疊起來看看好了。'); await tw(.8, t => { S.post.fade = [0, 0, 0, t]; }); off(); rg(); F.kick.p = F.kick.r = 0; S.nodes = [];
+    tw(1.5, t => { F.kick.p = Math.sin(t * 15) * .24 * (1 - t); F.kick.r = Math.sin(t * 12 + 1) * .2 * (1 - t); }, E.lin); LEAD.forEach((k, i) => jump(A(k), k === 'piggy' ? .3 : .5 + (i % 5) * .06, .34)); wait(.4).then(() => snd.coin(.8)); await wait(1.9);
+    await say('dog', '汪？'); await wait(.3); await say('dino', '……天空，是硬的。', {under: 1, dy: 30}); await say('piggy', '對啦，第二個漏洞。'); await say('platy', '涼涼的……滑滑的。', {under: 1, dy: 8}); await say('moodeng', '上面有東西！！\n亮亮的！！', {dy: -20}); await say('sloth', '……疊起來看看好了。', {under: 1}); await say('egg', '……蛤。', {still: 1, d: 1.2}); await tw(.8, t => { S.post.fade = [0, 0, 0, t]; }); off(); rg(); F.kick.p = F.kick.r = 0; S.nodes = [];
   }
 
   /* ---------- 第三幕：玻璃（就是你的螢幕） ---------- */
-  const TOW = {dino: [[0, -5.0, 0], .10, 0], platy: [[-.1, -2.95, -.1], -.12, 0], sloth: [[.12, -1.72, .15], .06, 0], dog: [[-.02, .02, .1], .58, 0], moodeng: [[-.02, 1.16, .12], -.05, -.03]};   // 彈跳豬：等一下才從天上掉下來，疊在最上面
+  const TOW = {dino: [[0, -5.0, 0], .10, 0], platy: [[-.1, -2.95, -.1], -.12, 0], sloth: [[.12, -1.72, .15], .06, 0], dog: [[.02, .02, .1], .58, 0], moodeng: [[-.02, 1.16, .12], -.05, -.03],   // 彈跳豬：等一下才從天上掉下來，疊在最上面
+    snoopy: [[-1.36, -.92, -.55], .14, .07], egg: [[1.17, -.98, -.30], -.26, -.08], nyanko: [[-.50, -1.86, 1.35], .10, 0], piggy: [[.58, -1.86, 1.40], -.16, 0]}, UP = LEAD.filter(k => k !== 'moodeng');   // 史努比、蛋黃哥靠在薯餅兩邊；貓咪老師和火腿站在鴨比的頭上，離玻璃最近
   async function act3(){
     const {S, T, snd} = F, C = [0, X3Set.GL.y * K, 0], d = V.nrm([0, .60, .80]), R0 = X3Set.GL.R * K, c = V.add(C, V.mul(d, R0 * .90)), r = [1, 0, 0], up = V.crs(d, r); F.GS = new Float32Array([...r, 0, ...up, 0, ...d, 0, ...c, 1]); const L = p => { const q = M4.pt(F.GS, p); return [q[0], q[1], q[2]]; };
     F.GM = M4.trs([0, 0, 0], 0, 0, 0, K); F.treeLit = 1; const st = F.star; S.nodes = [...T.nodes, st, ...F.cast()]; T.nodes.forEach(n => { n.vis = !n.cloud; }); st.vis = true; st.M = M4.mul(F.GS, M4.trs([-1.9, 4.6, 1.5], .2, 0, .2, 1.15));
@@ -288,29 +329,33 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     S.env = Object.assign({}, NIGHT, {key: V.nrm(V.add(V.mul(d, .9), [-.55, .5, .2])), keyC: [.40, .44, .66], a0: [.17, .20, .34], a1: [.10, .10, .17], shC: L([0, -2, 0]), shR: 11, fogP: [22, .009, 0, .8], sky: Object.assign({}, SKY)}); S.dof = [9.6, 3, 26, .85, .85]; S.post = {ts: [.5, .5, 0, 0], bloom: .8, vig: .5, th: .6, fade: [0, 0, 0, 1], fog: 1, wipe: F.wipeTex, exp: 1.05};
     const cm = {z: 10.2, y: -1.7, x: 0}; let lean = {x: 0, y: 0, k: 0}, wob = 1, pig = 0; const dogH = () => L([lean.x, lean.y, 3]);
     const off = every(() => { const t = F.t, w = Math.sin(t * 1.25) * .035 * wob + (lean.k * clamp(lean.x / 4, -.25, .25)); A('moodeng').vis = pig > .01; A('moodeng').live = pig < 1; LEAD.forEach(k => { const a = A(k), q = TOW[k], h = q[0][1] + 5; if (k === 'moodeng') a.p[1] = q[0][1] + (1 - pig) * 5.5; a.p[0] = q[0][0] + h * w; a.rol = q[2] - w * .9; a.p[2] = q[0][2] + lean.k * h * .09; }); F.cam = {eye: L([cm.x, cm.y, cm.z]), at: L([cm.x, cm.y, 0]), fov: 40, roll: 0}; S.dof[0] = cm.z - .6; S.env.pl = [[...L([-1.9, 4.6, 2]), 9, [1.6, 1.1, .48]], [...L([.8, 1.2, 8.4]), 15, [1.75, 1.62, 1.6]], [...L([lean.x, lean.y, 3.2]), 6, [1.5 * lean.k, 1.02 * lean.k, .55 * lean.k]], ...near(c, 3)]; F.G.sprites.add(...bk(L([-1.9, 4.6, 1.5]), .6), 3, [1, .84, .45], .5, 0, 1); if (lean.k > .02) F.G.sprites.add(...dogH(), 1.5 + .25 * Math.sin(t * 6), [1, .8, .5], .42 * lean.k, 0, 1); townTick({s: .8}); snowTick(0, 90, .5); });
-    let ct = 0; const cmTo = (z, y, d) => { const k = ++ct, z0 = cm.z, y0 = cm.y; tw(d, t => { if (k === ct){ cm.z = mix(z0, z, t); cm.y = mix(y0, y, t); } }); };
+    // 寬的畫面鏡頭要退後一點，彈跳豬才不會被切掉（放到一半轉手機也算）
+    let ct = 0; const FZ = () => Math.max(1, 1.64 * Math.min(.8, F.W / F.H)), cmTo = (z, y, d) => { const k = ++ct, z0 = cm.z, y0 = cm.y; tw(d, t => { if (k === ct){ cm.z = mix(z0, z * FZ(), t); cm.y = mix(y0, y, t); } }); };
     F.wipeClear(1); tw(1.2, t => { S.post.fade = [0, 0, 0, 1 - t]; }); snd.wind(3, .08); await wait(1.2);
-    await say({x: .55, y: .36}, '汪！看得到光！', {who: 'dog'}); snd.squish(); await say({x: .42, y: .74}, '吼……好重。', {who: 'dino'}); await say({x: .6, y: .58}, '再高一點點……', {who: 'platy'}); snd.knock(); await wait(.7); await say({x: .5, y: .47}, '咦，玻璃起霧了。', {who: 'sloth'}); await say({x: .5, y: .47}, '外面如果有人的話……', {who: 'sloth'}); await say({x: .5, y: .47}, '可以幫我們擦一下嗎？', {who: 'sloth', d: 2.2});
+    await say({x: .55, y: .34}, '汪！看得到光！', {who: 'dog'}); snd.squish(); await say({x: .42, y: .76}, '吼……好重。', {who: 'dino'}); await say({x: .40, y: .60}, '別看本大爺，\n是餅乾重。', {who: 'nyanko'}); await say({x: .6, y: .66}, '再高一點點……', {who: 'platy'}); snd.knock(); await wait(.7); await say({x: .5, y: .47}, '咦，玻璃起霧了。', {who: 'sloth'}); await say({x: .5, y: .47}, '外面如果有人的話……', {who: 'sloth'}); await say({x: .5, y: .47}, '可以幫我們擦一下嗎？', {who: 'sloth', d: 2.2});
     hint('用手指擦擦看', 'drag'); F.wiping = true; await until(() => F.clear > .34, 14); hint(''); if (F.clear <= .34) await tw(1.4, t => F.wipeAuto(t)); F.wiping = false; snd.wipe(0);
     /* 牠們一起轉過來 */
-    tw(1.6, t => { S.post.fog = 1 - t; }); await wait(.35); wob = 0; ['dog', 'sloth', 'platy', 'dino'].forEach((k, i) => wait(i * .10).then(() => { const a = A(k); pose(a, {yaw: TOW[k][1]}, .16, E.out).then(() => jump(a, .16, .2)); snd.hop(.5); })); await wait(1.7); await say('dog', '……汪？', {still: 1}); await wait(.5); await say('sloth', '啊。', {still: 1, d: 1.1}); await wait(.3); snd.score.play('tender', {L: {mel: 1, bass: .5, pad: .5, arp: .35}}); wob = 1;
-    cmTo(8.2, -1.35, 5.5); await say('sloth', '找到你了。', {big: 1, d: 2.4, under: 1}); await say('dog', '汪！是你！是你！'); jump(A('dog'), .3, .24, 3); await wait(.5); snd.whoosh(.35, .16); await tw(.36, t => { pig = Math.max(.02, t); }, E.in); snd.thud(1); F.buzz(18); F.shakeCam(.07, .25); ['dog', 'sloth', 'platy', 'dino'].forEach((k, i) => wait(i * .045).then(() => pose(A(k), {sq: .78}, .07).then(() => pose(A(k), {sq: 1}, .22, E.back)))); await pose(A('moodeng'), {sq: .82}, .07); pose(A('moodeng'), {sq: 1}, .2, E.back); await say('moodeng', '原來你這麼大！！！', {big: 1}); cmTo(6.7, -1.15, 6.5); await say('sloth', '每次小窩亮起來，\n我們都在猜，是誰開的燈。', {d: 3.8, under: 1}); await wait(.2); await say('sloth', '原來是你呀。', {big: 1, d: 2.6, under: 1});
+    tw(1.6, t => { S.post.fog = 1 - t; }); await wait(.35); wob = 0; UP.forEach((k, i) => wait(i * .08).then(() => { const a = A(k); if (k === 'egg'){ pose(a, {yaw: TOW[k][1]}, 1.6); return; } pose(a, {yaw: TOW[k][1]}, .16, E.out).then(() => jump(a, .16, .2)); snd.hop(.4); })); await wait(1.7); await say('dog', '……汪？', {still: 1}); await wait(.5); await say('sloth', '啊。', {still: 1, d: 1.1}); await wait(.3); snd.score.play('tender', {L: {mel: 1, bass: .5, pad: .5, arp: .35}}); wob = 1;
+    cmTo(8.4, -1.35, 5.5); await say('sloth', '找到你了。', {big: 1, d: 2.4, under: 1}); jump(A('dog'), .3, .24, 3); await say('dog', '汪！是你！是你！'); await say('egg', '喔，是你喔。', {still: 1}); await say('snoopy', '報告，\n前方發現讀者。'); await wait(.3); snd.whoosh(.35, .16); await tw(.36, t => { pig = Math.max(.02, t); }, E.in); snd.thud(1); F.buzz(18); F.shakeCam(.07, .25); UP.forEach((k, i) => wait(i * .03).then(() => pose(A(k), {sq: .78}, .07).then(() => pose(A(k), {sq: 1}, .22, E.back)))); wait(.12).then(() => snd.coin(.5)); await pose(A('moodeng'), {sq: .82}, .07); pose(A('moodeng'), {sq: 1}, .2, E.back); await say('moodeng', '原來你這麼大！！！', {big: 1});
+    cmTo(7.1, -1.2, 6.5); await say('sloth', '每次小窩亮起來，\n我們都在猜，是誰開的燈。', {d: 3.6, under: 1}); snd.coin(.55); await say('piggy', '每一次，\n我都有存起來喔。', {d: 2.6}); await wait(.2); await say('sloth', '原來是你呀。', {big: 1, d: 2.6, under: 1});
     /* 把手指放上來 */
-    cmTo(7.1, -1.3, 2.6); hint('把手指放在玻璃上'); let hold = 0; F.touch = true; let hb = 0; const hd = every(dt => { const on = F.pt.down; if (on){ const q = F.pt, h = Math.tan(20 * PI / 180) * cm.z, asp = F.W / F.H; lean.x += ((q.x / F.W * 2 - 1) * h * Math.min(1, asp / .8 + 0) - lean.x) * .2; lean.y += (cm.y + (1 - q.y / F.H * 2) * h / asp * Math.min(1, asp / .8 + 0) - lean.y) * .2; hold += dt; if (F.t > hb){ hb = F.t + .95; snd.heart(); F.buzz(15); } } lean.k += ((on ? 1 : 0) - lean.k) * Math.min(1, dt * 3.2); }); await until(() => hold > 2.3, 12); hint(''); lean.k = Math.max(lean.k, .6); say('platy', '……是溫的。', {d: 2.2}); await wait(2.4); F.touch = false; hd();
+    cmTo(7.4, -1.2, 2.6); hint('把手指放在玻璃上'); let hold = 0; F.touch = true; let hb = 0; const hd = every(dt => { const on = F.pt.down; if (on){ const q = F.pt, h = Math.tan(20 * PI / 180) * cm.z, asp = F.W / F.H; lean.x += ((q.x / F.W * 2 - 1) * h * Math.min(1, asp / .8 + 0) - lean.x) * .2; lean.y += (cm.y + (1 - q.y / F.H * 2) * h / asp * Math.min(1, asp / .8 + 0) - lean.y) * .2; hold += dt; if (F.t > hb){ hb = F.t + .95; snd.heart(); F.buzz(15); } } lean.k += ((on ? 1 : 0) - lean.k) * Math.min(1, dt * 3.2); }); await until(() => hold > 2.3, 12); hint(''); lean.k = Math.max(lean.k, .6); say('platy', '……是溫的。', {d: 2.0, under: 1}); await wait(1.7); say('nyanko', '哼，還可以啦。', {d: 1.9, still: 1}); await wait(2.1); F.touch = false; hd();
     snd.spark(8, .13); snd.whoosh(1.6, .2); await tw(1.5, t => { S.post.flash = [1, .93, .74, t]; lean.k = 1; }, E.in); off(); A('moodeng').live = 0; A('moodeng').n.tint = mt; F.camFrom = {eye: F.S.cam.eye.slice(), at: F.S.cam.at.slice()}; Object.values(F.act).forEach(a => { a.sway = 1; });
   }
 
   /* ---------- 第四幕：水晶球 ---------- */
-  const SPOT = {dino: [[-2.75, 4.35], .22, .56], sloth: [[-.98, 7.35], .06], dog: [[.74, 7.95], -.5], platy: [[2.8, 4.9], -.14, .56], moodeng: [[.36, 4.1], -.05, 1.72]}, DS = 1.52;   // 娃娃在水晶球裡站哪、多大
+  const SPOT = {dino: [[-2.75, 4.35], .22, .56], sloth: [[-.98, 7.35], .06], dog: [[.74, 7.95], -.5], platy: [[2.8, 4.9], -.14, .56], moodeng: [[.36, 4.1], -.05, 1.72],
+    snoopy: [[-3.13, .92], .16, 0, 3.86], egg: [[2.70, 4.45], -.26, 2.06], piggy: [[-2.25, 8.55], .34], nyanko: [[2.0, 8.75], -.30]}, DS = 1.52;   // 娃娃在水晶球裡站哪、多大。史努比在小窩的屋頂上（第四個數字：直接給高度），蛋黃哥還是癱在鴨比背上
   const GEYE = [0, 8.8, 35.5], GAT = [0, 3.4, 0], WIDE_ = [[0, 7.9, 31.5], [0, 3.7, 0]], NEAR = [[0, 4.5, 17.6], [0, 2.6, 5.0]];
   function globeOn(){   // 水晶球和你的房間
-    const {S, T, O, B} = F; F.GM = M4.trs([0, 0, 0], 0, 0, 0, K); F.OM = M4.trs([0, 0, 0], 0, 0, 0, K); T.nodes.forEach(n => { n.vis = true; n.ry = undefined; }); F.pile = F.pile || {m: F.G.build(g => { const b = (x, y, z, r, ...a) => { g.push().tr(x, y, z).ry(r); X3Set.gift(g, ...a); g.pop(); }; b(.36, 0, 3.8, .1, 1.9, 1.05, 1.7, '#5b7fc4', '#fbf6ea'); b(.30, 1.05, 3.8, -.2, 1.45, .70, 1.3, '#f2c14e', '#e2574a'); const f = (x, z, r, w, d, c, q) => { g.push().tr(x, .28, z).ry(r); g.col(c).box(w, .56, d, {b: .04}); g.col(q).box(w * .14, .575, d * 1.01, {b: .01}).box(w * 1.01, .575, d * .12, {b: .01}); g.pop(); }; f(-2.75, 4.35, .22, 2.7, 2.9, '#e2574a', '#f2c14e'); f(2.8, 4.9, -.14, 2.4, 3.2, '#4c9a78', '#fbf6ea'); }), M: M4.id(), vis: false}; S.nodes = [...O.nodes, ...T.nodes, F.pile, B.body, B.lid, B.lidBow, B.tag, F.star, ...F.cast()]; O.nodes.forEach(n => { n.bM = n.bM || n.M; n.vis = true; }); S.glass = {m: O.glass.m, M: M4.id(), a: 1, rim: [.42, .62, .95]}; F.rib.vis = false;
+    const {S, T, O, B} = F; F.GM = M4.trs([0, 0, 0], 0, 0, 0, K); F.OM = M4.trs([0, 0, 0], 0, 0, 0, K); T.nodes.forEach(n => { n.vis = true; n.ry = undefined; }); F.pile = F.pile || {m: F.G.build(g => { const b = (x, y, z, r, ...a) => { g.push().tr(x, y, z).ry(r); X3Set.gift(g, ...a); g.pop(); }; b(.36, 0, 3.8, .1, 1.9, 1.05, 1.7, '#5b7fc4', '#fbf6ea'); b(.30, 1.05, 3.8, -.2, 1.45, .70, 1.3, '#f2c14e', '#e2574a'); const f = (x, z, r, w, d, c, q) => { g.push().tr(x, .28, z).ry(r); g.col(c).box(w, .56, d, {b: .04}); g.col(q).box(w * .14, .575, d * 1.01, {b: .01}).box(w * 1.01, .575, d * .12, {b: .01}); g.pop(); }; f(-2.75, 4.35, .22, 2.7, 2.9, '#e2574a', '#f2c14e'); f(2.8, 4.9, -.14, 2.4, 3.2, '#4c9a78', '#fbf6ea'); }), M: M4.id(), vis: false}; S.nodes = [...O.nodes, ...T.nodes, F.pile, B.body, B.lid, B.lidBow, B.tag, F.star, F.ck1, ...F.cast()]; F.gave = null; O.nodes.forEach(n => { n.bM = n.bM || n.M; n.vis = true; }); S.glass = {m: O.glass.m, M: M4.id(), a: 1, rim: [.42, .62, .95]}; F.rib.vis = false;
     S.env = {key: [-.42, .8, .6], keyC: [.64, .67, .88], a0: [.16, .19, .32], a1: [.085, .075, .12], shC: [0, 3 * K, 1.5 * K], shR: 14 * K, em: 2.5, fogC: [0, 0, 0], fogP: [0, 0, 0, 0], sky: {c0: lin(hex('#0c0e20')), c1: lin(hex('#151833')), c2: lin(hex('#110f1e')), aur: 0}}; S.dof = [37 * K, 15 * K, 60 * K, .62, .0]; S.post = {ts: [.5, .5, 0, 0], bloom: .55, vig: .6, th: .72}; T.nodes.forEach(n => { n.tint = n.cloud ? [.5, .55, .72, 0] : null; });
     const g = F.gl = {yaw: 0, vy: 0, tilt: 0, box: null, pile: 0, face: 0, focus: 1, snow: F.snow || snowNew(), burst: 0}; F.snow = g.snow; const rot = () => { F.GM = M4.trs([0, 0, 0], g.yaw, g.tilt * .6, g.tilt * .35, K); };
     return every(dt => {
       g.yaw += g.vy * dt; g.vy *= Math.exp(-dt * 1.5); if (!F.pt.down && Math.abs(g.vy) < .05 && g.home){ let y = g.yaw % (2 * PI); if (y > PI) y -= 2 * PI; if (y < -PI) y += 2 * PI; g.yaw = y * Math.exp(-dt * .9); } g.tilt *= Math.exp(-dt * 5); rot();
       const base = M4.trs([0, 0, 0], g.yaw, g.tilt * .6, g.tilt * .35, K); O.nodes.forEach((n, i) => { n.M = M4.mul(n.bk || n.cast === false && i < 3 && i > 0 ? F.OM : base, n.bM); }); S.glass.M = M4.mul(base, M4.trs([0, X3Set.GL.y, 0]));
       snowSim(g.snow, dt); const X = F.G.sprites, q = g.snow; for (let i = 0; i < q.n; i++){ const p = M4.pt(F.GM, [q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]]); X.add(p[0], p[1], p[2], q.s[i] * K, i % 7 === 0 ? [1, .88, .55] : [.95, .97, 1], q.a[i], i % 11 === 0 ? 3 : 0, i % 7 === 0 ? 1 : 0, F.t + i); }
+      F.ck1.vis = !!F.gave; if (F.gave) F.ck1.M = M4.mul(F.GM, F.gave);   // 貓咪老師給你的那塊餅乾，放在最前面
       F.pile.vis = g.pile > .01; if (F.pile.vis) F.pile.M = M4.mul(F.GM, pileM(g.pile));
       const tp = M4.pt(F.GM, F.T.top); if (F.starOn){ F.star.vis = true; F.star.M = M4.mul(F.GM, M4.trs(F.T.top, Math.sin(F.t * .7) * .55, 0, Math.sin(F.t * 1.1) * .06, .95)); const tb = bk([tp[0], tp[1], tp[2]], .5 * K); X.add(...tb, 3.1 * K, [1, .84, .45], .55, 0, 1); X.add(...tb, 2.2 * K * (1 + .08 * Math.sin(F.t * 4)), [1, .95, .7], .6, 2, 1, F.t * .15); }
       S.env.pl = [[tp[0], tp[1], tp[2], 9 * K, (F.starOn ? [1.5, 1.05, .45] : [0, 0, 0])], [0, 5 * K, 13 * K, 17 * K, [.42, .40, .42]], [0, 4.4 * K, 11 * K, 7.5 * K, [.85 * g.face, .74 * g.face, .62 * g.face]], ...near([-1 * K, 2 * K, 5 * K], 3)]; townTick(); skyTick({star: 0, a: g.focus, dust: 0}); X.add(18 * K, 25 * K, -34 * K, 12 * K, [1, .74, .38], .20, 0, 1);
@@ -331,11 +376,12 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
       o.p[k] = x; o.p[k + 1] = y; o.p[k + 2] = z; o.v[k] = a; o.v[k + 1] = b; o.v[k + 2] = c;
     }
   }
-  const spotP = k => { const [x, z] = SPOT[k][0]; return [x, F.T.TH(x, z) - .03 + (SPOT[k][2] || 0), z]; };
+  const at = (x, z) => [x, F.T.TH(x, z) - .03, z], LAST = {nyanko: [.46, 9.15], piggy: [-.82, 8.95]}, GAVE = () => { const q = at(-.04, 9.95); q[1] += .20; return q; };   // 片尾：貓咪老師和火腿走到最前面；那塊餅乾就放在那裡
+  const spotP = k => { const q = SPOT[k], [x, z] = q[0]; return [x, q[3] !== undefined ? q[3] : F.T.TH(x, z) - .03 + (q[2] || 0), z]; };
   const pileM = s => M4.trs([0, F.T.TH(.3, 4) - .02, 0], 0, 0, 0, 1, s, 1);
-  const stand = (k, on) => { const a = A(k); a.par = () => F.GM; a.p = spotP(k); a.yaw = SPOT[k][1]; a.pit = PIT[k] || 0; a.rol = 0; a.sq = 1; a.up = 0; a.s = DS; a.hat = 1; a.vis = on; a.sway = 1; a.jit = .8; };
+  const stand = (k, on) => { const a = A(k); a.par = () => F.GM; a.p = spotP(k); a.yaw = SPOT[k][1]; a.pit = PIT[k] || 0; a.rol = 0; a.sq = 1; a.up = 0; a.s = DS; a.hat = 1; a.vis = on; a.sway = k === 'egg' ? .5 : 1; a.jit = k === 'egg' ? .4 : .8; a.live = 0; };
   async function act4(){
-    const {S, B, snd} = F; F.starOn = false; const off = globeOn(), g = F.gl; F.globeOff = off; F.treeLit = 0; LEAD.forEach(k => stand(k, false)); F.star.vis = true; [B.body, B.lid, B.tag].forEach(n => { n.vis = true; }); B.lidBow.vis = false;
+    const {S, B, snd} = F; F.starOn = false; F.wind = .22; const off = globeOn(), g = F.gl; F.globeOff = off; F.treeLit = 0; LEAD.forEach(k => stand(k, false)); F.star.vis = true; [B.body, B.lid, B.tag].forEach(n => { n.vis = true; }); B.lidBow.vis = false;
     // 禮物盒還在玻璃頂上飄著（很小），星星貼在旁邊
     const bs = {p: [0, 14.2, 2.2], s: .30, ry: .3, rx: 0, rz: 0, lid: 0}; const boxM = () => M4.mul(F.GM, M4.trs(bs.p, bs.ry, bs.rx, bs.rz, bs.s)); const stP = {p: [.6, 16.1, 2.6], s: .7};
     g.box = () => { const M = boxM(); B.body.M = M; F.BM = M; B.tag.M = M4.mul(M, B.tag.loc); if (bs.lid > .5){ B.lid.M = M4.mul(M, M4.trs([0, 2.3 + (bs.ly || 0), -1.95 + (bs.lz || 0)], 0, -(bs.la || 0), bs.lr || 0)); B.lidBow.M = B.lid.M; B.lidBow.vis = B.lid.vis; } else B.lid.M = M4.mul(M, M4.trs([0, -.06, 1.95], 0, PI)); if (!F.starOn){ F.star.M = M4.mul(F.GM, M4.trs(stP.p, F.t * .5, 0, .2, stP.s)); const q0 = M4.pt(F.GM, stP.p), q = bk([q0[0], q0[1], q0[2]], .5 * K * stP.s); F.G.sprites.add(...q, 2.4 * K * stP.s, [1, .84, .45], .6, 0, 1); } };
@@ -344,7 +390,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     const e0 = F.camFrom ? F.camFrom.eye : [0, 70, 70], a0 = F.camFrom ? F.camFrom.at : [0, 60, 0], e1 = V.mul(GEYE, K), a1 = V.mul(GAT, K); F.cam = {eye: e0.slice(), at: a0.slice(), fov: 40, roll: 0}; S.post.flash = [1, .93, .74, 1]; S.dof[4] = 0; O_dim(1);
     tw(1.8, t => { S.post.flash = [1, .93, .74, 1 - t]; }); snd.score.layer({hi: .5, pad: .8, arp: .6}); await tw(CALM ? 7 : 6.4, t => { const k = E.io3(t), z = Math.exp(mix(Math.log(V.len(V.sub(e0, a0))), Math.log(V.len(V.sub(e1, a1))), k)), dr = V.nrm(V.mix(V.nrm(V.sub(e0, a0)), V.nrm(V.sub(e1, a1)), k)), at = V.mix(a0, a1, k); F.cam.at = at; F.cam.eye = V.add(at, V.mul(dr, z)); F.cam.fov = mix(40, 38, k); O_dim(1 - sm(k * 1.5)); }, E.lin);
     const vo = () => { const q = M4.pt(F.BM, [0, 3.2, 0]); return [q[0], q[1], q[2]]; };   // 聲音從盒子那邊來
-    await wait(.8); await say(vo, '原來星星，是你掛的燈。', {who: 'platy', d: 2.6}); await say(vo, '月亮是檯燈！！', {who: 'moodeng'}); await say(vo, '吼，極光是窗簾！', {who: 'dino'}); await wait(.4); await say(vo, '原來一直都是你，\n捧著我們的小窩。', {who: 'sloth', d: 3.8, big: 1}); await wait(.9);
+    await wait(.8); await say(vo, '原來星星，是你掛的燈。', {who: 'platy', d: 2.6}); await say(vo, '月亮是檯燈！！', {who: 'moodeng'}); await say(vo, '吼，極光是窗簾！', {who: 'dino'}); await say(vo, '……這個我早就知道了。', {who: 'piggy'}); await wait(.5); await say(vo, '原來一直都是你，\n捧著我們的小窩。', {who: 'sloth', d: 3.8, big: 1}); await wait(.9);
     await say(vo, '那你搖一下看看！！！', {who: 'moodeng'}); await say(vo, '欸，不要亂教啦——', {who: 'sloth', d: 1.6});
     F.spin = true; F.shook = 0; F.showShake(1); hint('左右快速滑，搖一搖', 'drag'); await until(() => F.shook > 0, 16); hint(''); F.showShake(0); F.shake(1.15);
     /* 盒子在裡面滾，掉下來 */
@@ -352,32 +398,41 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     say(rv(1), '哇啊啊啊啊——', {who: 'sloth', big: 1, d: 1.9, keep: .5}); wait(.5).then(() => say(rv(-1), '再一次！！！', {who: 'moodeng', d: 1.2, keep: .1, under: 1}));
     const RP = X3.Geo.curve([[0, 14.2, 2.2], [6.2, 10.5, 1.5], [3.5, 5.2, 6.8], [-5.8, 8.4, 4.4], [-3.0, 13.2, -1], [5.2, 11.6, 3.2], [1.6, 6.4, 8.2], [.1, F.T.TH(0, 6.0) + .02, 6.0]], 12); await tw(2.5, t => { const x = Math.min(RP.length - 1.001, t * (RP.length - 1)), i = Math.floor(x); bs.p = V.mix(RP[i], RP[i + 1], x - i); bs.s = mix(.30, .92, sm(t * 1.3)); bs.rx = t * PI * 4; bs.rz = Math.sin(t * PI * 3) * 1.4 * (1 - t); bs.ry = mix(.3, 0, t); }, t => t * t * .35 + t * .65); bs.rx = bs.rz = 0; snd.thud(1.4); F.shakeCam(.9, .4); F.buzz(35); F.puff([0, F.T.TH(0, 6) + .2, 7.4]); await tw(.5, t => { bs.p[1] = RP[RP.length - 1][1] + Math.abs(Math.sin(t * PI * 2)) * .5 * (1 - t); }, E.lin); bs.p[1] = RP[RP.length - 1][1];
     camTo([0, 6.6 * K, 27 * K], [0, 2.5 * K, 2 * K], 3.4); await wait(1.3); const mu = () => { const q = M4.pt(F.BM, [0, 3.1, 0]); return [q[0], q[1], q[2]]; }, rat = () => tw(.4, t => { bs.rz = Math.sin(t * 26) * .035 * (1 - t); });
-    await say(mu, '……好黑。', {who: 'platy', dk: 1}); rat(); await say(mu, '誰踩到我？', {who: 'dog', dk: 1}); await say(mu, '吼，對不起。', {who: 'dino', dk: 1}); rat(); snd.thud(.4); await say(mu, '有人在外面嗎！！開門！！', {who: 'moodeng', dk: 1}); const gl = every(() => { const q = M4.pt(F.BM, [1.1, 1.1, 2.3]); F.G.sprites.add(q[0], q[1], q[2], 1.5 * K * (1 + .25 * Math.sin(F.t * 5)), [1, .85, .5], .45, 0, 1); });
+    await say(mu, '咳咳，這裡是機長。\n我們已經安全降落。', {who: 'snoopy', dk: 1}); await say(mu, '這叫安全喔。', {who: 'piggy', dk: 1}); rat(); snd.coin(.4); await say(mu, '誰踩到我？', {who: 'dog', dk: 1}); await say(mu, '吼，對不起。', {who: 'dino', dk: 1}); await say(mu, '可以不要動嗎。', {who: 'egg', dk: 1}); rat(); snd.thud(.4); await say(mu, '有人在外面嗎！！開門！！', {who: 'moodeng', dk: 1}); const gl = every(() => { const q = M4.pt(F.BM, [1.1, 1.1, 2.3]); F.G.sprites.add(q[0], q[1], q[2], 1.5 * K * (1 + .25 * Math.sin(F.t * 5)), [1, .85, .5], .45, 0, 1); });
     hint('打開禮物'); await tapped(14); hint(''); gl();
     /* 打開！ */
     snd.paper(.3); await tw(.5, t => { bs.rz = Math.sin(t * 40) * .05; bs.ly = Math.abs(Math.sin(t * 30)) * .15; }, E.lin); bs.rz = 0; snd.pop(1.4); snd.spark(8, .14); F.buzz(45); F.confetti(); F.shakeCam(.5, .35); S.post.flash = [1, .95, .8, .6]; tw(.7, t => { S.post.flash = [1, .95, .8, .6 * (1 - t)]; });
     tw(1.4, t => { bs.ly = t * 7 - t * t * 10.2 + .15; bs.lz = -t * 5.5; bs.la = t * 6.2; bs.lr = t * 2; if (t >= 1){ bs.ly = -2.15; bs.lz = -5.2; bs.la = .1; bs.lr = .4; } }, E.lin); B.tag.vis = false;
-    ['sloth', 'dog', 'dino', 'platy', 'moodeng'].forEach((k, i) => wait(.05 + i * .17).then(() => { const a = A(k), to = spotP(k); stand(k, true); a.s = .2; snd.pop(.7); const fr = [bs.p[0], bs.p[1] + 1.6, bs.p[2]]; return tw(.72, t => { a.p = V.mix(fr, to, t); a.up = Math.sin(t * PI) * 3.4; a.s = mix(.5, DS, Math.min(1, t * 1.6)); a.pit = (PIT[k] || 0) + (1 - t) * -2.2 * (i % 2 ? 1 : -1); a.sq = 1; }, E.lin).then(() => { a.up = 0; a.pit = PIT[k] || 0; snd.thud(.6); F.puff([to[0], to[1] + .15, to[2] + .5], 8); return jump(a, .35, .26); }); }));
-    wait(.5).then(() => camTo([0, 5.6 * K, 20.2 * K], [0, 3.0 * K, 3.6 * K], 2.4)); tw(2.4, t => { g.face = t; }); await wait(1.5); tw(.5, t => { g.pile = E.back(t); }, E.lin); tw(1.0, t => { bs.s = .92 * (1 - t); B.body.vis = t < 1; B.lid.vis = B.lidBow.vis = t < .2; }, E.in); await wait(.35); await F.all('聖誕快樂！！！');
+    LEAD.forEach((k, i) => wait(.05 + i * .14).then(() => { const a = A(k), to = spotP(k); stand(k, true); a.s = .2; snd.pop(.7); const fr = [bs.p[0], bs.p[1] + 1.6, bs.p[2]]; return tw(.72, t => { a.p = V.mix(fr, to, t); a.up = Math.sin(t * PI) * 3.4; a.s = mix(.5, DS, Math.min(1, t * 1.6)); a.pit = (PIT[k] || 0) + (1 - t) * -2.2 * (i % 2 ? 1 : -1); a.sq = 1; }, E.lin).then(() => { a.up = 0; a.pit = PIT[k] || 0; snd.thud(k === 'nyanko' || k === 'piggy' ? .25 : .6); if (k === 'piggy') snd.coin(1); if (k === 'egg'){ const b = A('platy'); pose(b, {sq: .84}, .07).then(() => pose(b, {sq: 1}, .2, E.back)); a.pit = PIT.egg; return; } F.puff([to[0], to[1] + .15, to[2] + .5], 8); return jump(a, .35, .26); }); }));
+    wait(.5).then(() => camTo([0, 5.6 * K, 20.2 * K], [0, 3.0 * K, 3.6 * K], 2.4)); tw(2.4, t => { g.face = t; }); await wait(1.7); tw(.5, t => { g.pile = E.back(t); }, E.lin); tw(1.0, t => { bs.s = .92 * (1 - t); B.body.vis = t < 1; B.lid.vis = B.lidBow.vis = t < .2; }, E.in); await wait(.35); await F.all('聖誕快樂！！！');
     /* 第 25 顆：星星飛回樹頂，燈一圈一圈亮上去 */
     await say('dog', '汪！第二十五顆！', {d: 1.6}); snd.whoosh(1.4, .2); const s0 = stP.p.slice(), z0 = stP.s; await tw(1.7, t => { const a = t * PI * 2.6, r = (1 - t) * 3.4; stP.p = [mix(s0[0], F.T.top[0], t) + Math.sin(a) * r * (t > 0 ? 1 : 0) * Math.min(1, t * 4), mix(s0[1], F.T.top[1], t), mix(s0[2], F.T.top[2], t) + Math.cos(a) * r * Math.min(1, t * 4)]; stP.s = mix(z0, .95, t); const q = M4.pt(F.GM, stP.p); if (F.stepped) F.burst([q[0], q[1], q[2]], 3, [1, .86, .5], 1.6 * K * .4, 1.2); }, E.io); F.starOn = true; snd.ding(1976, .3); snd.finale(); F.buzz(30);
     // 路上撿到的 24 顆小星星，一顆一顆飛回樹上變成燈
     const fromP = M4.pt(F.GM, [1.1, 2.2, 7.2]).slice(0, 3), fly = Array.from({length: 24}, (_, i) => ({i, a: F.t + i * .085, b: M4.pt(F.GM, F.T.bulbs[Math.min(95, i * 4 + 1)]).slice(0, 3), s: hs(i + 4) * 2 - 1})), fo = every(() => fly.forEach(q => { const u = (F.t - q.a) / .95; if (u < 0 || q.done) return; if (u >= 1){ q.done = 1; snd.chime(q.i); F.burst(q.b, 3, [1, .9, .6], 1.6, 1.6); return; } const e = E.io(u), p = V.mix(fromP, q.b, e); p[0] += Math.sin(u * PI) * q.s * 4 * K; p[1] += Math.sin(u * PI) * (2.4 + q.s) * K; p[2] += Math.sin(u * PI) * 2.2 * K; F.G.sprites.add(...p, 1.15 * K, [1, .86, .45], .95, 2, 1, F.t * 3 + q.i); F.G.sprites.add(...p, .9 * K, [1, .82, .4], .5, 0, 1); }));
     wait(3.4).then(fo); await wait(.8); await tw(2.3, t => { F.treeLit = t; }, E.lin); F.gl.snow.e = Math.max(F.gl.snow.e, 1.4); F.confetti(1); snd.score.play('waltz', {q: .46, L: {mel: 1, arp: 1, bass: 1, pad: 1, bell: .8, hi: .8}});
     await wait(.9); camTo(V.mul(NEAR[0], K), V.mul(NEAR[1], K), 4); await wait(.6);
-    await say('sloth', '想了好久，要送你什麼才好。', {d: 2.8}); await say('sloth', '後來想，你每天都來找我們，', {d: 2.6}); await say('sloth', '那就把我們，送給你吧。', {d: 2.8, big: 1}); await wait(.7); await say('dino', '吼，我們本來就是你的啊。', {d: 2.2}); await wait(.7); await say('sloth', '……對耶。', {d: 1.5}); await say('platy', '那……今年要送什麼？'); await say('moodeng', '再送一次！！！', {big: 1}); LEAD.forEach((k, i) => jump(A(k), .5, .3, 2 + i % 2)); await wait(.9);
+    await say('sloth', '想了好久，要送你什麼才好。', {d: 2.8, under: 1}); await say('piggy', '那個……第三個漏洞。', {d: 1.9}); await say('piggy', '盒子裡面，\n只有我們。', {d: 2.2});
+    ['dino', 'platy', 'dog'].forEach((k, i) => wait(i * .12).then(() => pose(A(k), {yaw: SPOT[k][1] + (k === 'dino' ? .34 : -.30)}, .3))); await wait(1.1); await say('sloth', '……對耶。', {d: 1.4, under: 1}); await wait(.6); ['dino', 'platy', 'dog'].forEach(k => pose(A(k), {yaw: SPOT[k][1]}, .4)); await say('sloth', '那就把我們，送給你吧。', {d: 2.8, big: 1, under: 1}); await wait(.6); await say('dino', '吼，我們本來就是你的啊。', {d: 2.2}); await wait(.3); await say('moodeng', '那就再送一次！！！', {big: 1}); LEAD.forEach((k, i) => jump(A(k), .5, .3, k === 'egg' ? 1 : 2 + i % 2)); await wait(1.2);
+    /* 最後一塊餅乾：貓咪老師自己走到最前面 */
+    const c = A('nyanko'), pg = A('piggy'), ck = c.on[0]; camTo([.10 * K, 1.72 * K, 12.9 * K], [-.06 * K, 1.42 * K, 9.0 * K], 2.0, t => { S.dof[0] = V.len(V.sub(F.cam.eye, V.mul([.2, .8, 9.1], K))); S.dof[1] = mix(15, 1.3, t) * K; S.dof[2] = mix(60, 9, t) * K; S.dof[3] = mix(.62, .85, t); }); await hop(c, at(...LAST.nyanko), 1.9, {n: 6, h: .30, yaw: -.12, v: .4}); await wait(.5);
+    await say('nyanko', '拿去啦。\n說好的伴手禮。', {d: 2.4, still: 1}); hop(pg, at(...LAST.piggy), .9, {n: 3, h: .28, yaw: .5, v: .4}).then(() => snd.coin(.6)); await wait(.7); await say('piggy', '真的有要送喔。', {d: 1.7}); await wait(.3); await say('nyanko', '……本大爺吃飽了而已。', {d: 2.0, still: 1});
+    { ck.k = 0; const q0 = at(.36, 9.56), q1 = GAVE(); q0[1] += .43; await tw(.6, t => { const q = V.mix(q0, q1, t); q[1] += Math.sin(t * PI) * .55; F.gave = M4.trs(q, .12 * t, mix(PI / 2 - .12, 1.02, t), t * PI * 2, mix(1.19, 1.6, t)); }, E.lin); snd.ding(1568, .2); const w = M4.pt(F.GM, q1); F.burst([w[0], w[1], w[2]], 12, [1, .86, .5], 4, 2.2); } F.buzz(12); await say('piggy', '……不錯嘛。', {d: 1.5});
+    /* 掌聲 */
+    camTo(V.mul(NEAR[0], K), V.mul(NEAR[1], K), 1.8, t => { S.dof[0] = 37 * K; S.dof[1] = mix(1.3, 15, t) * K; S.dof[2] = mix(9, 60, t) * K; S.dof[3] = .62; }); await wait(1.3); await say('snoopy', '這一章寫完了。\n沒有人鼓掌嗎。', {d: 2.6}); await wait(.9); snd.clap(1); jump(A('egg'), .12, .2); await say('egg', '啪。', {d: 1.0, still: 1}); await wait(.25);
+    LEAD.forEach((k, i) => { if (k !== 'egg') for (let q = 0; q < 6; q++) wait(q * .21 + hs(i * 9 + q) * .12).then(() => { snd.clap(.55); if (q < 3) jump(A(k), .26, .2); }); }); jump(A('snoopy'), .9, .4, 2); F.confetti(1); await wait(1.0);
     camTo(V.mul(WIDE_[0], K), V.mul(WIDE_[1], K), 4.5); await wait(2.2); F.finish();
   }
   const O_dim = k => { F.O.nodes.forEach(n => { n.kill = k; }); };
 
   /* ---------- 水晶球模式：從家具打開，或短片演完留在這裡 ---------- */
-  const TALK = {sloth: ['搖得好慢喔，剛剛好。', '今天也有來看我們呀。', '你的臉好大。', '外面冷嗎？'], dog: ['汪！雪！雪！', '汪！我在這裡！', '汪？你在看我嗎？'], dino: ['吼～下雪了！', '吼，我站得最穩。', '吼。（打招呼）'], platy: ['從裡面看，你的手好大。', '雪掉在鼻子上，涼涼的。', '今天的月亮也是檯燈。'], moodeng: ['再搖！！再搖！！', '這裡我最高！！', '看我！！看我！！']};
-  const SHK = [['sloth', '哇……頭暈暈的。'], ['dog', '汪汪汪！！'], ['dino', '吼吼吼——'], ['platy', '咕嚕咕嚕……'], ['moodeng', '再一次！！！']];
+  const TALK = {sloth: ['搖得好慢喔，剛剛好。', '今天也有來看我們呀。', '你的臉好大。', '外面冷嗎？'], dog: ['汪！雪！雪！', '汪！我在這裡！', '汪？你在看我嗎？'], dino: ['吼～下雪了！', '吼，我站得最穩。', '吼。（打招呼）'], platy: ['從裡面看，你的手好大。', '雪掉在鼻子上，涼涼的。', '今天的月亮也是檯燈。'], moodeng: ['再搖！！再搖！！', '我站在禮物上面！！', '看我！！看我！！'],
+    snoopy: ['屋頂上比較好寫稿。', '報告，前方發現讀者。', '這一章有下雪，很好寫。', '這裡是機長，風很大。'], egg: ['好冷……算了。', '你也躺一下。', '牠的背比較軟。', '這樣就好。'], piggy: ['要搖可以，\n不要把錢搖出來。', '這個雪是紙的，我知道。', '站這裡看，其實還不錯。', '我跟你講，那塊餅乾要趕快吃。'], nyanko: ['本大爺只是路過。', '有沒有熱的饅頭。', '帽子有點緊……哼，算了。', '那塊是你的。本大爺沒有在看。']};
+  const SHK = [['sloth', '哇……頭暈暈的。'], ['dog', '汪汪汪！！'], ['dino', '吼吼吼——'], ['platy', '咕嚕咕嚕……'], ['moodeng', '再一次！！！'], ['snoopy', '報告，遇到亂流。'], ['egg', '可以不要動嗎。'], ['piggy', '錢，我的錢。'], ['nyanko', '喂，本大爺的帽子。']];
   const poke = k => { const L = TALK[k], f = F, i = f.ti = f.ti || {}; i[k] = ((i[k] === undefined ? Math.floor(Math.random() * L.length) : i[k]) + 1) % L.length; f.b.slice().forEach(b => { f.b.splice(f.b.indexOf(b), 1); b.el.remove(); }); f.next = f.t + 9 + Math.random() * 6; jump(A(k), .5, .32, 2); say(k, L[i[k]]); };
   function globeMode(){
     const f = F; f.spin = true; f.gl.home = 1; f.showShake(1); f.free1 = true; f.next = f.t + 6; f.zoom = 0; f.zt = 0; let on = 0;
     every(dt => {
-      if (f.t > f.next && !f.b.length) poke(LEAD[Math.floor(Math.random() * 5)]);
+      if (f.t > f.next && !f.b.length) poke(LEAD[Math.floor(Math.random() * LEAD.length)]);
       if (Math.abs(f.zt - f.zoom) > .001 || on){ on = 1; f.ck = (f.ck || 0) + 1; f.zoom += (f.zt - f.zoom) * Math.min(1, dt * 5); const z = f.zoom; f.cam.eye = V.mul(V.mix(WIDE_[0], NEAR[0], z), K); f.cam.at = V.mul(V.mix(WIDE_[1], NEAR[1], z), K); }
     });
     // 點娃娃：牠跳一下、講一句；連點兩下別的地方：放大、縮小
@@ -386,7 +441,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
       if (best && bd < f.W * (.085 + .055 * f.zoom)){ poke(best); f.buzz(8); return; } const now = performance.now(); if (now - last < 340){ f.zt = f.zt > .5 ? 0 : 1; last = 0; } else last = now;
     };
   }
-  async function globeStart(){ const {S, B, snd} = F; F.starOn = true; F.treeLit = 1; globeOn(); [B.body, B.lid, B.lidBow, B.tag].forEach(n => { n.vis = false; }); LEAD.forEach(k => stand(k, true)); F.gl.pile = F.gl.face = 1; F.cam = {eye: V.mul(WIDE_[0], K), at: V.mul(WIDE_[1], K), fov: 38, roll: 0}; S.post.fade = [0, 0, 0, 1]; tw(1.2, t => { S.post.fade = [0, 0, 0, 1 - t]; }); F.gl.snow.e = 1.6; snd.score.play('waltz', {q: .5, L: {mel: 1, arp: .6, bass: .7, pad: .6}}); globeMode(); F.free(); }
+  async function globeStart(){ const {S, B, snd} = F; F.starOn = true; F.treeLit = 1; F.wind = .22; globeOn(); A('nyanko').on[0].k = 0; F.gave = M4.trs(GAVE(), .12, 1.02, 0, 1.6); [B.body, B.lid, B.lidBow, B.tag].forEach(n => { n.vis = false; }); LEAD.forEach(k => stand(k, true)); F.gl.pile = F.gl.face = 1; F.cam = {eye: V.mul(WIDE_[0], K), at: V.mul(WIDE_[1], K), fov: 38, roll: 0}; S.post.fade = [0, 0, 0, 1]; tw(1.2, t => { S.post.fade = [0, 0, 0, 1 - t]; }); F.gl.snow.e = 1.6; snd.score.play('waltz', {q: .5, L: {mel: 1, arp: .6, bass: .7, pad: .6}}); globeMode(); F.free(); }
 
   /* ---------- 開、關 ---------- */
   async function open(o = {}){
@@ -407,11 +462,11 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     try {
       try { if (typeof cvFonts === 'function') await cvFonts(['12月25給你薯餅的小窩', o.to || '', ...(o.plate || [])]); } catch (e) {}
       G.fiber = G.tex(await G.img('img/paper/fiber.png'), {rep: 1}); let n = 0; const D = await Promise.all(LEAD.map(id => G.doll(id, WIDE[id]).then(d => { step(.1 + .6 * ++n / LEAD.length); return d; }))); if (f.dead) return null;
-      const hatM = X3Set.hat(G); D.forEach(d => { const a = F.act[d.id] = new Actor(d); a.hn = {m: hatM, M: M4.id(), vis: false}; }); const idle = () => new Promise(r => setTimeout(r, o.now ? 0 : 16));
+      const hatM = X3Set.hat(G); D.forEach(d => { const a = F.act[d.id] = new Actor(d); a.hn = {m: hatM, M: M4.id(), vis: false}; }); F.wind = 0; F.C = X3Set.cookies(G); F.ck1 = {m: F.C.m, M: M4.id(), vis: false}; F.act.nyanko.on.push({n: {m: F.C.m, M: M4.id(), vis: false}, loc: M4.trs([0, .28, .27], 0, PI / 2 - .12, 0, .78), k: 0}); F.scarf = {m: G.build(q => X3Set.scarf(q, 0, 0)), M: M4.id(), vis: false}; F.act.snoopy.on.push({n: F.scarf, loc: null, k: 1}); const idle = () => new Promise(r => setTimeout(r, o.now ? 0 : 16));
       F.T = X3Set.town(G, {orn: o.orn}); step(.82); await idle(); F.O = X3Set.outside(G, {plate: o.plate}); F.GA = X3Set.garland(); F.B = X3Set.box(G, o.to); F.star = X3Set.star(G); F.slet = X3Set.starlet(G); step(.92); await idle(); if (!o.globe) F.R = X3Set.room(G); const rib = g => { g.col('#f2c14e'); [0, 1].forEach(() => g.tube(Array.from({length: 15}, (_, i) => [0, i * .1, 0]), .07, 6, {flat: .4})); }; F.rib = {m: G.build(rib), M: M4.id(), vis: false};
       if (f.dead) return null; step(1);
     } catch (e) { console.info('[x25] 沒載到', e && e.message); why = 'net'; if (F === f) close(true); return null; }
-    F.cast = () => Object.values(F.act).flatMap(a => [a.n, a.hn]);
+    F.cast = () => Object.values(F.act).flatMap(a => [a.n, a.hn, ...a.on.map(q => q.n)]);
     tools(); const m = document.createElement('canvas'); m.width = 96; m.height = Math.round(96 * Math.min(2.4, F.H / F.W)); const x = m.getContext('2d', {willReadFrequently: true}); F.mask = {c: m, x}; x.fillStyle = '#000'; x.fillRect(0, 0, m.width, m.height); F.wipeTex = G.tex(m, {nomip: 1});
     const ld = el.querySelector('.x25-load'); ld.classList.add('off'); setTimeout(() => { ld.remove(); if (F === f) host.classList.add('x25-on'); }, 800); F.ready = true; awake(); if (!o.now) loop(); return F;
   }
@@ -430,6 +485,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     for (let i = f.u.length - 1; i >= 0; i--) if (f.u[i].f() || f.t > f.u[i].t){ const q = f.u.splice(i, 1)[0]; q.r(); }
     f.k.slice().forEach(q => q(dt)); if (F !== f) return;
     if (f.stepped){ f.stepK = k; } Object.values(f.act).forEach(a => { if (f.stepped || a.live) a.pose(k); else if (a.par){ /* 盒子、水晶球在轉：姿勢停著，位置跟著 */ a.pose(f.stepK); } });
+    if (f.stepped && f.scarf && f.act.snoopy && f.act.snoopy.n.vis) f.G.redo(f.scarf.m, g => X3Set.scarf(g, f.t, f.wind));
     f.fxs = f.fxs.filter(p => { const u = (f.t - p.a) / p.d; if (u >= 1) return false; if (u < 0) return true; const q = dt; p.v[1] -= p.g * q; p.v = p.v.map(v => v * (1 - p.dr * q)); p.p = [p.p[0] + p.v[0] * q, p.p[1] + p.v[1] * q, p.p[2] + p.v[2] * q]; f.G.sprites.add(...p.p, p.s * (1 - u * .4), p.c, (1 - u) * p.al, p.k, p.ad, p.r + u * p.vr); return true; });
     if (f.cam){ const c = f.cam, s = f.shk; let e = c.eye, at = c.at; if (s && f.t < s.t && !CALM){ const q = (s.t - f.t) / s.d * s.a; e = [e[0] + Math.sin(f.t * 61) * q, e[1] + Math.sin(f.t * 73) * q, e[2]]; at = [at[0] + Math.sin(f.t * 57) * q, at[1] + Math.sin(f.t * 67) * q, at[2]]; } f.S.cam = {eye: e, at, fov: c.fov, roll: c.roll || 0, near: .3, far: 1300}; }
     if (f.maskDirty){ f.G.tex(f.mask.c, {t: f.wipeTex, nomip: 1}); f.maskDirty = false; }
@@ -480,7 +536,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     f.react = () => { LEAD.forEach((k, i) => { const a = A(k), r = a.rol; jump(a, 1.0 + Math.random() * .9, .5, 1); tw(1.1, t => { a.rol = r * (1 - t) + Math.sin(t * PI * 3 + i) * .34 * (1 - t); if (t >= 1) a.rol = 0; }, E.lin); }); if (!f.b.length){ const [k, s] = SHK[Math.floor(Math.random() * SHK.length)]; say(k, s); f.next = f.t + 9; } f.snd.thud(.4); };
     f.all = async text => { say({x: .5, y: .29}, text, {d: 2.4, keep: .01, big: 1, who: 'sloth'}); if (F.H > 480) ['dino', 'dog', 'platy'].forEach((k, i) => say(k, text, {d: 2.2, keep: .01, sm: 1, mute: i > 0, dy: k === 'dog' ? 4 : 0, still: 1})); LEAD.forEach(k => jump(A(k), .8, .34, 3)); await wait(2.4); };
     f.showShake = on => { let b = f.el.querySelector('.x25-sk'); if (!on){ if (b) b.remove(); return; } if (b) return; b = document.createElement('button'); b.type = 'button'; b.className = 'x25-sk'; b.setAttribute('aria-label', '搖一搖'); b.innerHTML = IC.shake; b.onclick = e => { e.stopPropagation(); askMotion(); if (f.free1) hitShake(); else f.shook = 1; }; f.el.appendChild(b); };
-    f.note = () => new Promise(r => { const n = document.createElement('div'); n.className = 'x25-note'; n.innerHTML = `<div><p>每天都是你來小窩，<br>找我們玩。</p><p>今年，<br>換我們去找你。</p><p class="s">薯餅　皮蛋　龍龍<br>鴨比　彈跳豬</p><p class="ps">P.S. 其他人說要留下來看家。<br>P.P.S. 剛剛我們真的有在睡覺。</p></div>`; f.el.appendChild(n); try { if (window.fontFix) fontFix(n); } catch (e) {} const ok = () => { if (!n.isConnected) return; n.style.transition = 'opacity .4s'; n.style.opacity = 0; setTimeout(() => n.remove(), 420); r(); }; let armed = false; wait(1.4).then(() => { armed = true; hint('去找牠們'); }); n.onclick = () => { if (armed){ hint(''); ok(); } }; wait(16).then(() => { hint(''); ok(); }); f.noteOk = () => { hint(''); ok(); }; });
+    f.note = () => new Promise(r => { const n = document.createElement('div'); n.className = 'x25-note'; n.innerHTML = `<div><p>每天都是你來小窩，<br>找我們玩。</p><p>今年，<br>換我們去找你。</p><p class="s">薯餅　皮蛋　龍龍　鴨比<br>彈跳豬　史努比　蛋黃哥<br>火腿　貓咪老師</p><p class="ps">P.S. 剛剛我們真的有在睡覺。<br>P.P.S. 餅乾不是本大爺吃的。</p></div>`; f.el.appendChild(n); try { if (window.fontFix) fontFix(n); } catch (e) {} const ok = () => { if (!n.isConnected) return; n.style.transition = 'opacity .4s'; n.style.opacity = 0; setTimeout(() => n.remove(), 420); r(); }; let armed = false; wait(1.4).then(() => { armed = true; hint('去找牠們'); }); n.onclick = () => { if (armed){ hint(''); ok(); } }; wait(16).then(() => { hint(''); ok(); }); f.noteOk = () => { hint(''); ok(); }; });
     // 演完：大字、按鈕
     f.finish = () => { f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) { console.info('[x25]', e); } const t = document.createElement('div'); t.className = 'x25-ttl'; const s = '聖誕快樂'; t.innerHTML = `<b>${[...s].map((c, i) => `<i style="animation-delay:${i * .14}s">${c}</i>`).join('')}</b><small></small>`; t.querySelector('small').textContent = f.o.sub || ''; f.el.appendChild(t); globeMode(); f.free(); };
     f.free = () => { const k = f.el.querySelector('.x25-skip'); if (k) k.remove(); if (f.el.querySelector('.x25-x')) return; const x = document.createElement('button'); x.type = 'button'; x.className = 'x25-x'; x.setAttribute('aria-label', '關閉'); x.innerHTML = '<svg viewBox="0 0 14 14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>'; x.onclick = e => { e.stopPropagation(); close(); }; f.el.appendChild(x); const d = document.createElement('div'); d.className = 'x25-end'; (f.o.btns || []).forEach(([label, fn, y]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (y) b.className = 'y'; b.onclick = e => { e.stopPropagation(); fn(X25); }; d.appendChild(b); }); if (d.children.length) f.el.appendChild(d); };
@@ -494,7 +550,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
   }
   async function globe(o = {}){ quit = false; why = ''; const f = await open(Object.assign({globe: 1}, o)); if (!f) return quit ? null : false; globeStart(); return true; }
   // 先把娃娃的檔案抓好（點星星第一下就開始抓，掉下來的時候大概就好了）
-  let pre = false; function preload(){ if (pre) return; pre = true; const v = typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : ''; LEAD.filter(d => d !== 'moodeng').forEach(d => ['bin', 'jpg'].forEach(x => { try { fetch(`models/wash/${d}.${x}${v}`).then(r => r.blob()).catch(() => { pre = false; }); } catch (e) {} })); }
+  let pre = false; function preload(){ if (pre) return; pre = true; const v = typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : ''; LEAD.filter(d => !FLAT.includes(d)).forEach(d => ['bin', 'jpg'].forEach(x => { try { fetch(`models/wash/${d}.${x}${v}`).then(r => r.blob()).catch(() => { pre = false; }); } catch (e) {} })); }
   // 存成照片：把現在這一格重新畫一張大的（w×h），跟螢幕多大沒有關係
   function shot(w = 1200, h = 1600){
     if (!F) return null; const f = F, c = document.createElement('canvas'), m = f.G.max || 4096, k = Math.min(1, m / Math.max(w, h)); c.width = f.cv.width = Math.round(w * k); c.height = f.cv.height = Math.round(h * k); f.G.size(c.width, c.height);
