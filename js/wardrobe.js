@@ -1,4 +1,4 @@
-/* 玩偶衣櫃：一隻娃娃一套，帽子和衣服的圖、位置在 js/looks.js（從蛋蛋島複製）
+/* 玩偶衣櫃：一隻娃娃一套。帽子的圖、位置在 js/looks.js（從蛋蛋島複製），衣服在 js/outfit.js（九隻各自量身畫）
    S.look = {娃娃:{hat:'bow', outfit:'sailor'}}，沒寫的就是不戴、原本的樣子
    S.closet = ['hat.none', 'outfit.none', 'outfit.sailor', …]：擁有的東西，八隻共用
    這個檔放在 room.js 前面載入：房間畫娃娃時就要用 dollPic()，所以最上面不能用 room.js 的 $ */
@@ -25,8 +25,8 @@ HATS.forEach(([id, name, price, xm]) => LOOK_ITEMS['hat.' + id] = {kind:'hat', i
 OUTFIT_LIST.forEach(([id, name, price, xm]) => LOOK_ITEMS['outfit.' + id] = {kind:'outfit', id, name, price, xm:!!xm});
 const XW_KEYS = Object.keys(LOOK_ITEMS).filter(k => LOOK_ITEMS[k].xm);   // 聖誕限定那 3 件
 const CLOSET_START = ['hat.none', 'outfit.none', 'outfit.sailor'];
-// 衣服：薯餅、蛋黃哥用蛋蛋島的對位，其他六隻是小窩自己對的（2026-11-28，js/looks.js 的 OUT_NEST）。沒寫對位的才顯示「這套還在做」
-const OUTFIT_OK = d => !!LOOKS.OUTFIT_FIT[d];
+// 衣服：九隻都有自己的版型（js/outfit.js 的 FORM）。沒有版型的才顯示「這套還在做」
+const OUTFIT_OK = d => OUTFIT.has(d);
 
 // 換好之後講一句，照個性
 const DRESS_LINE = {
@@ -63,8 +63,6 @@ const NEST_BOX = {
   snoopy:{x0:.107, y0:.089, x1:.893, y1:.929}, dino:{x0:.089, y0:.170, x1:.857, y1:.848},
   platy:{x0:.116, y0:.161, x1:.884, y1:.848},
 };
-// 蛋蛋島頭像圖的外框（main.js SLOTH_BOX、TOY_BOX.egg）。衣服是照蛋蛋島的圖對的，要換算到小窩的圖上
-const ISLAND_BOX = { sloth:{x0:.051, y0:.148, x1:.949, y1:.852}, egg:{x0:.125, y0:.043, x1:.875, y1:.961} };
 const svgSrc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 const pc = v => (v * 100).toFixed(2) + '%';
 
@@ -92,16 +90,19 @@ function hatImg(name, d){
   const rot = tune.rot ? `transform:rotate(${tune.rot}deg);` : '';
   return `<img class="dz-hat" alt="" data-a="${place.anchor}" data-u="${(ax - .5).toFixed(3)}" data-fw="${fw.toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
 }
-// 衣服：蛋蛋島疊在整張照片上（左移 6%），這裡把蛋蛋島圖的外框對到小窩圖的外框。
-// 其他六隻沒有蛋蛋島的圖：衣服的框直接蓋在小窩的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉
+// 衣服（js/outfit.js）：框直接蓋在娃娃的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉。
+// 衣服的圖比配件複雜，只跳脫一定要跳脫的字，網址短一半
 const OUT_FRAME = {x: -.2, y: -.2, k: 1.4};
+const outSrc = svg => 'data:image/svg+xml;charset=utf-8,' + svg.replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E');
+const OUT_IMG = {};   // 畫過的留著：'sailor|sloth' → {back, front}
 function outfitImg(id, layer, d){
-  const svg = LOOKS.outfitSvg(id, layer, d);
-  if (!svg) return '';
-  if (!ISLAND_BOX[d]) return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">`;
-  const n = NEST_BOX[d], i = ISLAND_BOX[d];
-  const sx = (n.x1 - n.x0) / (i.x1 - i.x0), sy = (n.y1 - n.y0) / (i.y1 - i.y0);
-  return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(n.x0 + (-.06 - i.x0) * sx)};top:${pc(n.y0 - i.y0 * sy)};width:${pc(sx)};height:${pc(sy)}">`;
+  id = String(id || '').replace(/^outfit\./, '');
+  const k = id + '|' + d;
+  if (!OUT_IMG[k]){
+    const g = OUTFIT.draw(id, d), im = svg => svg && `<img class="dz-out" alt="" src="${outSrc(svg)}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">`;
+    OUT_IMG[k] = {back: im(g.back), front: im(g.front)};
+  }
+  return OUT_IMG[k][layer] || '';
 }
 // 穿好的娃娃：房間、相簿、衣櫃都用這個。look 沒給就用存檔裡那隻穿的
 function dollPic(d, look){
