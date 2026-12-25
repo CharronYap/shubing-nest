@@ -134,4 +134,4 @@ const ny26Busy = () => NY.play || (x5Has() && !!X25.on);
 
 /* ---------- 娃娃自己走去翻（js/lifeact.js）：看過短片、小書擺在這一間才會 ---------- */
 if (typeof LIFE_ACTS !== 'undefined') try { LIFE_ACTS.push({id: 'nybook', furn: [NY26_ID], quiet: 1, prop: 'book', mark: 'heart', hold: 12, who: {sloth: 3, dog: 1, dino: 1, platy: 1, moodeng: 1, snoopy: 1, egg: 1, piggy: 1, nyanko: 1},
-  L: {sloth: ['啊……是那天的星星。'], dog: ['汪！這裡有我！'], dino: ['我的尾巴還是很帥！吼！'], platy: ['這台相機可以拍吃的嗎？'], moodeng: ['這次我沒有站歪！！'], snoopy: ['本作家的第一本無字小說。'], egg: ['躺得不錯。'], piggy: ['我跟你講，這本可是連拍的。'], nyanko: ['本大爺的餅乾呢？']}}); } catch (e) { console.info('[ny26in]', e); }
+  L: {sloth: ['啊……是那天的星星。'], dog: ['汪！這裡有我！'], dino: ['我的屁股還是很帥！吼！'], platy: ['這台相機可以拍吃的嗎？'], moodeng: ['這次我沒有站歪！！'], snoopy: ['本作家的第一本無字小說。'], egg: ['躺得不錯。'], piggy: ['我跟你講，這本可是連拍的。'], nyanko: ['本大爺的餅乾呢？']}}); } catch (e) { console.info('[ny26in]', e); }
