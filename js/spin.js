@@ -10,27 +10,36 @@
    - 房間裡：跳去別的地方時臉朝移動的方向；講話、互動時轉向對方；「look」是轉 30 度看一下再轉回來；「spin」用真的 24 格轉一圈。
      轉的時候一格一格過去。停下來一陣子，慢慢轉回正面或 3/4 側面。點牠、抓起牠：轉回正面。
    - 相簿那一隻的頁面：手指左右滑可以轉 360 度。
-   - 帽子跟著轉：戴頭頂的照頭的位置挪，戴臉上的（墨鏡、腮紅）跟著臉移、轉到側面淡出。
+   - 帽子跟著轉：戴頭頂的照頭的位置挪；戴臉上的（墨鏡、腮紅）照兩隻眼睛的位置走（SPIN_EYE），轉到側面淡出；
+     繫在脖子上的蝴蝶結（薯餅、蛋黃哥、貓咪老師）照衣服的領結位置走。
    - 衣服每個角度各畫一張（js/outfit.js：正面、左右各 15 度和 30 度，1203-164），轉到哪一格就換哪一張。再過去沒有畫，
      所以穿著衣服的娃娃在房間裡最多轉 30 度，不做轉圈；相簿裡轉超過 30 度衣服先淡出，轉回來再出現。
    - 彈跳豬、史努比沒有 3D 掃描：移動時左右翻面朝移動的方向。
    角度只記在記憶體，不存檔。拍照、明信片照按下快門那一刻的角度畫（側身就畫旋轉圖的那一格，js/photo.js），不先轉回正面。
    這個檔要放在 roam.js、roam2.js、skit.js 後面載入（包它們的函式）。 */
 const SPIN = {
-  sloth: {src: 'img/spin/sloth.webp', fr: .5},
-  egg: {src: 'img/spin/egg.webp', fr: .42},
+  sloth: {src: 'img/spin/sloth.webp'},
+  egg: {src: 'img/spin/egg.webp'},
   // 皮蛋的旋轉圖取景比 img/dog.png 遠（趴著的狗轉起來比較佔位置），放大、挪一點對回原本的大小；頭不在轉軸上（hz＝頭在轉軸前面多少）
-  dog: {src: 'img/spin/dog.webp', fit: 'translate(1.8%,.1%) scale(1.33)', fr: .3, hz: .16},
-  nyanko: {src: 'img/spin/nyanko.webp', fr: .4},
-  // 龍龍的臉長在大圓身體的正面，離轉軸遠（照旋轉圖第 0～4 格眼睛的位置推的）；
-  // 臉跑得快，墨鏡、腮紅轉 2 格就會跑到身體邊緣外面，所以早一點淡出：轉 1 格照常，2 格剩三成，3 格不見（fade：開始淡、全不見的 cos）
-  dino: {src: 'img/spin/dino.webp?v=1128-08', fr: 1.2, fade: [.96, .82]},
-  // 火腿的身體長，轉到側面很佔位置，旋轉圖取景比 img/piggy.png 遠（跟皮蛋一樣放大、挪回來）；頭在身體前面（hz），
-  // 眼睛的位置照旋轉圖第 0～3 格量的；轉 3 格（45 度）只看得到一隻眼睛，墨鏡、腮紅在那裡淡掉
-  piggy: {src: 'img/spin/piggy.webp?v=1203-59', fit: 'translate(3.3%,-1.3%) scale(1.25)', fr: .2, hz: .3, tz: 12, fade: [.9, .7]},
+  dog: {src: 'img/spin/dog.webp', fit: 'translate(1.8%,.1%) scale(1.33)', hz: .16},
+  nyanko: {src: 'img/spin/nyanko.webp'},
+  dino: {src: 'img/spin/dino.webp?v=1128-08'},
+  // 火腿的身體長，轉到側面很佔位置，旋轉圖取景比 img/piggy.png 遠（跟皮蛋一樣放大、挪回來）；頭在身體前面（hz）
+  piggy: {src: 'img/spin/piggy.webp?v=1203-59', fit: 'translate(3.3%,-1.3%) scale(1.25)', hz: .3, tz: 12},
   // 鴨比（2026-12-08 加入，同一天照使用者的照片改成正面）：第 0 格嘴巴正對前面，正面比側面窄很多，取景放大 1.5 倍、挪回來；
-  // 身體很長，頭在身體最前面，離轉軸遠（hz 是頭頂、fr 是眼睛再往前多少，照第 1～6、18～23 格量的）；鏡頭低（俯角 10 度），頭頂轉到側面不太會往上移（tz）；嘴巴伸得很前面，墨鏡、腮紅跟龍龍一樣轉 1 格照常、3 格不見
-  platy: {src: 'img/spin/platy.webp?v=1203-61', fit: 'translate(4%,-1.5%) scale(1.5)', fr: .3, hz: .32, tz: 12, fade: [.96, .82]},
+  // 身體很長，頭在身體最前面，離轉軸遠（hz 照第 1～6、18～23 格量的）；鏡頭低（俯角 10 度），頭頂轉到側面不太會往上移（tz）
+  platy: {src: 'img/spin/platy.webp?v=1203-61', fit: 'translate(4%,-1.5%) scale(1.5)', hz: .32, tz: 12},
+};
+// 兩隻眼睛的位置（圖的 %，畫面左邊那隻的 x、y，右邊那隻的 x、y），轉 -3～3 格各量一次（1203-164）。墨鏡、愛心眼鏡、腮紅照這個走。
+// 皮蛋只看得到一隻眼睛，另一隻是照轉第 2 格（兩隻都看得到）推的；鴨比轉 3 格也只剩一隻
+const SPIN_EYE = {
+  sloth: [[33.3, 36, 42.7, 35.7], [34.2, 37.3, 47.3, 36.2], [36, 37.8, 52.4, 36.4], [39, 38, 56.5, 35.5], [43.3, 38.8, 60.9, 35.3], [48, 38.7, 64.2, 34.7], [53.1, 38.8, 66.7, 34.3]],
+  egg: [[31.1, 25.4, 44.4, 27], [32.9, 25.9, 50, 27.1], [35.9, 26.3, 55.6, 27], [40, 27, 60.5, 27], [45, 27, 65, 26.3], [50.2, 27, 68, 25.9], [55.6, 26.9, 69.6, 25.3]],
+  dog: [[9.5, 39, 20.2, 50.8], [10.3, 42.5, 28.9, 53.8], [13, 46.4, 39.3, 55.8], [18.6, 50, 51, 56.5], [26.7, 53, 63.4, 55.7], [36.8, 54.3, 74.2, 54.2], [48.1, 55.2, 84.2, 53]],
+  nyanko: [[20.7, 42.4, 33.9, 50.8], [24.1, 46, 42, 52.3], [29.8, 49.6, 50.9, 52.7], [37.5, 52, 59, 51.5], [46.2, 53.6, 67.7, 49.4], [55.2, 53.4, 73.8, 46.2], [63.9, 52.3, 77.9, 42.7]],
+  dino: [[6.1, 45.8, 16.8, 52.7], [9.1, 50.1, 26.4, 55.7], [15.3, 53.9, 38.4, 57.6], [24.7, 57, 51.7, 58], [36.8, 59.1, 64.8, 57.2], [50, 59.9, 76.2, 55.1], [63.3, 59.1, 85.1, 51.9]],
+  piggy: [[17, 30.8, 22.4, 30.8], [19.1, 33.4, 26, 33], [23.7, 36.2, 31.6, 35], [30.5, 38.3, 39.5, 36.3], [40, 40, 48.7, 37.3], [50.4, 40.8, 58.2, 37.2], [61.1, 40.8, 67.2, 36.6]],
+  platy: [[9, 50, 22.2, 55.7], [17.3, 52.6, 35.6, 57.2], [29.6, 53.8, 50.7, 57.6], [43.5, 54.5, 65.5, 57.2], [59.1, 54.8, 80.1, 56.6], [74.1, 54.3, 91.9, 54.3], [86.8, 52.7, 99, 50.5]],
 };
 const SPIN_N = 24, SPIN_STEP = 42;                       // 一格 42 毫秒：轉 90 度大約四分之一秒
 const SPIN_FLAT = {snoopy: 'l', moodeng: 'r'};   // 沒有 3D 的兩隻：照片本來臉朝哪邊
@@ -92,6 +101,14 @@ function spinHead(d, f){
   const k = Math.max(0, 1 - (Math.abs(g) - 2) / 6), [x, y, r] = calc(g), [x2, y2, r2] = calc(G);
   return {x: x + (m.x - x2) * k, y: y + (m.y - y2) * k, r: r + (m.r - r2) * k};
 }
+// 臉轉到第幾格時在哪：m 兩眼中間、r 歪幾度、k 兩眼的距離剩正面的幾成。3 格以內照量的，第 4 格照著再走一點（那時候已經快淡掉了）
+function spinEyes(d, f){
+  const g = spinSigned(f), n = Math.max(-3, Math.min(3, g)), at = i => { const [a, b, c, e] = SPIN_EYE[d][i + 3]; return [(a + c) / 2, (b + e) / 2, Math.atan2(e - b, c - a) * 180 / Math.PI, Math.hypot(c - a, e - b)]; };
+  const O = at(0), A = at(n), B = Math.abs(g) > 3 ? at(n - Math.sign(n)) : A, v = A.map((x, i) => x + (x - B[i]) * .7);
+  return {o: O, m: v, r: v[2] - O[2], k: Math.max(.1, v[3] / O[3])};
+}
+// 脖子上的蝴蝶結：照衣服的領結（FORM.knot）走
+const spinNeck = (d, f) => { const G = spinOutF(f), A = OUTFIT.FORM[d].knot, B = G ? OUTFIT.FORM[OUTFIT.turned(d, G)].knot : A; return {x: B[0] - A[0], y: B[1] - A[1], r: (B[2] || 0) - (A[2] || 0)}; };
 // 衣服換成這個角度的那一張。有的衣服轉到某個角度才有「身體後面」那一層（皮蛋轉正以後，披風跑到後面）：沒有的補一個，用不到的拿掉
 function spinClothes(host, d, f){
   const all = [...host.querySelectorAll('.dz-out')].filter(e => spinOwn(host, e)); if (!all.length) return;
@@ -123,20 +140,27 @@ function spinWear(host, d, f){
       e.style.top = (T + H.y - E.y).toFixed(2) + '%';
       return;
     }
-    const u = +e.dataset.u || 0, fw = +e.dataset.fw || .4;
-    if (e.dataset.a === 'top'){
+    const u = +e.dataset.u || 0, w = parseFloat(e.style.width) || 0, h = parseFloat(e.style.height) || 0;
+    if (e.dataset.a === 'neck'){
+      const K = spinNeck(d, f);
+      e.style.opacity = Math.max(0, Math.min(1, (c - .3) / .3)).toFixed(2);
+      e.style.left = (L + K.x).toFixed(2) + '%'; e.style.top = (T + K.y).toFixed(2) + '%';
+      e.style.rotate = K.r ? K.r.toFixed(1) + 'deg' : '';
+    } else if (e.dataset.a === 'top'){
       // 頭頂的帽子：跟著頭頂走，頭歪它也歪；偏一邊的（髮夾、星星）再繞著頭轉
-      const o = u - (OUTFIT.FORM[d].hat.x / 100 - .5), h = parseFloat(e.style.height) || 0;
+      const o = u - (OUTFIT.FORM[d].hat.x / 100 - .5);
       e.style.left = (L + H.x + o * (c - 1) * 100 + Math.sin(H.r * Math.PI / 180) * h / 2).toFixed(2) + '%';   // 歪的時候以帽子底部為中心
       e.style.top = (T + H.y - o * s * (P.tz || 30)).toFixed(2) + '%';
       e.style.rotate = H.r ? H.r.toFixed(1) + 'deg' : '';
     } else {
-      // 臉上的（墨鏡、腮紅）：跟著臉往旁邊移、變窄，轉到側面淡出
-      const r = fw * (P.fr || .45), w = P.hz || 0;
-      e.style.left = (L + (u * c + (w + r) * s - u) * 100).toFixed(2) + '%';
-      e.style.scale = Math.max(.05, c).toFixed(3) + ' 1';
-      const [f1, f0] = P.fade || [.6, .3];   // 預設：轉 53 度開始淡，73 度全不見
-      e.style.opacity = Math.max(0, Math.min(1, (c - f0) / (f1 - f0))).toFixed(2);
+      // 臉上的（墨鏡、腮紅）：跟著兩隻眼睛走、歪、變窄，轉到側面淡出（53 度開始淡，73 度全不見）。
+      // 腮紅在臉的兩邊，比眼睛早轉到看不見的那一面：挪少一點、再窄一點，才不會跑到臉的外面
+      const F = spinEyes(d, f), q = F.r * Math.PI / 180, n = e.dataset.a === 'cheeks' ? 1 - .07 * Math.min(2, Math.abs(spinSigned(f))) / 2 : 1, k = F.k * n, ox = (L + w / 2 - F.o[0]) * k;
+      e.style.left = (F.o[0] + (F.m[0] - F.o[0]) * n + ox * Math.cos(q) - w / 2).toFixed(2) + '%';
+      e.style.top = (T + F.m[1] - F.o[1] + ox * Math.sin(q)).toFixed(2) + '%';
+      e.style.rotate = F.r ? F.r.toFixed(1) + 'deg' : '';
+      e.style.scale = k.toFixed(3) + ' 1';
+      e.style.opacity = Math.max(0, Math.min(1, (c - .3) / .3)).toFixed(2);
     }
   });
 }

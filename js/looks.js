@@ -73,6 +73,7 @@ const ACCESSORY_PLACE = {
   santa:        { anchor: 'top',  size: 1.0,  ay: 0.8,  dx: 0 },
 };
 // ★ 微調設定檔：某隻玩偶戴某個配件時，位置 / 大小不對就改這裡 ★
+//   （小窩 1203-164 起，戴在頭上的帽子、花圈、光環、髮箍、冬青不看這張表，看下面「小窩加的」的 SEAT）
 //   offsetX / offsetY：往右 / 往下挪多少（玩偶寬 / 高的比例，例如 0.05 = 挪 5%；負數 = 往左 / 往上）
 //   scale：大小（1 = 原本，1.2 = 大 20%）
 //   rot：轉幾度（順時針為正，負數往左轉；以配件正中間為中心，跟飾品對齊台一樣）
@@ -81,8 +82,8 @@ const ACCESSORY_TUNING = {
              chef: { offsetX: -0.205, offsetY: 0.143, scale: 0.82, rot: 0 },
              halo: { offsetX: -0.16, offsetY: 0.093, scale: 1, rot: 0 },
              bow: { offsetX: -0.477, offsetY: 0.2, scale: 1, rot: 0 },
-             shades: { offsetX: -0.143, offsetY: -0.017, scale: 0.73, rot: -3 },   // 墨鏡、腮紅：小窩的皮蛋是 3/4 側面，照原本的會超出臉的左邊（1203-164）
-             blush: { offsetX: -0.131, offsetY: -0.012, scale: 0.76, rot: -3 },
+             shades: { offsetX: -0.221, offsetY: -0.017, scale: 0.88, rot: 0 },
+             blush: { offsetX: -0.247, offsetY: 0.055, scale: 1, rot: 0 },
              clip: { offsetX: -0.451, offsetY: 0.105, scale: 1, rot: 0 },
              eggshell: { offsetX: -0.181, offsetY: 0.23, scale: 0.82, rot: 0 } },
   sloth:   { crown: { offsetX: -0.094, offsetY: -0.022, scale: 1.2, rot: -10 },
@@ -211,22 +212,27 @@ TOY_FACE.dino = { x: 0.39, top: 0.08, eyes: 0.6, cheeks: 0.7, w: 0.5 };
 // 鴨比（2026-12-08 加入；同一天改成正面）：3D 掃描，趴著，嘴巴正對前面，兩隻眼睛在嘴巴上面兩邊，往右歪大約 5 度
 TOY_FACE.platy = { x: 0.559, top: 0.26, eyes: 0.574, cheeks: 0.654, w: 0.61 };
 ACCESSORY_TUNING.platy = {
-  crown: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  chef: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  halo: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  bow: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  clip: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  bunny: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  beret: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  tophat: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  flowers: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  eggshell: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
-  santa: { offsetX: 0, offsetY: 0, scale: 0.8, rot: 5 },
   shades: { offsetX: 0, offsetY: -0.025, scale: 0.85, rot: 6 },
   heartglasses: { offsetX: 0, offsetY: -0.025, scale: 0.85, rot: 6 },
   blush: { offsetX: 0, offsetY: 0, scale: 0.9, rot: 6 } };
-// 彈跳豬：小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
-ACCESSORY_TUNING.moodeng.bow = { offsetX: 0.02, offsetY: 0.06, scale: 0.78, rot: 18 };
+// 戴起來太大、浮在頭上、蓋到眼睛的，照小窩的圖重新對過（1203-164）。薯餅、蛋黃哥、貓咪老師的沒有動
+[['dog', {   // 皮蛋是 3/4 側面，頭在左邊：照原本的墨鏡、腮紅會超出臉的左邊
+  bow: { offsetX: -0.45, offsetY: 0.19, scale: 0.78, rot: -8 }, clip: { offsetX: -0.423, offsetY: 0.071, scale: 0.79, rot: -4 },
+  shades: { offsetX: -0.174, offsetY: -0.028, scale: 0.71, rot: 8 }, heartglasses: { offsetX: -0.174, offsetY: -0.024, scale: 0.74, rot: 8 },
+  blush: { offsetX: -0.174, offsetY: -0.053, scale: 0.7, rot: 8 } }],
+ ['moodeng', {   // 小窩的圖只有頭，蝴蝶結照蛋蛋島會掉到下巴外面，改戴在右耳旁邊
+  bow: { offsetX: 0.03, offsetY: 0.039, scale: 0.65, rot: 18 }, clip: { offsetX: -0.28, offsetY: -0.121, scale: 0.69, rot: 2 } }],
+ ['dino', {   // 頭頂中間是橘色的角：蝴蝶結在角的右邊，星星在左邊
+  bow: { offsetX: 0.108, offsetY: 0.044, scale: 0.95, rot: 12 }, clip: { offsetX: -0.228, offsetY: -0.083, scale: 1.25, rot: -12 } }],
+ ['snoopy', {
+  bow: { offsetX: -0.041, offsetY: 0.079, scale: 0.83, rot: 8 }, clip: { offsetX: -0.276, offsetY: -0.071, scale: 0.85, rot: -2 } }],
+ ['piggy', {   // 兩隻眼睛靠得很近，又在頭的上面
+  bow: { offsetX: -0.015, offsetY: -0.061, scale: 0.86, rot: 12 }, clip: { offsetX: -0.233, offsetY: -0.142, scale: 0.98, rot: -11 },
+  shades: { offsetX: -0.033, offsetY: -0.021, scale: 0.77, rot: -10 }, heartglasses: { offsetX: -0.033, offsetY: -0.021, scale: 0.82, rot: -10 },
+  blush: { offsetX: -0.013, offsetY: -0.061, scale: 0.82, rot: -8 } }],
+ ['platy', {
+  bow: { offsetX: -0.044, offsetY: 0.079, scale: 0.78, rot: 10 }, clip: { offsetX: -0.11, offsetY: -0.057, scale: 0.98, rot: 8 } }],
+].forEach(([d, t]) => { ACCESSORY_TUNING[d] = Object.assign(ACCESSORY_TUNING[d] || {}, t); });
 /* 戴在頭上的帽子（1203-164）：照每一隻量好的頭戴（js/outfit.js 的 FORM.hat：帽沿的中點、半個頭寬、頭歪幾度），跟衣服那幾頂帽子同一個位置。
    以前是照身體的外框和上面的 ACCESSORY_TUNING 算，頭不在正中間、頭比身體小很多的（皮蛋、史努比、彈跳豬、龍龍）戴起來太大、浮在頭上。
    w 圖有多寬（頭寬的幾倍）、b 圖裡貼著帽沿的那條線（0 上緣、1 下緣）、x y 再往右、往下挪多少（半個頭寬的幾倍）、r 多歪幾度、lo 圖裡最低的那條線（會蓋到眼睛的話往上挪）。

@@ -78,7 +78,7 @@ function hatHiddenBy(outfit, hat){
   return ((LOOKS.ACCESSORY_PLACE[hat] && LOOKS.ACCESSORY_PLACE[hat].anchor) || 'top') === 'top';
 }
 // 帽子的位置：照蛋蛋島 js/main.js avatarHat() 的算法，外框換成小窩的圖
-// data-a（對齊頭頂還是臉）、data-u（帽子中心離圖正中間多遠）、data-fw（臉寬）：娃娃轉身時 js/spin.js 用這三個算帽子該挪到哪
+// data-a（跟著頭頂 top、臉 eyes／cheeks、還是脖子 neck）、data-u（帽子中心離圖正中間多遠）：娃娃轉身時 js/spin.js 用這兩個算帽子該挪到哪
 function hatImg(name, d){
   const svg = name && name !== 'none' ? LOOKS.WORN[name] || LOOKS.ACCESSORY_SVG[name] : '';
   const face = LOOKS.TOY_FACE[d], b = NEST_BOX[d];
@@ -89,7 +89,7 @@ function hatImg(name, d){
     const w = H.w * 2 * seat.w, h = w * (v[3] || 1) / (v[2] || 1), a = (H.r || 0) * Math.PI / 180, b = a + (seat.r || 0) * Math.PI / 180;
     const px = (seat.x || 0) * H.w, up = (seat.b - .5) * h, py = Math.min(seat.y * H.w, seat.lo && H.lim ? H.lim * H.w / 20 - (seat.lo - seat.b) * h : 99);   // 貼著帽沿的那一點，再往上到圖的正中間
     const x = H.x + px * Math.cos(a) - py * Math.sin(a) + up * Math.sin(b), y = H.y + px * Math.sin(a) + py * Math.cos(a) - up * Math.cos(b), rot = +((H.r || 0) + (seat.r || 0)).toFixed(1);
-    return `<img class="dz-hat" alt="" data-a="top" data-u="${(x / 100 - .5).toFixed(3)}" data-fw=".4" src="${svgSrc(svg)}" style="left:${pc((x - w / 2) / 100)};top:${pc((y - h / 2) / 100)};width:${pc(w / 100)};height:${pc(h / 100)};${rot ? `transform:rotate(${rot}deg);` : ''}">`;
+    return `<img class="dz-hat" alt="" data-a="top" data-u="${(x / 100 - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc((x - w / 2) / 100)};top:${pc((y - h / 2) / 100)};width:${pc(w / 100)};height:${pc(h / 100)};${rot ? `transform:rotate(${rot}deg);` : ''}">`;
   }
   const place = LOOKS.ACCESSORY_PLACE[name] || {anchor:'top', size:.6, ay:.8, dx:0}, tune = LOOKS.accTune(d, name);
   const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
@@ -97,7 +97,8 @@ function hatImg(name, d){
   const ax = b.x0 + face.x * bw + place.dx * fw + tune.offsetX * bw;
   const ay = b.y0 + (face[place.anchor] != null ? face[place.anchor] : face.top) * bh - place.ay * ah + tune.offsetY * bh;
   const rot = tune.rot ? `transform:rotate(${tune.rot}deg);` : '';
-  return `<img class="dz-hat" alt="" data-a="${place.anchor}" data-u="${(ax - .5).toFixed(3)}" data-fw="${fw.toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
+  const F = OUTFIT.FORM[d], neck = place.anchor === 'top' && F && (ay + ah / 2) * 100 > (F.hat.y + F.knot[1]) / 2;   // 蝴蝶結有的繫在脖子上
+  return `<img class="dz-hat" alt="" data-a="${neck ? 'neck' : place.anchor}" data-u="${(ax - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
 }
 // 衣服（js/outfit.js）：框直接蓋在娃娃的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉。
 // 衣服的圖比配件複雜，只跳脫一定要跳脫的字，網址短一半
