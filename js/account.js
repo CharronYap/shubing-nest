@@ -254,6 +254,7 @@ function flushSaved() {
 function useSave(data, acct, msg, base) {
   lockSave();
   let ok = true;
+  if (data && acct && base === undefined) ledBase(acct, data);
   if (data) { data.base = base === undefined ? data.t : base; ok = saveSet(saveKeyFor(acct), JSON.stringify(data)); }
   if (ok) try { if (acct) localStorage.setItem(ACCT_KEY, acct); else localStorage.removeItem(ACCT_KEY); } catch (e) { ok = false; }
   if (!ok) {
@@ -288,8 +289,17 @@ function okState() { failN = 0; failWhy = ''; failTold = false; clearTimeout(ret
 /* 這台有還沒傳上去的進度，雲端那份又不是從這台寫的（別台裝置改過）：不能整份換掉。
    以前是直接拿雲端的蓋過來，這台剛領到的明信片、娃娃、過夜的信就不見了，而那幾筆在雲端已經被刪掉，找不回來。
    現在以雲端那份為底，把這台有的東西併進去（mergeSave），再傳上去 */
-function mergeBack(remote, local) {
-  return mergeSave(remote, local);   // m.t 在 mergeSave 裡設，一定比雲端那份晚
+function mergeBack(remote, local, acct) {
+  const f = ledFind(acct, remote, local);   // 這台上次跟雲端對上的是哪一版（js/ledger.js），幣和領取紀錄從那裡算起
+  ledBase(acct, remote);
+  return mergeSave(remote, local, f);   // m.t 在 mergeSave 裡設，一定比雲端那份晚
+}
+// 雲端那份就是這台自己傳的，只是那時候沒收到回應：對上就好，不用合併
+function ownBack(remote, local, acct) {
+  if (!local.base && !(local.t > 0) || !ledFind(acct, remote, local).own) return false;
+  local.base = remote.t; local.earn = local.earn || {}; local.earn.vc = { ...((remote.earn && remote.earn.vc) || {}) };
+  ledBase(acct, remote);
+  return true;
 }
 // 換到某個帳號之前：這台如果留著那個帳號「還沒傳上去」的進度，用它（或跟雲端的合併），不要被雲端那份舊的蓋掉
 function withLocal(remote, acct) {
@@ -297,7 +307,8 @@ function withLocal(remote, acct) {
   try { L = JSON.parse(localStorage.getItem(saveKeyFor(acct)) || 'null'); } catch (e) {}
   if (!L || L.v !== 1 || !L.home || !(L.t > (L.base || 0))) return { data: remote, base: undefined };
   if (!remote || L.base === remote.t) return { data: L, base: L.base || 0 };       // 雲端還是這台上次同步的那一版：這台的比較新，直接用
-  return { data: mergeBack(remote, L), base: remote.t };
+  if (ownBack(remote, L, acct)) return L.t > L.base ? { data: L, base: L.base } : { data: remote, base: undefined };
+  return { data: mergeBack(remote, L, acct), base: remote.t };
 }
 
 // 寫上雲端。寫之前先看一下雲端那份：別台裝置後來改過，就換成那份（不拿舊的蓋掉新的）
@@ -310,16 +321,23 @@ async function push() {
     setState('syncing');
     try {
       // 讀版本和寫入是同一次交易（js/cloud.js save）：雲端不是這台上次看到的那一版就沒有寫，回來的是雲端那份
-      const d = packSave();
-      const remote = await cloud.save(d, who, S.base || 0);
+      // 先跟錢包對帳再上傳（S14 甲案）：雲端那份就不會留著「還沒放進錢包」的幣，另一台接手時不會再放一次。
+      // 錢包離線、被擋或太慢都不擋存檔；切到背景時來不及，直接傳
+      if (walletOn && !document.hidden && S.earn && S.coins !== S.earn.wb) { await Promise.race([wBusy || walletSync(), new Promise(r => setTimeout(r, 2500))]); if (!me || me.uid !== who || saveLock) return; }
+      let d, remote;
+      for (let i = 0; i < 2; i++) {
+        d = packSave(); ledTry(who, d); writeLocal();   // 這台先寫好再傳：這台的一定不會比傳上去的舊
+        remote = await cloud.save(d, who, S.base || 0);
+        if (!remote || !ownBack(remote, S, who)) break;   // 雲端是這台上次傳的那一份：對上了，再傳一次
+      }
       // 這份沒有同步過的時間（存檔讀不出來重新開始、那時又連不上雲端）：雲端有東西就不能直接蓋過去
       if (remote) {
         // 別台裝置改過。這台也有還沒傳的進度：合併（以雲端為底，這台領到的東西留著），重新整理後再傳
-        if (S.base ? S.t > S.base : guestPlayed(S)) { writeLocal(); useSave(mergeBack(remote, JSON.parse(JSON.stringify(S))), who, '另一台裝置也改過，兩邊的進度合在一起了', remote.t); }
+        if (S.base ? S.t > S.base : guestPlayed(S)) { writeLocal(); useSave(mergeBack(remote, JSON.parse(JSON.stringify(S)), who), who, '另一台裝置也改過，兩邊的進度合在一起了', remote.t); }
         else useSave(remote, who, '另一台裝置改過，換成最新的進度');
         return;
       }
-      S.base = d.t; writeLocal();
+      S.base = d.t; S.earn = S.earn || {}; S.earn.vc = d.earn.vc; ledDone(who, d); writeLocal();
       okState();
       flushSaved();
       pushRoom();
@@ -371,21 +389,23 @@ async function syncStart() {
   setState('syncing');
   let remote;
   try { remote = await cloud.load(); } catch (e) { failState(e); window.onNestSave = onSaved; return; }
-  if (remote && remote.t !== S.base) {
+  if (remote && remote.t !== S.base && !ownBack(remote, S, me.uid)) {
     // 雲端那份不是這台上次同步的那一版。這台如果有還沒傳上去的進度，合併，不要整份換掉
-    if (S.base ? S.t > S.base : guestPlayed(S)) useSave(mergeBack(remote, JSON.parse(JSON.stringify(S))), me.uid, '另一台裝置也改過，兩邊的進度合在一起了', remote.t);
+    if (S.base ? S.t > S.base : guestPlayed(S)) useSave(mergeBack(remote, JSON.parse(JSON.stringify(S)), me.uid), me.uid, '另一台裝置也改過，兩邊的進度合在一起了', remote.t);
     else useSave(remote, me.uid);
     window.onNestSave = onSaved;   // 走得到這裡有兩種：正要重新整理（已經鎖住，不會存），或這台放不下（之後空出來了再試）
     return;
   }
   window.onNestSave = onSaved;
+  if (remote && remote.t === S.base) ledBase(me.uid, remote);   // 雲端還是這台上次看到的那一版：記下來當起點（js/ledger.js）
   if (!remote || S.t > (S.base || 0)) push(); else setState('synced');
 }
 
 // 這台之前沒登入時有沒有玩過（夾過娃娃機、做過小事）
 const guestPlayed = g => (g.wins || 0) > 0 || (g.misses || 0) > 0 || (g.day && g.day.done && g.day.done.length > 0);
 // 帶進帳號：房間擺設用帳號裡的，娃娃、家具、壁紙、道具、幣取兩邊比較多的
-function mergeSave(remote, guest) {
+// f：同一個帳號的兩台才有（js/ledger.js 的 ledFind）；訪客的進度第一次帶進帳號沒有
+function mergeSave(remote, guest, f) {
   const m = JSON.parse(JSON.stringify(remote));
   // 房間擺設用帳號裡的；但這台有、帳號裡還沒有的房間（剛買的廚房、閣樓，還沒傳上去）要留著，不能被雲端那份蓋掉
   // （2026-11-27：使用者買了閣樓，另一台裝置剛好也改過存檔，合併後閣樓不見、看起來像買不到）
@@ -537,12 +557,12 @@ function mergeSave(remote, guest) {
     else if (typeof yardMerge === 'function' && m.yard.v === 2 && guest.yard.v === 2) { try { yardMerge(m.yard, guest.yard); } catch (e) { console.info('[account] 花園的進度合不起來，先用雲端那份', e); } }
     else if (m.yard.v !== 2 && guest.yard.seeds) { const ms = m.yard.seeds = m.yard.seeds || {}; for (const [k, n] of Object.entries(guest.yard.seeds || {})) ms[k] = Math.max(ms[k] || 0, n || 0); }   // 舊版的花園才有種子
   }
-  // 幣取比較多的。拿的是這台的，跟錢包對帳用的 base（earn.wb）也要用這台的，不然這段差額會重複算進蛋蛋島的錢包
-  if ((guest.coins || 0) > (m.coins || 0) && guest.earn && Number.isInteger(guest.earn.wb) && m.earn) { m.earn.wb = guest.earn.wb; m.earn.wu = guest.earn.wu; }
+  // 訪客帶進帳號：幣取比較多的。同一個帳號的兩台在下面用 ledMerge 算。拿的是這台的，跟錢包對帳用的 base（earn.wb）也要用這台的，不然這段差額會重複算進蛋蛋島的錢包
+  if (!f && (guest.coins || 0) > (m.coins || 0) && guest.earn && Number.isInteger(guest.earn.wb) && m.earn) { m.earn.wb = guest.earn.wb; m.earn.wu = guest.earn.wu; }
   // 娃娃機每天換新（js/claw.js 的 clawDaily）：換過的日子取比較新的，另一台今天換過，這台今天就不再換一次
   { const gc = guest.earn && guest.earn.claw, mc = m.earn && m.earn.claw;
     if (gc && mc && typeof gc.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(gc.day) && !(typeof mc.day === 'string' && mc.day >= gc.day)) mc.day = gc.day; }
-  m.coins = Math.max(m.coins || 0, guest.coins || 0);
+  if (f) ledMerge(m, remote, guest, f); else m.coins = Math.max(m.coins || 0, guest.coins || 0);
   m.wins = Math.max(m.wins || 0, guest.wins || 0);
   if (typeof keepMergeAlbum === 'function') keepMergeAlbum(m, guest);   // 照片紀錄、碎片、洗過幾次……（js/keep.js）
   m.t = Math.max(Date.now(), (remote.t || 0) + 1);
@@ -565,7 +585,7 @@ async function afterLogin(u) {
   if (acctUid()) return useSave(remote, u.uid) ? undefined : noRoom();          // 原本就是另一個帳號：直接換過去
   if (!remote) {
     // 帳號裡還沒有小窩：這台的進度直接搬上去
-    const d = packSave(); d.t = Date.now();
+    const d = packSave(); d.t = Date.now(); ledTry(u.uid, d);
     let now;
     try { now = await cloud.save(d, u.uid, 0); }
     catch (e) {
@@ -603,8 +623,9 @@ function askMerge(remote, u) {
     let up = true;
     try {
       // 想的時候另一台又存了：換用新的那份重新合一次。連三次都被搶先就先用合好的，之後再傳
-      for (let i = 0; i < 3; i++) { const now = await cloud.save(m, u.uid, remote.t); up = !now; if (up) break; remote = now; m = mergeSave(remote, S); }
+      for (let i = 0; i < 3; i++) { ledTry(u.uid, m); const now = await cloud.save(m, u.uid, remote.t); up = !now; if (up) break; remote = now; m = mergeSave(remote, S); }
     } catch (err) { up = false; console.warn('[account] 帶進帳號時沒寫上雲端，等一下再傳', err); }
+    if (!up) ledBase(u.uid, remote);
     if (useSave(m, u.uid, '這台的進度已經帶進帳號', up ? undefined : remote.t)) adoptGuest(u.uid);
     else openLogin('in', await noRoom());
   };
@@ -612,7 +633,7 @@ function askMerge(remote, u) {
 
 async function signOut() {
   box.querySelectorAll('button').forEach(b => b.disabled = true);
-  if (pushT || S.t > (S.base || 0)) await Promise.race([push(), new Promise(r => setTimeout(r, 4000))]);
+  if (pushT || S.t > (S.base || 0)) await Promise.race([push(), new Promise(r => setTimeout(r, 6500))]);   // 錢包最多等 2.5 秒，再留 4 秒給存檔
   // 還是沒存上去：這個帳號的進度留在這台裝置（不會刪），下次在這台登入同一個帳號會接回來
   const left = S.t > (S.base || 0);
   if (left) writeLocal();
