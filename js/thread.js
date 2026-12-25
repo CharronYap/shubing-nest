@@ -260,13 +260,13 @@ function thFace(x, key){
     const c = r.card;
     who = `${txSlot(c.w || x.name)}寄給你`;
     if (c.tv){ pic = thTv(c.tv); place = pic ? pic.place : ''; }
-    else if (Number.isInteger(c.xc)){ pic = typeof xcThumb === 'function' ? xcThumb(c.xc) : null; place = pic ? pic.place : ''; }   // 聖誕卡（js/xcard.js）
+    else if (Number.isInteger(c.xc)){ pic = typeof lcIs === 'function' && lcIs(c.xc) ? lcThumb(c.xc) : typeof xcThumb === 'function' ? xcThumb(c.xc) : null; place = pic ? pic.place : ''; }   // 聖誕卡（js/xcard.js）
     else if (c.snap && c.snap.room){ const s = thPack(c.snap); if (s) pic = {img: thMini(s), big: thMini(s, true)}; place = thRoomName(c.snap.rid); }
     open = {c, old: !((S.mail && S.mail.pc) || []).includes(c)};
   } else {
     who = `你寄給${nm}`;
     if (r.tv){ pic = thTv(r.tv); place = pic ? pic.place : ''; }
-    else if (Number.isInteger(r.xc)){ pic = typeof xcThumb === 'function' ? xcThumb(r.xc) : null; place = pic ? pic.place : ''; }
+    else if (Number.isInteger(r.xc)){ pic = typeof lcIs === 'function' && lcIs(r.xc) ? lcThumb(r.xc) : typeof xcThumb === 'function' ? xcThumb(r.xc) : null; place = pic ? pic.place : ''; }
     else if (r.s){ const u = thUnpack(r.s); pic = u ? {img: thMini(r.s), big: thMini(r.s, true)} : null; place = u ? thRoomName(u.rid) : ''; }
   }
   const when = r.when || WHEN_UNKNOWN;

@@ -67,7 +67,7 @@ function s2Books(){
 }
 
 /* ---------- 接上街：店的位置、街的長度、店的順序 ---------- */
-const s2X0 = () => 430 + (typeof xmState !== 'undefined' && xmState && typeof XM_W === 'number' ? XM_W : 0);
+const s2X0 = () => 430 + (typeof xmState !== 'undefined' && xmState && typeof XM_W === 'number' ? XM_W : typeof lnState !== 'undefined' && lnState && typeof LN_W === 'number' ? LN_W : 0);   // 年貨大街（js/lnmkt.js）開著也往右讓
 let s2End = 430;
 function s2Sync(){
   let x = s2X0();
@@ -95,6 +95,7 @@ Object.assign(STW_MENU_T, {book: '今天的書架', flower: '種子和花', ice:
 Object.assign(STW_HI, S2_HI);
 s2Sync();
 if (typeof xmSync === 'function'){ const prev = xmSync; xmSync = function(){ const r = prev.apply(this, arguments); s2Sync(); return r; }; }
+if (typeof lnSync === 'function'){ const prev = lnSync; lnSync = function(){ const r = prev.apply(this, arguments); s2Sync(); return r; }; }
 
 /* ---------- 街上的樣子 ---------- */
 // 書店的門面：綠色招牌、打開的書、窗戶裡兩排書、門口一台小書車

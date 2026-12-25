@@ -699,8 +699,8 @@ function xcRisoDraw(ctx, im, d){
   ctx.drawImage(ink([237, 112, 153], q.pk), d.x + 1.6, d.y + 1.2, d.w, d.w);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(ink([31, 115, 120], q.tl), d.x, d.y, d.w, d.w); ctx.restore();
 }
-async function xcShot(c){
-  const n = xcNum(c), x = xcDec(n), a = xcArt(x.k, x.ds, Object.assign({u: ++xcU}, xcOpt(c.t)));
+async function xcShot(c, pre){   // pre：畫好的圖和檔名 {a, name}（賀年卡用，js/lncard.js）
+  const n = xcNum(c), x = xcDec(n), a = pre ? pre.a : xcArt(x.k, x.ds, Object.assign({u: ++xcU}, xcOpt(c.t)));
   const W = 960, pad = 30, cw = 900, ch = 600, bd = 14, rad = 16, iw = cw - bd * 2, ih = ch - bd * 2;
   const from = typeof tvPlain === 'function' ? tvPlain(c.w || '朋友') : String(c.w || '朋友'), date = xcDate(c), mark = '薯餅的小窩';
   const body = (c.msg ? String(c.msg) : '').split('\n').filter(l => l.trim());
@@ -755,7 +755,7 @@ async function xcShot(c){
   if (sig){ ctx.textAlign = 'right'; ctx.fillStyle = soft; ctx.font = fh(28, sig); ctx.fillText(sig, pad + cw - 20, sigY, cw - 40); }
   ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(90,92,120,.7)'; ctx.font = fh(22, mark); ctx.fillText(mark, W - pad, H - 22);
   if (!photoClean(cv)){ console.info('[xcard] 畫布讀不回來', skipped); return null; }
-  return {canvas: cv, dolls: [], guests: [], skipped, drew, name: `聖誕卡-${XC_KINDS[x.k]}`};
+  return {canvas: cv, dolls: [], guests: [], skipped, drew, name: pre ? pre.name : `聖誕卡-${XC_KINDS[x.k]}`};
 }
 async function xcSaveClick(b, c){
   if (b.disabled) return;

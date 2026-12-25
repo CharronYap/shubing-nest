@@ -58,6 +58,13 @@ rules_version = '2';
 //   o 的鍵只能是娃娃的編號（跟 okNestXm 的 b 同一份 9 隻），值只能是街上的店（cafe、bakery、ham、station、book、flower、ice、night）。新的函式 okNestSt。
 //   都用整組比對清單，步數很少（1203-110 的教訓）。誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這一欄照樣寫得進去。
 //   還沒發布時遊戲那邊被擋會拿掉 st 再寫一次（js/cloud.js saveRoom），不出聲。其他段落沒有動。
+// 2026-12-25 年貨大街（待發布）：兩處。
+//   一、nestRooms 公開資料多 ln 一欄（年貨大街的燈籠架），可以不填：54 個字的字串「年-24 格的燈籠-24 格是哪隻娃娃掛的」，只收數字、小寫英文、點和減號。
+//     沒有照 xm 用 map：模擬器量過，願望、花園、出門都有的玩家只剩幾十步可以算（一次上限 1000 步），map 那種寫法會超過，整筆被擋。字串只比對一次。
+//     還沒發布時遊戲那邊被擋會拿掉 ln 再寫一次（js/cloud.js saveRoom），不出聲；朋友看到的燈籠架是空的。
+//   二、明信片的 xc 範圍 0～299999 → 0～599999（300000 以上是賀年卡，js/lncard.js 的 lcDec；0～299999 還是聖誕卡，意思不變）。只改 okCardFace 那一行，欄位名單不動。
+//     還沒發布時賀年卡寄不出去，遊戲會寫「寄不出去」，幣不會少。
+//   誰能讀、能寫、能刪都沒有變；舊版遊戲不寫這兩樣照樣寫得進去。其他段落沒有動。
 // 2026-12-22 一起畫畫（待發布）：兩個朋友各畫同一張圖的左半和右半，兩邊都交了才看得到對方那一半。新增三段，其他段落沒有動：
 //   nestDraws/{cid}（cid 跟 nestChats 一樣）= 一對朋友目前這一局 {u, n 第幾局, q 題目, h 排前面的人畫哪一半, sa/sb 各自的狀態 0 還沒來 1 在畫 2 交了,
 //     t 伺服器時間, ra/rb 貼圖, va/vb 有沒有畫出題目, xa/xb 換過題了, k 有人下筆了}；
@@ -247,11 +254,13 @@ service cloud.firestore {
         && x.e is int;
     }
     function okNestPublic(d) {
-      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'wantN', 'wantOk', 'yard', 'hide', 'xm', 'st'])
+      return d.keys().hasOnly(['name', 'home', 'look', 't', 'want', 'wantN', 'wantOk', 'yard', 'hide', 'xm', 'st', 'ln'])
         // 1203-116：st = 哪幾隻娃娃出門在外、去哪間店（可有可無）
         && (!('st' in d) || okNestSt(d.st))
         // 1203-97：xm = 大聖誕樹上掛了什麼（市集期間才有，可有可無）
         && (!('xm' in d) || okNestXm(d.xm))
+        // 2026-12-25：ln = 年貨大街的燈籠架上掛了什麼（大街開著的時候才有，可有可無）：「年-24 格的燈籠-24 格是哪隻娃娃掛的」（js/lnfriend.js 的 LNF_RE）
+        && (!('ln' in d) || (d.ln is string && d.ln.matches('^20[0-9][0-9]-[a-z.]{24}-[a-z.]{24}$')))
         // 躲貓貓：hide = 哪一隻娃娃躲在哪一間的哪一件家具後面（可有可無）
         && (!('hide' in d) || okNestHide(d.hide))
         // 第五版：want = 願望清單，最多 3 個娃娃的編號；yard = 小島現在的樣子，只給人看。
@@ -494,14 +503,14 @@ service cloud.firestore {
         && (!('q' in s) || (s.q is string && s.q.matches('[a-z0-9=;.-]{1,120}')))
         && (!('at' in s) || (s.at is int && s.at >= 1704067200000 && s.at <= 4102444800000));
     }
-    // 一張明信片：房間的 snap、旅行的 tv、聖誕卡片的 xc（整數 0～299999）三選一，一定要有一個、不能兩個以上
+    // 一張明信片：房間的 snap、旅行的 tv、聖誕卡片和賀年卡的 xc（整數 0～599999，300000 以上是賀年卡）三選一，一定要有一個、不能兩個以上
     function okCardFace(d) {
       return ((('snap' in d) && !('tv' in d) && !('xc' in d))
           || (!('snap' in d) && ('tv' in d) && !('xc' in d))
           || (!('snap' in d) && !('tv' in d) && ('xc' in d)))
         && (!('snap' in d) || okCardSnap(d.snap))
         && (!('tv' in d) || okTvSnap(d.tv))
-        && (!('xc' in d) || (d.xc is int && d.xc >= 0 && d.xc <= 299999));
+        && (!('xc' in d) || (d.xc is int && d.xc >= 0 && d.xc <= 599999));
     }
     match /nestCards/{cid} {
       allow get: if request.auth != null
@@ -672,7 +681,7 @@ service cloud.firestore {
     // 收到的明信片：一張一份，文件名字就是明信片的編號。內容跟主存檔 mail.pc 裡的一張一樣，快照沿用 okCardSnap
     //   {id 編號, w 寄的人的名字, t '日期', msg 寫的字（80 字以內）, snap 房間的快照, r 看過了沒, u 寄的人的帳號（舊的明信片沒有）,
     //    h 收到的時間 '20:58'（2026-11-27 起才有）}
-    //   旅行明信片（2026-11-28 起）沒有 snap，換成 tv（okTvSnap）；聖誕卡片（2026-12-11 起）換成 xc（整數 0～299999）。三個三選一
+    //   旅行明信片（2026-11-28 起）沒有 snap，換成 tv（okTvSnap）；聖誕卡片（2026-12-11 起）換成 xc（整數 0～599999，300000 以上是賀年卡）。三個三選一
     match /nestSaves/{uid}/cards/{cid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid

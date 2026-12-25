@@ -260,6 +260,11 @@ export function createCloud(config, { emulator = false } = {}) {
       if (!user) throw new Error('not signed in');
       try { await F.setDoc(F.doc(db, 'nestRooms', user.uid), data); }
       catch (e) {
+        // 看朋友的燈籠架 ln（年貨大街，js/lnfriend.js）。最新的一欄，規則最可能還沒收，所以第一個拿掉，其他照樣放得上去
+        if (e && e.code === 'permission-denied' && 'ln' in data) {
+          const d = { ...data }; delete d.ln;
+          return this.saveRoom(d);
+        }
         // 1203-116 朋友的娃娃出門 st。規則還沒收這一欄時先拿掉再寫，其他照樣放得上去
         if (e && e.code === 'permission-denied' && 'st' in data) {
           const d = { ...data }; delete d.st;
@@ -503,7 +508,7 @@ export function createCloud(config, { emulator = false } = {}) {
       await F.deleteDoc(F.doc(db, 'nestStays', uid));
     },
     // ---------- 明信片（nestCards/{自動編號}） ----------
-    // snap（房間）、tv（旅行明信片）、xc（聖誕卡，一個整數 0～299999，1203-88，見 js/xcard.js 的 xcDec）只寫一個，規則（okCardFace）兩個以上、都沒有都擋
+    // snap（房間）、tv（旅行明信片）、xc（聖誕卡，一個整數 0～299999，1203-88，見 js/xcard.js 的 xcDec；300000～599999 是賀年卡，見 js/lncard.js 的 lcDec）只寫一個，規則（okCardFace）兩個以上、都沒有都擋
     async cardSend({ to, snap, tv, xc, msg, fromName }) {
       await ready;
       if (!user) throw new Error('not signed in');

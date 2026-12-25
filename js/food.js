@@ -19,6 +19,7 @@ const FED_FX = {
   'k.toast': 'spe', 'k.jelly': 'spe', 'c.lemon': 'spe', 'x.gman': 'spe',
   'c.berry': 'hp',
   'x.xapple': 'spd', 'x.xgtea': 'def', 'x.gstar': 'spa', 'x.ghouse': 'atk',   // 1203-130 聖誕市集多的四樣（js/xmas.js 的 XM_HOT）
+  'n.niangao': 'def', 'n.luobo': 'def', 'n.tanghulu': 'def', 'c.jujube': 'spd',   // 年貨大街（js/lnmkt.js）：小吃攤三樣跟熱可可一樣，桂圓紅棗茶跟薑餅拿鐵一樣
 };
 const FED_HP = 10;          // 草莓牛奶：開場多 10 體力
 const FED_HOUR = 36e5;      // 吃完一小時內走路輕快、偶爾講吃飽的話
@@ -44,11 +45,12 @@ function fedData(){
   if (!f.w || typeof f.w !== 'object' || Array.isArray(f.w)) f.w = {};
   return f;
 }
-// 東西的名字：k 廚房的菜、c 咖啡店、x 聖誕市集
+// 東西的名字：k 廚房的菜、c 咖啡店、x 聖誕市集、n 年貨大街
 function fedName(key){
   const [src, id] = key.split('.');
   if (src === 'k') return (KC_DISH[id] || {}).n || '';
-  if (src === 'c') return (STW_DRINKS.find(x => x.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : {})).name || '';
+  if (src === 'c') return (STW_DRINKS.find(x => x.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : typeof LN_TEA !== 'undefined' && LN_TEA.id === id ? LN_TEA : {})).name || '';
+  if (src === 'n') return ((typeof LN_FOOD !== 'undefined' ? LN_FOOD : []).find(x => x.id === id) || {}).name || '';
   if (src === 'x') return id === 'gman' ? '薑餅人' : ((typeof XM_HOT !== 'undefined' ? XM_HOT : []).find(x => x.id === id) || {}).name || '';
   return '';
 }
@@ -82,6 +84,7 @@ function fedTapTag(it){
 function fedTrip(d){
   const f = fedOf(d); if (!f) return '';
   if (f.key.startsWith('k.')) return `出門前吃了${f.by && f.by !== d ? DOLL_NAME[f.by] + '煮的' : f.by === d ? '自己煮的' : ''}${f.name}。`;
+  if (f.key.startsWith('n.')){ const o = (typeof LN_FOOD !== 'undefined' ? LN_FOOD : []).find(x => 'n.' + x.id === f.key); return o ? `出門前${o.did}。` : ''; }
   if (f.key === 'x.gman') return '出門前吃了一個薑餅人。';
   if (f.key === 'x.xmallow') return '出門前吃了一串烤棉花糖。';
   return `出門前喝了一杯${f.name}。`;

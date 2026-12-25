@@ -9,10 +9,10 @@
 const OM_W = 320, OM_H = 240;
 const OM_K = .55;   // 店縮成幾成
 // 每個地方站在路邊的哪一點（建築物的地面中間）
-const OM_AT = {home: [40, 214], cafe: [98, 194], bakery: [150, 168], ham: [202, 142], station: [254, 112], xtree: [280, 72], adv: [58, 118]};
+const OM_AT = {home: [40, 214], cafe: [98, 194], bakery: [150, 168], ham: [202, 142], station: [254, 112], xtree: [280, 72], lnrack: [276, 72], adv: [58, 118]};
 // 點的範圍：[左右半寬, 往上多高]（地圖座標）
-const OM_HIT = {home: [16, 30], cafe: [20, 38], bakery: [20, 38], ham: [20, 38], station: [30, 36], xtree: [30, 50], adv: [36, 40]};
-const OM_NM = {home: '小窩', cafe: '咖啡店', bakery: '麵包店', ham: '火腿的小店', station: '車站', xtree: '聖誕市集', adv: '冒險小路'};
+const OM_HIT = {home: [16, 30], cafe: [20, 38], bakery: [20, 38], ham: [20, 38], station: [30, 36], xtree: [30, 50], lnrack: [32, 34], adv: [36, 40]};
+const OM_NM = {home: '小窩', cafe: '咖啡店', bakery: '麵包店', ham: '火腿的小店', station: '車站', xtree: '聖誕市集', lnrack: '年貨大街', adv: '冒險小路'};
 const OM_ROAD = [[22, 230], [40, 222], [98, 200], [150, 174], [202, 148], [254, 118], [292, 80], [312, 64]];
 
 // 一條平滑的路（Catmull-Rom 換成三次貝茲）
@@ -30,8 +30,8 @@ const omPut = (inner, cx, px, py, k = OM_K) => `<g transform="translate(${(px - 
 
 // 現在誰在哪裡
 function omWho(){
-  const w = {cafe: [], bakery: [], ham: [], station: [], xtree: []};
-  const put = (s, d) => { const k = typeof xmIs === 'function' && xmIs(s) ? 'xtree' : s; if (w[k] && !w[k].includes(d)) w[k].push(d); };
+  const w = {cafe: [], bakery: [], ham: [], station: [], xtree: [], lnrack: []};
+  const put = (s, d) => { const k = typeof xmIs === 'function' && xmIs(s) ? 'xtree' : typeof lnIs === 'function' && lnIs(s) ? 'lnrack' : s; if (w[k] && !w[k].includes(d)) w[k].push(d); };
   if (typeof stwOut === 'function') Object.keys(stwOut()).forEach(d => { const o = stwOut()[d]; if (o && !o.w && DOLL_NAME[d] && STW_SHOPS[o.s]) put(o.s, d); });
   const shut = typeof stwShut === 'function' && stwShut();
   if (!shut && typeof stwJobs === 'function') try { const J = stwJobs(); Object.keys(J).forEach(d => { if (J[d] !== 'claw' && STW_SHOPS[J[d]] && DOLL_NAME[d]) put(J[d], d); }); } catch (e) {}
@@ -73,15 +73,21 @@ function omArt(c){
     const x = typeof xmData === 'function' ? xmData() : null;
     s += xmTree(c, tx, ty - 44, ty, 14, x, {lit, r: 1.2}).svg;
   }
+  // 年貨大街（js/lnmkt.js，只在大街期間）：燈籠架兩邊各一個攤位，後面再一個。跟聖誕市集不會同時開
+  const ln = !on && typeof lnState !== 'undefined' && lnState, lc = ln ? lnC(c) : null;
+  if (ln){
+    const [tx, ty] = OM_AT.lnrack, put = (k, x, y, z) => omPut(lnHut(k, lc), STW_SHOPS[k].cx, x, y, z);
+    s += put('lncard', tx - 40, ty - 9, .36) + omPut(lnRack(LN_RACK_ST, lc, lnData()), STW_SHOPS.lnrack.cx, tx, ty - 1, .46) + put('lnsnack', tx - 23, ty + 4, .42) + put('lnlamp', tx + 25, ty + 3, .42);
+  }
   // 店（從右上往左下畫，近的蓋在遠的上面）
-  const deco = (k, inner) => (on ? inner : '');
+  const deco = (k, inner) => (on ? inner : ln ? lnDecoOf(k, lc) : '');
   const G = (x0, x1, y, sag, n) => xmGarland(x0, y, x1, y, sag, n, c, lit);
   s += omPut(stwStation(STW_SHOPS.station.cx, c) + deco('station', G(STW_SHOPS.station.cx - 50, STW_SHOPS.station.cx + 18, 42.6, 1.8, 13)), STW_SHOPS.station.cx, ...OM_AT.station);
   s += omPut(stwHam(STW_SHOPS.ham.cx, c) + deco('ham', G(STW_SHOPS.ham.cx - 30, STW_SHOPS.ham.cx + 30, 37.6, 1.6, 12)), STW_SHOPS.ham.cx, ...OM_AT.ham);
   s += omPut(stwBakery(STW_SHOPS.bakery.cx, c) + deco('bakery', G(STW_SHOPS.bakery.cx - 31, STW_SHOPS.bakery.cx + 31, 38.6, 1.4, 12)), STW_SHOPS.bakery.cx, ...OM_AT.bakery);
   s += omPut(stwCafe(STW_SHOPS.cafe.cx, c) + deco('cafe', G(STW_SHOPS.cafe.cx - 30, STW_SHOPS.cafe.cx + 30, 36.6, 1.6, 12)), STW_SHOPS.cafe.cx, ...OM_AT.cafe);
   // 小窩
-  s += omPut(stwHouse(0, c) + (on ? xmWreath(0, 76.5, 1.7, c) : ''), 0, ...OM_AT.home, 1.25);
+  s += omPut(stwHouse(0, c) + (on ? xmWreath(0, 76.5, 1.7, c) : ln ? lnCouplet(-4.6, 70, lc, .8) + lnCouplet(3, 70, lc, .8) : ''), 0, ...OM_AT.home, 1.25);
   // 下雨
   if (c.wet) s += `<g stroke="${c.paper}" stroke-width=".7" stroke-linecap="round" opacity=".55">${Array.from({length: 46}, (_, i) => { const x = (i * 53 + 7) % OM_W, y = (i * 37 + 13) % OM_H; return `<path d="M${x} ${y}l-2 5"/>`; }).join('')}</g>`;
   return `<svg class="om-art" viewBox="0 0 ${OM_W} ${OM_H}" aria-hidden="true">${s}</svg>`;
@@ -90,9 +96,10 @@ function omArt(c){
 function omOpen(){
   if (typeof VISIT !== 'undefined' && VISIT) return;
   if (typeof xmSync === 'function') try { xmSync(); } catch (e) {}
-  const c = stwC(), who = omWho(), on = typeof xmOn === 'function' && xmOn() && STW_SHOPS.xtree;
-  const here = typeof stwOpenNow === 'function' && stwOpenNow() ? (() => { const n = stwIn || stwNear(); return STW_SHOPS[n] && STW_SHOPS[n].xm ? 'xtree' : n; })() : 'home';
-  const places = ['home', 'adv', 'cafe', 'bakery', 'ham', 'station', ...(on ? ['xtree'] : [])];
+  if (typeof lnSync === 'function') try { lnSync(); } catch (e) {}
+  const c = stwC(), who = omWho(), on = typeof xmOn === 'function' && xmOn() && STW_SHOPS.xtree, ln = !on && typeof lnState !== 'undefined' && lnState;
+  const here = typeof stwOpenNow === 'function' && stwOpenNow() ? (() => { const n = stwIn || stwNear(); return STW_SHOPS[n] && STW_SHOPS[n].xm ? 'xtree' : STW_SHOPS[n] && STW_SHOPS[n].ln ? 'lnrack' : n; })() : 'home';
+  const places = ['home', 'adv', 'cafe', 'bakery', 'ham', 'station', ...(on ? ['xtree'] : ln ? ['lnrack'] : [])];
   const pct = (v, m) => (v / m * 100).toFixed(2) + '%';
   const btn = k => {
     const [x, y] = OM_AT[k], [hw, h] = OM_HIT[k], ds = (who[k] || []).filter(d => SPR[d]);
@@ -104,7 +111,7 @@ function omOpen(){
   };
   openSheet(`<div class="hd">${STW_MAP_IC}<span>出門地圖</span></div>
     <div class="om${c.dark ? ' dk' : ''}">${omArt(c)}${places.map(btn).join('')}</div>
-    <p class="bk-note om-note">點一個地方就直接走過去。小圓圈是現在在那裡的娃娃。${on ? '車站後面是聖誕市集（有冬衣攤），開到 1 月 1 日。' : ''}</p>`);
+    <p class="bk-note om-note">點一個地方就直接走過去。小圓圈是現在在那裡的娃娃。${on ? '車站後面是聖誕市集（有冬衣攤），開到 1 月 1 日。' : ln ? LN_TMP.mapNote(lnMD(lnLastDay(lnYear()))) : ''}</p>`);
   evOpen = false; alOpen = false;
 }
 $('#sheet').addEventListener('click', e => {

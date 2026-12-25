@@ -394,6 +394,7 @@ function stwEl(){
     const k = ev.target.closest('[data-stwbuy]'); if (k){ stwBuy(k.dataset.stwbuy); return; }
     const k2 = ev.target.closest('[data-stwto]'); if (k2){ if (typeof fedTakeaway === 'function') fedTakeaway(k2.dataset.stwto); return; }
     const xm = ev.target.closest('[data-xm]'); if (xm){ if (typeof xmClick === 'function') xmClick(xm); return; }   // 聖誕市集（js/xmas.js）
+    const ln = ev.target.closest('[data-ln]'); if (ln){ if (typeof lnClick === 'function') lnClick(ln); return; }   // 年貨大街（js/lnmkt.js）
     if (ev.target.closest('.stw-back')){ stwLeave(); return; }
     if (ev.target.closest('[data-stwmenu]')){ stwMenuOpen(); return; }
     if (ev.target.closest('[data-stwx]')){ stwMenuClose(); return; }
@@ -438,6 +439,7 @@ function stwPaint(){
       + `<span class="stw-nm" style="left:${(o.cx / STW_W * 100).toFixed(2)}%">${o.lab || o.name}</span>`; }).join('')
     + STW_ORDER.filter(s => s !== 'station' && STW_SHOPS[s].win).map(win).join('')
     + (typeof xmStreetHTML === 'function' ? xmStreetHTML() : '')
+    + (typeof lnStreetHTML === 'function' ? lnStreetHTML() : '')
     + trip.map((d, i) => `<span class="stw-wd tr dfit" style="${stwPx(STW_SHOPS.station.cx - 37.5 + i * 12.5, 59)};${dollKCss(d)}">${dollPic(d)}</span>`).join('')
     + (stwPigAt() === 'ham' && !stwShut() ? `<span class="stw-ham dfit" style="${stwPx(STW_SHOPS.ham.cx + 26.5, 82)};${dollKCss('piggy')}"><img src="${SPR.piggy}" alt=""></span>` : '');
   $('#stw .stw-n').textContent = S.coins;
@@ -499,7 +501,7 @@ function stwStopsUpd(){
   const nav = $('#stw .stw-stops'); if (!nav) return;
   const L = stwStops(), key = L.join();
   if (nav.dataset.k !== key){ nav.dataset.k = key; nav.innerHTML = L.map(s => `<button type="button" class="stw-stop" data-stwstop="${s}">${STW_STOP_NM[s]}</button>`).join(''); }
-  const n = stwNear(), cur = STW_SHOPS[n] && STW_SHOPS[n].xm ? 'xtree' : n;
+  const n = stwNear(), cur = STW_SHOPS[n] && STW_SHOPS[n].xm ? 'xtree' : STW_SHOPS[n] && STW_SHOPS[n].ln ? 'lnrack' : n;
   nav.querySelectorAll('.stw-stop').forEach(b => { const on = b.dataset.stwstop === cur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); });
 }
 let stwGlide = 0, stwDragged = 0;
@@ -597,7 +599,7 @@ function stwEnter(s){
 function stwLeave(){ stwIn = ''; stwMenu = 0; const i = $('#stw .stw-in'); if (i) i.hidden = true; stwBar(); stwPaint(); }
 // 店裡現在有誰：自己來的＋跟你一起來的（車站另外加旅行中的，坐在火車上）
 const stwInDolls = s => [...stwWith(), ...stwHere(s)].filter((d, i, a) => a.indexOf(d) === i);
-const stwToday = () => { const x = typeof xmToday === 'function' && xmToday(); if (x) return x; const t = todayStr(); let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return STW_DRINKS[h % STW_DRINKS.length]; };
+const stwToday = () => { const x = typeof xmToday === 'function' && xmToday(); if (x) return x; const ln = typeof lnToday === 'function' && lnToday(); if (ln) return ln; const t = todayStr(); let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 9973; return STW_DRINKS[h % STW_DRINKS.length]; };
 const stwPz = (inner, k) => (window.PAPER && typeof window.PAPER.paperize === 'function' ? window.PAPER.paperize(inner, k) : inner);
 const stwPut = (id, x, y, w) => { const f = STW_CAFE[id] || STW_HAM[id]; return `<svg x="${x}" y="${y}" width="${w}" height="${w * f.vb[1] / f.vb[0]}" viewBox="0 0 ${f.vb[0]} ${f.vb[1]}">${stwPz(f.svg(), 'stw-' + id)}</svg>`; };
 // 店裡的窗戶：天色、下雨跟著外面
@@ -897,7 +899,7 @@ setInterval(() => { try { stwTick(); if (stwOpenNow() && stwKeyNow() !== stwKey)
     const out = stwOut();
     Object.keys(out).forEach(d => {
       const o = out[d]; if (o.w || o.r !== roomId || !DOLL_NAME[d] || !STW_SHOPS[o.s]) return;
-      const nm = o.xh ? '市集掛吊飾' : STW_SHOPS[o.s].name;   // o.xh：去聖誕市集幫忙掛吊飾（js/xmas.js）
+      const nm = o.xh ? '市集掛吊飾' : o.lh ? '年貨大街掛燈籠' : STW_SHOPS[o.s].name;   // o.xh：去聖誕市集幫忙掛吊飾（js/xmas.js）；o.lh：去年貨大街掛燈籠（js/lnmkt.js）
       l.push({t: `${DOLL_NAME[d]}<br>去${nm}了`, line: `${DOLL_NAME[d]}去${nm}了，大概${tvWhen(o.t1)}回來`, go: () => streetOpen(o.s, {enter: 1})});
     });
     return l;

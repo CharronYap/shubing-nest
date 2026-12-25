@@ -11,7 +11,7 @@
    這個檔排在 js/homefx.js 前面（音效要包 hopeDone），要用 food、foodlog、street、stw2、kitchen、wardrobe、photo、guide 的函式和圖示，所以在它們後面。
    只做紙雕的家（資料夾 CLAUDE.md 12/19）；樣式在 css/style.css 最後面。 */
 const HOPE_COINS = 5;
-const HOPE_DRINKS = () => STW_DRINKS.filter(x => typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id).map(x => 'c.' + x.id);   // 咖啡店平常的五種（聖誕限定的薑餅拿鐵不算）
+const HOPE_DRINKS = () => STW_DRINKS.filter(x => (typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id) && (typeof LN_TEA === 'undefined' || x.id !== LN_TEA.id)).map(x => 'c.' + x.id);   // 咖啡店平常的五種（聖誕限定的薑餅拿鐵、過年限定的桂圓紅棗茶不算）
 const HOPE_ICES = () => (typeof S2_ICE !== 'undefined' ? S2_ICE : []).filter(x => !x.m).map(x => 'i.' + x.id);                      // 冰淇淋店整年都有的六種（季節口味不算）
 const HOPE_DISHES = () => Object.keys(KC_DISH).map(id => 'k.' + id);
 // to：shop 店的 id；eat 一串吃飽飽的 key（'c.*' 咖啡店全部、'i.*' 冰淇淋店全部、'k.*' 廚房全部）；room 房間 id；其他種類沒有
@@ -155,6 +155,7 @@ function hopeWearList(d){
   return S.closet.filter((k, i, a) => {
     const it = LOOK_ITEMS[k]; if (!it || it.id === 'none' || a.indexOf(k) !== i) return false;
     if (it.xm && !xm) return false;                                   // 聖誕限定的過了期間不挑
+    if (it.ln && !(typeof lnOn === 'function' && lnOn())) return false;   // 過年限定的（第二批的新衣）也一樣
     if (it.kind === 'outfit' && !OUTFIT_OK(d)) return false;
     if ((l[it.kind] || 'none') === it.id) return false;               // 牠現在就穿著
     if (it.kind === 'hat' && hatHiddenBy(l.outfit, it.id)) return false;   // 現在那套衣服會把頭頂的帽子收掉，戴了看不到
@@ -164,7 +165,7 @@ function hopeWearList(d){
 // 這個心願現在做得到嗎；回傳可以挑的目標（沒有目標的種類回 ['']），做不到回 []
 function hopeTargets(o, homeDolls){
   const d = o.d;
-  if (o.k === 'shop') return STW_SHOPS[o.to] && !STW_SHOPS[o.to].xm ? [''] : [];
+  if (o.k === 'shop') return STW_SHOPS[o.to] && !STW_SHOPS[o.to].xm && !STW_SHOPS[o.to].ln ? [''] : [];
   if (o.k === 'eat') return hopeEatList(o.to).filter(hopeEatOk);
   if (o.k === 'pal'){ const r = hopeRoomOf(d); return homeDolls.filter(x => x !== d && hopeRoomOf(x) !== r); }
   if (o.k === 'wear') return hopeWearList(d);

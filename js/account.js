@@ -373,6 +373,9 @@ async function pushRoom() {
   // 1203-97 聖誕市集：大聖誕樹上掛了什麼（js/xftree.js），朋友來家裡可以看。市集外不寫。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
   const xm = typeof xmPublic === 'function' ? xmPublic() : null;
   if (xm) data.xm = xm;
+  // 年貨大街：燈籠架上掛了什麼（js/lnfriend.js），朋友來家裡可以看。大街外不寫。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
+  const ln = typeof lnPublic === 'function' ? lnPublic() : null;
+  if (ln) data.ln = ln;
   // 1203-116 逛街：哪幾隻娃娃出門在外、去哪間店（js/stw2.js），朋友的街上看得到。沒出門也寫一份空的，朋友那邊就知道這是真的紀錄。
   // 規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
   const st = typeof s2StPublic === 'function' ? s2StPublic() : null;

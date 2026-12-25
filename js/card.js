@@ -149,7 +149,7 @@ const cardTvBase = t => ({p: t.p, c: t.c, ds: t.ds, k: t.k});
 const CARD_Q_RE = /^[a-z0-9=;.-]{1,120}$/;
 const cardTvOf = t => Object.assign(cardTvBase(t), Number.isInteger(t.pz) && t.pz >= 1 && t.pz <= 99999 ? {pz: t.pz} : {},
   typeof t.q === 'string' && CARD_Q_RE.test(t.q) ? {q: t.q} : {}, Number.isInteger(t.at) && t.at > 0 ? {at: t.at} : {});
-const cardXc = n => (Number.isInteger(n) && n >= 0 && n <= 299999 ? n : 0);   // 聖誕卡的格式之外的值：平面卡 0（大聖誕樹）
+const cardXc = n => (Number.isInteger(n) && n >= 0 && n <= 599999 ? n : 0);   // 0～299999 聖誕卡、300000～599999 賀年卡（js/lncard.js）；格式之外的值：聖誕的平面卡 0（大聖誕樹）
 function cardOk(c){
   if (c && c.xc !== undefined && c.xc !== null && !c.snap && !c.tv) return true;   // 聖誕卡（js/xcard.js）：一個整數記種類、娃娃、信封、封蠟（xcDec）。不合格的值不刪，抄的時候當平面卡 0（企劃 12/11）
   if (c && c.tv) return !c.snap && cardTvOk(c.tv);

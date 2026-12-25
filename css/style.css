@@ -2961,3 +2961,35 @@ span.yd-kind{cursor:default}
 /* 相簿那一行 */
 .hope-n{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;line-height:1.5;color:var(--p-a1d,#b8527f)}
 .hope-n svg{width:14px;height:14px;flex:none}
+
+/* ================= 年貨大街（2026-12-25；js/lnmkt.js、lncard.js、lngame.js、lngdump.js、lncover.js、lnfriend.js） =================
+   攤位、卡片、蓋章本、小遊戲的版面沿用聖誕那一套 class（.xm-*、.xc-*、.xg-*、.xgc-*、.xft-*、.cvx-*），這裡只放不一樣的 */
+.ln-gt,.cvl-t{font-family:var(--f-head),sans-serif;font-weight:800}
+.ln-slot{border-radius:40%}
+.cover.cv-ln .cvx-top{z-index:7}   /* 小燈籠掛在標題小屋前面（草圖） */
+.cover.cv-ln .cv-rug,.look-paper .cover.cv-ln .cv-rug{background:none}
+/* 娃娃自己畫的賀年卡：手繪的紙（img/lncard/）上面貼一張去背照片 */
+.lc-hand{position:relative;display:block;aspect-ratio:4/3;border-radius:2.5%/3.3%;overflow:hidden;box-shadow:0 2px 6px rgba(70,40,30,.22);container-type:inline-size}
+.lc-hand .lc-pg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lc-hand .lc-st{position:absolute;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 .62cqw .4cqw rgba(90,70,48,.32))}
+.lc-zb{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ml .lc-zb{max-width:340px;margin:0 auto 10px}
+#lcZoom .lc-hand{width:min(86vw,520px,calc(68dvh*4/3));margin:0 auto}
+.lc-fr{margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--line,#ecdfe6)}
+.lc-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+/* 火腿的蓋章本 */
+.lg-day{display:block;font-size:10.5px;font-weight:700;color:#b0717a;line-height:1.3}
+.lg-pig{width:104%}
+/* 包水餃 */
+.lgd-field{background:#f6c89a}
+.lgd-field .xgc-q{top:162px;flex-wrap:wrap;width:66px}
+.lgd-field .xgc-say{white-space:normal;width:max-content;max-width:calc(100cqw - 34px);line-height:1.45;z-index:2}
+.lgd-skin svg{width:172px;height:auto}
+.lgd-field .xgc-bar{padding-left:34px}
+.lgd-field .xgc-done{position:absolute;right:8px;bottom:0;flex-wrap:wrap;width:58px}
+.lgd-field .xgc-done svg{width:56px;height:auto}
+.lgd-field .xgc-ic svg{width:44px;height:auto}
+.lgd-fills{display:flex;gap:6px;justify-content:center;flex-basis:100%}
+.lgd-t{display:inline-flex;align-items:center;gap:4px}
+.lgd-t svg{width:28px;height:19px;display:block}
+.lgd-pinch.on,.look-paper .lgd-pinch.on{background:#d8433b;color:#fff}

@@ -9,8 +9,8 @@
    - S.album.ate = {'c.latte': '誰|第一次的日期|吃過幾次'}：誰是娃娃的 key，你自己吃是 me。 */
 const FL_BAG_MAX = 6;
 const FL_STAT = {atk: '力氣', def: '耐打', spa: '心思', spd: '定力', spe: '速度', hp: '體力'};
-const FL_WHERE = {k: '廚房', c: '咖啡店', i: '冰淇淋店', nm: '夜市', x: '聖誕市集'};
-const FL_SHOP_KEY = {cafe: 'c', ice: 'i', night: 'nm', xhot: 'x'};   // 店 → 東西的開頭
+const FL_WHERE = {k: '廚房', c: '咖啡店', i: '冰淇淋店', nm: '夜市', x: '聖誕市集', n: '年貨大街'};
+const FL_SHOP_KEY = {cafe: 'c', ice: 'i', night: 'nm', xhot: 'x', lnsnack: 'n'};   // 店 → 東西的開頭
 let flMode = 'eat', flPick = -1, flMe = false, flAteNow = false, flQuiet = false;
 
 /* ---------- 全部吃得到的東西（相簿那一頁照這個排） ---------- */
@@ -19,8 +19,9 @@ function flAll(){
   const add = (key, ic, where, season) => { if (FED_FX[key]) L.push({key, ic, where, season, name: fedName(key)}); };
   for (const id of Object.keys(KC_DISH)) add('k.' + id, KC_DISH[id].svg, '廚房的爐台');
   // 聖誕期間 xmas.js 會把薑餅拿鐵推進 STW_DRINKS，這裡跳過，下一行單獨列（標聖誕節期間），不然會出現兩格（12/20 除錯）
-  for (const x of STW_DRINKS) if (typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id) add('c.' + x.id, stwCupIc(x.c), '咖啡店');
+  for (const x of STW_DRINKS) if ((typeof XM_LATTE === 'undefined' || x.id !== XM_LATTE.id) && (typeof LN_TEA === 'undefined' || x.id !== LN_TEA.id)) add('c.' + x.id, stwCupIc(x.c), '咖啡店');
   if (typeof XM_LATTE !== 'undefined') add('c.' + XM_LATTE.id, stwCupIc(XM_LATTE.c), '咖啡店（聖誕節期間）', 1);
+  if (typeof LN_TEA !== 'undefined') add('c.' + LN_TEA.id, stwCupIc(LN_TEA.c), '咖啡店（年貨大街期間）', 'ln');
   if (typeof S2_ICE !== 'undefined') for (const x of S2_ICE) add('i.' + x.id, s2IceIc(x.c), x.sz ? `冰淇淋店（${x.sz}才有）` : '冰淇淋店');
   if (typeof S2_NM !== 'undefined') for (const x of S2_NM) add('nm.' + x.id, s2NmIc(x.id), x.sp ? '夜市（今晚限定，每天換一種）' : '夜市（晚上 6～11 點）');
   if (typeof XM_HOT !== 'undefined'){
@@ -29,9 +30,12 @@ function flAll(){
     for (const o of XM_HOT) if (!['xcocoa', 'xmallow'].includes(o.id) && typeof xmHotIc === 'function') add('x.' + o.id, xmHotIc(o), o.at === 'xgin' ? '薑餅攤' : '熱飲攤', 1);   // 1203-130 多的四樣
   }
   if (typeof TV_GOODS !== 'undefined' && TV_GOODS.ginger) add('x.gman', TV_GOODS.ginger.ic, '薑餅攤（帶娃娃去）', 1);
+  if (typeof LN_FOOD !== 'undefined') for (const o of LN_FOOD) add('n.' + o.id, lnFoodIc(o.id), '小吃攤', 'ln');   // 年貨大街（js/lnmkt.js）
   return L;
 }
 const FL_MALLOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21L15 8" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/><rect x="11" y="3" width="7" height="6" rx="2" fill="#fff8ef" stroke="#d9a878" stroke-width="1.1" transform="rotate(40 14.5 6)"/><rect x="7.6" y="7" width="7" height="6" rx="2" fill="#f4c58f" stroke="#c98f56" stroke-width="1.1" transform="rotate(40 11 10)"/></svg>';
+// 節日的東西只在那段時間、或吃過了才列（season：1 聖誕市集、'ln' 年貨大街）
+const flShow = m => { const xm = typeof xmOn === 'function' && xmOn(), ln = typeof lnOn === 'function' && lnOn(); return x => !x.season || (x.season === 'ln' ? ln : xm) || !!m[x.key]; };
 const flFxText = (key, n) => { const s = FED_FX[key]; return s === 'hp' ? `出門冒險一開場多 ${FED_HP} 體力` : `出門冒險時${FL_STAT[s]}${n > 1 ? '升兩階' : '升一階'}`; };
 const flUp = (key, n) => { const s = FED_FX[key]; return s === 'hp' ? `體力+${FED_HP}` : FL_STAT[s] + (n > 1 ? '↑↑' : '↑'); };
 
@@ -105,18 +109,19 @@ const flSpecial = key => { const [s, id] = key.split('.');
   return (s === 'c' && typeof stwToday === 'function' && stwToday().id === id) || (s === 'i' && typeof s2IceToday === 'function' && s2IceToday().id === id); };
 function flPrice(key){
   const [s, id] = key.split('.');
-  const x = s === 'c' ? STW_DRINKS.find(z => z.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : null)
-    : s === 'i' ? S2_ICE_N[id] : s === 'nm' ? S2_NM_N[id] : s === 'x' && typeof XM_HOT !== 'undefined' ? XM_HOT.find(z => z.id === id) : null;
+  const x = s === 'c' ? STW_DRINKS.find(z => z.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : null) || (typeof LN_TEA !== 'undefined' && LN_TEA.id === id ? LN_TEA : null)
+    : s === 'i' ? S2_ICE_N[id] : s === 'nm' ? S2_NM_N[id] : s === 'x' && typeof XM_HOT !== 'undefined' ? XM_HOT.find(z => z.id === id) : s === 'n' && typeof LN_FOOD !== 'undefined' ? LN_FOOD.find(z => z.id === id && lnSold(z)) : null;
   return x ? x.p : 0;
 }
 function flTakeHome(key){
   const b = flBag(), p = flPrice(key); if (!p) return;
   if (key.startsWith('nm.') && typeof s2NightOpen === 'function' && !s2NightOpen()){ toast('夜市還沒開'); return; }
+  if (key.startsWith('n.') && !(typeof lnState !== 'undefined' && lnState)) return;   // 收攤了
   if (b.length >= FL_BAG_MAX){ toast(`冰箱裡買回來的放不下了（最多 ${FL_BAG_MAX} 份），先拿一些出來吃吧`); return; }
   if (S.coins < p){ toast(`還差 ${p - S.coins} 枚幣`); return; }
   S.coins -= p;
   const st = stwData(), s = key.split('.')[0];
-  if (s === 'c' || s === 'x') st.dk++;
+  if (s === 'c' || s === 'x' || s === 'n') st.dk++;
   else if (s === 'i') st.ic = (Number.isInteger(st.ic) ? st.ic : 0) + 1;
   else if (s === 'nm') st.nm = (Number.isInteger(st.nm) ? st.nm : 0) + 1;
   b.push(`${key}|${flSpecial(key) ? 2 : 1}`);
@@ -175,6 +180,7 @@ const FL_SAY = {
   i: ['一口咬下去，冰到眼睛瞇起來', '舔得好認真，滴到手上了', '慢慢吃，捨不得吃完'],
   nm: ['回家再吃也好好吃', '還溫溫的耶'],
   x: ['捧著熱熱的，好舒服', '甜甜的，好好吃'],
+  n: ['回家再吃也好好吃', '還溫溫的耶'],
 };
 function flFeed(who){
   const b = flBag(), i = flPick;
@@ -231,14 +237,14 @@ fedTapTag = function(it){
 /* ---------- 相簿「吃過的東西」 ---------- */
 function flAlbumTab(on){
   // 分母跟那一頁一樣：聖誕的東西只在聖誕期間或吃過才算（12/20 除錯：以前分頁鈕和頁面裡的數字對不上）
-  const m = flAte(), xm = typeof xmOn === 'function' && xmOn(), L = flAll().filter(x => !x.season || xm || m[x.key]), n = L.filter(x => m[x.key]).length;
+  const m = flAte(), L = flAll().filter(flShow(m)), n = L.filter(x => m[x.key]).length;
   return `<button type="button" class="al-ydb fl-tab ${on ? 'on' : ''}" data-al="food" aria-pressed="${!!on}"><span class="yd-phg">${FED_BOWL}</span><span>吃過的東西</span><small>${n} / ${L.length}</small></button>`;
 }
 function flAlbum(){
-  const L = flAll(), m = flAte(), xm = typeof xmOn === 'function' && xmOn();
-  const show = L.filter(x => !x.season || xm || m[x.key]);
+  const L = flAll(), m = flAte();
+  const show = L.filter(flShow(m));
   const n = show.filter(x => m[x.key]).length;
-  const groups = ['k', 'c', 'i', 'nm', 'x'].map(g => [g, show.filter(x => x.key.split('.')[0] === g)]).filter(([, a]) => a.length);
+  const groups = ['k', 'c', 'i', 'nm', 'x', 'n'].map(g => [g, show.filter(x => x.key.split('.')[0] === g)]).filter(([, a]) => a.length);
   return `<p class="fl-hi">吃過 ${n} / ${show.length} 樣。每一樣記下第一次是誰吃的。</p>` + groups.map(([g, a]) => `<div class="al-sec">${FL_WHERE[g]}</div><ul class="fl-grid">${a.map(x => {
     const r = typeof m[x.key] === 'string' ? m[x.key].split('|') : null;
     return `<li class="${r ? '' : 'no'}"><span class="fl-ic">${x.ic}</span><b>${x.name}</b>${r ? `<small>第一次：${flWho(r[0])}・${md(r[1])}</small>${+r[2] > 1 ? `<small>吃過 ${r[2]} 次</small>` : ''}` : `<small>${x.where}</small>`}<i class="fl-chip">冒險${flUp(x.key, 1)}</i></li>`;

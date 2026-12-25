@@ -502,6 +502,9 @@ const MAIL_NEWS = [
   {id:'life3', t:'2026-12-24', b:'花園裡多了幾件看得到的小事。\n池塘可以點一點，晴天、下雨、晚上看到的都不一樣。\n花開得多的時候，也會有東西飛過來。\n看過的會記在「小發現」那一頁。\n還有一面回憶牆，在小屋地圖最下面。\n娃娃來的那一天、做完的小事、花園的客人，都可以挑出來貼上去，用手指拖著排。\n週末的時候，娃娃們會自己辦跳蚤市場和交換會喔。\n另外，聖誕這幾天房間明信片寄不出去的問題，修好了。'},
   {id:'life4', t:'2026-12-24', b:'街上的店裡，現在可以自己動手了。\n走進店裡，左下角有一顆小鈕。\n咖啡店可以拉花，麵包店可以烤麵包，花店包花束，冰淇淋店疊冰淇淋。\n書店的書架亂了可以幫忙排，夜市有套圈圈。\n不花幣，做幾次都可以。\n小屋地圖最下面多了一張手作桌。\n可以做押花書籤、小旗子，也可以做小東西送給娃娃。\n旁邊的「這個月的小窩」，記著這個月發生的事。\n拍照的時候，也可以把照片貼到回憶牆了。'},
   {id:'hi', hi:1, title:'歡迎來小窩', a:'coin-30', b:'你好喔，我是薯餅。\n這裡是小窩，我跟大家一起住在這裡。\n我講話比較慢，走路也比較慢，你慢慢聽就好囉。\n送你 30 枚幣，放在信裡面了。\n娃娃機夾一次要 2 枚，每天第一次不用錢喔。\n幣不夠的話，點上面那個幣，它會跟你說可以做什麼。\n下面還有好幾封信，在講小窩有什麼好玩的，不用急，慢慢看。\n我想跟你揮揮手，等我一下喔，手快舉起來了。'},
+  // 年貨大街（js/lnmkt.js）：火腿寫的兩封。哪幾天寄照每年的初一算（js/season.js 的 seasonOn：初一前 17～15 天、前 14 天～後 14 天），不能用 win 寫死月日；{open}、{last} 換成那一年開市、最後一天的日子（lnNewsFill）
+  {id:'ln0', t:'2027-01-20', from:'piggy', ln:1, gate: () => !!seasonOn({near: LNY_DAY, from: -17, to: -15}, todayStr()), b:'大事不好，我的零用錢可能不夠。\n車站後面那塊空地要擺年貨大街了，{open}開市，一路擺到元宵。我剛剛去偷看，棚子是紅色的，風吹過來都是甜甜的味道。\n我把零用錢倒出來，分成吃的一堆、燈籠一堆、賀年卡一堆。\n分完發現吃的那堆最大。我又分了一次，還是一樣。\n算了，開市那天你陪我去，我們一起想辦法。'},
+  {id:'ln1', t:'2027-01-23', from:'piggy', ln:1, gate: () => !!seasonOn({near: LNY_DAY, from: -14, to: 14}, todayStr()), b:'開了開了！我一早就去了，早餐只吃一半就出門。\n出門逛街一直往右走，過了車站就是。你會先聞到，再看到。\n我本來說好每一攤只買一樣，結果糖葫蘆買了兩支。有一支是幫你試吃的，不算。\n中間那個燈籠架還空空的。我想掛一個，可是最下面那格我也搆不到，你來幫我掛好不好。\n大街會擺到{last}，我們可以每天逛一點點。\n我今天全身都是蘿蔔糕的味道，你回家就知道了。'},
 ];
 
 /* ---------- 存檔 ---------- */
@@ -706,13 +709,15 @@ function mailText(k, o){   // o：信箱裡那一筆（朋友的回信找原信�
   const {d, type, i, p} = mailParse(k);
   let title = mailFill(MAIL_TITLE[type] || '', p), body;
   let zz = type !== 'news', pv2 = false, nf = '';   // 薯餅寫到一半睡著的結尾：牠自己的信都有，更新信只有標了 zz 的那幾封
-  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.b; if (n.title) title = n.title; zz = !!n.zz; pv2 = !!n.pv2; nf = n.from || ''; }
+  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.ln && typeof lnNewsFill === 'function' ? lnNewsFill(n.b, o) : n.b; if (n.title) title = n.title; zz = !!n.zz; pv2 = !!n.pv2; nf = n.from || ''; }
   else if (type === 'pc' && typeof tvMailText === 'function'){
     // 旅行寄回來的明信片（js/travel.js）
     const r = tvMailText(d, p);
     return {d, type, title: r.title, body: r.body, from: r.from, pic: r.pic, sv: r.sv};
   } else if (type === 'xcard' && typeof xcMailText === 'function'){
     return xcMailText(d, p);   // 送聖誕卡給娃娃，隔天的回信（js/xcard.js）：一句話，不接小說、薯餅不睡著
+  } else if (type === 'lncard' && typeof lcMailText === 'function'){
+    return lcMailText(d, p);   // 送賀年卡給娃娃，隔天的回信（js/lncard.js）：先是牠自己畫的卡片，下面一句話
   } else if (type === 're'){
     // 朋友寫的信（js/letter.js）：只有他打的字，走 txSlot。最下面一行小字寫是回哪一封
     return {d, type: 're', title: p.rt ? `${p.w || '朋友'}回信了` : `${p.w || '朋友'}寫給你的信`, body: txSlot(mailDec(p.x)), from: p.w || '朋友', note: typeof letterReNote === 'function' ? letterReNote(p, o) : '', zz: false};
@@ -783,6 +788,7 @@ let mlOpenIx = -1, mlOpenX = -1, mlOpenPc = '';   // 打開著的是第幾封：
 // 朋友寄來的明信片（S.mail.pc）在信箱裡的一列：一張一列，點了開那一張（js/card.js 的 cardOpen）
 function mailPcRow(c, i, tag, old){
   if (c.tv) return mailTvRow(c, i, tag, old);
+  if (typeof lcIs === 'function' && lcIs(c.xc)) return lcMailRow(c, i, tag, old);   // 賀年卡（js/lncard.js）
   if (Number.isInteger(c.xc) && typeof xcMailRow === 'function') return xcMailRow(c, i, tag, old);   // 聖誕卡（js/xcard.js）
   return `<div class="ml pc ${c.r ? '' : 'unread'}"><button class="ml-hd" data-mpc${old ? 'x' : ''}="${i}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${tag ? MAIL_CAT_NAME.pc + '・' : ''}${cardWhenOf(c)}</small><i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i></span></button></div>`;
 }
