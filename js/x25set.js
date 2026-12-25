@@ -176,8 +176,9 @@ const X3Set = (() => {
     const orn = Object.entries(o.orn || {}).slice(0, 24).map(([i, k]) => { i = +i; const t = (i + .5) / 24, y = 5.5 - t * 4.5, a = i * 2.39996 + .6, front = Math.sin(a) * 1.25, R = half(y) * 1.05 + .05; return {k, p: [T[0] + Math.sin(front) * R, T[1] + y, T[2] + Math.cos(front) * R], a: front}; });
     if (orn.length) N.push(node(G.build(g => orn.forEach(({k, p, a}) => { g.push().tr(...p).ry(a); g.col(TX[k] || '#ffd75e', .18); if (k === 'star') g.star(.2, .09, .07); else if (k === 'bell') g.push().tr(0, -.14, 0).lathe([[.17, 0], [.13, .06], [.1, .2], [.001, .27]], 14) && g.pop(); else if (k === 'cane') g.push().tr(-.06, -.2, 0) && (candy(g, .4), g.pop()); else if (k === 'sock') g.ext([[-.1, .2], [.08, .2], [.08, -.04], [.2, -.1], [.18, -.2], [-.04, -.2], [-.1, -.1]], .1, {b: .03}); else if (k === 'flake') [0, 1, 2].forEach(q => g.push().rz(q * PI / 3).box(.4, .05, .05, {b: .01}) && g.pop()); else g.sph(.17, 14, 10); g.pop(); }))));
     // 紙剪的雲，吊在天上
-    const clouds = G.build(g => { const c = Geo.curve([[-1.5, -.3], [1.4, -.3], [1.75, .05], [1.3, .36], [.8, .3], [.45, .78], [-.25, .86], [-.62, .48], [-1.1, .52], [-1.6, .22]], 5, true); [[-5.6, 6.4, -3.4, .82], [5.4, 7.2, -4.2, 1], [-6.6, 8.2, 1.8, .7], [2.6, 12.0, -1.8, .74], [.2, 9.6, -5.6, 1.1], [-2.8, 10.2, 3.6, .72], [3.8, 9.9, 1.4, .8]].forEach(([x, y, z, s], i) => { g.push().tr(x, y, z).ry(Math.atan2(-x, -z) + PI).sc(s); g.col('#dfe8f8'); g.ext(c, .22, {b: .06}); g.col('#f8fbff'); g.push().tr(.25, -.12, .2).sc(.7).ext(c, .22, {b: .06}); g.pop(); g.pop(); }); });
-    N.push(node(clouds, {cloud: 1}));
+    // 一朵一塊：飛行的時候會慢慢轉向鏡頭（js/x25.js 的 cloudTurn），不然從旁邊看只剩兩條白白的邊
+    const cloud = G.build(g => { const c = Geo.curve([[-1.5, -.3], [1.4, -.3], [1.75, .05], [1.3, .36], [.8, .3], [.45, .78], [-.25, .86], [-.62, .48], [-1.1, .52], [-1.6, .22]], 5, true); g.col('#dfe8f8'); g.ext(c, .22, {b: .06}); g.col('#f8fbff'); g.push().tr(.25, -.12, .2).sc(.7).ext(c, .22, {b: .06}); g.pop(); });
+    [[-5.6, 6.4, -3.4, .82], [5.4, 7.2, -4.2, 1], [-6.6, 8.2, 1.8, .7], [2.6, 12.0, -1.8, .74], [.2, 9.6, -5.6, 1.1], [-2.8, 10.2, 3.6, .72], [3.8, 9.9, 1.4, .8]].forEach(([x, y, z, sc]) => N.push(node(cloud, {cloud: 1, at: [x, y, z], r0: Math.atan2(-x, -z) + PI, sc})));
     return {nodes: N, glow, win, bulbs, tree: T, top: [T[0], T[1] + TREE - .1, T[2]], TH};
   }
 
