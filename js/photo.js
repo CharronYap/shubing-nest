@@ -363,6 +363,7 @@ function photoRecord(dolls, guests){
   // 兩個人的紀念冊也記一筆（js/memo.js）
   if (typeof memoAdd === 'function') gs.forEach(g => { if (g.u) memoAdd('photoWith', g.u, g.n, {id: 'pw' + t + g.u + g.d, d: g.d}); });
   save();
+  if (typeof hopeHit === 'function') hopeHit('photo', dolls);   // 娃娃的小心願（js/hope.js）：照片裡有牠
 }
 function photoRows(d){
   const l = ((S.album.photos || {})[d]) || [];

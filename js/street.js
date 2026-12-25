@@ -154,6 +154,7 @@ function stwTake(d, s, w){
   save();
   if (r === roomId) render();
   if (typeof nsPaint === 'function') nsPaint();
+  if (w && typeof hopeHit === 'function') hopeHit('shop', d, s);   // 娃娃的小心願（js/hope.js）：你帶牠去的才算，牠自己去的不算
   return true;
 }
 // 回家：放回原位（原本那間不在了就放客廳）

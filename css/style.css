@@ -2910,3 +2910,54 @@ span.yd-kind{cursor:default}
 .dw-ws .dw-t{margin-left:0}
 .dw-w{width:38px;height:38px}
 .dw-t.sure{background:#ffd9d2;box-shadow:0 0 0 3px #e2483d}
+/* 花園挖挖土（試玩版 2026-12-22，js/dig.js）：三塊土、野花、噴起來的土粒 */
+.yd-dig{z-index:6;transform:translate(-50%,-62%);background:none;border:0;padding:0}
+.yd-dig svg{display:block;width:100%;height:auto}
+.yd-dig::after{content:"";position:absolute;inset:-30% -8% -20%}
+.yd-dig .yd-wild{position:absolute;left:50%;bottom:52%;width:62%;transform:translateX(-50%);transform-origin:50% 100%;animation:ydWildIn .45s cubic-bezier(.3,1.5,.6,1)}
+.yd-dig .yd-ready{top:-118%;width:22%}
+.yd-dig.g1{animation:ydDigIn .28s ease-out}
+@keyframes ydDigIn{from{scale:.8}to{scale:1}}
+@keyframes ydWildIn{from{transform:translateX(-50%) scale(.2)}to{transform:translateX(-50%) scale(1)}}
+.yd-crumb{position:absolute;z-index:58;width:7px;height:7px;border-radius:50%;background:#8a5a45;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.yd-dig.g1,.yd-dig .yd-wild{animation:none}}
+/* ================= 娃娃的小心願（2026-12-22，js/hope.js） =================
+   娃娃頭上的雲：在頭的右上方（靠房間右邊時換到左上方，.l）。小事的記號在頭頂正中間、吃飽飽的小碗在右邊偏下，雲排在兩個的外側上面，三個不疊。
+   雲的底不低於娃娃那一格上緣往下 4%（小碗從那裡開始），所以圖上面空白比較多的娃娃（彈跳豬）雲也不會壓到小碗。 */
+.doll .hope-ic{position:absolute;left:calc(50% + max(13px,23%));bottom:max(calc(var(--dh,90%) - 4px),calc(96% + 1px));width:44px;height:36px;padding:0;border:0;background:none;
+  font:inherit;color:var(--p-ink,#5a4650);cursor:pointer;z-index:5;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:hopeBob 3.4s ease-in-out infinite}
+/* 沒有小碗的時候（平常）雲放低一點，貼近頭頂；有小碗才照上面那一行放在小碗上面 */
+.doll:not(:has(.fed-ic)) .hope-ic{bottom:calc(var(--dh,90%) - 12px)}
+.doll .hope-ic.l{left:auto;right:calc(50% + max(13px,23%))}
+.doll .hope-ic.l .hp-cl{transform:scaleX(-1)}
+.doll .hope-ic::after{content:"";position:absolute;inset:-5px -5px -3px}
+.hope-ic .hp-cl{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px rgba(35,38,74,.35))}
+.hope-ic .hp-i{position:absolute;left:50%;top:47%;width:21px;height:21px;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
+.hope-ic .hp-i > svg,.hope-ic .hp-i > img{width:100%;height:100%;display:block;object-fit:contain}
+.hope-ic .hp-i > .dz{position:relative;display:block;width:100%;height:100%}
+.hope-ic .hp-i > .dz > img:not(.dz-hat):not(.dz-out){width:100%;height:100%;display:block;object-fit:contain}
+.hp-kao{display:inline-block;white-space:nowrap;font-family:var(--f-say)}   /* 句尾的顏文字整個一起換行（js/hope.js 的 hopeKao）。顏文字一律用文楷：粉圓的 ´ ` ˘ 沒有寬度，會疊到旁邊的字上（店裡的泡泡是粉圓） */
+.hope-ic:focus-visible{outline:3px solid var(--p-sun,#ffd66b);outline-offset:2px;border-radius:12px}
+.hope-ic:active{translate:0 1px}
+@keyframes hopeBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.skit-on .hope-ic,.doll.sleep .hope-ic{display:none}
+@media (prefers-reduced-motion:reduce){.doll .hope-ic{animation:none}}
+/* 心願卡片 */
+.hp-box{gap:10px}
+.hp-top{display:flex;align-items:center;gap:10px}
+.hp-ph{flex:none;width:76px;height:76px;display:grid;place-items:center}
+.hp-ph > img{width:100%;height:100%;object-fit:contain;display:block}
+.hp-ph > .dz{position:relative;display:block;width:100%;height:100%}
+.hp-ph > .dz > img:not(.dz-hat):not(.dz-out){width:100%;height:100%;object-fit:contain;display:block}
+.hp-ask{position:relative;margin:0;flex:1;padding:10px 12px;border-radius:14px;background:var(--p-card,#fff6fa);color:var(--p-ink,var(--ink));font-family:var(--f-say,inherit);font-size:15px;font-weight:800;line-height:1.6;box-shadow:0 2px 0 var(--p-edge,#ead9e2)}
+.hp-ask::before{content:"";position:absolute;left:-5px;top:50%;width:11px;height:11px;margin-top:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.hp-go{justify-self:center;min-width:150px}
+.hp-how,.hp-note{margin:0;font-size:13px;line-height:1.6;color:var(--soft);text-align:center}
+.hp-note{color:var(--p-ink,var(--ink));font-weight:700;padding:4px 0 2px}
+/* 今天的小事面板最上面那一行 */
+.ev.hp-ev .btn{flex:none}
+.ev.hp-ev.done p{opacity:.6}
+.ev .hp-ok{flex:none;margin:0 6px;font-size:12px;font-weight:800;color:var(--soft)}
+/* 相簿那一行 */
+.hope-n{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;line-height:1.5;color:var(--p-a1d,#b8527f)}
+.hope-n svg{width:14px;height:14px;flex:none}
