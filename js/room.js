@@ -448,7 +448,7 @@ function renderTray(){
     if(sv.length)h+=trayGrp('旅行帶回來的')+sv.map(tile).join('');
     if(se.length)h+=trayGrp('節日的')+se.map(tile).join('');
     if(!own.length)h+='<p class="al-em tray-em">還沒有紀念品。娃娃去旅行會帶土產回來，過節的時候這裡會多出節日的東西。每一間都能擺。</p>';
-    h+=trayLocked(all.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
+    h+=trayLocked(all.filter(id=>!FURN_OWN[id]&&furnShown(id)),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else {
     const wt=id=>`<button class="tile nm ${cur().wall===id?'cur':''}" data-wall="${id}" aria-label="${decoName('wall',id)}壁紙${cur().wall===id?'，現在用的':''}"><span class="sw w-${id}"></span>${tileNm(decoName('wall',id))}</button>`;
     const ft=id=>`<button class="tile nm ${cur().floor===id?'cur':''}" data-floor="${id}" aria-label="${decoName('floor',id)}地板${cur().floor===id?'，現在用的':''}"><span class="sw f-${id}"></span>${tileNm(decoName('floor',id))}</button>`;

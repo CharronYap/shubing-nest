@@ -55,7 +55,8 @@ const music = (() => {
     b.classList.toggle('off', !on);
   });
   let boxPaused = false;   // 音樂盒那首停一下（還沒蓋上蓋子）：不要自己接著放
-  const play = () => { if (on && !document.hidden && !(box && boxPaused)) { route(); a.play().catch(() => {}); } };
+  let hushed = false;      // 聖誕彩蛋的短片在放（1203-160）
+  const play = () => { if (on && !document.hidden && !(box && boxPaused) && !hushed) { route(); a.play().catch(() => {}); } };
   const start = () => { started = true; play(); };
   // 切到別的分頁或鎖螢幕時先停，回來再接著放
   document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (started) play(); });
@@ -90,8 +91,8 @@ const music = (() => {
     return ac;
   };
   // iPhone 調過音量的人：播放器接到 AudioContext 再出去（接了就拿不掉，重新打開才會回來，所以沒調過的不接）
-  // 接過去以後，手機的靜音鍵會連音樂一起關掉（直接放的時候不會）：跟手機說這是在放音樂，就跟以前一樣
-  const sess = () => { try { if (mg && navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {} };
+  // 接過去以後，手機的靜音鍵會連音樂一起關掉（直接放的時候不會）：跟手機說這是在放音樂，就跟以前一樣。聖誕彩蛋的短片配樂也走 AudioContext，放的時候一樣要說（hushed）
+  const sess = () => { try { if (navigator.audioSession && (mg || hushed || navigator.audioSession.type === 'playback')) navigator.audioSession.type = on && (mg || hushed) ? 'playback' : 'auto'; } catch (e) {} };
   const route = () => {
     if (VOL_OK || (mv === MV0 && !mg)) return;
     const c = ctx(); if (!c || mg) return;
@@ -218,6 +219,13 @@ const music = (() => {
     const back = () => { ev = null; const fadeIn = !!(o && o.fade) && VOL_OK && started && on && !box; setVol(fadeIn ? 0 : VOL); tune(); if (fadeIn) fadeTo(VOL, 1200); else setVol(box ? volNow() : VOL); };
     if (o && o.fade && VOL_OK && !a.paused && !box) fadeTo(0, 700, back); else { fadeStop(); back(); }
   };
-  return { start, wake, chime, ctx, sfxOn: () => sfx, setSfx, setOn, musicVol: () => mv, setMusicVol, sfxVol: () => sv, setSfxVol, sfxNode, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+  // 1203-160 聖誕彩蛋（js/x25.js）：短片有自己的配樂，放的時候背景音樂先慢慢停，關掉再慢慢回來。不改開關、不換歌
+  const hush = v => {
+    if (!!v === hushed) return; hushed = !!v; sess();
+    if (hushed){ fadeTo(0, 900, () => { if (hushed) a.pause(); }); return; }
+    fadeStop(); if (!started || !on) { setVol(volNow()); return; }
+    setVol(VOL_OK ? 0 : volNow()); play(); if (VOL_OK) fadeTo(volNow(), 1600);
+  };
+  return { start, wake, chime, ctx, hush, sfxOn: () => sfx, setSfx, setOn, musicVol: () => mv, setMusicVol, sfxVol: () => sv, setSfxVol, sfxNode, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
     boxVol: () => boxVol, setBoxVol, boxRepeat, boxRep: () => boxRep, onBoxEnd: f => { boxEnd = typeof f === 'function' ? f : null; }, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();
