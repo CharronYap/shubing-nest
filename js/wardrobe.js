@@ -127,11 +127,19 @@ function dollPic(d, look){
   if (!back && !front && !hat && !sc) return `<img src="${SPR[d]}" alt="">`;
   return `<span class="dz">${back}${sc ? outfitImg('scarf', 'back', d) : ''}<img src="${SPR[d]}" alt="">${sc ? outfitImg('scarf', 'front', d) : ''}${front}${hat}</span>`;
 }
+// 帽子比頭頂高出多少（圖高的 %）：頭上的小事泡泡、小劇場的驚嘆號往上讓這麼多（css 的 --hh），才不會蓋住帽子
+function hatUp(d, look){
+  const l = look || lookOf(d), f = DOLL_FIT[d]; if (!f || !OUTFIT_OK(d)) return 0;
+  const o = l.outfit && l.outfit !== 'none' ? String(l.outfit).replace(/^outfit\./, '') : '';
+  let y = o ? OUTFIT.top(o, d) : 100;
+  if (l.hat !== 'scarf' && !hatHiddenBy(o, l.hat)){ const m = /top:(-?[\d.]+)%/.exec(hatImg(l.hat, d)); if (m) y = Math.min(y, +m[1]); }
+  return Math.max(0, +(f.t * 100 - y).toFixed(1));
+}
 // 換了衣服：房間裡那隻重畫
 function redressRoom(d){
   document.querySelectorAll('#room .doll').forEach(el => {
     const it = items.find(i => String(i.uid) === el.dataset.u), id = it ? it.id : el.classList.contains('rv') ? el.dataset.pd : '';   // rv：從別間來串門子的（js/roam2.js），不在 items 裡，也要跟著換
-    if (id && (!d || id === d)) el.querySelector('.body').innerHTML = dollPic(id);
+    if (id && (!d || id === d)){ el.querySelector('.body').innerHTML = dollPic(id); el.style.setProperty('--hh', hatUp(id) + '%'); }
   });
 }
 

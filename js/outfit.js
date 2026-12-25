@@ -682,8 +682,15 @@ const WEAR = {
 const puffRing = (x, y, r) => `M${n2(x - r)} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 /* ---------- 組起來 ---------- */
+// 每頂帽子從帽沿到最高點有多高（連白邊；帽子自己的格子，帽沿半寬 20）。改了帽子的畫法要跟著改。
+// 用在兩個地方：太高的壓矮一點，帽尖才不會超出圖（蛋黃哥的魔法帽）；頭上的小事泡泡、驚嘆號要讓開多少（js/wardrobe.js 的 hatUp）
+const TOP = {sailor: 25.5, night: 31.5, party: 38.2, berry: 37.5, snow: 38, painter: 30.5, detective: 32.2, chef: 37.6, pumpkin: 36.4, dino: 36, wizard: 41.7, king: 27};
+function top(id, d) {   // 這一套在這一隻頭上最高到哪（圖的 0～100，負的是超出圖的上緣）；頭上沒東西是 100
+  const F = FORM[d], h = F && F.hat;
+  return !h ? 100 : TOP[id] ? Math.max(-19.6, h.y - TOP[id] * h.w / 20) : id === 'space' ? F.jar[1] - F.jar[3] - 2 : 100;
+}
 function hatPiece(id, d) {
-  const h = FORM[d].hat, k = h.w / 20, p = piece(`translate(${h.x} ${h.y}) rotate(${h.r}) scale(${n2(k)})`, k);
+  const h = FORM[d].hat, k = h.w / 20, v = Math.min(1, (h.y + 19.6) / (TOP[id] * k)), p = piece(`translate(${h.x} ${h.y}) rotate(${h.r}) scale(${n2(k)}${v < .995 ? ' ' + n2(k * v) : ''})`, k);
   p.shade = [`M-19.4 .4${aR(19.4, .4, h.s + 1.4)}`, 3.4];   // 帽沿壓在頭上的影子
   HAT[id](p, h.s, h.up, FORM[d].pair || 0, x => Math.max(.6, Math.min(x, (h.lim || 14) - h.s)), (x, R) => R * Math.sin(Math.asin(Math.max(-1, Math.min(1, x / R))) + (h.a || 0) * Math.PI / 180));
   return p;
@@ -736,5 +743,5 @@ function build(id, d) {
   const front = (shade ? cut('in', shade) : '') + L.map(p => cut(p.clip, g(p, p.out.join('')))).join('');
   return {back: doc(d, use('#5d5487', 1.6, .12) + use('#5d5487', .8, .14) + use('#fff'), back), front: doc(d, front)};
 }
-return {draw: (id, d, f) => { const k = f ? turned(d, f) : d; return FORM[d] ? build(id, FORM[k] ? k : d) : {back: '', front: ''}; }, has: d => !!FORM[d], FORM, turned};
+return {draw: (id, d, f) => { const k = f ? turned(d, f) : d; return FORM[d] ? build(id, FORM[k] ? k : d) : {back: '', front: ''}; }, has: d => !!FORM[d], top, FORM, turned};
 })();
