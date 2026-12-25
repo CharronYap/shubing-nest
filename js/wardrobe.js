@@ -193,6 +193,7 @@ function wear(k){
   if (l.outfit === 'none') delete l.outfit;
   if (!l.hat && !l.outfit) delete S.look[d];
   save(); redressRoom(d);
+  if (typeof hopeHit === 'function') hopeHit('wear', d, k);   // 娃娃的小心願（js/hope.js）
   const here = items.find(i => i.kind === 'doll' && i.id === d);
   if (here) say(here, dressLine(d, k)); else toast(`${DOLL_NAME[d]}：「${dressLine(d, k)}」`);
 }

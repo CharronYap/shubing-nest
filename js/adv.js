@@ -1395,6 +1395,7 @@ function advEnd(k){
   const B = advBt; if (!B) return;
   B.end = true;
   const a = advData();
+  if (typeof hopeHit === 'function') hopeHit('adv', [...a.p, ...a.box].filter(m => m && B.part.has(m.u)).map(m => m.s));   // 娃娃的小心願（js/hope.js）：上過場的，輸贏、跑走都算
   if (k === 'lose'){ advHealAll(); a.pos = advArea().start.slice(); }
   save();
   setTimeout(() => {

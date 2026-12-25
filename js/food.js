@@ -57,6 +57,7 @@ function fedSet(d, key, by, n){
   if (VISIT || !DOLL_NAME[d] || !FED_FX[key]) return;
   fedData().w[d] = `${key}|${DOLL_NAME[by] ? by : ''}|${n > 1 ? 2 : 1}|${Date.now()}`;
   fedPaint();
+  if (typeof hopeHit === 'function') hopeHit('eat', d, key);   // 娃娃的小心願（js/hope.js）：牠吃到想吃的那一樣
 }
 function fedOf(d){
   if (VISIT) return null;
