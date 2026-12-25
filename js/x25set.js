@@ -53,7 +53,7 @@ const X3Set = (() => {
       // 側牆
       [-1, 1].forEach(k => { g.col('#d6c4c0'); g.push().tr(k * (W / 2 + .1), 5.8, 4).ry(-k * PI / 2).box(18, 11.8, .2, {b: 0}); g.pop(); });
       // 天花板、木梁、一串紙旗子、吊著的紙雪花和星星
-      g.col('#c4b2b0'); g.push().tr(0, 11.6, 4).box(W + 3, .2, 18, {b: 0}); g.pop(); g.col('#74493a'); [-2.6, .7, 4].forEach(z => { g.push().tr(0, 11.3, z).box(W + 2, .42, .5, {b: .04}); g.pop(); }); g.push().tr(0, 11.36, wz + .12).box(W + 3, .3, .2, {b: .03}); g.pop();
+      g.col('#c4b2b0'); g.push().tr(0, 11.6, 9).box(W + 3, .2, 28, {b: 0}); g.pop(); g.col('#74493a'); [-2.6, .7, 4].forEach(z => { g.push().tr(0, 11.3, z).box(W + 2, .42, .5, {b: .04}); g.pop(); }); g.push().tr(0, 11.36, wz + .12).box(W + 3, .3, .2, {b: .03}); g.pop();
       const FC = ['#ff8a66', '#f2c14e', '#4fb0b8', '#fbf6ea', '#e2685a', '#4c9a78']; [[-6.4, 0, 9.5], [0, 6.4, 9.5]].forEach(([x0, x1, y], q) => { const P = t => [x0 + (x1 - x0) * t, y - 1.25 * 4 * t * (1 - t), wz + 1.1]; g.col('#fbf6ea'); g.tube(Array.from({length: 25}, (_, i) => P(i / 24)), .018, 5); for (let i = 0; i < 9; i++){ const a = P((i + .5) / 9), b = P((i + .6) / 9); g.col(FC[(i + q * 2) % 6]); g.push().tr(a[0], a[1], a[2]).rz(Math.atan2(b[1] - a[1], b[0] - a[0])).ext([[-.3, 0], [.3, 0], [0, -.62]], .03, {b: .008}); g.pop(); } });
       [[-4.7, 7.5, 1.0, .5, 0], [4.6, 8.0, .6, .56, 1], [-3.1, 8.7, 2.2, .42, 1], [3.0, 7.2, 1.9, .4, 0], [5.7, 6.9, 1.6, .34, 0], [-5.9, 8.9, 1.8, .36, 1]].forEach(([x, y, z, k, st], i) => { g.col('#d9def2'); g.push().tr(x, y, z).cyl(.012, .012, 11.5 - y, 5, false); g.pop(); g.push().tr(x, y - k * .9, z).ry(.3 * (i % 3 - 1)); if (st){ g.col('#f2c14e'); g.star(k, k * .44, k * .2); } else { g.col('#fbfcff'); for (let q = 0; q < 6; q++){ g.push().rz(q * PI / 3); g.push().tr(0, k * .5, 0).box(k * .12, k, .03, {b: .006}); g.pop(); [-1, 1].forEach(m => { g.push().tr(m * k * .13, k * .66, 0).rz(-m * .85).box(k * .08, k * .34, .03, {b: .006}); g.pop(); }); g.pop(); } } g.pop(); });
       // 地毯
@@ -125,6 +125,21 @@ const X3Set = (() => {
     const tag = card(G, .95, .62, (x, W, H) => { x.beginPath(); x.moveTo(W * .18, 4); x.lineTo(W - 4, 4); x.lineTo(W - 4, H - 4); x.lineTo(W * .18, H - 4); x.lineTo(4, H / 2); x.closePath(); x.fillStyle = '#fff6d8'; x.fill(); x.fillStyle = '#c98f56'; x.beginPath(); x.arc(W * .17, H / 2, 6, 0, 7); x.fill(); x.fillStyle = '#7a3b32'; x.textAlign = 'center'; x.textBaseline = 'middle'; const s = to || '給你'; let z = H * .5; x.font = FT(s, z); while (x.measureText(s).width > W * .68 && z > 14){ z -= 2; x.font = FT(s, z); } x.fillText(s, W * .59, H * .53); });
     tag.loc = M4.trs([1.12, h * .47, d / 2 + .24], 0, 0, -.16);
     return {body, lid, lidBow, tag, nodes: [body, lid, lidBow, tag], S: BX};
+  }
+  // 留給聖誕老人的餅乾：一個盤子、四塊餅乾（少一塊就把那塊的 vis 關掉）、吃剩的碎屑。
+  const cookie = g => { g.col('#c98a48'); g.push().cyl(.2, .19, .07, 18); g.pop(); g.col('#dca35f'); g.push().tr(0, .062, 0).cyl(.17, .15, .02, 16); g.pop(); g.col('#5f3522'); [[.07, .05], [-.08, .03], [.01, -.09], [-.03, .12], [.12, -.05]].forEach(([x, z]) => { g.push().tr(x, .085, z).sph(.026, 7, 5); g.pop(); }); };
+  function cookies(G){
+    const plate = node(G.build(g => { g.col('#f7f2e8'); g.lathe([[.34, 0], [.40, .02], [.62, .075], [.64, .1], [.6, .1], [.36, .045], [.001, .04]], 40); g.col('#5b8fc4'); g.tube(Array.from({length: 41}, (_, i) => { const a = i / 40 * PI * 2; return [Math.sin(a) * .56, .088, Math.cos(a) * .56]; }), .014, 5); }));
+    const m = G.build(cookie), C = [[-.2, .06, .1, .4], [.2, .06, .13, 1.6], [.02, .06, -.2, 2.7], [.01, .125, .03, .9]].map(([x, y, z, a], i) => Object.assign(node(m), {loc: M4.trs([x, y, z], a, 0, i === 3 ? .12 : 0)}));
+    const crumbs = node(G.build(g => { const r = rng(17); for (let i = 0; i < 17; i++){ g.col(i % 3 ? '#c98a48' : '#5f3522'); const a = r() * 6.3, R = r() * .62; g.push().tr(Math.sin(a) * R, R > .5 ? .1 : .06, Math.cos(a) * R).sph(.016 + r() * .016, 6, 4); g.pop(); } }));
+    return {plate, cs: C, crumbs, m, nodes: [plate, ...C, crumbs]};
+  }
+  // 史努比的紅圍巾（牠在小窩裡的玩具也是一條小圍巾）：圍在下巴底下，兩條尾巴會飄。w：風有多大，0～1。一秒重做 12 次，點數固定
+  function scarf(g, t, w){
+    const f = (a, b, q) => a + (b - a) * q, s = (k, a) => Math.sin(t * (2.6 + 7 * w) - k * 5.2 + a) * k * (.02 + .15 * w);
+    g.col('#d9302f'); g.tube(Geo.curve([[-.48, .52, -.03], [-.42, .24, .09], [-.20, .09, .13], [.08, .055, .14], [.33, .17, .13], [.48, .50, -.03]], 4), .078, 8, {flat: .5});
+    [0, 1].forEach(j => { g.col(j ? '#b9262b' : '#d9302f'); g.tube(Array.from({length: 13}, (_, i) => { const k = i / 12; return [f(.36 + k * (.20 + j * .10), .36 + k * (1.15 - j * .28), w), f(Math.max(.04, .2 - k * .34), .2 + k * (.28 + j * .30), w) + s(k, j * 1.4), f(.15 + k * (.10 + j * .08), .13 - k * .55, w) + s(k, 2 + j) * .6]; }), k => .066 + .04 * k, 6, {flat: .3}); });
+    g.col('#ea4b41'); g.push().tr(.36, .2, .15).sc(1, 1, .8).sph(.10, 10, 7); g.pop();
   }
   // 樹頂那顆星星：摺出來的，自己會亮
   function star(G){ return node(G.build(g => { g.col('#ffd35a', .55); g.star(.62, .27, .2); }), {cast: false}); }
@@ -209,5 +224,5 @@ const X3Set = (() => {
     [[-34, 47, -9, 54, 6], [-11, 54, 12, 54, 6.5], [10, 54, 35, 46, 6], [-33, 33, -12, 39, 4.5], [13, 39, 33, 32, 4.5], [-36, 62, -10, 68, 7], [-12, 68, 14, 68, 7], [12, 68, 37, 61, 7], [-34, 20, -17, 25, 3.4], [18, 25, 34, 19, 3.4]].forEach(([x0, y0, x1, y1, sag], k) => { const n = 15, z = -52 + (k % 3) * 3; for (let i = 0; i <= n; i++){ const t = i / n; out.push({p: [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t), z], c: C[(i + k) % 5], w: k, r: r()}); } });
     return out;
   }
-  return {room, box, star, starlet, hat, town, outside, garland, card, bow, gift, node, rng, FT, rrp, BX, GL};
+  return {room, box, cookies, scarf, star, starlet, hat, town, outside, garland, card, bow, gift, node, rng, FT, rrp, BX, GL};
 })();

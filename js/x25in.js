@@ -1,5 +1,5 @@
-/* ================= 聖誕彩蛋接進遊戲（1203-160，2026-12-25） =================
-   短片本身在 js/x25.js（畫面 x25gl、場景 x25set、聲音 x25snd），約 190 KB：要看的時候才抓（跟 js/advdoor.js 的冒險一樣），不放進 NEST_JS。這一檔：線索、觸發、紀念品。
+/* ================= 聖誕彩蛋接進遊戲（1203-160，1203-162 九隻到齊，2026-12-25） =================
+   短片本身在 js/x25.js（畫面 x25gl、場景 x25set、聲音 x25snd），約 220 KB：要看的時候才抓（跟 js/advdoor.js 的冒險一樣），不放進 NEST_JS。這一檔：線索、觸發、紀念品。
    - 線索：12/25 薯餅寄一封信（js/mail.js 的 x25：樹上怎麼數都是二十五個）；「小發現」那一頁多一句；街上和大樹前面，樹頂的星星一直在眨眼睛。
    - 觸發：市集的大聖誕樹（12/25～1/1），點樹頂的星星三下：晃一下、歪掉、掉下來，皮蛋跑過來叼走 → 短片開始（皮蛋叼著星星跑進客廳）。
      那幾天看過的還可以再點，一樣會再演一次。
@@ -175,7 +175,8 @@ function x5Plain(){
 原來是你呀。
 
 聖誕快樂。
-薯餅、皮蛋、龍龍、鴨比、彈跳豬</p><p class="bk-note">這台裝置放不出立體的短片。用新一點的手機或電腦打開小窩，再點一次樹頂的星星就看得到。</p></div>`);
+薯餅、皮蛋、龍龍、鴨比、彈跳豬
+史努比、蛋黃哥、火腿、貓咪老師</p><p class="bk-note">這台裝置放不出立體的短片。用新一點的手機或電腦打開小窩，再點一次樹頂的星星就看得到。</p></div>`);
   if (first) setTimeout(() => toast('聖誕水晶球放在收納架的「紀念」裡'), 1200);
 }
 
@@ -190,7 +191,8 @@ function x5Put(){
   L.push(it); if (typeof newFurnDel === 'function') newFurnDel(X5_ID); save(); return ['living', it];
 }
 // 回家以後大家裝傻
-const X5_FIB = {sloth: '我們剛剛真的有在睡覺喔。', dog: '汪……呼……', dino: '吼。我睡得很好。', platy: '嗯，大家都睡得很熟。', moodeng: '我才沒有飛！！'};
+const X5_FIB = {sloth: '我們剛剛真的有在睡覺喔。', dog: '汪……呼……', dino: '吼。我睡得很好。', platy: '嗯，大家都睡得很熟。', moodeng: '我才沒有飛！！',
+  snoopy: '作家整晚都在寫稿，哪裡都沒去。', egg: '我真的在睡。', piggy: '計畫沒有漏洞啦。……什麼計畫。', nyanko: '餅乾不是本大爺吃的。'};   // 薯餅先講，另一隻每次不一樣
 function x5Home(){
   x5Got(); const at = x5Put(); X5.put = !!at; X25.close(); if (!at){ toast('客廳放滿了，水晶球先放在收納架的「紀念」裡'); return; }
   setTimeout(() => {
@@ -199,7 +201,7 @@ function x5Home(){
       if (typeof renderTray === 'function') renderTray(); const far = roomId !== at[0]; if (far) goRoom(at[0]); else render();
       setTimeout(() => {
         if (roomId !== at[0]) return; const el = room.querySelector(`.it[data-u="${at[1].uid}"]`); if (el){ el.classList.add('x5-new'); setTimeout(() => el.classList.remove('x5-new'), 2400); } try { music.chime(4); } catch (e) {}
-        const ds = items.filter(i => i.kind === 'doll' && X5_FIB[i.id] && !i.guest).sort((a, b) => (a.id === 'sloth' ? -1 : b.id === 'sloth' ? 1 : 0)).slice(0, 2); ds.forEach((d, i) => setTimeout(() => { try { if (items.includes(d) && page === 'room') say(d, X5_FIB[d.id]); } catch (e) {} }, 1300 + i * 2300));
+        const ds = items.filter(i => i.kind === 'doll' && X5_FIB[i.id] && !i.guest).map(i => [i.id === 'sloth' ? -1 : Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, 2).map(q => q[1]); ds.forEach((d, i) => setTimeout(() => { try { if (items.includes(d) && page === 'room') say(d, X5_FIB[d.id]); } catch (e) {} }, 1300 + i * 2300));
       }, far ? 1000 : 400);
     } catch (e) { console.info('[x25in] 回家', e); }
   }, 500);
@@ -215,7 +217,7 @@ async function x5Photo(){
     x.scale(Q, Q); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, PH.W, PH.H); x.save(); x.beginPath(); x.rect(PH.pad, PH.pad, PH.pw, PH.ph); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(im, PH.pad + (PH.pw - im.width * k) / 2, PH.pad + (PH.ph - im.height * k) / 2, im.width * k, im.height * k); x.restore();
     x.strokeStyle = 'rgba(107,45,74,.08)'; x.lineWidth = 2; x.strokeRect(PH.pad, PH.pad, PH.pw, PH.ph); const font = (w, z, t) => `${w} ${z}px ${cvFam(t, 'head')}`;
     x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = pt ? pt.a1d : '#e14f93'; x.font = font(900, 42, t1); x.fillText(t1, PH.pad + 6, by + 66); x.fillStyle = pt ? '#5a5c78' : '#a8708c'; x.font = font(800, 26, t2); x.fillText(t2, PH.pad + 8, by + 110); x.textAlign = 'right'; x.fillStyle = pt ? '#23264a' : '#6b2d4a'; x.font = font(900, 28, t3); x.fillText(t3, PH.W - PH.pad - 8, by + 96);
-    if (await photoPreview({canvas: c, dolls: [], guests: [], skipped: [], name: '聖誕水晶球'}, {})) photoRecord(['sloth', 'dog', 'dino', 'platy', 'moodeng'].filter(d => DOLL_N[d]), []);
+    if (await photoPreview({canvas: c, dolls: [], guests: [], skipped: [], name: '聖誕水晶球'}, {})) photoRecord(Object.keys(X5_FIB).filter(d => DOLL_N[d]), []);   // 九隻都在裡面
   } catch (e) { console.info('[x25in] 沒拍成', e); toast('沒拍成，再試一次'); }
   x5Shot = false;
 }
