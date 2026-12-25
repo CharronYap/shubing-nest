@@ -226,6 +226,6 @@ const music = (() => {
     fadeStop(); if (!started || !on) { setVol(volNow()); return; }
     setVol(VOL_OK ? 0 : volNow()); play(); if (VOL_OK) fadeTo(volNow(), 1600);
   };
-  return { start, wake, chime, ctx, hush, sfxOn: () => sfx, setSfx, setOn, musicVol: () => mv, setMusicVol, sfxVol: () => sv, setSfxVol, sfxNode, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
+  return { start, wake, chime, ctx, hush, hushed: () => hushed, sfxOn: () => sfx, setSfx, setOn, musicVol: () => mv, setMusicVol, sfxVol: () => sv, setSfxVol, sfxNode, evPlay, evStop, evNow: () => ev, boxPlay, boxPause, boxResume, boxStop, boxNow: () => box, boxPaused: () => !!box && boxPaused,
     boxVol: () => boxVol, setBoxVol, boxRepeat, boxRep: () => boxRep, onBoxEnd: f => { boxEnd = typeof f === 'function' ? f : null; }, volOk: VOL_OK, isOn: () => on, now: () => cur };
 })();

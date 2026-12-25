@@ -386,7 +386,8 @@ async function pushRoom() {
   // 規則不收才記成寫過（不然每次存檔都會再被擋一次）；斷線之類的，下次存檔再試
   catch (e) { if (/permission-denied|invalid-argument/.test((e && e.code) || '')) roomSent = key; console.info('[account] 公開房間沒寫上去（規則可能還沒發布）', e && e.code); }
 }
-function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 1500); }
+// 正在看短片（js/x25.js）：等關掉再傳。別台改過的時候會合併、重新整理，看到一半會被切掉；切到背景還是會馬上傳
+function schedulePush() { clearTimeout(pushT); pushT = setTimeout(() => { if (!document.hidden && typeof X25 !== 'undefined' && X25 && X25.on) schedulePush(); else push(); }, 1500); }
 
 // 打開遊戲、已經登入：雲端那份比較新就換過來，這台比較新就傳上去
 async function syncStart() {
@@ -479,6 +480,7 @@ function mergeSave(remote, guest, f) {
   if (typeof xgMerge === 'function') xgMerge(ma, ga);   // 薯餅的蓋章本、找到小薑餅人幾次（js/xgame.js）
   if (typeof lifeMerge === 'function') lifeMerge(ma, ga);   // 喜愛的家具、小窩故事的進度（js/life.js）
   if (typeof x5Merge === 'function') x5Merge(ma, ga);   // 聖誕彩蛋是哪一天看到的（js/x25in.js）
+  if (typeof ny26Merge === 'function') ny26Merge(ma, ga);   // 跨年短片是哪一天看完的（js/ny26in.js）
   // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
   if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {
     const sc = x => x && typeof x === 'object' && !Array.isArray(x) ? [].concat(Array.isArray(x.p) ? x.p : [], Array.isArray(x.box) ? x.box : []).reduce((n, o) => n + ((o && o.l) || 0), 0) + Object.keys(x.dex || {}).length : -1;

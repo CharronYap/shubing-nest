@@ -503,6 +503,9 @@ const MAIL_NEWS = [
   {id:'life4', t:'2026-12-24', b:'街上的店裡，現在可以自己動手了。\n走進店裡，左下角有一顆小鈕。\n咖啡店可以拉花，麵包店可以烤麵包，花店包花束，冰淇淋店疊冰淇淋。\n書店的書架亂了可以幫忙排，夜市有套圈圈。\n不花幣，做幾次都可以。\n小屋地圖最下面多了一張手作桌。\n可以做押花書籤、小旗子，也可以做小東西送給娃娃。\n旁邊的「這個月的小窩」，記著這個月發生的事。\n拍照的時候，也可以把照片貼到回憶牆了。'},
   // 1203-160 聖誕彩蛋的線索（js/x25in.js）：樹頂的星星。最後三行是伏筆，短片第一幕大家裝睡
   {id:'x25', t:'2026-12-25', win:['12-25', '01-01'], b:'聖誕快樂～叮叮噹，叮叮噹，今天我唱給大家聽了喔。\n市集那棵大聖誕樹，可以掛二十四顆吊飾。\n可是我今天數了好幾次……每次都數到二十五。\n最上面那一顆，好像一直對著我眨眼睛。\n你經過的話，幫我點點看好不好？我跳了一下午都碰不到。\n對了，今天晚上大家都會很早睡，連龍龍也會乖乖睡覺。\n所以半夜要是聽到什麼聲音……\n那一定是你聽錯了喔。'},
+  // 跨年短片〈今年最後一張照片〉（1203-164，js/ny26in.js）：12/31 當天寄；那天沒打開小窩的，之後收到另一封（ny26b），內文不寫「今天」。兩封信下面都有一顆「看短片」
+  {id:'ny26', t:'2026-12-31', title:'今年最後一張照片', gate: () => todayStr() === '2026-12-31', b:'今天是今年的最後一天了喔。\n史努比說要幫大家拍一張照片，還畫了一張圖，每一隻要站哪裡都寫好了。\n我也想拿一個東西，正在練習把它舉高……還要一下下。\n現在還缺一個人幫我們按快門。\n你有空的話，可以來嗎？'},
+  {id:'ny26b', t:'2027-01-01', title:'今年最後一張照片', gate: () => todayStr() > '2026-12-31' && !(S.mail && S.mail.s && S.mail.s['news-ny26']), b:'跨年那一天，史努比說要幫大家拍一張照片，還畫了一張圖，每一隻要站哪裡都寫好了。\n我也想拿一個東西，那時候一直在練習把它舉高……\n後來發生了什麼事，我們幫你留著喔。\n快門也還沒有人按。\n你哪一天有空，再來看就好。'},
   {id:'hi', hi:1, title:'歡迎來小窩', a:'coin-30', b:'你好喔，我是薯餅。\n這裡是小窩，我跟大家一起住在這裡。\n我講話比較慢，走路也比較慢，你慢慢聽就好囉。\n送你 30 枚幣，放在信裡面了。\n娃娃機夾一次要 2 枚，每天第一次不用錢喔。\n幣不夠的話，點上面那個幣，它會跟你說可以做什麼。\n下面還有好幾封信，在講小窩有什麼好玩的，不用急，慢慢看。\n我想跟你揮揮手，等我一下喔，手快舉起來了。'},
   // 年貨大街（js/lnmkt.js）：火腿寫的兩封。哪幾天寄照每年的初一算（js/season.js 的 seasonOn：初一前 17～15 天、前 14 天～後 14 天），不能用 win 寫死月日；{open}、{last} 換成那一年開市、最後一天的日子（lnNewsFill）
   {id:'ln0', t:'2027-01-20', from:'piggy', ln:1, gate: () => !!seasonOn({near: LNY_DAY, from: -17, to: -15}, todayStr()), b:'大事不好，我的零用錢可能不夠。\n車站後面那塊空地要擺年貨大街了，{open}開市，一路擺到元宵。我剛剛去偷看，棚子是紅色的，風吹過來都是甜甜的味道。\n我把零用錢倒出來，分成吃的一堆、燈籠一堆、賀年卡一堆。\n分完發現吃的那堆最大。我又分了一次，還是一樣。\n算了，開市那天你陪我去，我們一起想辦法。'},
@@ -780,6 +783,7 @@ function mailCard(o, j, open, tag, old){
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
     if (!th && !ts && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
+    if (x.type === 'news' && !old && typeof ny26Open === 'function' && /^ny26b?$/.test(mailParse(o.k).p.id)) inner += '<div class="lt-row"><button type="button" class="btn y" data-nyopen="1">看短片</button></div>';   // 跨年短片（js/ny26in.js）
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
@@ -850,7 +854,7 @@ const mailPcs = () => (S.mail && Array.isArray(S.mail.pc) ? S.mail.pc : []);
 function mailRowsOf(cat){
   const m = mailInit(), rows = [];
   // 「全部」不列看過的更新信（1224）：它們集中在「更新紀錄」。還沒看的、附件還沒領的照樣列，不會漏掉
-  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' ? mailInAll(o) : mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });
+  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' ? mailInAll(o) || j === mlOpenIx : mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });   // 正打開著的那封留著：不然沒附件的更新信一點開就算看過、馬上從「全部」消失，看不到內文（1203-164）
   mailPcs().forEach((c, i) => { if (mailPcIn(c, cat)) rows.push({c, i, t: c.t || '', h: mailHmSort(c.h)}); });
   // 按「看更早的」讀回來的舊信、舊明信片（js/keep.js）：接在後面，主存檔裡已經有的不重複列
   if (cat !== 'news' && typeof mailOld !== 'undefined'){

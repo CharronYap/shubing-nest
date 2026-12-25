@@ -97,6 +97,7 @@ const X25Snd = (() => {
     });
     // 擦玻璃：照手指的速度
     Z.wipe = v => { if (!fx) return; const t = T(); if (!Z.wp){ const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), og = ac.createGain(); s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = 2.4; g.gain.value = 0; o.type = 'sine'; o.frequency.value = 900; og.gain.value = 0; s.connect(b); b.connect(g); g.connect(fx); o.connect(og); og.connect(fx); s.start(t); o.start(t); Z.wp = {s, b, g, o, og}; } const w = Z.wp, k = Math.min(1, v); w.g.gain.setTargetAtTime(k * .13, t, .04); w.b.frequency.setTargetAtTime(1000 + k * 1700, t, .05); w.og.gain.setTargetAtTime(k > .25 ? k * .022 : 0, t, .05); w.o.frequency.setTargetAtTime(760 + k * 620, t, .06); };
+    Z.ins = {ac, T, live, mu, fx, fxw, osc, noise, box, pluck, bass, pad, bells, hz, rnd};   // 樂器：別部片的配樂也用這一組（js/ny26snd.js）
     Z.end = () => { SC.stop(); if (Z.wp){ try { Z.wp.s.stop(); Z.wp.o.stop(); } catch (e) {} Z.wp = null; } };
     return Z;
   }

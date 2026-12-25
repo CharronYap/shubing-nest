@@ -15,7 +15,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const el = id => document.getElementById(id);
   const hasMusic = () => typeof music !== 'undefined';
-  const soundOn = () => !document.hidden && (!hasMusic() || !music.sfxOn || music.sfxOn());
+  const soundOn = () => !document.hidden && (!hasMusic() || !music.sfxOn || music.sfxOn()) && !(hasMusic() && music.hushed && music.hushed());   // 短片在放：房間裡的音效先不響（1203-164）
 
   /* ---------- 每一種聲音 ----------
      vol 是這一種聲音的音量；v 是各種情況要放的聲音（一個情況可以疊好幾個）。
