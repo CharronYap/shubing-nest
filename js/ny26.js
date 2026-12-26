@@ -30,7 +30,7 @@ const NY26 = (() => {
 .ny-ttl small{display:block;margin-top:9px;font-size:14px;font-weight:800;letter-spacing:.12em;opacity:.86;animation:nyup 1.5s 2s ease-out backwards}
 .ny-op{transition:opacity 1s}.ny-op.off{opacity:0}
 @keyframes nyup{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
-.x25.ny .x25-b::after{left:var(--bx,50%);top:var(--by,100%);bottom:auto;width:15px;height:var(--tl,12px);margin:0 0 0 -7.5px;transform-origin:50% 0;transform:rotate(var(--ta,0deg));clip-path:polygon(0 0,100% 0,50% 100%);border-radius:0;box-shadow:none}
+.x25.ny .x25-b::after{left:var(--bx,50%);top:var(--by,100%);bottom:auto;width:15px;height:var(--tl,12px);margin:0 0 0 -7.5px;transform-origin:50% 0;transform:rotate(var(--ta,0deg));clip-path:polygon(0 0,100% 0,50% 100%);border-radius:0;box-shadow:none;z-index:-1} /* 牠跑到泡泡後面的時候，尾巴在字的下面 */
 .x25.ny.nybk .x25-hint{bottom:calc(6.5% + 62px + var(--sab,0px))}
 .ny-say{position:absolute;left:0;right:0;top:calc(9% + var(--sat,env(safe-area-inset-top,0px)));text-align:center;color:#fff3d6;font-family:var(--f-body,inherit);font-size:15.5px;font-weight:700;line-height:1.95;letter-spacing:.03em;white-space:pre-line;text-shadow:0 1px 2px rgba(20,12,8,.75),0 2px 14px rgba(20,12,8,.8);pointer-events:none;z-index:2;opacity:0;transition:opacity .7s}.ny-say.on{opacity:1}
 @media (max-height:520px){.ny-ttl{top:7%}.ny-say{left:16px;right:auto;top:20%;text-align:left;font-size:13.5px}.ny-ttl i,.ny-ttl small{display:inline-block;margin:4px 12px 0}}
@@ -47,7 +47,7 @@ const NY26 = (() => {
   }
   const DEF = {at: [0, 1.2, 0], yaw: 0, pit: .1, w: 6, h: 3, sy: .5, r: 0, blur: .6, roll: 0};
   // d＝0 直接切過去；有秒數就慢慢移。push：切過去以後每秒再靠近多少（很慢，畫面才不會是死的）
-  function cut(C, d = 0, e){ f.tabOff = C.nt === undefined ? f.nt : C.nt; f.follow = null; const R = f.rig, k = ++R.k, a = Object.assign({}, R.C), b = Object.assign({}, DEF, C); R.push = CALM ? 0 : C.push === undefined ? .012 : C.push; if (!d){ R.C = b; f.stepK = -1; return Promise.resolve(); } return tw(d, t => { if (k !== R.k) return; const o = {}; Object.keys(b).forEach(q => { o[q] = q === 'at' ? V.mix(a.at, b.at, t) : typeof b[q] === 'number' ? mix(a[q] === undefined ? b[q] : a[q], b[q], t) : b[q]; }); R.C = o; }, e || E.io); }
+  function cut(C, d = 0, e){ f.tabOff = C.nt === undefined ? f.nt : C.nt; f.follow = null; const R = f.rig, k = ++R.k, a = Object.assign({}, R.C), b = Object.assign({}, DEF, C); R.push = CALM ? 0 : C.push === undefined ? .012 : C.push; if (!d){ R.C = b; f.cutN = (f.cutN || 0) + 1; f.stepK = -1; return Promise.resolve(); } return tw(d, t => { if (k !== R.k) return; const o = {}; Object.keys(b).forEach(q => { o[q] = q === 'at' ? V.mix(a.at, b.at, t) : typeof b[q] === 'number' ? mix(a[q] === undefined ? b[q] : a[q], b[q], t) : b[q]; }); R.C = o; }, e || E.io); }
   function rigTick(dt){ const R = f.rig, C = R.C; if (f.follow) C.at = f.follow(); if (R.push && !f.fast){ C.w *= 1 - R.push * dt; C.h *= 1 - R.push * dt; } const q = rigCam(C); f.cam = {eye: q.eye, at: q.at, fov: FOV, roll: C.roll || 0}; f.S.dof = [q.d, C.r || C.w * .34 + .35, C.w * .9 + 2.2, C.blur, C.blur]; }
 
   /* ---------- 光 ---------- */
@@ -101,23 +101,31 @@ const NY26 = (() => {
   /* ---------- 泡泡讓位 ----------
      一出來先算哪裡不會蓋到別人的臉，又離講話的那一隻最近；之後跟著牠走，鏡頭動了蓋到才再挪。
      尾巴從泡泡邊邊伸出去，轉向、伸長到牠頭上，看得出是誰在講；人在畫面外的時候，泡泡貼著那一邊、尾巴朝外 */
+  // 穩住：走路的上下彈、雪橇的震動不傳到字上。離開一小圈（dz）才跟，跟的時候慢慢加速、慢慢停；換鏡頭直接到新的地方
+  function steady(b, key, x, y, dz, w, dt){
+    const m = Math.min(f.W, f.H), q = b[key]; if (!q || b.snap || Math.hypot(x - q.rx, y - q.ry) > m * .3) return b[key] = {x, y, vx: 0, vy: 0, rx: x, ry: y}; q.rx = x; q.ry = y;
+    const ex = x - q.x, ey = y - q.y, d = Math.hypot(ex, ey), k = d > dz * m ? 1 - dz * m / d : 0; for (let i = 0; i < 2; i++){ const h = dt / 2; q.vx += (w * w * (x - q.x) * k - 2 * w * q.vx) * h; q.vy += (w * w * (y - q.y) * k - 2 * w * q.vy) * h; q.x += q.vx * h; q.y += q.vy * h; } return q;
+  }
   function dodge(b, x, top, cx){
     const S = f.S, W = f.W, H = f.H, q0 = f.G.proj(S, b.pos()), HW = Math.tan(FOV * PI / 360) / Math.min(W / H, .8) * W / H, me = A(b.id), fc = FACE[b.id], fp = M4.pt(me.n.M, fc), fq = f.G.proj(S, [fp[0], fp[1], fp[2]]), low = b.id === 'egg' && Math.abs(Math.sin(me.rol)) > .7 || !!q0 && !!fq && (q0[0] < .02 || q0[0] > .98) && fq[0] > 0 && fq[0] < 1;   // 躺著的蛋黃哥、身體長到畫面外的鴨比：指臉
-    const ax = q0 ? q0[0] * W : x, ay = q0 ? q0[1] * H - 4 : top + b.h + 8, mx = fq ? fq[0] * W : ax, my = fq ? fq[1] * H : ay, mr = fq ? fc[3] * me.s / (fq[2] * HW) * W / 2 : 0;
+    const dt = clamp(f.t - (b.lt === undefined ? f.t : b.lt), 0, .05); b.lt = f.t; b.cnt = (b.cnt || 0) + 1; if (b.cutN !== f.cutN) b.cnt = 1; b.cutN = f.cutN; b.snap = b.cnt < 4; b.el.style.opacity = b.snap && b.cnt < 3 ? 0 : ''; if (b.snap){ b.nx = undefined; b.mv = 0; }   // 剛出現、剛換鏡頭的前三格畫面還沒定，位置重新算
+    if (q0){ const s = steady(b, 's0', q0[0] * W, q0[1] * H, f.sway || .07, f.sway ? 2.6 : 4, dt); x = s.x; top = clamp(s.y - 12 + b.dy - b.h, 54, (f.ask && f.hy ? f.hy - 8 : H - 18) - b.h); cx = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10); }
+    const sa = steady(b, 'sa', q0 ? q0[0] * W : x, q0 ? q0[1] * H - 4 : top + b.h + 8, .03, 6, dt), ax = sa.x, ay = sa.y, sm0 = fq ? steady(b, 'sm', fq[0] * W, fq[1] * H, .03, 6, dt) : sa, mx = sm0.x, my = sm0.y, mr = fq ? fc[3] * me.s / (fq[2] * HW) * W / 2 : 0;
     // 回傳 [尾巴從泡泡哪裡出來 x, y, 尖端 x, y]：泡泡在上面就指頭頂，在旁邊、下面就指臉的邊邊（躺著的蛋黃哥一律指臉）
     const base = (X, T) => { const l = X - b.w / 2, r = X + b.w / 2, B = T + b.h, up = !low && B <= ay + 2, tx = up ? ax : mx, ty = up ? ay : my, px = ty > B - 2 || ty < T + 2 ? clamp(tx, l + 18, r - 18) : tx < X ? l + 2 : r - 2, py = ty > B - 2 ? B - 2 : ty < T + 2 ? T + 2 : clamp(ty, T + 13, B - 13); if (up) return [px, py, tx, ty]; const d = Math.hypot(px - tx, py - ty) || 1, k = Math.min(1, mr * .8 / d); return [px, py, tx + (px - tx) * k, ty + (py - ty) * k]; };
     if (b.nx === undefined || f.t > b.chk){
-      b.chk = f.t + .35; const C = f.cam, asp = W / H, hw = Math.tan(FOV * PI / 360) / Math.min(asp, .8) * asp, R = []; IDS.forEach(id => { const a = A(id); if (!a.n.vis) return; const q = FACE[id], p = M4.pt(a.n.M, q), s = f.G.proj(S, [p[0], p[1], p[2]]); if (!s) return; const r = q[3] * a.s / (s[2] * hw) * W / 2; if (r > W * .6) return; R.push([s[0] * W, s[1] * H, r, id === b.id ? 1.6 : 1, id === b.id]); });
+      b.chk = f.t + .5; const C = f.cam, asp = W / H, hw = Math.tan(FOV * PI / 360) / Math.min(asp, .8) * asp, R = []; IDS.forEach(id => { const a = A(id); if (!a.n.vis) return; const q = FACE[id], p = M4.pt(a.n.M, q), s = f.G.proj(S, [p[0], p[1], p[2]]); if (!s) return; const r = q[3] * a.s / (s[2] * hw) * W / 2; if (r > W * .6) return; R.push([s[0] * W, s[1] * H, r, id === b.id ? 1.6 : 1, id === b.id]); });
       const faces = R.slice(); if (f.keepOut) f.keepOut().forEach(q => R.push(q)); if (f.T.plan.vis){ const p = M4.pt(f.T.plan.M, [0, 0, 0]), q = f.G.proj(S, [p[0], p[1], p[2]]); if (q) R.push([q[0] * W, q[1] * H, .5 / (q[2] * hw) * W / 2, .8]); }
       const lo = 54, hi = (f.ask && f.hy ? f.hy - 8 : H - 18) - b.h, cost = (dx, dy) => { const X = clamp(cx + dx, b.w / 2 + 8, W - b.w / 2 - 8), T = clamp(top + dy, lo, hi), [px, py, qx, qy] = base(X, T), tl = Math.hypot(qx - px, qy - py); let c = Math.abs(X - cx) * .5 + Math.abs(T - top) * .8 + Math.max(0, tl - 72) * 1.5;
         R.forEach(([rx, ry, r, w]) => { const ox = Math.max(0, Math.abs(rx - X) - b.w / 2), oy = Math.max(0, Math.max(T - ry, ry - T - b.h)), g = r + 3 - Math.hypot(ox, oy); if (g > 0) c += (60 + g * 9) * w; });
         faces.forEach(([rx, ry, r, , me]) => { if (me) return; for (let k = 1; k <= 3; k++){ const u = k / 3.4, g = r * .8 - Math.hypot(rx - mix(px, qx, u), ry - mix(py, qy, u)); if (g > 0) c += 26 + g * 2; } });   // 尾巴不要劃過別人的臉
         f.b.forEach(o => { if (o !== b && o.box){ const [a0, b0, a1, b1] = o.box; if (X - b.w / 2 < a1 + 4 && X + b.w / 2 > a0 - 4 && T < b1 + 4 && T + b.h > b0 - 4) c += 500; } }); return c; };
       let best = null, bc = 1e9; const cur = b.nx === undefined ? null : cost(b.nx, b.ny); for (let i = -5; i <= 5; i++) for (let j = -7; j <= 7; j++){ const dx = i * W * .07, dy = j * 18, c = cost(dx, dy); if (c < bc - .5){ bc = c; best = [dx, dy]; } }
-      if (b.nx === undefined){ [b.nx, b.ny] = best; b.dx = b.nx; b.d2 = b.ny; } else if (cur > bc + 90) [b.nx, b.ny] = best;
+      if (b.nx === undefined){ [b.nx, b.ny] = best; b.dx = b.nx; b.d2 = b.ny; } else if (cur > bc + 200 && !b.mv && !f.sway){ b.mv = 1; [b.nx, b.ny] = best; }   // 真的蓋到臉才讓，一句話最多讓一次
     }
-    b.dx += (b.nx - b.dx) * .16; b.d2 += (b.ny - b.d2) * .16; const X = clamp(cx + b.dx, b.w / 2 + 8, W - b.w / 2 - 8), T = clamp(top + b.d2, 54, (f.ask && f.hy ? f.hy - 8 : H - 18) - b.h); b.box = [X - b.w / 2, T, X + b.w / 2, T + b.h];
-    const [px, py, qx, qy] = base(X, T), vx = qx - px, vy = qy - py, st = b.el.style; b.tip = [qx, qy]; st.setProperty('--bx', (px - X + b.w / 2).toFixed(1) + 'px'); st.setProperty('--by', (py - T).toFixed(1) + 'px'); st.setProperty('--tl', clamp(Math.hypot(vx, vy), 11, 92).toFixed(1) + 'px'); st.setProperty('--ta', (Math.atan2(-vx, vy) * 180 / PI).toFixed(1) + 'deg'); return [X, T];
+    { const k = 1 - Math.exp(-dt * 3.5); b.dx += (b.nx - b.dx) * k; b.d2 += (b.ny - b.d2) * k; } const X = clamp(cx + b.dx, b.w / 2 + 8, W - b.w / 2 - 8), T = clamp(top + b.d2, 54, (f.ask && f.hy ? f.hy - 8 : H - 18) - b.h); b.box = [X - b.w / 2, T, X + b.w / 2, T + b.h];
+    const q9 = base(X, T); q9[0] -= X; q9[1] -= T; if (!b.q9 || b.snap) b.q9 = q9; else { const k = 1 - Math.exp(-dt * 9); b.q9 = b.q9.map((v, i) => mix(v, q9[i], k)); }   // 尾巴換邊、換指頭頂或臉的時候也慢慢轉過去
+    const px = b.q9[0] + X, py = b.q9[1] + T, [, , qx, qy] = b.q9, vx = qx - px, vy = qy - py, st = b.el.style; b.tip = [qx, qy]; st.setProperty('--bx', (px - X + b.w / 2).toFixed(1) + 'px'); st.setProperty('--by', (py - T).toFixed(1) + 'px'); st.setProperty('--tl', clamp(Math.hypot(vx, vy), 11, 92).toFixed(1) + 'px'); st.setProperty('--ta', (Math.atan2(-vx, vy) * 180 / PI).toFixed(1) + 'deg'); return [X, T];
   }
 
   /* ---------- 拍照 ----------
