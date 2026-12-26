@@ -195,11 +195,11 @@ async function xpShoot(){
     const oy = Math.min(PH.pad, Math.max(PH.pad + PH.ph - Hh * s, PH.pad + PH.ph / 2 - mid * s));
     ctx.setTransform(s, 0, 0, s, ox, oy);
     const bim = await svgImg(bgEl, W * s, Hh * s, '拍照區');
-    if (bim) ctx.drawImage(bim, 0, 0, W, Hh);
+    if (bim) svgPut(ctx, bim, 0, 0, W, Hh);
     if (typeof phSpinReady === 'function') await phSpinReady();
     for (const l of layers){
       if (l.D){ drawDoll(ctx, l.D); continue; }
-      const im = await svgImg(l.el, l.b.w * s, l.b.h * s, '拍照區'); if (im) ctx.drawImage(im, l.b.x, l.b.y, l.b.w, l.b.h);
+      const im = await svgImg(l.el, l.b.w * s, l.b.h * s, '拍照區'); if (im) svgPut(ctx, im, l.b.x, l.b.y, l.b.w, l.b.h);
     }
     ctx.restore();
     ctx.strokeStyle = 'rgba(107,45,74,.08)'; ctx.lineWidth = 2; ctx.strokeRect(PH.pad, PH.pad, PH.pw, PH.ph);
