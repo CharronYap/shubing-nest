@@ -17,7 +17,7 @@ const cond = M.cond = c => !c || (typeof c === 'function' ? !!c(M.G) : String(c)
 /* ---------- 地圖資料 → 格子 ---------- */
 const BLK = {v: ['..', 'vv'], '<': ['<.', '<.'], '>': ['.>', '.>'], F: ['..', 'FF'], t: ['T.', '.T'], '1': ['T.', '..'], '2': ['.T', '..'], '3': ['..', 'T.'], '4': ['..', '.T'], n: ['""', '..'], u: ['..', '""'], '[': ['".', '".'], ']': ['."', '."']};
 function grid(o){                                       // 一塊地圖展開成一格一字
-  let r; if (o.b) r = o.b.flatMap(l => [0, 1].map(k => [...l].map(c => BLK[c] ? BLK[c][k] : c + c).join(''))); else if (o.t) r = o.t.slice();
+  let r; if (o.b) r = o.b.flatMap(l => [0, 1].map(k => [...l].map(c => BLK[c] ? BLK[c][k] : c + c).join(''))); else if (o.t) r = o.t.slice(); else if (o.cave) r = Array.from({length: o.h}, () => '#'.repeat(o.w));
   else { r = []; for (let y = 0; y < o.h; y++) r.push(y < 2 ? 'W'.repeat(o.w) : y < o.h - 1 ? '_'.repeat(o.w) : ' '.repeat(o.w)); }
   const w = Math.max(...r.map(l => l.length)), a = r.map(l => [...l.padEnd(w, l[l.length - 1] || ' ')]); (o.put || []).forEach(([c, x, y, pw = 1, ph = 1]) => { for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) if (a[y + j] && a[y + j][x + i] != null) a[y + j][x + i] = c; });
   if (o.ex != null) (Array.isArray(o.ex) ? o.ex : [o.ex, o.ex + 1]).forEach(x => { a[a.length - 1][x] = '_'; });
@@ -25,7 +25,7 @@ function grid(o){                                       // 一塊地圖展開成
 }
 const objSolid = (ob, f) => { const d = M.OBJ[ob.id]; if (!d){ console.warn('[mon] 沒有這個東西', ob.id); return; } if (!d.s) return; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) if (!(d.open && d.open.includes(i))) f(ob.x + i, ob.y + j); };
 function mkMap(id, x0, y0, w, h, cells, th, extra){
-  const m = Object.assign({id, x0, y0, w, h, c: cells, th, sol: new Uint8Array(w * h), obj: [], flat: [], act: {}, warp: {}, npc: [], item: [], trg: []}, extra), ix = (x, y) => x < x0 || y < y0 || x >= x0 + w || y >= y0 + h ? -1 : (y - y0) * w + x - x0;
+  const m = Object.assign({id, x0, y0, w, h, c: cells, th, sol: new Uint8Array(w * h), obj: [], flat: [], act: {}, warp: {}, npc: [], item: [], trg: [], sw: [], pad: {}}, extra), ix = (x, y) => x < x0 || y < y0 || x >= x0 + w || y >= y0 + h ? -1 : (y - y0) * w + x - x0;
   m.ix = ix; m.get = (x, y) => { const i = ix(x, y); return i < 0 ? ' ' : m.c[i]; }; m.set = (x, y, c) => { const i = ix(x, y); if (i >= 0) m.c[i] = c; }; m.block = (x, y, v) => { const i = ix(x, y); if (i >= 0) m.sol[i] = v; }; return m;
 }
 function addAll(m, o, dx, dy, aid){                     // 東西、人、門、道具放進去
@@ -33,12 +33,19 @@ function addAll(m, o, dx, dy, aid){                     // 東西、人、門、
     ob.foot = d.wall ? ob.y + d.h - .02 : ob.y + d.h; (d.f ? m.flat : m.obj).push(ob);
     const on = () => cond(ob.if); objSolid(ob, (X, Y) => { m.dyn = m.dyn || []; if (ob.if) m.dyn.push([X, Y, on]); else m.block(X, Y, 1); (m.act[X + ',' + Y] = m.act[X + ',' + Y] || []).push(ob); });
     if (!d.s && (ob.t || ob.run || ob.act)) (m.act[ob.x + ',' + ob.y] = m.act[ob.x + ',' + ob.y] || []).push(ob);
+    if (ob.tg && !d.s) m.trg.push({x: ob.x, y: ob.y, w: 1, h: 1, if: ob.if, ar: aid, tg: ob.tg, run: g => toggle(g, ob)});
     if (d.door != null && ob.to){ const X = ob.x + d.door, Y = ob.y + d.h - 1; m.block(X, Y, 0); m.warp[X + ',' + Y] = Object.assign({door: 1}, typeof ob.to === 'string' ? {to: ob.to} : ob.to, {ob}); } });
-  (o.warp || []).forEach(a => { m.warp[(a[0] + dx) + ',' + (a[1] + dy)] = typeof a[2] === 'object' ? a[2] : {to: a[2], x: a[3], y: a[4], d: a[5], if: a[6], no: a[7]}; });
+  (o.warp || []).forEach(a => { m.block(a[0] + dx, a[1] + dy, 0); m.warp[(a[0] + dx) + ',' + (a[1] + dy)] = typeof a[2] === 'object' ? a[2] : {to: a[2], x: a[3], y: a[4], d: a[5], if: a[6], no: a[7]}; });
   (o.npc || []).forEach((n, i) => { m.npc.push(Object.assign({}, n, {id: n.id || aid + '_n' + i, x: n.x + dx, y: n.y + dy, ar: aid})); });
   (o.item || []).forEach(a => { m.item.push({i: a[0], x: a[1] + dx, y: a[2] + dy, n: a[3] || 1, hid: a[4] || 0, f: 'i_' + aid + '_' + a[1] + '_' + a[2], ar: aid}); });
   (o.trg || []).forEach(t => m.trg.push(Object.assign({w: 1, h: 1}, t, {x: t.x + dx, y: t.y + dy, ar: aid})));
+  (o.sw || []).forEach(a => m.sw.push([a[0], a[1] + dx, a[2] + dy, a[3], a[4], a[5], a[6]]));
+  (o.pad || []).forEach(a => { m.pad[(a[0] + dx) + ',' + (a[1] + dy)] = [a[2] + dx, a[3] + dy]; m.flat.push({id: 'padj', x: a[0] + dx, y: a[1] + dy, v: a[4] || 0, ar: aid}); });
 }
+/* 會變的地面（水門、泥巴堆…）：照現在的旗標換 */
+const applySw = M.applySw = m => { let n = 0; for (const [c, x, y, w, h, A, B] of m.sw){ const ch = cond(c) ? A : B; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (m.get(x + i, y + j) !== ch){ m.set(x + i, y + j, ch); n++; if (W.map === m) W.redraw(x + i, y + j); } } return n; };
+// 開關：按 A（牆上的、站著的）或踩上去（地上的）
+const toggle = async (g, o) => { M.setF(o.tg, M.F(o.tg) ? 0 : 1); M.sfx('switch'); await g.wait(120); const n = applySw(W.map); W.refresh(); if (n || o.tgq) await g.shake(260); if (o.tgt) await g.say(typeof o.tgt === 'function' ? o.tgt(!!M.F(o.tg)) : o.tgt); };
 let OUT = null; const cache = {};
 /* 戶外：全部縫在一起；外面的空地自動長滿最近那一塊的樹（或海、山），往外 14 格 */
 M.out = () => {
@@ -62,7 +69,7 @@ M.areaNow = () => { const p = W.p; return !p || !W.map ? null : W.map.out ? (W.m
 
 /* ---------- 圖：東西、路人、娃娃（照螢幕大小轉成點陣，之後每格重畫才快） ---------- */
 const SPRC = {}; let TD = 0;                            // 一格幾個實際像素
-M.onFit = () => { const T = Math.max(32, Math.min(62, Math.round(Math.min(U.w / 9.4, U.h / 8)))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; chunks.clear(); } W.dirty = 1; };
+M.onFit = () => { const T = M.zoom || Math.max(32, Math.min(62, Math.round(Math.min(U.w / 9.4, U.h / 8)))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; chunks.clear(); } W.dirty = 1; };
 function rast(key, svg, w, h, cb){                      // svg 字串 → 畫布
   let o = SPRC[key]; if (o) return o; o = SPRC[key] = {c: null, w, h}; const i = new Image(), mine = o;
   o.p = new Promise(ok => { i.onload = () => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); c.getContext('2d').drawImage(i, 0, 0, w, h); mine.c = c; ok(); }; i.onerror = () => ok(); }); i.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg); return o;
@@ -83,7 +90,7 @@ let eid = 0;
 function mkEnt(o){ const e = Object.assign({id: 'e' + (++eid), d: 'd', x: 0, y: 0, ph: 0, st: 0}, o); e.fx = e.x; e.fy = e.y; e.home = [e.x, e.y]; e.ang = ANG[e.d]; return e; }
 const entAt = (x, y, not) => W.ents.find(e => e !== not && !e.hide && !e.ghost && (e.x === x && e.y === y || e.mv && e.mv.ox === x && e.mv.oy === y && e.mv.p < .5));
 const pr = e => (e.mv ? e.mv.p : 1);
-M.solidAt = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (!t || t.s && !(t.cut && M.F('cut_' + m.id + x + '_' + y))) return true; const i = m.ix(x, y); if (m.sol[i]) return true; if (m.dyn && m.dyn.some(d => d[0] === x && d[1] === y && d[2]())) return true; return m.item.some(q => !q.hid && q.x === x && q.y === y && !M.F(q.f)); };
+M.solidAt = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (!t || t.s && !(t.cut && M.F('cut_' + m.id + x + '_' + y))) return true; const i = m.ix(x, y); if (m.ar && !m.ar[i]) return true; if (m.sol[i]) return true; if (m.dyn && m.dyn.some(d => d[0] === x && d[1] === y && d[2]())) return true; return m.item.some(q => !q.hid && q.x === x && q.y === y && !M.F(q.f)); };
 /* 一個人往某個方向走一步。回 null＝走不過去，不然是 {tx,ty,jump} */
 function can(e, d, o = {}){
   const m = W.map, [dx, dy] = DV[d], x = e.x + dx, y = e.y + dy, t = M.TER[m.get(x, y)]; if (!t) return null;
@@ -99,13 +106,13 @@ const running = () => M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b)
 /* ---------- 換地圖 ---------- */
 /* o.fade 0＝不淡出；o.quiet 不跳地名 */
 W.enter = (id, x, y, d, o = {}) => {
-  const m = M.mapOf(id); if (!m) return; const was = W.map; W.map = m; chunks.clear(); W.path = null; W.goal = null; W.fx = []; if (!W.p) W.p = mkEnt({id: 'me'}); const p = W.p; p.k = M.G.lead; p.x = p.fx = x; p.y = p.fy = y; p.mv = null; p.slide = 0; if (d) p.d = d; p.ang = ANG[p.d]; p.surf = m.get(x, y) === '~'; W.cam.lock = null;
+  const m = M.mapOf(id); if (!m) return; const was = W.map; applySw(m); W.map = m; chunks.clear(); W.path = null; W.goal = null; W.fx = []; if (!W.p) W.p = mkEnt({id: 'me'}); const p = W.p; p.k = M.G.lead; p.x = p.fx = x; p.y = p.fy = y; p.mv = null; p.slide = 0; if (d) p.d = d; p.ang = ANG[p.d]; p.surf = m.get(x, y) === '~'; W.cam.lock = null;
   W.ents = [p]; if (was !== m) m.npc.forEach(n => { n._e = null; }); W.follow(1); W.refresh(); W.camSnap(); W.ar = null; W.seen = 0; W.lampOn = M.F('lamp'); areaCheck(o.quiet); G2(); W.wx = null; M.G.map = id; M.G.x = x; M.G.y = y; M.G.d = p.d;
 };
 const G2 = () => { W.wait = preload(); };
 W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(true, o.c, o.ms); W.enter(id, x, y, d, o); await Promise.race([W.wait, M.wait(1500)]); if (o.mid) await o.mid(); await U.fade(false, o.c, o.ms); W.busy--; };
 // 出現條件會變：重新看一次誰在、誰不在
-W.refresh = () => { const m = W.map; m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: n.k, x: n.x, y: n.y, d: n.d || 'd', n}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); }); };
+W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); }); };
 W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
 W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
@@ -146,18 +153,22 @@ function arrive(over){
   areaCheck(); const ch = m.get(p.x, p.y); stepN++; if (!p.surf && stepN % (running() ? 2 : 1) === 0) M.sfx(ch === '"' || ch === 'g' ? 'grass' : ch === 'm' ? 'mud' : m.room ? 'floor' : 'step'); if (ch === '"') W.fx.push({k: 'leaf', x: p.x + .5, y: p.y + .8, t: W.t});
   if (G.steps % 128 === 0) G.party.forEach(q => { if (q.hp > 0) M.addFr(q, 1); }); if (G.spray > 0 && --G.spray === 0) U.toast('噴霧的味道散掉了。');
   const w = m.warp[p.x + ',' + p.y]; if (w){ if (warp(w)) return; }
-  for (const q of m.trg) if (p.x >= q.x && p.x < q.x + q.w && p.y >= q.y && p.y < q.y + q.h && cond(q.if)){ p.slide = 0; W.path = null; M.run(q.run, q); return; }
+  const pd = m.pad[p.x + ',' + p.y]; if (pd && !p.fly){ p.fly = 1; W.path = null; p.slide = 0; const f = W.fol; if (f) f.hide = 1; M.sfx('jump'); const n = Math.abs(pd[0] - p.x) + Math.abs(pd[1] - p.y); go(p, Math.abs(pd[0] - p.x) > Math.abs(pd[1] - p.y) ? (pd[0] > p.x ? 'r' : 'l') : pd[1] > p.y ? 'd' : 'u', {tx: pd[0], ty: pd[1], jump: Math.min(2.2, .8 + n * .16)}, 260 + n * 55); return; } if (p.fly){ p.fly = 0; M.sfx('step'); }
+  if (trigger()) return;
   if (sight()) return;
   if (t.ice || m.get(p.x, p.y) === 'i'){ const c = can(p, p.d); if (c){ p.slide = 1; go(p, p.d, c, 95); const f = W.fol; if (f) f.hide = 1; return; } } p.slide = 0;
   if (t.e && encounter(t.e, a)) return;
   if (M.hold.d || W.path) control(over); else p.was = 0;
 }
+// 站在會發生事情的格子上
+function trigger(){ const p = W.p, m = W.map; if (W.busy || U.talking()) return false; for (const q of m.trg) if (p.x >= q.x && p.x < q.x + q.w && p.y >= q.y && p.y < q.y + q.h && cond(q.if)){ p.slide = 0; W.path = null; M.run(q.run, q); return true; } return false; }
+W.trigger = trigger;
 function warp(w){
   if (w.if && !cond(w.if)){ W.path = null; M.run(async g => { await g.say(w.no || '現在還不能進去。'); await g.walk('me', OP[W.p.d], {thru: 1}); }); return true; }
   const G = M.G; M.sfx(w.door ? 'door' : 'stairs'); let to = w.to, x = w.x, y = w.y, d = w.d; if (w.back || to === 'back'){ const b = G.back || {map: 'out', x: W.p.x, y: W.p.y}; to = b.map; x = b.x; y = b.y; d = 'd'; }
   else if (M.AREA[to]) [x, y] = M.loc(to, x, y), to = 'out';
   if (W.map.out && to !== 'out'){ G.back = {map: 'out', x: W.p.x, y: W.p.y + 1}; if (x == null){ const o = M.ROOM[to]; if (!o){ console.warn('沒有這間', to); return false; } M.room(to); x = o.in ? o.in[0] : Array.isArray(o.ex) ? o.ex[0] : o.ex; y = o.in ? o.in[1] : o.h - 2; d = 'u'; } }
-  W.go(to, x, y, d || W.p.d).then(() => { M.save(1); if (W.map.o && W.map.o.enter && !W.busy) M.run(W.map.o.enter); }); return true;
+  W.go(to, x, y, d || W.p.d).then(() => { if (!W.map || !W.p) return; M.save(1); if (W.map.o && W.map.o.enter && !W.busy) M.run(W.map.o.enter); else trigger(); }); return true;
 }
 /* 遇到野生的 */
 const table = M.encTable = (a, k) => ((a && a.enc && a.enc[k]) || []).filter(r => !r[4] || (r[4] === 'n' ? night() : r[4] === 'd' ? !night() : cond(r[4])));
@@ -179,8 +190,8 @@ M.onA = async quiet => {
   let e = entAt(x, y, p); const acts = m.act[x + ',' + y]; if ((!e || e === W.fol) && acts && acts.some(o => /count|healer|desk/.test(o.id))){ const e2 = entAt(x + dx, y + dy, p) || (acts.some(o => o.id === 'healer') && entAt(x + dx * 1, y + dy * 2, p)); if (e2) e = e2; }
   if (e && e !== W.fol){ if (e.n) return M.run(g => talk(g, e)); return; }
   const it = m.item.find(q => q.x === x && q.y === y && !M.F(q.f)) || m.item.find(q => q.hid && q.x === p.x && q.y === p.y && !M.F(q.f)); if (it) return M.run(async g => { M.setF(it.f); await g.give(it.i, it.n, {find: 1}); M.save(1); });
-  const o = acts && acts.filter(q => cond(q.if)).sort((a, b) => (b.t || b.run || b.act ? 1 : 0) - (a.t || a.run || a.act ? 1 : 0))[0];
-  if (o && (o.run || o.t || o.act || M.OBJTX[o.id])) return M.run(async g => { if (o.run) return o.run(g, o); if (o.act) return M.ACT[o.act](g, o); const t = o.t || M.OBJTX[o.id]; for (const s of [].concat(typeof t === 'function' ? t(M.G, o) : t)) await g.say(s); });
+  const o = acts && acts.filter(q => cond(q.if)).sort((a, b) => (b.t || b.run || b.act || b.tg ? 1 : 0) - (a.t || a.run || a.act || a.tg ? 1 : 0))[0];
+  if (o && (o.run || o.tg || o.t || o.act || M.OBJTX[o.id])) return M.run(async g => { if (o.tg) return toggle(g, o); if (o.run) return o.run(g, o); if (o.act) return M.ACT[o.act](g, o); const t = o.t || M.OBJTX[o.id]; for (const s of [].concat(typeof t === 'function' ? t(M.G, o) : t)) await g.say(s); });
   const c = m.get(x, y), T = M.TER[c]; if (T && T.cut && !M.F('cut_' + m.id + x + '_' + y)) return M.run(g => M.ACT.cut(g, x, y)); if (T && T.w && !p.surf) return M.run(g => M.ACT.water(g, x, y));
   if (e === W.fol) return M.run(g => M.ACT.pet(g));
 };
@@ -195,7 +206,7 @@ M.onTap = (px, py) => {
   const p = W.p, m = W.map; if (W.busy || !p || U.talking()) return; const x = Math.floor((px - U.w / 2) / W.T + W.cam.x), y = Math.floor((py - U.h / 2) / W.T + W.cam.y); if (x === p.x && y === p.y){ M.onA(); return; }
   let hit = entAt(x, y, p); if (!hit || hit === W.fol){ const up = entAt(x, y + 1, p); if (up && up !== W.fol && !M.reach(x, y)) hit = up; }
   const tx = hit && hit !== W.fol ? hit.x : x, ty = hit && hit !== W.fol ? hit.y : y, T = M.TER[m.get(tx, ty)]; if (!T && !(m.act[tx + ',' + ty])) return;
-  const solid = hit && hit !== W.fol || M.solidAt(m, tx, ty) || T && T.w && !p.surf || hit === W.fol; let r = null; if (!solid) r = find(p, tx, ty, 0); else { r = find(p, tx, ty, 1); if (!r && hit && hit.n && W.map.act[tx + ',' + (ty + 1)]) r = find(p, tx, ty + 1, 1); }
+  const solid = hit && hit !== W.fol || M.solidAt(m, tx, ty) || T && T.w && !p.surf || !!hit; let r = null; if (!solid) r = find(p, tx, ty, 0); else { r = find(p, tx, ty, 1); if (!r && hit && hit.n && W.map.act[tx + ',' + (ty + 1)]) r = find(p, tx, ty + 1, 1); }
   if (!r && !solid) r = find(p, tx, ty, 1); if (!r) return; W.path = r.dirs; W.goal = solid ? {d: r.face, a: 1} : null; W.mark = {x: tx, y: ty, t: W.t}; M.sfx('blip'); if (!r.dirs.length && solid){ p.d = r.face; W.path = null; W.goal = null; if (!p.mv) M.onA(); }
 };
 M.reach = (x, y) => !M.solidAt(W.map, x, y);
@@ -203,25 +214,29 @@ M.reach = (x, y) => !M.solidAt(W.map, x, y);
 function find(p, tx, ty, near){
   const m = W.map, q = [[p.x, p.y]], from = {[p.x + ',' + p.y]: ''}, end = (x, y) => near ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty; let n = 0;
   while (q.length && n++ < 1500){ const [x, y] = q.shift(); if (end(x, y)){ const ds = []; let k = x + ',' + y; while (from[k]){ const [d, pk] = from[k]; ds.unshift(d); k = pk; } let face = null; if (near) face = tx < x ? 'l' : tx > x ? 'r' : ty < y ? 'u' : 'd'; return {dirs: ds, face}; }
-    for (const d of 'udlr'){ const c = can({x, y, surf: p.surf, __p: 1}, d, {thru: 0}); if (!c) continue; const k = c.tx + ',' + c.ty; if (from[k] != null) continue; if (Math.abs(c.tx - p.x) > 16 || Math.abs(c.ty - p.y) > 14) continue; if (m.warp[k] && !(c.tx === tx && c.ty === ty)) continue; if (c.off && !(c.tx === tx && c.ty === ty) && 0) continue; from[k] = [d, x + ',' + y]; q.push([c.tx, c.ty]); } } return null;
+    for (const d of 'udlr'){ const c = can({x, y, surf: p.surf}, d, {force: 1}); if (!c) continue; const k = c.tx + ',' + c.ty; if (from[k] != null) continue; if (Math.abs(c.tx - p.x) > 16 || Math.abs(c.ty - p.y) > 14) continue; if (m.warp[k] && !(c.tx === tx && c.ty === ty)) continue; if (c.off && !(c.tx === tx && c.ty === ty) && 0) continue; from[k] = [d, x + ',' + y]; q.push([c.tx, c.ty]); } } return null;
 }
 W.find = find; W.can = can; W.entAt = entAt;
 
 /* ---------- 寫劇情用的 g ---------- */
 const E = x => x === 'me' ? W.p : x === 'fol' ? W.fol : typeof x === 'object' ? x : W.ents.find(e => e.id === x || e.n && (e.n.id === x || e.n.k === x)) || (() => { console.warn('[mon] 找不到人', x); return null; })();
+/* 換了主角：劇情裡「薯餅」說的話由現在的主角說；那隻娃娃原本的戲由薯餅代班 */
+const swap = M.swapDoll = n => { const l = M.G && M.G.lead; return !l || l === 'sloth' ? n : n === 'sloth' ? l : n === l ? 'sloth' : n; };
+const who = (n, o) => { n = swap(n); const d = n && M.DOLL[n]; return Object.assign({n: d ? d.n : n || '', who: d ? n : null}, o, o && o.who ? {who: swap(o.who)} : {}); };
+const TX = t => String(t).replace(/\{me\}/g, M.DOLL[M.G.lead].n);
 const g = M.g = {
   E, F: M.F, set: M.setF, wait: M.wait, sfx: k => M.sfx(k), bgm: k => M.bgm(k), music: () => W.music(),
   // 說話：n 可以是娃娃 id、路人的名字，或不寫（旁白）
-  say: async (t, n, o = {}) => { const d = n && M.DOLL[n]; await U.say(String(t).replace(/\{me\}/g, M.DOLL[M.G.lead].n), Object.assign({n: d ? d.n : n || '', who: d ? n : null}, o)); },
-  ask: (t, n, o = {}) => { const d = n && M.DOLL[n]; return U.ask(t, Object.assign({n: d ? d.n : n || '', who: d ? n : null}, o)); },
-  pick: async (t, list, n, o = {}) => { const d = n && M.DOLL[n]; if (t) await U.say(t, {n: d ? d.n : n || '', who: o.who || (d ? n : null), hold: 1}); return U.choose(list, o); },
+  say: async (t, n, o) => { await U.say(TX(t), who(n, o)); },
+  ask: (t, n, o) => U.ask(TX(t), who(n, o)),
+  pick: async (t, list, n, o = {}) => { if (t) await U.say(TX(t), Object.assign(who(n, {who: o.who}), {hold: 1})); return U.choose(list, o); },
   walk: async (e, ds, o = {}) => { e = E(e); if (!e) return; for (const d of ds){ if (d === '.'){ await M.wait(200); continue; } if (d === d.toUpperCase() && /[UDLR]/.test(d)){ e.d = d.toLowerCase(); await M.wait(120); continue; } const c = can(e, d, {thru: 1, force: 1, ghost: o.ghost}); e.d = d; if (!c){ await M.wait(120); continue; } if (M.FAST){ e.x = e.fx = c.tx; e.y = e.fy = c.ty; e.mv = null; continue; } const f = W.fol; if (e === W.p && f && !f.hide && !o.nof){ f.d = W.p.x - f.x ? (W.p.x > f.x ? 'r' : 'l') : W.p.y - f.y ? (W.p.y > f.y ? 'd' : 'u') : f.d; f.mv = {ox: f.fx, oy: f.fy, p: 0, ms: o.ms || 225}; f.x = W.p.x; f.y = W.p.y; } go(e, d, c, o.ms || (c.jump ? 330 : 225)); await new Promise(r => { const t = setInterval(() => { if (!e.mv){ clearInterval(t); r(); } }, 12); }); } if (e === W.p){ M.G.x = e.x; M.G.y = e.y; } },
   // 走到某一格（找路，可以穿過別人）
   to: async (e, x, y, o = {}) => { e = E(e); if (!e) return; const s = {x: e.x, y: e.y, surf: e.surf}; const q = [[s.x, s.y]], from = {[s.x + ',' + s.y]: ''}; let hit = null, n = 0; while (q.length && n++ < 1600){ const [a, b] = q.shift(); if (a === x && b === y){ hit = 1; break; } for (const d of 'udlr'){ const c = can({x: a, y: b}, d, {thru: 1, force: 1}); if (!c || c.jump) continue; const k = c.tx + ',' + c.ty; if (from[k] != null || (W.p !== e && c.tx === W.p.x && c.ty === W.p.y && !(x === W.p.x && y === W.p.y))) continue; from[k] = [d, a + ',' + b]; q.push([c.tx, c.ty]); } } if (!hit){ e.x = e.fx = x; e.y = e.fy = y; return; } let ds = '', k = x + ',' + y; while (from[k]){ ds = from[k][0] + ds; k = from[k][1]; } await g.walk(e, ds, o); },
   face: (e, d) => { e = E(e); if (!e) return; if (d.length > 1 || !DV[d]){ const t = E(d); if (!t) return; const dx = t.x - e.x, dy = t.y - e.y; d = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'); } e.d = d; },
   emote: async (e, k, ms) => { e = E(e); if (!e) return; e.em = {k, t: W.t}; if (k === '!') M.sfx('em'); await M.wait(ms || 620); e.em = null; },
   hop: async e => { e = E(e); if (!e) return; e.hop = W.t; M.sfx('jump'); await M.wait(320); },
-  add: (k, x, y, d, o = {}) => { const e = mkEnt(Object.assign({k, x, y, d: d || 'd', id: o.id || k}, o)); if (W.map.out && o.ar){ const a = M.AREA[o.ar].at; e.x = e.fx = x + a[0]; e.y = e.fy = y + a[1]; } W.ents.push(e); return e; },
+  add: (k, x, y, d, o = {}) => { const e = mkEnt(Object.assign({k: M.isDoll(k) ? swap(k) : k, x, y, d: d || 'd', id: o.id || k}, o)); if (W.map.out && o.ar){ const a = M.AREA[o.ar].at; e.x = e.fx = x + a[0]; e.y = e.fy = y + a[1]; } W.ents.push(e); return e; },
   rm: e => { e = E(e); if (e){ W.ents = W.ents.filter(q => q !== e); if (e.n) e.n._e = e.n._e === e ? null : e.n._e; } },
   put: (e, x, y, d) => { e = E(e); if (e){ e.x = e.fx = x; e.y = e.fy = y; e.mv = null; if (d) e.d = d; } },
   cam: async (x, y, ms) => { if (x == null){ W.cam.lock = W.p ? {x: W.p.x, y: W.p.y} : null; await M.wait(ms || 500); W.cam.lock = null; return; } const e = typeof x === 'string' ? E(x) : null; W.cam.lock = e ? {x: e.x, y: e.y} : {x, y}; await M.wait(e ? y || 600 : ms || 600); },
@@ -238,9 +253,9 @@ M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = nu
 /* ================= 畫 ================= */
 const chunks = new Map(), CN = 8;
 function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > 42){ const f = chunks.keys().next().value; chunks.delete(f); } return c; }
-W.redraw = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
+W.redraw = (x, y) => { if (x == null){ chunks.clear(); return; } for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
 // 有些東西是照地面代號長出來的（樹、柵欄、石頭、灌木）
-function tileSpr(m, x, y){ const t = m.get(x, y); if (t === 'T'){ const h = m.th(x, y), id = h && h.tree || 'tree', n = M.OBJ[id].v || 1; return [id, hash(x, y, 1) * n | 0]; } if (t === 'F') return ['fence', 0]; if (t === 'R') return ['rock', hash(x, y, 1) * 2 | 0]; if (t === 'b') return M.F('cut_' + m.id + x + '_' + y) ? null : ['bush', 0]; if (t === 'f') return ['flower', hash(x, y, 1) * 4 | 0]; return null; }
+function tileSpr(m, x, y){ const t = m.get(x, y); if (t === 'T'){ const h = m.th(x, y), id = h && h.tree || 'tree', n = M.OBJ[id].v || 1; return [id, hash(x, y, 1) * n | 0]; } if (t === 'F') return ['fence', 0]; if (t === 'R') return ['rock', hash(x, y, 1) * 2 | 0]; if (t === 'b') return M.F('cut_' + m.id + x + '_' + y) ? null : ['bush', 0]; if (t === 'M') return ['mudpile', 0]; if (t === 'f') return ['flower', hash(x, y, 1) * 4 | 0]; return null; }
 const TU = {};
 W.draw = () => {
   const c = U.cv.getContext('2d'), w = U.cv.width, h = U.cv.height, m = W.map, p = W.p; if (!m || !p || !TD) return; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
@@ -269,7 +284,7 @@ W.draw = () => {
 function star(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 const flat2 = {};
 function drawEnt(c, e, ox, oy){
-  const t = W.t, X = ox + (e.fx + .5) * TD, Y0 = oy + (e.fy + .92) * TD, mv = e.mv, k = mv ? mv.p : 0; let j = mv && mv.jump ? Math.sin(k * Math.PI) * TD * .55 : 0; if (e.hop != null){ const q = (t - e.hop) / 300; if (q < 1) j += Math.sin(q * Math.PI) * TD * .4; else e.hop = null; }
+  const t = W.t, X = ox + (e.fx + .5) * TD, Y0 = oy + (e.fy + .92) * TD, mv = e.mv, k = mv ? mv.p : 0; let j = mv && mv.jump ? Math.sin(k * Math.PI) * TD * (mv.jump > 1 || mv.jump === .8 ? mv.jump : .55) : 0; if (e.hop != null){ const q = (t - e.hop) / 300; if (q < 1) j += Math.sin(q * Math.PI) * TD * .4; else e.hop = null; }
   const Y = Y0 - j, sh = r => { c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, Y0 - TD * .02, TD * r, TD * r * .3, 0, 0, 7); c.fill(); };
   if (M.isDoll(e.k)){
     const D = M.DOLL[e.k], s = doll(e.k, Math.round(e.ang) % 24); if (!s.c) return; const wk = mv && !mv.jump && !e.surf && !e.slide, ph = (e.st + k) * Math.PI, bob = wk ? Math.abs(Math.sin(ph)) * TD * .09 : 0, sq = wk ? 1 + Math.cos(ph * 2) * .03 : 1 + (M.calm() ? 0 : Math.sin(t / 620 + e.x) * .012), rot = wk ? Math.sin(ph) * .055 : 0;

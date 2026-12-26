@@ -214,3 +214,15 @@
 .m-ld{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start;padding:3px}.m-ld>*{display:flex;flex-direction:column;align-items:center;justify-content:center;height:86px;border-radius:16px;border:3px solid var(--ink);background:var(--cr);font-size:15px;line-height:1.3}.m-ld img{width:52px;height:52px;object-fit:contain}.m-ld .on{background:#ffe9a8;box-shadow:inset 0 0 0 3px var(--gd)}.m-ld .no{background:rgba(74,53,80,.14);border-color:rgba(74,53,80,.3);color:#fff}.m-ld .no b{font:400 30px/1.5 var(--f-head)}
 .m-ch .ov{color:var(--pk2);font-size:16px}.m-ch.g2{display:grid;grid-template-columns:1fr 1fr}.m-ch.g2 button{min-height:46px;padding:5px 12px}
 @media (max-height:700px){.mon:not(.wide) .m-team{gap:5px}.mon:not(.wide) .tm .if b{font-size:14.5px}.mon:not(.wide) .tm .l2{font-size:12.5px}.m-tabs button{height:34px}.m-tabs.ic button{height:40px}.m-tabs.ic .m-ic{width:19px;height:19px}.m-dx p{font-size:15px;min-height:0}}
+
+/* 演招式的時候，B 螢幕放一顆淡淡的捕夢球 */
+.m-waitp{align-items:center;justify-content:center}.m-wt{position:relative;width:min(62cqmin,300px);aspect-ratio:1;border-radius:50%;border:12px solid rgba(255,255,255,.34);background:linear-gradient(rgba(255,255,255,.2) 46%,rgba(255,255,255,.4) 46%,rgba(255,255,255,.4) 54%,transparent 54%)}.m-wt::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#c9b6ec;border:12px solid rgba(255,255,255,.62)}
+.mr .m-ty{flex:none}
+@media (min-width:900px) and (min-height:620px){.m-box.bt .m-tx{font-size:22px}.m-box.bt{min-height:112px}.wide .m-ch button{font-size:18px}.wide .m-ch.its button{min-height:50px}.wide .m-tabs button{font-size:17px}.wide .m-tabs.ic button{font-size:12.5px}.wide .m-info dl{font-size:17px}.wide .tm .if b{font-size:18px}}
+/* 拿到徽章 */
+.m-bg1{position:absolute;inset:0 0 108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:radial-gradient(circle at 50% 44%,#fffdf0 0,#ffe9b0 40%,#ffd98a 74%)}
+.m-bg1 i{position:absolute;left:50%;top:44%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#ffffff80 0 9deg,transparent 9deg 18deg);animation:mRot 24s linear infinite}
+.m-bg1 img{position:relative;width:min(46%,210px);filter:drop-shadow(0 6px 0 #4a355033);animation:mPopIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.m-bg1 b{position:relative;padding:3px 20px;border-radius:14px;border:3px solid var(--ink);background:var(--cr);font:400 22px/1.5 var(--f-head)}
+@keyframes mRot{to{rotate:360deg}}@keyframes mPopIn{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.m-bg1 i,.m-bg1 img{animation:none}}

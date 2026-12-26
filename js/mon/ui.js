@@ -80,7 +80,8 @@ function nav(k){
   if (best){ p.foc = best; mark(p); M.sfx('blip'); }
 }
 function clickB(e){
-  if (!U.root) return; const t = e.target.closest('[data-f]'); if (!t || t.disabled) return; U.kb = false; U.root.classList.remove('kb');
+  if (!U.root) return; const tp = U.top(); if (talking && !choosing && res && U.B.contains(e.target) && tp && !tp.pad){ e.stopPropagation(); advance(); return; } // 有話還沒看完：點哪裡都是往下
+  const t = e.target.closest('[data-f]'); if (!t || t.disabled) return; U.kb = false; U.root.classList.remove('kb');
   const p = panes.find(q => q.el.contains(t)) || (t.closest('.m-stage') ? U.top() : null); if (!p || p !== U.top()) return; e.stopPropagation(); if (p.el.contains(t)){ p.foc = t; mark(p, 1); } act(p, t);
 }
 function act(p, t){ const [k, ...v] = t.dataset.f.split(':'); if (k === 'back'){ if (p.back){ M.sfx('back'); p.back(); } return; } if (!t.dataset.q) M.sfx('click'); if (p.click) p.click(t, k, v.join(':')); }
@@ -129,8 +130,8 @@ U.talking = () => talking;
 const SPD = [34, 17, 0];
 /* t 文字（\n 換行）；o.n 名字；o.who 頭像（娃娃 id 或路人 id 或夢獸編號）；o.hold 不等點（後面接選項）；o.auto 過幾毫秒自己往下 */
 U.say = (t, o = {}) => new Promise(ok => {
-  if (!U.root){ ok(); return; } clearTimeout(autoT); const b = U.box; b.hidden = false; talking = true; b.classList.toggle('bt', !!o.bt); b.classList.toggle('pl', !o.n && !o.who); b.classList.toggle('hd', !!o.hold);
-  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || ''; if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = pk ? U.face(pk) : ''; } pf.hidden = !pk;
+  if (!U.root){ ok(); return; } clearTimeout(autoT); const b = U.box; b.hidden = false; talking = true; b.classList.toggle('bt', !!o.bt); b.classList.toggle('pl', !o.n && !o.who && !o.ic); b.classList.toggle('hd', !!o.hold);
+  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || (o.ic ? 'i:' + o.ic : ''); if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = o.who ? U.face(o.who) : o.ic ? M.icon(o.ic) : ''; } pf.hidden = !pk; pf.classList.toggle('it', !o.who && !!o.ic);
   full = t; res = o.hold ? null : ok; done = false; b.classList.remove('nx'); const tx = $q('.m-tx', b), sp = M.FAST ? 0 : o.fast ? 0 : SPD[(M.G && M.G.opt && M.G.opt.txt) == null ? 1 : M.G.opt.txt]; clearInterval(typer);
   const fin = () => { clearInterval(typer); done = true; tx.innerHTML = fmt(full); if (!o.hold) b.classList.add('nx'); if (o.hold) ok(); if (o.auto && res) autoT = setTimeout(advance, M.FAST ? 1 : o.auto); if (M.FAST && res) setTimeout(advance, 0); };
   U._fin = fin; if (!sp){ fin(); return; } let i = 0; const ch = [...t]; tx.innerHTML = ''; typer = setInterval(() => { i += 1; if (i >= ch.length){ fin(); return; } tx.innerHTML = fmt(ch.slice(0, i).join('')) + `<span class="gh">${fmt(ch.slice(i).join(''))}</span>`; if (i % 3 === 1) M.sfx('talk'); }, sp);

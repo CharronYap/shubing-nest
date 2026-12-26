@@ -4,8 +4,6 @@
 'use strict';
 const U = M.ui, F = k => M.F(k), G = () => M.G, ST = M.ST = M.ST || {}, ACT = M.ACT = M.ACT || {};
 const nm = m => M.nameOf(m), lead = () => M.G.lead, isL = d => M.G.lead === d;
-/* 換了主角以後，那隻娃娃原本站的地方由薯餅代班 */
-M.actor = d => M.G.lead === d ? 'sloth' : d;
 
 /* ---------- 看得到的東西：沒有特別寫的時候說這些 ---------- */
 M.OBJTX = {
@@ -25,7 +23,7 @@ ACT.cut = async (g, x, y) => {
   M.sfx('cut'); M.setF('cut_' + M.W.map.id + x + '_' + y); M.W.fx.push({k: 'leaf', x: x + .5, y: y + .8, t: M.W.t}); await g.wait(260); U.toast('喀嚓！剪開了。');
 };
 ACT.water = async (g, x, y) => {
-  const tub = M.hasItem('tub'), rod = M.hasItem('rod'); if (M.W.map.o && M.W.map.o.nowater){ return g.say(M.W.map.o.nowater); } if (!tub && !rod) return g.say('水看起來涼涼的。現在過不去。');
+  const tub = M.hasItem('tub'), rod = M.hasItem('rod'); const nw = M.W.map.o && M.W.map.o.nowater; if (nw) return g.say(typeof nw === 'function' ? nw() : nw); if (!tub && !rod) return g.say('水看起來涼涼的。現在過不去。');
   const l = []; if (tub) l.push({t: '坐泡澡桶過去', k: 'tub'}); if (rod) l.push({t: '釣魚', k: 'rod'}); const i = await g.pick('水面晃啊晃的。', l); if (i < 0) return;
   if (l[i].k === 'tub'){ const p = M.W.p, f = M.W.fol; if (f) f.hide = 1; p.surf = 1; M.sfx('splash'); await g.walk('me', p.d, {ms: 260, nof: 1}); M.W.music(); return; }
   await ACT.fish(g);
@@ -58,16 +56,16 @@ M.intro = async g => {
   await g.say('……這隻一直在流口水的，是薯餅。今天輪到牠出門。', N, o); await g.say('本大爺在研究所等。麻煩死了，快點起床。', N, o); await U.fade(true, null, 600); U.stage(null); W.hideDraw = 0; W.p.hide = 0; g.put('me', 2, 4, 'd'); g.music(); await U.fade(false, null, 800);
   await g.emote('me', 'zz', 900); await g.say('……嗯？', 'sloth'); await g.say('睡過頭了。……還好，本來就會睡過頭。', 'sloth'); await g.say('（用十字鍵或直接點地圖走路，按 A 看東西、跟人說話。）');
 };
-ST.note = async g => { if (F('note')) return g.say('小窩主人的紙條。摺好放回去了。'); await g.say('桌上有一張紙條。是小窩主人的字。'); await g.say('「早安。貓咪老師說有東西要給你，去研究所找牠。\n鞋子我找不到，皮蛋好像知道。」'); await g.say('「出去玩要記得回來。累了就睡，沒有關係。」'); await g.say('……喔。', 'sloth'); await g.give('dream', 2); g.set('note'); await g.say('紙條下面壓著兩根夢羽毛。迷路的時候可以飛回休息站。'); };
+ST.note = async g => { if (F('note')) return g.say('小窩主人的紙條。摺好放回去了。'); await g.say('桌上有一張紙條。是小窩主人的字。'); await g.say('「早安。貓咪老師說有東西要給你，去研究所找牠。\n鞋子我找不到，皮蛋好像知道。」'); await g.say('「出去玩要記得回來。累了就睡，沒有關係。」'); await g.say('……喔。', 'sloth'); await g.give('rope', 2, {t: '紙條下面壓著兩捆【棉繩】！'}); g.set('note'); await g.say('在山洞裡迷路的時候拉一下，就會回到入口。', 'sloth'); };
 ST.pidanTown = async g => {
-  const p = M.actor('dog'); if (F('pidan1')) return g.say('快點快點！研究所在下面！那棟藍色屋頂的！汪！', p); await g.hop('pidan'); await g.say('汪！汪汪！薯餅！薯餅！', p); await g.say('貓咪老師在等！牠說有夢獸！有夢獸要給我們！兩隻都有！兩隻！', p); await g.say('……我的鞋子呢？', 'sloth'); await g.say('鞋子？什麼鞋子？汪？沒有鞋子。我沒有藏。沒有。', p); await g.say('我先去！我先跑過去！你慢慢來！沒關係！', p); g.set('pidan1'); await g.walk('pidan', 'ddddrrrr', {ms: 130}); g.set('pidanlab'); g.rm('pidan');
+  const p = 'dog'; if (F('pidan1')) return g.say('快點快點！研究所在下面！那棟藍色屋頂的！汪！', p); await g.hop('pidan'); await g.say('汪！汪汪！薯餅！薯餅！', p); await g.say('貓咪老師在等！牠說有夢獸！有夢獸要給我們！兩隻都有！兩隻！', p); await g.say('……我的鞋子呢？', 'sloth'); await g.say('鞋子？什麼鞋子？汪？沒有鞋子。我沒有藏。沒有。', p); await g.say('我先去！我先跑過去！你慢慢來！沒關係！', p); g.set('pidan1'); await g.walk('pidan', 'ddddrrrr', {ms: 130}); g.set('pidanlab'); g.rm('pidan');
 };
 ST.stopNorth = async g => { await g.say('喂。', 'nyanko'); await g.emote('me', '!'); await g.say('草叢裡有夢獸。沒有夥伴就跑進去，會被踩扁。踩扁你還是踩扁牠們，本大爺都不想看到。', 'nyanko'); await g.say('先來研究所。藍色屋頂那棟。……本大爺只是剛好在窗邊看到而已。', 'nyanko'); await g.walk('me', 'd'); };
 
 /* ================= 研究所：選第一隻 ================= */
 const SAY3 = ['松芽甲。草屬性。慢吞吞的，很穩。你們兩個應該合得來。', '炭仔熊。火屬性。尾巴會冒煙，晚上不用開燈。', '小星鯨。水屬性。會把牠看到的星星記在背上。'];
 ST.prof = async (g, e) => {
-  const N = 'nyanko', who = M.actor('nyanko'); if (!F('mine')){ if (!F('prof1')){ g.set('prof1'); await g.say('哼。終於來了。', N); await g.say('皮蛋早就來了，在那邊繞了十七圈。本大爺頭都暈了。', N); } await g.say('桌上有三顆捕夢球。選一隻帶走。慢慢選，牠們也在看你。', N); return; }
+  const N = 'nyanko'; if (!F('mine')){ if (!F('prof1')){ g.set('prof1'); await g.say('哼。終於來了。', N); await g.say('皮蛋早就來了，在那邊繞了十七圈。本大爺頭都暈了。', N); } await g.say('桌上有三顆捕夢球。選一隻帶走。慢慢選，牠們也在看你。', N); return; }
   if (M.ST.profLate) return M.ST.profLate(g, e); await g.say('看什麼看。去走走啊。', N);
 };
 ST.table = async (g, o) => {
@@ -83,7 +81,7 @@ ST.nick = async (g, m) => { if (!await g.ask(`要幫${M.DEX[m.no].n}取名字嗎
 /* ================= 皮蛋第一戰 ================= */
 ST.rivMon = k => M.STARTERS[(F('riv') || 2) - 1] + (k || 0);
 ST.rival1 = async g => {
-  const p = M.actor('dog'), me = M.W.p, e = g.add('dog', me.x + 5, 15, 'l', {id: 'riv'}); M.bgm('rival'); await g.say('汪！等一下！', p); await g.to(e, me.x + 1, me.y, {ms: 130}); g.face('me', 'r'); g.face(e, 'l'); await g.say('薯餅！來比！來比來比！我的跟你的！看誰的比較厲害！', p);
+  const p = 'dog', me = M.W.p, e = g.add('dog', me.x + 5, 15, 'l', {id: 'riv'}); M.bgm('rival'); await g.say('汪！等一下！', p); await g.to(e, me.x + 1, me.y, {ms: 130}); g.face('me', 'r'); g.face(e, 'l'); await g.say('薯餅！來比！來比來比！我的跟你的！看誰的比較厲害！', p);
   M.TR.rival1.m = [[ST.rivMon(), 5]]; const w = await M.trainer('rival1', e, {can: 1, noLose: 1}); g.set('t_rival1'); if (w === 'win') await g.say('輸了！輸了可是好好玩！汪！再一次！明天再一次！', p); else await g.say('贏了！我贏了！汪！牠好厲害！你的也好厲害！', p);
   G().party.forEach(M.heal); await g.say('啊。……這個。這個給你。', p); await g.emote(e, 'sweat'); await g.say('皮蛋從背後拖出一雙拖鞋，上面都是口水。'); await g.give('shoes'); await g.say('不是我藏的！是它自己跑進我床底下的！真的！', p); await g.say('……謝謝。還是溫的。', 'sloth');
   await g.say('（穿上【快跑拖鞋】以後會自己用跑的。按住 B 可以慢慢走，設定裡可以改。）'); await g.say('我要去外面！外面好大！聽說星星塔的冠軍超強！我先去！汪！', p); await g.walk(e, 'llllll', {ms: 120, ghost: 1}); g.rm(e); g.set('rival1'); g.music(); M.save(1);
@@ -91,7 +89,7 @@ ST.rival1 = async g => {
 /* ================= 貓咪老師示範怎麼抓 ================= */
 ST.demo = async g => {
   const e = g.E('profr1'), N = 'nyanko'; if (!e) return; g.face(e, 'me'); await g.say('站住。', N); await g.emote('me', '!'); await g.say('你不知道怎麼抓夢獸吧。……本大爺沒有特地在這裡等，是散步經過。', N); await g.say('看好，只示範一次。', N);
-  await M.fight({wild: [10, 3], demo: 1}); await g.say('就這樣。先打累，再丟球。睡著的時候最好抓。', N); await g.say('球剩下的給你。拿著也是佔位子。', N); await g.give('ball', 5); if (G().fl.adv0){} 
+  const x = await M.fight({wild: [10, 3], demo: 1}); await x.back(); M.W.music(); await U.fade(false, null, 240); await g.say('就這樣。先打累，再丟球。睡著的時候最好抓。', N); await g.say('球剩下的給你。拿著也是佔位子。', N); await g.give('ball', 5);
   if (typeof S !== 'undefined' && S.album && S.album.adv && S.album.adv.p && S.album.adv.p.length && !F('oldgift')){ g.set('oldgift'); await g.say('對了。你以前就常常在外面亂跑，本大爺都有看到。', N); await g.say('那時候的份，折成這些給你。', N); await g.give('good', 5); await g.give('cake', 5); }
   await g.say('往北走是枕頭鎮。那邊有【道館】。哼，不用回頭看，本大爺要回去睡……研究了。', N); g.set('demo'); await U.fade(true, null, 240); g.rm(e); await U.fade(false, null, 240); M.save(1);
 };
