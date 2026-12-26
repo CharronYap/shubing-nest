@@ -146,7 +146,11 @@ function boxIn(el, R){ const r = el.getBoundingClientRect(); return {x: r.left -
    - 有 3D 的七隻側身就畫旋轉圖的那一格（img/spin，js/spin.js），沒有 3D 的兩隻照畫面左右翻；睡著、坐著照畫面。
    - 蛋黃哥照舊左右翻（牠本來就懶得看鏡頭，不算擺姿勢）。畫面上牠剛好側身的時候照那一格畫、不再翻，不然方向會跟畫面相反。 */
 const phSpinImg = {};   // 側身用的旋轉圖：畫之前先載好（photoShoot 的 phSpinReady）
+// 衣服每個角度一張，娃娃轉身時畫面上那張會換掉（js/spin.js）：按快門那一刻另外留一份，畫之前等它載好
+const phKept = [];
+function phKeep(im){ const c = new Image(); phKept.push(new Promise(ok => { c.onload = c.onerror = ok; })); c.src = im.src; return c; }
 async function phSpinReady(){
+  await Promise.all(phKept.splice(0));
   await Promise.all(Object.keys(typeof SPIN === 'object' ? SPIN : {}).map(d => phSpinImg[d] && phSpinImg[d].complete ? null : new Promise(ok => {
     const im = new Image(); im.onload = () => { phSpinImg[d] = im; ok(); }; im.onerror = () => ok(); im.src = SPIN[d].src;
   })));
@@ -172,9 +176,9 @@ function phSnapDoll(el, R, d){
   else pic.querySelectorAll('img').forEach(im => {
     if (!im.classList.contains('dz-hat') && !im.classList.contains('dz-out')){ L.push(base(im)); return; }
     const p = k => parseFloat(im.style[k]) / 100 || 0;
-    const rot = /rotate\((-?[\d.]+)deg\)/.exec(im.style.transform || ''), op = im.style.opacity;
-    L.push({im, x: b.x + p('left') * b.w, y: b.y + p('top') * b.h, w: p('width') * b.w, h: p('height') * b.h,
-      rot: rot ? +rot[1] : 0, sx: parseFloat(String(im.style.scale || '').split(' ')[0]) || 1, a: op === '' ? 1 : +op});
+    const rot = (parseFloat((/rotate\((-?[\d.]+)deg\)/.exec(im.style.transform || '') || [])[1]) || 0) + (parseFloat(im.style.rotate) || 0), op = im.style.opacity;
+    L.push({im: im.classList.contains('dz-out') ? phKeep(im) : im, x: b.x + p('left') * b.w, y: b.y + p('top') * b.h, w: p('width') * b.w, h: p('height') * b.h,
+      rot, sx: parseFloat(String(im.style.scale || '').split(' ')[0]) || 1, a: op === '' ? 1 : +op});
   });
   return {d, b: spin ? spin.s : b, L, hop,   // 側身時畫的是旋轉圖：拍糊的動作線、左右翻都照它的框（皮蛋的旋轉圖有放大，框跟正面的 png 不一樣）
     sleep: el.classList.contains('sleep'), flip: (d === 'egg' && !spin) !== el.classList.contains('flipx'), eb: boxIn(el, R)};

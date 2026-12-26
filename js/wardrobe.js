@@ -1,4 +1,4 @@
-/* 玩偶衣櫃：一隻娃娃一套，帽子和衣服的圖、位置在 js/looks.js（從蛋蛋島複製）
+/* 玩偶衣櫃：一隻娃娃一套。帽子的圖、位置在 js/looks.js（從蛋蛋島複製），衣服在 js/outfit.js（九隻各自量身畫）
    S.look = {娃娃:{hat:'bow', outfit:'sailor'}}，沒寫的就是不戴、原本的樣子
    S.closet = ['hat.none', 'outfit.none', 'outfit.sailor', …]：擁有的東西，八隻共用
    這個檔放在 room.js 前面載入：房間畫娃娃時就要用 dollPic()，所以最上面不能用 room.js 的 $ */
@@ -25,8 +25,8 @@ HATS.forEach(([id, name, price, xm]) => LOOK_ITEMS['hat.' + id] = {kind:'hat', i
 OUTFIT_LIST.forEach(([id, name, price, xm]) => LOOK_ITEMS['outfit.' + id] = {kind:'outfit', id, name, price, xm:!!xm});
 const XW_KEYS = Object.keys(LOOK_ITEMS).filter(k => LOOK_ITEMS[k].xm);   // 聖誕限定那 3 件
 const CLOSET_START = ['hat.none', 'outfit.none', 'outfit.sailor'];
-// 衣服：薯餅、蛋黃哥用蛋蛋島的對位，其他六隻是小窩自己對的（2026-11-28，js/looks.js 的 OUT_NEST）。沒寫對位的才顯示「這套還在做」
-const OUTFIT_OK = d => !!LOOKS.OUTFIT_FIT[d];
+// 衣服：九隻都有自己的版型（js/outfit.js 的 FORM）。沒有版型的才顯示「這套還在做」
+const OUTFIT_OK = d => OUTFIT.has(d);
 
 // 換好之後講一句，照個性
 const DRESS_LINE = {
@@ -63,60 +63,83 @@ const NEST_BOX = {
   snoopy:{x0:.107, y0:.089, x1:.893, y1:.929}, dino:{x0:.089, y0:.170, x1:.857, y1:.848},
   platy:{x0:.116, y0:.161, x1:.884, y1:.848},
 };
-// 蛋蛋島頭像圖的外框（main.js SLOTH_BOX、TOY_BOX.egg）。衣服是照蛋蛋島的圖對的，要換算到小窩的圖上
-const ISLAND_BOX = { sloth:{x0:.051, y0:.148, x1:.949, y1:.852}, egg:{x0:.125, y0:.043, x1:.875, y1:.961} };
 const svgSrc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 const pc = v => (v * 100).toFixed(2) + '%';
 
+const OUT_NECK = ['sailor', 'party', 'snow', 'chef', 'pumpkin', 'king', 'xcape'];   // 脖子上有東西的那幾套
 // 穿了衣服就不戴頭頂的帽子（會疊在一起），臉上的照戴；太空頭盔全部不戴
 // 從蛋蛋島 js/main.js hatHiddenBy() 複製（2026-11-25，commit 5b53aff）
 function hatHiddenBy(outfit, hat){
   outfit = String(outfit || 'none').replace(/^outfit\./, '');
   if (outfit === 'none' || !hat || hat === 'none') return false;
   if (outfit === 'space') return true;
+  if (hat === 'scarf') return OUT_NECK.includes(outfit);   // 脖子上已經有領子、圍巾、披風的，紅圍巾先收起來
   if (outfit === 'xcape') return false;   // 聖誕小斗篷只有領子以下，帽子照戴
   return ((LOOKS.ACCESSORY_PLACE[hat] && LOOKS.ACCESSORY_PLACE[hat].anchor) || 'top') === 'top';
 }
 // 帽子的位置：照蛋蛋島 js/main.js avatarHat() 的算法，外框換成小窩的圖
-// data-a（對齊頭頂還是臉）、data-u（帽子中心離圖正中間多遠）、data-fw（臉寬）：娃娃轉身時 js/spin.js 用這三個算帽子該挪到哪
+// data-a（跟著頭頂 top、臉 eyes／cheeks、還是脖子 neck）、data-u（帽子中心離圖正中間多遠）：娃娃轉身時 js/spin.js 用這兩個算帽子該挪到哪
 function hatImg(name, d){
-  const svg = name && name !== 'none' ? LOOKS.ACCESSORY_SVG[name] : '';
+  const svg = name && name !== 'none' ? LOOKS.WORN[name] || LOOKS.ACCESSORY_SVG[name] : '';
   const face = LOOKS.TOY_FACE[d], b = NEST_BOX[d];
   if (!svg || !face || !b) return '';
   const vb = /viewBox="([^"]+)"/.exec(svg), v = vb ? vb[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 1, 1];
+  const seat = LOOKS.SEAT[name], H = seat && OUTFIT.FORM[d] && OUTFIT.FORM[d].hat;
+  if (H){   // 戴在頭上的：照量好的頭（js/looks.js 的 SEAT）
+    const w = H.w * 2 * seat.w, h = w * (v[3] || 1) / (v[2] || 1), a = (H.r || 0) * Math.PI / 180, q = a + (seat.r || 0) * Math.PI / 180;
+    const px = (seat.x || 0) * H.w, up = (seat.b - .5) * h, py = Math.min(seat.y * H.w, seat.lo && H.lim ? H.lim * H.w / 20 - (seat.lo - seat.b) * h : 99);   // 貼著帽沿的那一點，再往上到圖的正中間
+    const x = H.x + px * Math.cos(a) - py * Math.sin(a) + up * Math.sin(q), y = H.y + px * Math.sin(a) + py * Math.cos(a) - up * Math.cos(q), rot = +((H.r || 0) + (seat.r || 0)).toFixed(1);
+    return `<img class="dz-hat" alt="" data-a="top" data-u="${(x / 100 - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc((x - w / 2) / 100)};top:${pc((y - h / 2) / 100)};width:${pc(w / 100)};height:${pc(h / 100)};${rot ? `transform:rotate(${rot}deg);` : ''}">`;
+  }
   const place = LOOKS.ACCESSORY_PLACE[name] || {anchor:'top', size:.6, ay:.8, dx:0}, tune = LOOKS.accTune(d, name);
   const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   const fw = face.w * bw, aw = place.size * fw * tune.scale, ah = aw * (v[3] || 1) / (v[2] || 1);
   const ax = b.x0 + face.x * bw + place.dx * fw + tune.offsetX * bw;
   const ay = b.y0 + (face[place.anchor] != null ? face[place.anchor] : face.top) * bh - place.ay * ah + tune.offsetY * bh;
   const rot = tune.rot ? `transform:rotate(${tune.rot}deg);` : '';
-  return `<img class="dz-hat" alt="" data-a="${place.anchor}" data-u="${(ax - .5).toFixed(3)}" data-fw="${fw.toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
+  const F = OUTFIT.FORM[d], neck = place.anchor === 'top' && F && (ay + ah / 2) * 100 > (F.hat.y + F.knot[1]) / 2;   // 蝴蝶結有的綁在脖子上
+  return `<img class="dz-hat" alt="" data-a="${neck ? 'neck' : place.anchor}" data-u="${(ax - .5).toFixed(3)}" src="${svgSrc(svg)}" style="left:${pc(ax - aw / 2)};top:${pc(ay)};width:${pc(aw)};height:${pc(ah)};${rot}">`;
 }
-// 衣服：蛋蛋島疊在整張照片上（左移 6%），這裡把蛋蛋島圖的外框對到小窩圖的外框。
-// 其他六隻沒有蛋蛋島的圖：衣服的框直接蓋在小窩的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉
+// 衣服（js/outfit.js）：框直接蓋在娃娃的圖上，四邊各多 20%（圖的 -20%～120%），帽子、披風才不會被切掉。
+// 衣服的圖比配件複雜，只跳脫一定要跳脫的字，網址短一半
 const OUT_FRAME = {x: -.2, y: -.2, k: 1.4};
+const outSrc = svg => 'data:image/svg+xml;charset=utf-8,' + svg.replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E');
+const OUT_SRC = {};   // 畫過的留著：'sailor|sloth|0' → {back, front}（圖的網址；沒有那一層的是空字串）
+// f：身體轉到第幾格，-2～2（一格 15 度）。每個角度各畫一張，js/spin.js 轉到哪就換哪一張
+function outfitSrc(id, d, f){
+  id = String(id || '').replace(/^outfit\./, '');
+  const k = `${id}|${d}|${f || 0}`;
+  if (!OUT_SRC[k]){ const g = OUTFIT.draw(id, d, f || 0); OUT_SRC[k] = {back: g.back && outSrc(g.back), front: g.front && outSrc(g.front)}; }
+  return OUT_SRC[k];
+}
 function outfitImg(id, layer, d){
-  const svg = LOOKS.outfitSvg(id, layer, d);
-  if (!svg) return '';
-  if (!ISLAND_BOX[d]) return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">`;
-  const n = NEST_BOX[d], i = ISLAND_BOX[d];
-  const sx = (n.x1 - n.x0) / (i.x1 - i.x0), sy = (n.y1 - n.y0) / (i.y1 - i.y0);
-  return `<img class="dz-out" alt="" src="${svgSrc(svg)}" style="left:${pc(n.x0 + (-.06 - i.x0) * sx)};top:${pc(n.y0 - i.y0 * sy)};width:${pc(sx)};height:${pc(sy)}">`;
+  const src = outfitSrc(id, d, 0)[layer];
+  return src ? `<img class="dz-out" alt="" data-o="${id}" data-y="${layer}" src="${src}" style="left:${pc(OUT_FRAME.x)};top:${pc(OUT_FRAME.y)};width:${pc(OUT_FRAME.k)};height:${pc(OUT_FRAME.k)}">` : '';
 }
 // 穿好的娃娃：房間、相簿、衣櫃都用這個。look 沒給就用存檔裡那隻穿的
 function dollPic(d, look){
   const l = look || lookOf(d);
   const outfit = OUTFIT_OK(d) && l.outfit && l.outfit !== 'none' ? l.outfit : '';
   const back = outfit ? outfitImg(outfit, 'back', d) : '', front = outfit ? outfitImg(outfit, 'front', d) : '';
-  const hat = (back || front) && hatHiddenBy(outfit, l.hat) ? '' : hatImg(l.hat, d);
-  if (!back && !front && !hat) return `<img src="${SPR[d]}" alt="">`;
-  return `<span class="dz">${back}<img src="${SPR[d]}" alt="">${front}${hat}</span>`;
+  const worn = (back || front) && hatHiddenBy(outfit, l.hat) ? 'none' : l.hat;
+  // 紅圍巾沿著脖子畫，每個角度一張，跟衣服同一種做法（js/outfit.js 的 scarf）；其他配件是一張圖
+  const sc = worn === 'scarf' && OUTFIT_OK(d), hat = sc ? '' : hatImg(worn, d);
+  if (!back && !front && !hat && !sc) return `<img src="${SPR[d]}" alt="">`;
+  return `<span class="dz">${back}${sc ? outfitImg('scarf', 'back', d) : ''}<img src="${SPR[d]}" alt="">${sc ? outfitImg('scarf', 'front', d) : ''}${front}${hat}</span>`;
+}
+// 帽子比頭頂高出多少（圖高的 %）：頭上的小事泡泡、小劇場的驚嘆號往上讓這麼多（css 的 --hh），才不會蓋住帽子
+function hatUp(d, look){
+  const l = look || lookOf(d), f = DOLL_FIT[d]; if (!f || !OUTFIT_OK(d)) return 0;
+  const o = l.outfit && l.outfit !== 'none' ? String(l.outfit).replace(/^outfit\./, '') : '';
+  let y = o ? OUTFIT.top(o, d) : 100;
+  if (l.hat !== 'scarf' && !hatHiddenBy(o, l.hat)){ const m = /top:(-?[\d.]+)%/.exec(hatImg(l.hat, d)); if (m) y = Math.min(y, +m[1]); }
+  return Math.max(0, +(f.t * 100 - y).toFixed(1));
 }
 // 換了衣服：房間裡那隻重畫
 function redressRoom(d){
   document.querySelectorAll('#room .doll').forEach(el => {
-    const it = items.find(i => String(i.uid) === el.dataset.u);
-    if (it && (!d || it.id === d)) el.querySelector('.body').innerHTML = dollPic(it.id);
+    const it = items.find(i => String(i.uid) === el.dataset.u), id = it ? it.id : el.classList.contains('rv') ? el.dataset.pd : '';   // rv：從別間來串門子的（js/roam2.js），不在 items 裡，也要跟著換
+    if (id && (!d || id === d)){ el.querySelector('.body').innerHTML = dollPic(id); el.style.setProperty('--hh', hatUp(id) + '%'); }
   });
 }
 
