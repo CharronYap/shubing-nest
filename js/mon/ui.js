@@ -56,11 +56,13 @@ U.fit = fit;
 /* ---------- B 螢幕：一層一層疊的面板 ---------- */
 const panes = U.panes = [];
 /* html：內容。o.back：按 B 要做什麼；o.cls；o.key(k)：自己處理按鍵（回 true 就不往下）；o.click(el, 名字, 值)：點到 data-f="名字:值" */
+// 清單下面還有東西的時候，放一個小箭頭
+const more = el => el.querySelectorAll('.m-sc').forEach(s => { const f = () => s.classList.toggle('more', s.scrollHeight - s.clientHeight - s.scrollTop > 14); if (!s._mo){ s._mo = 1; s.addEventListener('scroll', f, {passive: true}); } f(); });
 U.push = (html, o = {}) => {
   const el = document.createElement('div'); el.className = 'm-pane ' + (o.cls || ''); el.innerHTML = html; const top = panes[panes.length - 1]; if (top) top.el.hidden = true;
-  const p = Object.assign({el}, o); panes.push(p); U.B.appendChild(el); if (o.init) o.init(el, p); U.refocus(); return p;
+  const p = Object.assign({el}, o); panes.push(p); U.B.appendChild(el); if (o.init) o.init(el, p); U.refocus(); more(el); return p;
 };
-U.set = (p, html) => { const y = [...p.el.querySelectorAll('.m-sc')].map(e => e.scrollTop), k = p.foc && p.foc.isConnected ? p.foc.dataset.f : null; p.el.innerHTML = html; p.el.querySelectorAll('.m-sc').forEach((e, i) => { e.scrollTop = y[i] || 0; }); if (p.init) p.init(p.el, p); p.foc = k ? [...p.el.querySelectorAll('[data-f]')].find(e => e.dataset.f === k) : null; U.refocus(); };
+U.set = (p, html) => { const y = [...p.el.querySelectorAll('.m-sc')].map(e => e.scrollTop), k = p.foc && p.foc.isConnected ? p.foc.dataset.f : null; p.el.innerHTML = html; p.el.querySelectorAll('.m-sc').forEach((e, i) => { e.scrollTop = y[i] || 0; }); if (p.init) p.init(p.el, p); p.foc = k ? [...p.el.querySelectorAll('[data-f]')].find(e => e.dataset.f === k) : null; U.refocus(); more(p.el); };
 U.pop = p => { const i = p ? panes.indexOf(p) : panes.length - 1; if (i < 0) return; panes.splice(i).forEach(q => { q.el.remove(); if (q.bye) q.bye(); }); const t = panes[panes.length - 1]; if (t){ t.el.hidden = false; if (t.show) t.show(t); U.refocus(); } };
 U.top = () => panes[panes.length - 1];
 U.stage = (html, cls) => { const s = $q('.m-stage'); if (html != null) U.noBanner(); if (html == null){ s.hidden = true; s.innerHTML = ''; s.className = 'm-stage'; return s; } s.hidden = false; s.className = 'm-stage ' + (cls || ''); s.innerHTML = html; return s; };
