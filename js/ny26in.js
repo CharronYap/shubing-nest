@@ -1,6 +1,6 @@
 /* ================= 跨年短片接進遊戲（1203-164，2026-12-26） =================
    短片本身在 js/ny26.js（道具 ny26set、聲音 ny26snd，引擎是聖誕短片的 x25gl／x25set／x25snd／x25），要看的時候才抓，不放進 NEST_JS。這一檔：
-   - 入口：小屋地圖「回憶和手作」那一格（哪一天都看得到）、12/31 薯餅寄的信、月曆的 12/31。
+   - 入口：12/29～1/1 客廳的窗戶起霧，擦開就進短片（1203-168，js/ny26win.js）；小屋地圖「回憶和手作」那一格（起霧的那幾天、還沒看過的人先不放，免得先看到片名）、12/31 薯餅寄的信、月曆的 12/31。
    - 看完（跳過也算）：送一本「今年最後一本小書」（家具，不用幣、每個人一本，重看不會再送）。點家裡的小書就打開來翻，不用重看短片；也可以往回翻。
    - 存檔只多一格 S.album.ny26 = {d 看完是哪一天, n 看過幾次}。照片不存：打開小書的時候照同一個劇本重新拍一次（js/ny26.js 的 build）。
    - 看到一半離開：看到第幾幕記在這台裝置（localStorage），下次問要繼續還是重新看。看完就清掉。
@@ -47,7 +47,7 @@ function ny26Got(){
   try {
     ny26At(0); const r = ny26Rec(); S.album.ny26 = r ? Object.assign({}, r, {n: Math.max(1, Math.floor(+r.n) || 1) + 1}) : {d: todayStr(), n: 1};
     if (!FURN_OWN[NY26_ID]){ FURN_OWN[NY26_ID] = 1; if (typeof newFurnAdd === 'function') newFurnAdd(NY26_ID); if (typeof renderTray === 'function') renderTray(); }
-    save();
+    save(); nywFix(true);
   } catch (e) { console.info('[ny26in] 沒記到', e); }
 }
 function ny26Done(){
@@ -115,21 +115,70 @@ function ny26Note(){ openSheet(`<div class="hd">${NY_ICON}<span>今年最後一�
 薯餅說，要把它一起帶到明年。</p><p class="bk-note">這台裝置打不開立體的小書。</p></div>`); }
 { const prev = typeof onFurnTap === 'function' ? onFurnTap : null; onFurnTap = function(it){ if (it && it.id === NY26_ID && !VISIT){ x5Wake(); ny26Book(); return true; } return prev ? prev(it) : false; }; }
 
+/* ---------- 起霧的窗戶（1203-168） ----------
+   12/29～1/1（1/2 早上跟聖誕布置一起收）客廳的窗戶起霧，上面有手指畫的圖：九個在框裡、一個在框外。看完短片換成十個都在框裡，多一顆星星。
+   12/31 23:30～1/1 00:30 霧先散掉，看得到煙火和倒數。去朋友家、看明信片、裝飾自己家以外的地方都不畫。
+   這裡只有房間裡那一扇小的和「點得到」；放大來擦在 js/ny26win.js，點了才抓。不加存檔欄位：看過沒有就看 S.album.ny26。 */
+const NYW = {on: false, st: [], bare: null, key: '', said: 'nest.ny26.fog'};
+const nywMan = (x, y, wave) => `M${x - 2.5} ${y - .2}a2.5 2.8 0 0 1 5 0V${y + 3.2}q0 1.6-1.6 1.6h-1.8q-1.6 0-1.6-1.6zM${x} ${y + 4.7}v-1.1M${x - .9} ${y - .5}v.3M${x + .9} ${y - .5}v.3M${x - .8} ${y + .9}q.8.8 1.6 0` + (wave ? `M${x + 2.5} ${y + 1.2}q1.9-.5 2.3-3` : '');
+const nywStar = (x, y, R) => { let d = ''; for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; d += (i ? 'L' : 'M') + (x + Math.cos(a) * r).toFixed(2) + ' ' + (y + Math.sin(a) * r).toFixed(2); } return d + 'z'; };
+const NYW_BEFORE = 'M20.4 16.4Q38 15.2 58.2 16.2Q59 31 58.4 46.4Q38 47.2 20 46.6Q19.4 31 20.4 16.4z' + [26, 33.6, 46.4, 53].map(x => nywMan(x, 22.2)).join('') + [23.8, 30.2, 36.2, 44.4, 51.4].map(x => nywMan(x, 38.4)).join('') + nywMan(65.4, 38.6);
+const NYW_AFTER = 'M18.4 15.6Q40 14.6 68 15.4Q68.9 31 68.2 46.6Q40 47.4 18 46.8Q17.6 31 18.4 15.6z' + [24, 31.6, 54.6, 62].map(x => nywMan(x, 22.6)).join('') + nywStar(46.4, 21.4, 4.3) + [22, 28.6, 35.4, 45, 51.8].map(x => nywMan(x, 38.4)).join('') + nywMan(60, 38.6, 1);
+// 現在有沒有霧
+function nywOn(){
+  if (VISIT || typeof xmOn !== 'function' || !xmOn()) return false; const d = todayStr().slice(5), t = new Date(), m = t.getHours() * 60 + t.getMinutes();
+  return (d >= '12-29' || d < '01-03') && !(d === '12-31' && m >= 1410) && !(d === '01-01' && m < 30);
+}
+const nywWait = () => nywOn() && !ny26Rec() && !ny26At();   // 還沒看過、也還沒看到一半：從窗戶進去
+const nywCut = s => { const i = s.indexOf('<path d="M39.1'), j = s.search(/<(?:rect|path)[^>]*?[ "M]39\.1[ "]/); return i >= 0 ? i : j >= 0 ? j : s.search(/<path d="M40 9v44/); };   // 十字窗框前面
+function nywFog(){
+  const seen = !!ny26Rec(), W = seen ? [] : NYW.st, m = W.length ? `<mask id="nyw-m" maskUnits="userSpaceOnUse" x="0" y="0" width="80" height="62"><path fill="#fff" d="M0 0h80v62H0z"/><path fill="none" stroke="#000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="${W.map(s => 'M' + s.map(p => p.x + ' ' + p.y).join('L') + (s.length < 2 ? 'h.01' : '')).join('')}"/></mask>` : '';
+  return `${m}<g class="nyw-fog"${m ? ' mask="url(#nyw-m)"' : ''}><path fill="#b9c6e6" opacity=".97" d="M8 8h64v42H8z"/><path fill="#e8eefb" opacity=".5" d="M8 50V43q8-5 15-2t15 1 14-2 20 2v8z"/><path fill="none" stroke="#3a4880" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round" d="${seen ? NYW_AFTER : NYW_BEFORE}"/></g>`;
+}
+NYW.bare = winSVG;
+winSVG = function(){ const s = NYW.bare.apply(this, arguments); try { if (roomId !== 'living' || !nywOn()) return s; const i = nywCut(s); return i < 0 ? s : s.slice(0, i) + nywFog() + s.slice(i); } catch (e) { return s; } };
+// 透明的按鈕蓋在窗戶上（窗戶本身點不到）。all：連窗戶一起重畫
+function nywFix(all){
+  try {
+    const on = !VISIT && roomId === 'living' && nywOn(), old = room.querySelector('.nyw-b'); NYW.key = nywKey(); if (all && !VISIT && roomId === 'living') $('#win').innerHTML = winSVG(isNight());
+    if (!on){ if (old) old.remove(); return; } const b = old || document.createElement('button'); if (!old){ b.type = 'button'; b.className = 'fx nyw-b'; b.addEventListener('click', () => { x5Wake(); nywTap(true); }); room.appendChild(b); }
+    b.setAttribute('aria-label', ny26Rec() ? '客廳的窗戶，上面畫著十個人和一顆星星' : '客廳的窗戶起霧了，上面有人用手指畫了圖'); b.classList.toggle('new', nywWait()); if (nywWait()) nywHint();
+  } catch (e) { console.info('[ny26in] 窗戶', e); }
+}
+const nywKey = () => [nywOn(), !!ny26Rec(), !!ny26At(), roomId].join();
+// 一天說一次，之後就不再提
+function nywHint(){
+  if (NYW.ht) return; NYW.ht = setTimeout(() => { NYW.ht = 0; try { const sh = $('#sheet'), t = todayStr(); if (localStorage.getItem(NYW.said) === t || !nywWait() || roomId !== 'living' || page !== 'room' || ny26Busy() || (sh && !sh.hidden) || document.querySelector('.cover:not([hidden]),.over,.tour,.stw,#toast.on')) return; localStorage.setItem(NYW.said, t); toast('客廳的窗戶起霧了'); } catch (e) {} }, 3500);
+}
+let nywP = null;
+function nywLoad(){ if (typeof NYWIN !== 'undefined') return Promise.resolve(true); return nywP || (nywP = new Promise(r => { const s = document.createElement('script'); s.src = 'js/ny26win.js' + (typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : ''); s.onload = () => r(true); s.onerror = () => { s.remove(); nywP = null; r(false); }; document.body.appendChild(s); })); }
+async function nywTap(back){
+  if (VISIT || NYW.on || ny26Held() || !nywOn()) return; if (!ny26Rec() && ny26At()){ ny26Open(); return; }   // 看到一半：直接問要不要繼續
+  if (await nywLoad()) NYWIN.open(back); else toast('網路不太穩，等一下再點一次');
+}
+// 從信過來：先回到客廳，再走近窗戶
+function nywVisit(){
+  if (VISIT) return; ny26Shut(); if (!nywOn()){ ny26Open(); return; } if (typeof stwOpenNow === 'function' && stwOpenNow()) stwClose(true); setPage('room'); const far = roomId !== 'living'; if (far) goRoom('living'); nywLoad(); setTimeout(() => { if (roomId === 'living') nywTap(); }, far ? 1300 : 500);
+}
+{ const prev = fixPaint; fixPaint = function(){ const r = prev.apply(this, arguments); nywFix(); return r; }; }
+setInterval(() => { if (VISIT || NYW.on) return; if (NYW.key !== nywKey()) nywFix(true); else if (nywWait() && roomId === 'living') nywHint(); }, 10000);   // 時間到了起霧、散掉；剛剛在忙沒說到的，等一下再說
+setTimeout(() => nywFix(true), 0);
+
 /* ---------- 入口：小屋地圖、信、月曆 ---------- */
 { const prev = mapOpen; mapOpen = function(){
-    const r = prev.apply(this, arguments); try { const hm = document.querySelector('#sheet .hm'); if (hm && !VISIT && !hm.querySelector('[data-nyopen]')) (hm.querySelector('.hm-grp.hm-two') || hm).insertAdjacentHTML('beforeend', `<button type="button" class="btn gd-in" data-nyopen="1" style="grid-column:1/-1">${NY_ICON}<span>今年最後一張照片</span></button>`); } catch (e) { console.info('[ny26in] 地圖', e); } return r;
+    const r = prev.apply(this, arguments); try { const hm = document.querySelector('#sheet .hm'); if (hm && !VISIT && !nywWait() && !hm.querySelector('[data-nyopen]')) (hm.querySelector('.hm-grp.hm-two') || hm).insertAdjacentHTML('beforeend', `<button type="button" class="btn gd-in" data-nyopen="1" style="grid-column:1/-1">${NY_ICON}<span>今年最後一張照片</span></button>`); } catch (e) { console.info('[ny26in] 地圖', e); } return r;
   }; }
 { const prev = calInfo; calInfo = function(s){
     const h = prev.apply(this, arguments); if (VISIT || !s || calMonthOf(s) !== calM || s.slice(5) !== '12-31' || s < '2026-12-31' || s > todayStr()) return h;
     return h + `<ul class="cal-mem"><li><button type="button" data-nyopen="1"><span class="cal-ic">${NY_ICON}</span><span>今年最後一張照片</span></button></li></ul>`;
   }; }
-{ const sh = document.getElementById('sheet'); if (sh) sh.addEventListener('click', e => { const a = e.target.closest('[data-nyopen]'), b = e.target.closest('[data-nygo]'); if (!a && !b) return; x5Wake(); if (b){ ny26Shut(); ny26Play(+b.dataset.nygo || 0); } else ny26Open(); }); }
+{ const sh = document.getElementById('sheet'); if (sh) sh.addEventListener('click', e => { const a = e.target.closest('[data-nyopen]'), b = e.target.closest('[data-nygo]'), w = e.target.closest('[data-nywin]'); if (!a && !b && !w) return; x5Wake(); if (w) nywVisit(); else if (b){ ny26Shut(); ny26Play(+b.dataset.nygo || 0); } else ny26Open(); }); }
 
 /* ---------- 跨年那十秒：短片（或小書）開著就先不演，關掉再補 ---------- */
-const ny26Busy = () => NY.play || (x5Has() && !!X25.on);
+const ny26Busy = () => NY.play || NYW.on || (x5Has() && !!X25.on);
 { const prev = calSayAll; calSayAll = function(){ if (ny26Busy()) return; return prev.apply(this, arguments); }; }
 { const prev = calNyeHappy; calNyeHappy = function(){ if (ny26Busy()){ if (!NY.owe){ NY.owe = true; const t = setInterval(() => { if (ny26Busy()) return; clearInterval(t); setTimeout(() => { NY.owe = false; try { if (nyeLate() && !VISIT && page === 'room') calNyeHappy(); } catch (e) {} }, 1200); }, 1000); } return; } return prev.apply(this, arguments); }; }
-{ const prev = nestTabAway; nestTabAway = function(){ const r = prev.apply(this, arguments); try { if (NY.play || (x5Has() && X25.on)) X25.close(true); } catch (e) {} return r; }; }   // 別的分頁打開了：短片收掉，才看得到那張卡
+{ const prev = nestTabAway; nestTabAway = function(){ const r = prev.apply(this, arguments); try { if (NYW.on) NYWIN.close(true); if (NY.play || (x5Has() && X25.on)) X25.close(true); } catch (e) {} return r; }; }   // 別的分頁打開了：短片收掉，才看得到那張卡
 { const prev = roamPaused; roamPaused = function(){ return ny26Busy() || prev.apply(this, arguments); }; }
 
 /* ---------- 娃娃自己走去翻（js/lifeact.js）：看過短片、小書擺在這一間才會 ---------- */

@@ -783,7 +783,7 @@ function mailCard(o, j, open, tag, old){
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
     if (!th && !ts && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
-    if (x.type === 'news' && !old && typeof ny26Open === 'function' && /^ny26b?$/.test(mailParse(o.k).p.id)) inner += '<div class="lt-row"><button type="button" class="btn y" data-nyopen="1">看短片</button></div>';   // 跨年短片（js/ny26in.js）
+    if (x.type === 'news' && !old && typeof ny26Open === 'function' && /^ny26b?$/.test(mailParse(o.k).p.id)) inner += '<div class="lt-row"><button type="button" class="btn y" ' + (typeof nywWait === 'function' && nywWait() ? 'data-nywin="1">去窗邊看看' : 'data-nyopen="1">看短片') + '</button></div>';   // 跨年短片（js/ny26in.js）
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
