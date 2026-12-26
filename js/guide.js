@@ -63,8 +63,8 @@ const GUIDE = [
   {c: 'out', ic: gdDoll('platy'), t: '車站', s: '售票窗口賣機票和船票，放進背包下一趟就出國或去蛋蛋島。也看得到現在誰在旅行。', go: gdStw('station')},
   {c: 'out', ic: gdDoll('piggy'), t: '夜市', s: '晚上 6 點到 11 點才開：雞蛋糕、糖葫蘆、烤玉米。', go: gdStw('night')},
   {c: 'out', ic: WANT_STAR, t: '常客卡', s: '街上每一間店，那天買東西就蓋一個章，一天一個。蓋滿 6 格送那間店的招牌家具，擺不擺自己決定。'},
-  {c: 'out', ic: gdDoll('egg'), t: '吃飽飽和外帶', s: '帶娃娃去店裡吃，牠那天就「吃飽飽」，比較想出門旅行，冒險時能力也會升一點。家裡廚房有冰箱，可以外帶回家晚點再給。', go: () => { gdShut(); if (typeof flFedSheet === 'function') flFedSheet(); }, btn: '今天誰吃了'},
-  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」。在草叢遇到小怪，送點心交朋友；打贏最上面大隻的，就能去下一區，路上還會遇到新的娃娃。小怪朋友平常會去街上的店裡吃東西，家裡只住娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
+  {c: 'out', ic: gdDoll('egg'), t: '吃飽飽和外帶', s: '帶娃娃去店裡吃，牠那天就「吃飽飽」，比較想出門旅行，當冒險主角的時候，夢獸也會變強一點。家裡廚房有冰箱，可以外帶回家晚點再給。', go: () => { gdShut(); if (typeof flFedSheet === 'function') flFedSheet(); }, btn: '今天誰吃了'},
+  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」走出去，是一個叫「被窩地方」的世界。用捕夢球抓草叢裡的夢獸，帶牠們練等級、學招式、進化，打贏道館拿徽章。輸了什麼都不會少。抓到的夢獸平常會去街上逛逛，家裡只住娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
   ...(typeof xmOn === 'function' && xmOn() ? [{c: 'out', ic: gdDoll('dino'), t: '聖誕市集', s: '12/11～1/1 車站後面開市：吊飾、薑餅、熱飲、冬衣、卡片，還有拍照區和聖誕小遊戲。', go: gdStw('xtree')}] : []),
   ...(typeof lnOn === 'function' && lnOn() ? [{c: 'out', ic: gdDoll('piggy'), t: '年貨大街', s: `${lnMD(lnOpenDay(lnYear()))}～${lnMD(lnLastDay(lnYear()))} 車站後面開市：小吃、燈籠架、賀年卡，還有過年小遊戲。`, go: gdStw('lnrack')}] : []),
   // ---- 賺幣和買東西
@@ -117,11 +117,11 @@ function guideOpen(){
 const GUIDE_MUSIC = [
   ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
   ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-  // 1203-118：出門冒險的音效（js/advfx.js、audio/sfx/）；2026-12-21 家裡的音效也是這三包（js/homefx.js、audio/sfx/h_*）
+  // 1203-118：出門冒險的音效（js/mon/sound.js、audio/sfx/）；2026-12-21 家裡的音效也是這三包（js/homefx.js、audio/sfx/h_*）
   ['RPG Audio、Impact Sounds、Interface Sounds', '出門冒險和家裡的音效', 'Kenney（kenney.nl）', 'CC0（公眾領域）', 'https://kenney.nl/assets/rpg-audio'],
 ];
 // 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行（1203-99 留聲機改成旋轉音樂盒）
-const GUIDE_MUSIC_OWN = '旋轉音樂盒的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。';
+const GUIDE_MUSIC_OWN = '旋轉音樂盒的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。出門冒險的四十首音樂和夢獸的叫聲也是小窩自己寫的，沒有用別人的曲子。';
 function guideMusic(){
   openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
     <div class="er-box gd-box gd-mu">
