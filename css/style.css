@@ -77,7 +77,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
    用 translate（跟 transform 分開），呼吸、跳、坐的動畫照舊；兩隻合照（duo）的圖自己對好了，不挪 */
 .doll .body{translate:0 var(--dg,0%)}
 /* 小事泡泡：以前 top:-36%（每一隻一樣寬，泡泡剛好在頭頂）；娃娃大小不一樣以後，小隻的（火腿、貓咪老師）泡泡會蓋住整隻：
-   改成從頭頂往上長（--dh：頭頂在哪，js/data.js 的 dollFitCss 算的）。睡覺的 z 跟著往下挪 --dg */
+   改成從頭頂往上長（--dh：頭頂在哪，--hh：帽子多高，js/data.js 的 dollFitCss 算的）。睡覺的 z 跟著往下挪 --dg */
 .doll.duo-combo .body{translate:none}
 .doll .body img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .doll.breathe .body{animation:breathe 3.2s ease-in-out infinite}
@@ -265,7 +265,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
 .say.dn{transform:translate(-50%,0);animation-name:sayin2}
 .say.dn::after{bottom:auto;top:-5px}
 @keyframes sayin2{from{opacity:0;transform:translate(-50%,-20%)}}
-.doll.has-ev::after{content:"";position:absolute;left:50%;top:auto;bottom:var(--dh,90%);width:max(26px,46%);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;
+.doll.has-ev::after{content:"";position:absolute;left:50%;top:auto;bottom:calc(var(--dh,90%) + var(--hh,0%));width:max(26px,46%);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='%23ffc928' stroke='%23fff' stroke-width='2.4'/><g fill='%23fff'><circle cx='8' cy='12' r='1.7'/><circle cx='12' cy='12' r='1.7'/><circle cx='16' cy='12' r='1.7'/></g></svg>") center/contain no-repeat;
   animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6%}}
@@ -1077,7 +1077,10 @@ button.fx:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-
 .rv{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .al-fight{margin:6px 2px 0;padding:8px 10px;border-radius:12px;background:#fff3e6;font-size:13px;line-height:1.5;color:#8a5a22}
 /* 小劇場（js/skit.js） */
-.skit-bang{position:absolute;left:50%;top:-30%;transform:translateX(-50%);min-width:22px;height:22px;border-radius:11px;background:#ffb400;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff,0 3px 0 #d98e00;pointer-events:none;animation:skitBang 1.2s ease-in-out infinite;z-index:2}
+/* 小劇場的驚嘆號：大隻的跟以前一樣高（娃娃那一格上緣往上 30%）；小隻的、戴帽子的不低於頭頂或帽尖，不然會蓋住整顆頭。
+   同時有小事泡泡（has-ev）的時候，跟泡泡的正中間對齊，疊成一張 */
+.doll.has-ev .skit-bang{--bu:calc(max(26px,46%)*.54 - 11px)}
+.skit-bang{position:absolute;left:50%;bottom:max(calc(130% - 22px),calc(var(--dh,90%) + var(--hh,0%) + var(--bu,0px)));transform:translateX(-50%);min-width:22px;height:22px;border-radius:11px;background:#ffb400;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff,0 3px 0 #d98e00;pointer-events:none;animation:skitBang 1.2s ease-in-out infinite;z-index:2}
 @keyframes skitBang{0%,100%{translate:0 0}50%{translate:0 -4px}}
 .skit-bar{position:absolute;left:10px;right:10px;top:108px;z-index:470;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 0 0 2px #ffe9a8,0 3px 0 #ead9e2;font-size:13px}
 .skit-bar b{flex:none;font-weight:900;color:#c77d00;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

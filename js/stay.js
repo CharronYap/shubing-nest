@@ -372,7 +372,7 @@ function stayGuestEl(it, tag, look, g){
   el.className = 'gst st-guest doll breathe' + (g ? '' : ' st-mine');
   el.dataset.gu = it.uid; el.dataset.d = it.id; el.dataset.pd = it.id;   // pd、pn、pu：拍照（js/photo.js）要知道這是誰家的哪一隻
   if (g){ el.dataset.pn = sText(g.fromName, 12) || '朋友'; el.dataset.pu = g.id; }
-  el.style.cssText = dollFitCss(it.id);
+  el.style.cssText = dollFitCss(it.id, look);
   el.innerHTML = `<span class="st-tag">${tag}</span><span class="body">${dollPic(it.id, look)}</span>`;
   const place = () => {
     // 坐著的：家具被搬過就跟著座位走，被收走就站起來
