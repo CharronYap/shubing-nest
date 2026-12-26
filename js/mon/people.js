@@ -162,10 +162,12 @@ function whoSvg(id, v, st){
   const bd = body(o, v, st), pr = o.p && !b ? TR(v === 's' ? `translate(47 66)` : `translate(17 ${68 + (st === 2 ? 3 : 0)})`, PROP[o.p]()) : '';
   return s + TR(`translate(0 ${-hd})`, bd + pr + up);
 }
-const SHW = o => `<ellipse cx="36" cy="87" rx="19" ry="4.600" fill="#2a1f3a" opacity=".18"/>`;
+var SHW = o => `<ellipse cx="36" cy="87" rx="19" ry="4.600" fill="#2a1f3a" opacity=".18"/>`;
 M.WHO_W = 72; M.WHO_H = 92;
 M.who = (id, v, st, k) => M.mkSvg(72 + 24, 92 + 8, () => whoSvg(id, v, st || 0), k || 1, -12, -8);
 
+// 九格排成一條：正面、背面、朝右，各有站著和兩步
+M.whoSheet = (id, k) => M.mkSvg(864, 100, () => { let s = ''; ['f', 'b', 's'].forEach((v, r) => [0, 1, 2].forEach(st => { s += `<g transform="translate(${12 + (r * 3 + st) * 96} 8)">${whoSvg(id, v, st)}</g>`; })); return s; }, k);
 /* ---------- 每一種長相 ---------- */
 const K = M.LOOK = {
   // 鎮上的人
@@ -244,9 +246,9 @@ M.TCLASS = {lazy: '賴床小子', pilgirl: '枕頭女孩', bugkid: '抓蟲少年
 /* ---------- 娃娃（照片做的，4 個方向；史努比和彈跳豬只有正面） ---------- */
 // k：一格的幾倍高（或寬）當大小；dy：腳底對齊
 M.DOLL = {
-  sloth: {n: '薯餅', src: 'spin', z: 1.18, w: 322, foot: 325}, egg: {n: '蛋黃哥', src: 'spin', z: 1.12, w: 324, foot: 354}, dino: {n: '龍龍', src: 'spin', z: 1.16, w: 290, foot: 320},
-  dog: {n: '皮蛋', src: 'spin', z: 1.1, w: 280, foot: 318}, nyanko: {n: '貓咪老師', src: 'spin', z: 1.16, w: 326, foot: 358}, piggy: {n: '火腿', src: 'spin', z: 1.1, w: 290, foot: 320}, platy: {n: '鴨比', src: 'spin', z: 1.06, w: 250, foot: 275},
-  snoopy: {n: '史努比', src: 'one', z: 1.12, w: 92, foot: 103}, moodeng: {n: '彈跳豬', src: 'one', z: 1.06, w: 94, foot: 88},
+  sloth: {n: '薯餅', src: 'spin', z: 1.42, w: 322, foot: 325}, egg: {n: '蛋黃哥', src: 'spin', z: 1.34, w: 324, foot: 354}, dino: {n: '龍龍', src: 'spin', z: 1.39, w: 290, foot: 320},
+  dog: {n: '皮蛋', src: 'spin', z: 1.32, w: 280, foot: 318}, nyanko: {n: '貓咪老師', src: 'spin', z: 1.39, w: 326, foot: 358}, piggy: {n: '火腿', src: 'spin', z: 1.32, w: 290, foot: 320}, platy: {n: '鴨比', src: 'spin', z: 1.27, w: 250, foot: 275},
+  snoopy: {n: '史努比', src: 'one', z: 1.34, w: 92, foot: 103}, moodeng: {n: '彈跳豬', src: 'one', z: 1.27, w: 94, foot: 88},
 };
 M.isDoll = id => !!M.DOLL[id];
 M.spName = id => M.DOLL[id] ? M.DOLL[id].n : '';

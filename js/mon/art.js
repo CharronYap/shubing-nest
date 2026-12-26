@@ -18,7 +18,7 @@ function shift(c){
 const mix = (c, k) => { if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; const t = k < 0 ? 40 : 255, a = Math.abs(k), f = i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - a) + (k < 0 ? [38, 22, 62][(i - 1) / 2] : t) * a).toString(16).padStart(2, '0'); return '#' + f(1) + f(3) + f(5); };
 // 賽璐璐上色：亮面、暗面各一層（漸層的分界是硬的）
 function G(c){ c = shift(c); const id = 'g' + c.slice(1); if (!defs[id]) defs[id] = `<radialGradient id="${id}" cx=".36" cy=".28" r=".86"><stop offset=".16" stop-color="${mix(c, .22)}"/><stop offset=".17" stop-color="${c}"/><stop offset=".7" stop-color="${c}"/><stop offset=".71" stop-color="${mix(c, -.2)}"/></radialGradient>`; return `url(#${id})`; }
-const at = o => `stroke="${o && o.n ? 'none' : O}" stroke-width="${o && o.s != null ? o.s : 4.4}" stroke-linejoin="round" stroke-linecap="round"`;
+const at = o => `stroke="${o && o.n ? 'none' : o && o.sc || O}" stroke-width="${o && o.s != null ? o.s : 4.4}" stroke-linejoin="round" stroke-linecap="round"`;
 const fl = (c, o) => o && o.f ? shift(c) : G(c);
 const E = (x, y, rx, ry, c, o = {}) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fl(c, o)}" ${at(o)}${o.r ? ` transform="rotate(${o.r} ${x} ${y})"` : ''}/>`;
 const P = (d, c, o = {}) => `<path d="${d}" fill="${c === 'none' ? 'none' : fl(c, o)}" ${at(o)}${o.r ? ` transform="rotate(${o.r})"` : ''}/>`;
