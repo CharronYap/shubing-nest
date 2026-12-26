@@ -389,6 +389,7 @@ class Battle {
       if (o.v.guard){ const g = Math.min(o.v.guard, n); o.v.guard -= g; n -= g; if (n <= 0){ this.e('hit', {side: o.side, k: r.k, crit: r.crit}); this.msg(`${this.N(o)}吃得很飽，擋下來了！`); cnt++; continue; } }
       if (sp.includes('keep1') && n >= o.m.hp) n = o.m.hp - 1;
       let save = '';
+      if (this.o.demo && o.side === 1) n = Math.min(n, Math.max(1, o.m.hp - Math.ceil(o.base.hp * .3)));   // 示範怎麼抓：不會不小心打倒
       if (n >= o.m.hp && o.m.hp >= o.base.hp && o.base.hp > 1){ if (o.ab === 'sturdy') save = 'ab'; else if (this.item(o) === 'sash') save = 'it'; if (save) n = o.m.hp - 1; }
       this.e('hit', {side: o.side, k: r.k, crit: r.crit, big: n >= o.base.hp / 3});
       if (n > 0) this.setHp(o, o.m.hp - n, 'hit'); sum += n; cnt++;
