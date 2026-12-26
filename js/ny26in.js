@@ -36,7 +36,7 @@ function ny26Open(){
 }
 async function ny26Play(from){
   if (VISIT || ny26Held()) return; NY.play = true; NY.first = !ny26Rec(); NY.put = false; let r = false;
-  const ok = x5Slow('正在擺姿勢……'), has = await ny26Load(); ok(); if (x5Has() && X25.on){ NY.play = false; return; }
+  const ok = x5Slow('出門中……'), has = await ny26Load(); ok(); if (x5Has() && X25.on){ NY.play = false; return; }
   try { r = has && !VISIT ? await NY26.play({from: from || 0, btns: ny26Btns(), at: k => ny26At(k), end: ny26Got, done: ny26Done}) : has; } catch (e) { console.info('[ny26in] 短片沒放成', e); }
   NY.play = false; if (r) return; if (has && (r === null || VISIT)) return;   // 載入的時候自己離開
   if (r === null || (has && X25.why === 'net')) toast('網路不太穩，等一下再點一次'); else if (has === false || X25.why === 'gl') ny26Plain();

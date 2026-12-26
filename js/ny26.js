@@ -510,6 +510,6 @@ const NY26 = (() => {
   /* ---------- 對外 ---------- */
   const OUT = typeof NY26Out === 'undefined' ? null : NY26Out({Y, IDS, FLAT, GOLD, cut, put, lie, face, nod, palm, laugh, clear, shuffle, back, hugArms: (...a) => hugArms(...a), hold, drop, eye: () => f.cam.eye}); if (!OUT) return null;
   // 照片在第 2 幕拍，所以從第 3 幕以後開始看，要先把照片重拍一次（setup 的 from >= 3）
-  const film = {dolls: {piggy: 'piggy_full'}, name: '今年最後一張照片', load: '正在擺姿勢……', fonts: ['31日月12', '今年最後一張照片新年快樂薯餅的小窩', '相館熱湯書店'], setup, acts: [OUT.acts.street, act1, act2, act3, act4, async () => { await OUT.acts.outdoors(); await ending(); }].map((a, i) => async (k, ff) => { if (ff.o.at) try { ff.o.at(i); } catch (e) {} await a(); }), skip, close: ff => setTimeout(() => { if (f === ff) f = null; }, 900)};
+  const film = {dolls: {piggy: 'piggy_full'}, name: '今年最後一張照片', load: '出門中……', fonts: ['31日月12', '今年最後一張照片新年快樂薯餅的小窩', '相館熱湯書店'], setup, acts: [OUT.acts.street, act1, act2, act3, act4, async () => { await OUT.acts.outdoors(); await ending(); }].map((a, i) => async (k, ff) => { if (ff.o.at) try { ff.o.at(i); } catch (e) {} await a(); }), skip, close: ff => setTimeout(() => { if (f === ff) f = null; }, 900)};
   return {LINES, SHOTS, film, play: (o = {}) => X25.play(Object.assign({}, o, {film})), book: (o = {}) => X25.play(Object.assign({}, o, {film: Object.assign({}, film, {load: '翻開小書……', acts: [bookMode]}), book: 1, from: 0})), get f(){ return f; }, dbg: {build, cut, shoot}};
 })();
