@@ -620,9 +620,24 @@ function advSayCard(pic, name, lines, lock){
 async function advTalk(n){
   const a = advData(), s = advSOf(n), name = n.tr ? n.tr.n : ADV_SP[s].n;
   if (n.rival){ advEvent('rival' + n.rival); return; }
+  if (n.third){
+    await advSayCard(advPic(s), name, ADV_THIRD_TALK[s] || ['我也想一起去。']);
+    if ([...a.p, ...a.box].some(m => m.s === s)) return;
+    const m = advNew(s, 35); m.t = todayStr(); const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[s] = 2; save(); advDraw();
+    await advPick(`<h3>${advName(m)}加入了</h3><div class="adv-big">${advPic(s)}</div><p class="adv-say">九隻娃娃都到齊了。</p>
+      <p class="adv-note">${advName(m)} 35 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
+    return;
+  }
   if (n.tr && !a.tr[n.id]){
     if (n.leader){ await advSayCard(advPic(s), name, [n.tr.hi || '來比賽吧。']); }
     advTrainer(n); return;
+  }
+  // 冠軍打完以後還可以再比（沒有幣）
+  if (n.champ){
+    const k = await advPick(`<div class="adv-talk"><span class="adv-tp">${advPic(s)}</span><div><b>${name}</b><p class="adv-say">${a.p.some(m => m.s === 'sloth') ? '（薯餅在你的隊伍裡打了一個哈欠。）<br>這張床好像還有別人在等你……' : '要再比一次嗎？慢慢比。'}</p></div></div>
+      <div class="adv-btns"><button type="button" class="btn" data-pick="no">先不要</button><button type="button" class="btn y" data-pick="go">再比一次</button></div>`);
+    if (k === 'go') advTrainer(n);
+    return;
   }
   await advSayCard(advPic(s), name, n.tr ? (n.after || [n.tr.lose || '']) : n.say || ['……']);
 }
@@ -637,6 +652,7 @@ function advTrainer(n){
       advDraw();
       if (!win) return;
       if (t.badge) await advLeaderWin(n);
+      else if (n.champ) await advChampWin(n);
       else if (n.after) await advSayCard(advPic(advSOf(n)), t.n, n.after);
     }}});
 }
@@ -684,6 +700,30 @@ async function advEvent(k){
     const team = advTeam(ADV_RIVAL_TEAMS[k](s), true);
     advBattle(team[0], {tr: {id: k, n: ADV_SP[s].n, pic: s, team, ai: +i >= 3 ? 3 : 2, heal: +i - 1, prize: 10 * +i, lose: T['lose' + i], win: T['win' + i],
       done: async win => { if (!win){ advDraw(); return; } a.ev[k] = Date.now(); save(); await advSayCard(advPic(s), ADV_SP[s].n, [T['after' + i]]); advDraw(); if (T['join' + i]) await advRivalJoin(s); }}});
+  }
+}
+// 冠軍：第一次打贏拍進「薯餅的相簿」，薯餅加入
+async function advChampWin(n){
+  const a = advData(), t = n.tr;
+  if (!a.ev.champ){
+    a.ev.champ = Date.now();
+    a.hof = Array.isArray(a.hof) ? a.hof : [];
+    a.hof.push({t: Date.now(), team: a.p.map(m => [m.s, m.l, m.sh ? 1 : 0])});
+    if (t.gift) a.bag[t.gift] = (a.bag[t.gift] || 0) + 1;
+    save();
+    await advPick(`<h3>冠軍！</h3><div class="adv-hof">${a.p.map(m => `<span>${advPicM(m)}<small>${advName(m)} ${m.l} 級</small></span>`).join('')}</div>
+      <p class="adv-say">薯餅慢慢地拿出一本相簿，把你們拍了進去。<br>「這是今年最厲害的一隊。……我會記得的。」</p>
+      <p class="adv-note">打進薯餅的相簿了（圖鑑最下面可以看）。</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
+    if (t.join && ![...a.p, ...a.box].some(m => m.s === t.join)){
+      const m = advNew(t.join, 40); m.t = todayStr(); const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[t.join] = 2; save(); advDraw();
+      await advPick(`<h3>薯餅加入了</h3><div class="adv-big">${advPic('sloth')}</div><p class="adv-say">${ADV_JOIN_TALK.sloth}</p>
+        <p class="adv-note">薯餅 40 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
+    }
+    await advPick(`<h3>謝謝你陪薯餅的小窩出門冒險</h3><p class="adv-say">九隻娃娃都在你身邊了。<br>草叢裡還有沒見過的小怪，花園裡的朋友也在等你。<br>想再比一次的話，冠軍一直都在這張床上。</p>
+      <p class="adv-note">之後還會有新的地方和傳說的小怪。</p><button type="button" class="btn y" data-pick="ok">繼續冒險</button>`, true);
+  } else {
+    a.hof = Array.isArray(a.hof) ? a.hof : []; a.hof.push({t: Date.now(), team: a.p.map(m => [m.s, m.l, m.sh ? 1 : 0])}); if (a.hof.length > 20) a.hof.splice(0, a.hof.length - 20); save();
+    await advSayCard(advPic('sloth'), t.n, ['又贏了……你們真的很厲害。', '我再拍一張。']);
   }
 }
 // 對手最後一次打完：跟你走
@@ -951,7 +991,8 @@ function advDex(){
     return `<button type="button" class="adv-dx ${k ? '' : 'un'}${sp.winter ? ' w' : ''}" data-dx="${s}" ${k ? '' : 'disabled'}><small>${String(sp.no).padStart(3, '0')}</small>${advSvg(s, k ? '' : 'sil')}<b>${k ? sp.n : sp.winter ? '冬天才會出現' : '？？？'}</b>${k === 2 ? '<i class="adv-got">朋友</i>' : ''}</button>`; };
   const chart = Object.keys(ADV_TYPES).map(t => `<div class="adv-chr">${advChip(t)}<span>打 ${Object.keys(ADV_CHART[t]).filter(d => ADV_CHART[t][d] === 2).map(d => `${advChip(d)}<small>${ADV_WHY[t + '>' + d]}</small>`).join('')}</span></div>`).join('');
   const s = advSheet(`<h3>小怪圖鑑 <small>見過 ${seen}・朋友 ${got} / ${ADV_DEX.length}</small></h3><div class="adv-dexg">${ADV_DEX.map(cell).join('')}</div>
-    <h3>屬性相剋 <small>很有效 ×2</small></h3><div class="adv-chart">${chart}</div>`);
+    <h3>屬性相剋 <small>很有效 ×2</small></h3><div class="adv-chart">${chart}</div>
+    ${Array.isArray(a.hof) && a.hof.length ? `<h3>薯餅的相簿 <small>${a.hof.length} 張</small></h3>${a.hof.slice().reverse().map(h => `<div class="adv-hofr"><small>${new Date(h.t).toLocaleDateString('zh-TW')}</small><div class="adv-hof">${h.team.map(([sp, l, sh]) => ADV_SP[sp] ? `<span>${advPic(sp, sh ? 'adv-shiny' : '')}<small>${ADV_SP[sp].n} ${l}</small></span>` : '').join('')}</div></div>`).join('')}` : ''}`);
   s.onclick = ev => {
     const b = ev.target.closest('[data-dx]'); if (!b) return;
     const sp = ADV_SP[b.dataset.dx], k = a.dex[b.dataset.dx];
@@ -1336,7 +1377,9 @@ async function advFoeSwitch(m, fainted){
 }
 // 訓練家累倒一隻，下一隻派誰：AI 3 挑最能打你的，其他照順序
 function advFoeNext(){
-  const B = advBt, left = B.tr.team.filter(m => m.h > 0);
+  const B = advBt, all = B.tr.team.filter(m => m.h > 0);
+  // 館主、對手自己（娃娃）最後才上場
+  const left = all.length > 1 ? all.filter(m => !advSelf(B.tr, m)) : all;
   if (B.tr.ai < 3) return left[0];
   const sc = m => Math.max(...m.m.map(id => { const v = ADV_MOVES[id]; return v.pw ? advEff(v.t, advTypes(B.me.m.s)) * (advTypes(m.s).includes(v.t) ? 1.5 : 1) : 0; }));
   return left.slice().sort((x, y) => sc(y) - sc(x))[0];

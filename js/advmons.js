@@ -274,3 +274,49 @@ ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('captain'), 1); ADV_DEX_ORDER.splice(
 ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('pillowsheep'), 1); ADV_DEX_ORDER.splice(ADV_DEX_ORDER.indexOf('sheep') + 1, 0, 'pillowsheep');
 ADV_DEX_ORDER.forEach((k, i) => { if (ADV_SP[k]) ADV_SP[k].no = i + 1; });
 ADV_DEX.length = 0; ADV_DEX.push(...ADV_DEX_ORDER.filter(k => ADV_SP[k]));
+
+/* ---------- 第七期：落葉森林的小怪 ---------- */
+Object.assign(ADV_ART, {
+  // 松果松鼠：抱著一顆松果的小松鼠，頭上戴著松果殼當安全帽
+  squirrel: () => advGround(30) + advPaper([
+    {d: 'M30 82Q8 80 10 56Q12 36 28 30Q40 26 40 40Q30 40 28 52Q26 66 38 72Z', c: '#c98a54', sh: 1, clip: [{d: 'M14 50Q24 42 34 48Q26 54 18 62Z', c: '#e0aa74'}]},
+    {d: advEll(42, 88, 6, 3.4) + advEll(62, 88, 6, 3.4), c: '#a8683a'},
+    {d: advEll(54, 72, 17, 16), c: '#d99a5f', sh: 1, hl: [46, 64, 4, 3, -20], clip: [{d: advEll(56, 78, 10, 9), c: '#fff1dc'}]},
+    {d: advEll(56, 46, 16, 14), c: '#d99a5f', sh: 1, hl: [49, 40, 4, 2.6, -25]},
+    {d: advEll(44, 34, 4, 6, -20) + advEll(68, 34, 4, 6, 20), c: '#d99a5f', sh: 1},
+    {d: 'M40 40Q42 24 56 24Q70 24 72 40Q56 34 40 40Z', c: '#8a5a2a', sh: 1, clip: [{d: 'M40 30H74V32H40ZM40 36H74V38H40ZM50 20V44H52V20ZM60 20V44H62V20Z', c: '#6a3a1a'}]},
+    {d: advEll(56, 76, 7, 8), c: '#a8683a', sh: 1, clip: [{d: 'M48 72H64V74H48ZM48 78H64V80H48Z', c: '#8a5a2a'}]},
+  ]) + `${advEye(51, 48, 3.4, 4.2, '#6a3a1a')}${advEye(61, 48, 3.4, 4.2, '#6a3a1a')}${advBlush(46, 66, 54, 2.8)}<ellipse cx="56" cy="54" rx="1.6" ry="1.2" fill="${ADV_INK}"/>${advLine('M53.6 56.6q2.4 2 4.8 0')}`,
+  // 松果大王：松果松鼠長大了，戴著松果做的王冠，披著葉子的披風
+  pineking: () => advPaper([
+    {d: 'M24 54Q14 74 22 90H78Q86 74 76 54Z', c: '#5a8a3a', sh: 1, clip: [{d: 'M20 70Q30 64 40 70T60 70T80 70V92H20Z', c: '#4a7a2e'}]},
+  ]) + advScale(1.1, ADV_ART.squirrel(), 52, 62) + advPaper([
+    {d: 'M42 26L40 12L48 20L56 8L62 20L70 12L68 26Z', c: '#f2b33d', sh: 1, clip: [{d: advEll(56, 20, 2.4, 2.4), c: '#e2504f'}]},
+  ]),
+  // 睡帽貓頭鷹：圓圓的貓頭鷹，戴著長長的睡帽，一隻眼睛還沒睡醒
+  owl: () => advGround(28) + advPaper([
+    {d: advEll(42, 90, 5, 3) + advEll(58, 90, 5, 3), c: '#f2b33d'},
+    {d: 'M24 62Q14 70 18 82Q26 80 30 72Z M76 62Q86 70 82 82Q74 80 70 72Z', c: '#7a6aa8', sh: 1},
+    {d: advEll(50, 64, 26, 26), c: '#9d8fe0', sh: 1, hl: [38, 50, 6, 4, -25], clip: [{d: advEll(50, 76, 16, 14), c: '#d6ccff'}, {d: 'M38 72q4 3 8 0M48 78q4 3 8 0M44 84q4 3 8 0', c: '#9d8fe0'}]},
+    {d: advEll(40, 56, 9, 9) + advEll(60, 56, 9, 9), c: '#fffdf8', sh: 1},
+    {d: 'M50 60L46 66H54Z', c: '#f2b33d', sh: 1},
+    {d: 'M28 44Q34 20 58 18Q78 16 88 30Q90 36 84 38Q74 30 62 34Q48 38 28 44Z', c: '#6cb8e6', sh: 1, clip: [{d: advStar(58, 26, 3.4) + advStar(74, 26, 2.6), c: '#fff7c2'}]},
+    {d: 'M26 42Q48 34 72 36L72 42Q48 40 27 48Z', c: '#fffdf8', sh: 1},
+    {d: advEll(88, 36, 5, 5), c: '#fffdf8', sh: 1},
+  ]) + `${advEye(40, 57, 4, 5, '#7a5ea8')}${advLine('M56 57q4 3 8 0', ADV_INK, 2.2)}${advBlush(33, 67, 64, 3)}
+    ${advLine('M90 14h5l-5 5h5M84 6h3l-3 3.4h3', '#9d8fe0', 1.6)}`,
+});
+Object.assign(ADV_SP, {
+  squirrel: {n: '松果松鼠', t: ['wild', 'hard'], b: [45, 60, 55, 35, 40, 70], ex: 60, rate: 190, ab: ['chloro', 'pickup'], y: {spe: 1},
+             d: '在森林裡撿松果。撿到最大顆的那一天，會戴在頭上走來走去。',
+             ls: [[1, 'quickhit'], [1, 'stare'], [6, 'furyswipe'], [11, 'coin'], [16, 'leaves'], [22, 'ironcoin'], [28, 'spikeroll']], evo: [{lv: 28, to: 'pineking'}]},
+  pineking: {n: '松果大王', t: ['wild', 'hard'], b: [80, 105, 85, 50, 60, 95], ex: 155, rate: 70, ab: ['chloro', 'scary'], y: {atk: 2},
+             d: '松果松鼠長大以後，當上了森林的大王。王冠是自己做的，有點刺。',
+             ls: [[1, 'quickhit'], [1, 'stare'], [6, 'furyswipe'], [11, 'coin'], [16, 'leaves'], [22, 'ironcoin'], [28, 'spikeroll'], [32, 'sunnyday'], [36, 'headslam'], [42, 'burst']]},
+  owl:      {n: '睡帽貓頭鷹', t: ['dream', 'wild'], b: [85, 60, 65, 90, 80, 60], ex: 140, rate: 90, ab: ['awake', 'peek'], y: {hp: 1, spa: 1},
+             d: '晚上才出來的貓頭鷹。戴著睡帽，可是一直睡不著，所以整晚都在森林裡飛。',
+             ls: [[1, 'dart'], [1, 'focusup'], [8, 'glow'], [14, 'sleepy'], [20, 'prank'], [26, 'stardust'], [32, 'moon'], [38, 'fullmoon']]},
+});
+['squirrel', 'pineking', 'owl'].forEach(k => { if (!ADV_DEX_ORDER.includes(k)) ADV_DEX_ORDER.push(k); });
+ADV_DEX_ORDER.forEach((k, i) => { if (ADV_SP[k]) ADV_SP[k].no = i + 1; });
+ADV_DEX.length = 0; ADV_DEX.push(...ADV_DEX_ORDER.filter(k => ADV_SP[k]));

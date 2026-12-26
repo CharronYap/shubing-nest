@@ -359,3 +359,9 @@
 .adv-map[data-theme=water] .am-in{fill:color-mix(in srgb,#cfeafb 55%,var(--a-card))}
 .adv-map[data-theme=sweet] .am-in{fill:color-mix(in srgb,#ffe7b0 45%,var(--a-card))}
 .adv-map[data-theme=wild] .am-in{fill:color-mix(in srgb,#cfeab4 50%,var(--a-card))}
+/* 薯餅的相簿 */
+.adv-hof{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+.adv-hof span{width:72px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.adv-hof span>svg,.adv-hof span>img{width:56px;height:56px;object-fit:contain}
+.adv-hof small{font-size:10.5px;color:var(--a-soft);font-weight:800}
+.adv-hofr{padding:6px 8px;border-radius:12px;background:var(--p-card,#fffdf8);box-shadow:0 2px 0 var(--p-edge,#ead9c4);margin:6px 0}
