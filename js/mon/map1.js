@@ -72,7 +72,7 @@ area('r1', {n: '1 號小路', at: [0, -36], th: 'grass', bgm: 'route', b: [
     {k: 'bugkid', x: 9, y: 28, d: 'r', tr: 'r1a', see: 5}, {k: 'pilgirl', x: 18, y: 16, d: 'l', tr: 'r1b', see: 5}, {k: 'lazy', x: 6, y: 9, d: 'r', tr: 'r1c', see: 4},
     {k: 'bearm', x: 4, y: 14, d: 'd', mv: 't', t: ['那一排摺起來的被子叫【跳台】。', '從上面可以跳下來，但是不能爬上去。回家的路就變短了。']},
     {k: 'mousef', x: 16, y: 25, d: 'd', mv: 'w', if: 'demo', run: async g => { if (M.F('r1gift')) return g.say('我是商店的人。枕頭鎮的商店也賣一樣的東西喔。', '商店姐姐', {who: 'mousef'}); await g.say('你好！我是枕頭鎮商店的人，在發試用品。', '商店姐姐', {who: 'mousef'}); await g.give('candy', 2); g.set('r1gift'); await g.say('夢獸沒精神的時候給牠吃。甜甜的。', '商店姐姐', {who: 'mousef'}); }}],
-  item: [['ball', 2, 20, 2], ['cocoa', 20, 14, 1], ['candy', 3, 34, 1], ['spray', 20, 2, 1]],
+  item: [['ball', 2, 20, 2], ['cocoa', 20, 14, 1], ['candy', 3, 32, 1], ['spray', 18, 2, 1]],
   trg: [{x: 10, y: 33, w: 4, h: 1, if: 'rival1&!demo', run: g => M.ST.demo(g)}],
   enc: {g: [[10, 2, 4, 40], [13, 2, 4, 35], [15, 3, 5, 18], [22, 4, 5, 7]]}});
 Object.assign(T, {

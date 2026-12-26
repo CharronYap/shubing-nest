@@ -77,7 +77,7 @@ area('yarn', {n: '毛線森林', sub: '線頭請不要亂拉', at: [-42, -62], t
     ['bigclock', 8, 26, 0, {if: '!yclock', t: '大枕頭鐘！被毛線綁起來了。'}], ['boxes', 5, 26, 0, {if: '!yclock', t: '箱子上印著一個睜大的眼睛。'}]],
   npc: [{k: 'bugkid', x: 24, y: 14, d: 'l', tr: 'y1', see: 5}, {k: 'knitter', x: 13, y: 15, d: 'r', tr: 'y2', see: 5}, {k: 'picnic', x: 5, y: 20, d: 'u', tr: 'y3', see: 4}, {k: 'kid', x: 27, y: 24, d: 'l', tr: 'y4', see: 4}, {k: 'deerf', x: 33, y: 22, mv: 'w', t: ['森林裡的【菇菇仔】很小，用牠的粉可以讓別人睡著。', '晚上來的話，還會遇到不睡覺的【熬夜蝠】。']},
     {k: 'grunt', id: 'yga', x: 10, y: 26, d: 'r', if: '!yclock', nosee: 1, run: (g, e) => M.ST.yarnA(g, e)}, {k: 'gruntf', id: 'ygb', x: 8, y: 29, d: 'u', if: '!yclock', nosee: 1, run: (g, e) => M.ST.yarnA(g, e)}],
-  item: [['candy', 5, 4, 2], ['ball', 35, 9, 3], ['patch', 34, 20, 1], ['nut', 3, 27, 1], ['tm_absorb', 0, 0], ['cocoa', 24, 30, 1], ['honey', 28, 3, 1], ['sequin', 7, 22, 1, 1]].filter(a => M.ITEMS[a[0]]),
+  item: [['candy', 5, 4, 2], ['ball', 35, 9, 3], ['patch', 34, 20, 1], ['nut', 3, 27, 1], ['tm_absorb', 0, 0], ['cocoa', 24, 30, 1], ['honey', 28, 4, 1], ['sequin', 7, 22, 1, 1]].filter(a => M.ITEMS[a[0]]),
   trg: [{x: 12, y: 24, w: 2, h: 2, if: '!yclock', run: g => M.ST.yarnA(g)}],
   enc: {g: [[15, 5, 7, 24], [18, 5, 8, 18], [20, 6, 9, 18], [16, 7, 9, 10], [40, 6, 9, 16, 'n'], [10, 6, 8, 12, 'd'], [22, 6, 9, 8], [24, 7, 10, 6]]}});
 Object.assign(T, {

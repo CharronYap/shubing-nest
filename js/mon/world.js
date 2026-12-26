@@ -11,8 +11,8 @@ M.DV = DV; M.OP = OP; M.AREA = M.AREA || {}; M.ROOM = M.ROOM || {}; M.TR = M.TR 
 /* ---------- 旗標：劇情走到哪 ---------- */
 M.F = k => M.G.fl[k] || 0;
 M.setF = (k, v) => { if (v === 0) delete M.G.fl[k]; else M.G.fl[k] = v == null ? 1 : v; };
-// 條件：'a&!b'、'b3'（三個徽章以上）、函式
-const cond = M.cond = c => !c || (typeof c === 'function' ? !!c(M.G) : String(c).split('&').every(s => { const n = s[0] === '!', k = n ? s.slice(1) : s, m = /^b(\d)$/.exec(k), v = m ? M.G.badge.length >= +m[1] : k === 'night' ? night() : !!M.F(k); return n ? !v : v; }));
+// 條件：'a&!b'、'a|b'、'b3'（三個徽章以上）、函式
+const cond = M.cond = c => !c || (typeof c === 'function' ? !!c(M.G) : String(c).split('|').some(o => o.split('&').every(s => { const n = s[0] === '!', k = n ? s.slice(1) : s, m = /^b(\d)$/.exec(k), v = m ? M.G.badge.length >= +m[1] : k === 'night' ? night() : !!M.F(k); return n ? !v : v; })));
 
 /* ---------- 地圖資料 → 格子 ---------- */
 const BLK = {v: ['..', 'vv'], '<': ['<.', '<.'], '>': ['.>', '.>'], F: ['..', 'FF'], t: ['T.', '.T'], '1': ['T.', '..'], '2': ['.T', '..'], '3': ['..', 'T.'], '4': ['..', '.T'], n: ['""', '..'], u: ['..', '""'], '[': ['".', '".'], ']': ['."', '."']};
@@ -112,7 +112,7 @@ W.enter = (id, x, y, d, o = {}) => {
 const G2 = () => { W.wait = preload(); };
 W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(true, o.c, o.ms); W.enter(id, x, y, d, o); await Promise.race([W.wait, M.wait(1500)]); if (o.mid) await o.mid(); await U.fade(false, o.c, o.ms); W.busy--; };
 // 出現條件會變：重新看一次誰在、誰不在
-W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); }); };
+W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); }); };
 W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
 W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
@@ -122,7 +122,7 @@ function preload(){                                     // 附近會看到的圖
 }
 const entImg = e => { if (M.isDoll(e.k)) return (doll(e.k, ANG[e.d]) || {}).p; if (typeof e.k === 'number') return new Promise(ok => M.img(e.k, false, e.sh, ok)); return M.LOOK[e.k] ? sheet(e.k).p : null; };
 let lastBgm = '';
-function areaCheck(quiet){ const a = M.areaNow(); if (!a || a === W.ar) return; W.ar = a; if (!quiet && a.n && !a.mute) U.banner(a.n, a.sub); M.G.been = M.G.been || {}; if (W.map.out && !M.G.been[a.id]) M.G.been[a.id] = 1; W.music(); if (M.onArea) M.onArea(a); }
+function areaCheck(quiet){ const a = M.areaNow(); if (!a || a === W.ar) return; W.ar = a; if (!quiet && a.n && !a.mute) U.banner(a.n, typeof a.sub === 'function' ? a.sub(M.G) : a.sub); M.G.been = M.G.been || {}; if (W.map.out && !M.G.been[a.id]) M.G.been[a.id] = 1; W.music(); if (M.onArea) M.onArea(a); }
 W.music = () => { const a = M.areaNow(); if (!a) return; const b = typeof a.bgm === 'function' ? a.bgm(M.G) : a.bgm; M.bgm(W.p.surf ? 'surf' : b || 'town'); };
 
 /* ---------- 每一格 ---------- */
@@ -165,7 +165,7 @@ function trigger(){ const p = W.p, m = W.map; if (W.busy || U.talking()) return 
 W.trigger = trigger;
 function warp(w){
   if (w.if && !cond(w.if)){ W.path = null; M.run(async g => { await g.say(w.no || '現在還不能進去。'); await g.walk('me', OP[W.p.d], {thru: 1}); }); return true; }
-  const G = M.G; M.sfx(w.door ? 'door' : 'stairs'); let to = w.to, x = w.x, y = w.y, d = w.d; if (w.back || to === 'back'){ const b = G.back || {map: 'out', x: W.p.x, y: W.p.y}; to = b.map; x = b.x; y = b.y; d = 'd'; }
+  const G = M.G; M.sfx(w.door ? 'door' : w.to === W.map.id ? 'warp' : 'stairs'); let to = w.to, x = w.x, y = w.y, d = w.d; if (w.back || to === 'back'){ const b = G.back || {map: 'out', x: W.p.x, y: W.p.y}; to = b.map; x = b.x; y = b.y; d = 'd'; }
   else if (M.AREA[to]) [x, y] = M.loc(to, x, y), to = 'out';
   if (W.map.out && to !== 'out'){ G.back = {map: 'out', x: W.p.x, y: W.p.y + 1}; if (x == null){ const o = M.ROOM[to]; if (!o){ console.warn('沒有這間', to); return false; } M.room(to); x = o.in ? o.in[0] : Array.isArray(o.ex) ? o.ex[0] : o.ex; y = o.in ? o.in[1] : o.h - 2; d = 'u'; } }
   W.go(to, x, y, d || W.p.d).then(() => { if (!W.map || !W.p) return; M.save(1); if (W.map.o && W.map.o.enter && !W.busy) M.run(W.map.o.enter); else trigger(); }); return true;

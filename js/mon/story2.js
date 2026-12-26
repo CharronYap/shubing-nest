@@ -139,7 +139,7 @@ ST.rival3 = async g => {
   await g.hop(e); await g.hop(e); await g.say('汪——！睡飽了！全部都變亮了！我現在才是超強！', p); await g.say('原來睡覺比較強！失眠團騙人！我要去跟他們說！', p); await g.say('這個給你！你一直都知道對不對！睡覺比較強！你最強！', p); await g.give('tm_uturn'); await g.say('我先去那棟很高的大樓！汪！', p); await g.walk(e, 'rrrrrrrr', {ms: 100, ghost: 1}); g.rm(e); g.music(); M.save(1);
 };
 ST.lodge = async (g, e) => {
-  const sb = !F('t_e4c'), N = sb ? '雪球' : '管家', o = {who: sb ? 'snowball' : 'bearm'}, w = M.W.map, p = M.W.p; if (!F('met_lodge')){ g.set('met_lodge'); await g.say('歡迎。外面很冷吧？先進來，門關一下。', N, o); await g.say('我叫雪球。上班的地方很高、很遠，放假就躲在這裡發呆。', N, o); }
+  const sb = !F('hqok'), N = sb ? '雪球' : '管家', o = {who: sb ? 'snowball' : 'bearm'}, w = M.W.map, p = M.W.p; if (!F('met_lodge')){ g.set('met_lodge'); await g.say('歡迎。外面很冷吧？先進來，門關一下。', N, o); await g.say('我叫雪球。上班的地方很高、很遠，放假就躲在這裡發呆。', N, o); }
   if (!await g.ask(sb ? '熱可可有，棉被也有。要睡一下嗎？' : '雪球上班去了。交代我要讓客人睡飽。要睡一下嗎？', N, o)) return g.say('好。火爐旁邊的位子留給你。', N, o); G().rest = {map: w.id, x: p.x, y: p.y, b: G().back ? G().back.x + ',' + G().back.y : ''}; await ST.rest(g); await g.say('睡得好嗎？路上小心，不要用滾的下山。', N, o); M.save(1);
 };
 })(globalThis.MON = globalThis.MON || {});
