@@ -479,10 +479,16 @@ function mergeSave(remote, guest, f) {
   if (typeof xgMerge === 'function') xgMerge(ma, ga);   // 薯餅的蓋章本、找到小薑餅人幾次（js/xgame.js）
   if (typeof lifeMerge === 'function') lifeMerge(ma, ga);   // 喜愛的家具、小窩故事的進度（js/life.js）
   if (typeof x5Merge === 'function') x5Merge(ma, ga);   // 聖誕彩蛋是哪一天看到的（js/x25in.js）
-  // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
+  // 以前的出門冒險（js/adv.js 的 S.album.adv，1203-167 起不再載，存檔照樣留著）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
   if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {
     const sc = x => x && typeof x === 'object' && !Array.isArray(x) ? [].concat(Array.isArray(x.p) ? x.p : [], Array.isArray(x.box) ? x.box : []).reduce((n, o) => n + ((o && o.l) || 0), 0) + Object.keys(x.dex || {}).length : -1;
     if (sc(ga.adv) > sc(ma.adv)) ma.adv = ga.adv;
+  }
+  // 夢獸（出門冒險，js/mon/main.js 的 S.album.mon）：隊伍、包包、劇情連在一起，拆開合會對不上。整份留進度多的那一邊：徽章 → 冠軍 → 圖鑑 → 玩的時間
+  if (ga.mon && typeof ga.mon === 'object' && !Array.isArray(ga.mon)) {
+    const sc = x => x && typeof x === 'object' && !Array.isArray(x) ? [Array.isArray(x.badge) ? x.badge.length : 0, +x.hof || 0, String(x.got || '').split(',').filter(Boolean).length, +x.sec || 0] : [-1, 0, 0, 0];
+    const a = sc(ga.mon), b = sc(ma.mon), i = a.findIndex((v, k) => v !== b[k]);
+    if (i >= 0 && a[i] > b[i]) ma.mon = ga.mon;
   }
   // FIX-04 願望：備註用帳號裡的，帳號沒寫的才用這台的；實現的紀錄合在一起，同一隻留比較早的那一筆
   if (ga.wantN && typeof ga.wantN === 'object' && !Array.isArray(ga.wantN)) ma.wantN = Object.assign({}, ga.wantN, ma.wantN && typeof ma.wantN === 'object' ? ma.wantN : {});

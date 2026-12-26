@@ -222,7 +222,7 @@ class Battle {
     this.S[1].b.seen.add(m);
     const A = this.S[0].b, B = this.S[1].b;
     if (A){ for (const b of [A, B].sort((x, y) => this.st(y, 'spe') - this.st(x, 'spe'))) this.entry(b);
-      if (o.fed){ const F = o.fed; if (F.stat === 'hp'){ A.v.guard = 10; this.msg(`${o.fedWho}吃了${F.name}，${M.nameOf(A.m)}多了 10 點體力可以擋！`); } else { this.msg(`${o.fedWho}吃了${F.name}，今天很有精神！`); this.boost(A, F.stat, F.n); } } }
+      if (o.fed){ const F = o.fed, w = `${o.fedWho}${F.verb || '吃了'}${F.name}，`; if (F.stat === 'hp'){ A.v.guard = F.hp || 10; this.msg(`${w}${M.nameOf(A.m)}多了 ${A.v.guard} 點體力可以擋！`); } else { this.msg(`${w}今天很有精神！`); this.boost(A, F.stat, F.n); } } }
     while (!this.over){
       const act = yield 'act';
       yield* this.turn(act || {a: 'run'});

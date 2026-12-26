@@ -50,12 +50,12 @@ function omArt(c){
   s += ydSh(`<path d="M0 64c40-18 80-20 120-8 40-16 84-18 124-6 30-10 56-10 76-6V${OM_H}H0z"/>`, ydMix(c.hill2, c.sky, .45), 1, .12)
     + ydSh(`<path d="M0 78c50-12 96-12 140-2 44-12 100-12 180 0V${OM_H}H0z"/>`, ydMix(c.hill, c.sky, .4), 1, .12)
     + ydSh(`<path d="M0 94c60-10 120-10 170-2 50-8 100-10 150-4V${OM_H}H0z"/>`, c.grass, 1.4, .16);
-  // 冒險的小路：小窩後面往左上，草叢、灰塵毛球、紙飛機
+  // 冒險的小路：小窩後面往左上，草叢、掉在路邊的捕夢球、紙飛機
   s += `<path d="M44 200C30 178 70 160 58 140S40 112 58 98" fill="none" stroke="${c.path}" stroke-width="7" stroke-linecap="round"/>`
     + `<path d="M44 200C30 178 70 160 58 140S40 112 58 98" fill="none" stroke="${ydMix(c.path, c.ink, .18)}" stroke-width="1" stroke-dasharray="3 4" stroke-linecap="round"/>`
     + [[18, 112, 13], [34, 100, 9], [92, 108, 11], [106, 122, 7], [16, 150, 8], [86, 150, 9]].map(([x, y, r]) => ydSh(`<circle cx="${x}" cy="${y}" r="${r}"/>`, c.grassd, 1, .2)).join('')
     + [[26, 132], [74, 128], [80, 170], [20, 176]].map(([x, y]) => `<path d="M${x} ${y}l2-7 2 7 2-9 2 9 2-6 2 6z" fill="${ydMix(c.grassd, c.paper, .1)}"/>`).join('')
-    + `<path d="M68 112q-9 0-9-7.5t9-8q3-3 5.5 0q7.5.6 7.5 8t-8 7.5z" fill="${c.dk('#d9d3e2')}" stroke="${c.dk('#6b4a5a')}" stroke-width="1.1"/><g fill="${c.dk('#6b4a5a')}"><ellipse cx="67" cy="104" rx="1.1" ry="1.5"/><ellipse cx="72.5" cy="104" rx="1.1" ry="1.5"/></g>`
+    + `<g stroke="${c.dk('#6b4a5a')}" stroke-width="1.1" transform="rotate(-14 70 105)"><circle cx="70" cy="105" r="7.4" fill="${c.dk('#ff9cc2')}"/><path d="M62.600 105a7.400 7.400 0 0 0 14.800 0q-7.400 2.400-14.800 0z" fill="${c.dk('#fffaf2')}"/><circle cx="70" cy="106" r="2" fill="${c.dk('#fffaf2')}"/></g><circle cx="67" cy="101" r="1.300" fill="${c.dk('#fffaf2')}"/>`
     + `<path d="M84 78l20-7-9 11z" fill="${c.dk('#fffdf8')}" stroke="${c.dk('#6b4a5a')}" stroke-width=".9" stroke-linejoin="round"/>`;
   // 大路
   const road = omCurve(OM_ROAD);
