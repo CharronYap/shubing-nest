@@ -144,7 +144,7 @@ function xcArt(k, ds, o){
       + `<rect x="114" y="166" width="72" height="14" rx="3" fill="#e9c46a"/>` + xcTx(150, 176.6, 9, '#6b432b', '聖誕快樂');
     const arrows = `<g opacity=".75" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M252 70q12 4 15 16M48 70q-12 4-15 16"/><path d="M262 80l5 6 4-5M38 80l-5 6-4-5"/></g>`;
     return {defs, items: [`<rect width="300" height="200" fill="#1f2b52"/>${stars}<ellipse cx="150" cy="194" rx="86" ry="6" fill="#141c38" opacity=".7"/>`,
-      {g: 'xa-gb', items: [{clip: `xgc${u}`, items: [inner, ...xcPut(ds, [[[150, 148, 58]], [[126, 148, 54], [176, 150, 50]], [[150, 146, 52], [110, 150, 48], [192, 152, 44]]]), {g: 'xa-sn xi', live: true, items: [fly]}]}, glass, base]},
+      {g: 'xa-gb', items: [{clip: `xgc${u}`, cr: [150, 88, 74], items: [inner, ...xcPut(ds, [[[150, 148, 58]], [[126, 148, 54], [176, 150, 50]], [[150, 146, 52], [110, 150, 48], [192, 152, 44]]]), {g: 'xa-sn xi', live: true, items: [fly]}]}, glass, base]},
       {live: true, s: arrows}]};
   }
   if (k === 5){   // 開窗卡：雪地裡的小屋，木窗關著；點一下往外打開，裡面是娃娃圍著暖爐
@@ -311,14 +311,15 @@ function xcItems(items, live){
     return it.g && live ? `<g class="xt ${it.g}"${it.st ? ` style="${it.st}"` : ''}>${g1}</g>` : g1;
   }).join('');
 }
-// 存成圖片用：攤平成一段一段的 svg 和娃娃（娃娃另外畫在畫布上，帶著外面那幾組的位移、旋轉）
+// 存成圖片用：攤平成一段一段的 svg 和娃娃（娃娃另外畫在畫布上，帶著外面那幾組的位移、旋轉，還有 cr）
+// cr：[圓心 x, 圓心 y, 半徑]，跟同一組的 clip 是同一個圓。clip 只切得到 svg，切不到另外畫的娃娃，有娃娃在裡面就要寫 cr
 function xcFlat(items, cx, out){
   items.forEach(it => {
     if (typeof it === 'string') out.push({s: cx.w0 + it + cx.w1});
     else if (it.live) return;
     else if (it.s !== undefined) out.push({s: cx.w0 + it.s + cx.w1});
     else if (it.d) out.push({d: it, tf: cx.tf});
-    else { const o = xcGOpen(it); xcFlat(it.items || [], o ? {w0: cx.w0 + o, w1: '</g>' + cx.w1, tf: (it.t || it.r) ? cx.tf.concat([{t: it.t || [0, 0], r: it.r || 0}]) : cx.tf} : cx, out); }
+    else { const o = xcGOpen(it); xcFlat(it.items || [], o ? {w0: cx.w0 + o, w1: '</g>' + cx.w1, tf: cx.tf.concat([{t: it.t || [0, 0], r: it.r || 0, cr: it.cr}])} : cx, out); }
   });
   return out;
 }
@@ -737,7 +738,7 @@ async function xcShot(c, pre){   // pre：畫好的圖和檔名 {a, name}（賀�
     const d = f.d, im = await loadImg(SPR[d.d]);
     if (!photoImgOk(im)){ skipped.push(DOLL_NAME[d.d]); continue; }
     ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-    f.tf.forEach(t => { ctx.translate(t.t[0], t.t[1]); if (t.r) ctx.rotate(t.r * Math.PI / 180); });
+    f.tf.forEach(t => { ctx.translate(t.t[0], t.t[1]); if (t.r) ctx.rotate(t.r * Math.PI / 180); if (t.cr){ ctx.beginPath(); ctx.arc(...t.cr, 0, Math.PI * 2); ctx.clip(); } });
     if (d.riso !== undefined) xcRisoDraw(ctx, im, d); else ctx.drawImage(im, d.x, d.y, d.w, d.w);
     drew++;
     if (d.hat){
