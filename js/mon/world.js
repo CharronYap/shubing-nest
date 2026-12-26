@@ -69,7 +69,8 @@ M.areaNow = () => { const p = W.p; return !p || !W.map ? null : W.map.out ? (W.m
 
 /* ---------- 圖：東西、路人、娃娃（照螢幕大小轉成點陣，之後每格重畫才快） ---------- */
 const SPRC = {}; let TD = 0;                            // 一格幾個實際像素
-M.onFit = () => { const T = M.zoom || Math.max(32, Math.min(62, Math.round(Math.min(U.w / 9.4, U.h / 8)))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; chunks.clear(); } W.dirty = 1; };
+// 一格多大：手機橫的大約 9 格半；大螢幕最多看到 16×12 格半左右，跟 DS 差不多，不會縮得太小
+M.onFit = () => { const cap = Math.max(62, Math.min(104, U.h / 12.5, U.w / 16)), T = M.zoom || Math.max(32, Math.round(Math.min(cap, U.w / 9.4, U.h / 8))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; chunks.clear(); } W.dirty = 1; };
 function rast(key, svg, w, h, cb){                      // svg 字串 → 畫布
   let o = SPRC[key]; if (o) return o; o = SPRC[key] = {c: null, w, h}; const i = new Image(), mine = o;
   o.p = new Promise(ok => { i.onload = () => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); c.getContext('2d').drawImage(i, 0, 0, w, h); mine.c = c; ok(); }; i.onerror = () => ok(); }); i.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg); return o;
@@ -252,7 +253,8 @@ M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = nu
 
 /* ================= 畫 ================= */
 const chunks = new Map(), CN = 8;
-function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > 42){ const f = chunks.keys().next().value; chunks.delete(f); } return c; }
+function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > Math.max(16, Math.min(42, 27e6 / (c.width * c.width)))){   // 大螢幕一塊比較大，少留幾塊，免得吃太多記憶體
+     const f = chunks.keys().next().value; chunks.delete(f); } return c; }
 W.redraw = (x, y) => { if (x == null){ chunks.clear(); return; } for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
 // 有些東西是照地面代號長出來的（樹、柵欄、石頭、灌木）
 function tileSpr(m, x, y){ const t = m.get(x, y); if (t === 'T'){ const h = m.th(x, y), id = h && h.tree || 'tree', n = M.OBJ[id].v || 1; return [id, hash(x, y, 1) * n | 0]; } if (t === 'F') return ['fence', 0]; if (t === 'R') return ['rock', hash(x, y, 1) * 2 | 0]; if (t === 'b') return M.F('cut_' + m.id + x + '_' + y) ? null : ['bush', 0]; if (t === 'M') return ['mudpile', 0]; if (t === 'f') return ['flower', hash(x, y, 1) * 4 | 0]; return null; }

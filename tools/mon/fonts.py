@@ -44,7 +44,8 @@ def pieces(k):
             for t in u.group(1).split(','):
                 a, _, b = t.strip()[2:].partition('-')
                 r |= set(range(int(a, 16), int(b or a, 16) + 1))
-        out.append((f, r))
+        w = re.search(r'font-weight:([^;}]+)', m.group(1)).group(1)
+        out.append((f, r, w))
     return out
 
 
@@ -61,15 +62,15 @@ def ranges(cs):
 
 def build(k, name, chars):
     L = pieces(k)
-    base = [f for f, r in L if r is None][-1]
+    base, weight = [(f, w) for f, r, w in L if r is None][-1]
     b = TTFont(P('fonts', base))
     have = b.getBestCmap()
     need = [ord(c) for c in chars if ord(c) not in have]
     src, miss = {}, []
-    cms = {f: TTFont(P('fonts', f)).getBestCmap() for f, r in L if r is not None}
+    cms = {f: TTFont(P('fonts', f)).getBestCmap() for f, r, w in L if r is not None}
     for c in need:
         # 範圍寫的是連續的一段，裡面有些字其實在別的檔：要真的有那個字才算；越後面寫的越優先
-        f = next((f for f, r in reversed(L) if r is not None and c in r and c in cms[f]), None)
+        f = next((f for f, r, w in reversed(L) if r is not None and c in r and c in cms[f]), None)
         if f:
             src.setdefault(f, []).append(c)
         else:
@@ -120,7 +121,8 @@ def build(k, name, chars):
     fb.save(out)
     h8 = hashlib.sha1(open(out, 'rb').read()).hexdigest()[:8]
     print('%s：%d 個字，%d KB%s' % (k, len(cmap), os.path.getsize(out) // 1024, '，整套字都沒有：' + ''.join(miss) if miss else ''))
-    return '@font-face{font-family:"%s";src:url("../fonts/mon/%s-mon.woff2?h=%s") format("woff2");font-weight:100 1000;font-style:normal;font-display:block;unicode-range:%s}' % (name, k, h8, ranges(sorted(cmap)))
+    # font-weight 要跟原本那套寫得一模一樣：不一樣的話瀏覽器會當成另一種粗細，整套只剩這個檔，其他字就掉到別的字型去（粗細混在一起）
+    return '@font-face{font-family:"%s";src:url("../fonts/mon/%s-mon.woff2?h=%s") format("woff2");font-weight:%s;font-style:normal;font-display:block;unicode-range:%s}' % (name, k, h8, weight, ranges(sorted(cmap)))
 
 
 def main():
@@ -131,7 +133,7 @@ def main():
     if '--check' in sys.argv:
         bad = 0
         for k, name in FAM:
-            b = [f for f, r in pieces(k) if r is None][-1]
+            b = [f for f, r, w in pieces(k) if r is None][-1]
             have = set(TTFont(P('fonts', b)).getBestCmap())
             p = P('fonts', 'mon', k + '-mon.woff2')
             have |= set(TTFont(p).getBestCmap()) if os.path.exists(p) else set()

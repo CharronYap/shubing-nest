@@ -84,7 +84,7 @@ const askAct = () => new Promise(ok => {
   const p = U.push(`<div class="m-fg"><button type="button" class="f1" data-f="f" data-1>${U.ic('fight')}<b>戰鬥</b></button><div class="rw"><button type="button" class="f2" data-f="b" ${O.noBag ? 'disabled' : ''}>${U.ic('bag')}<b>包包</b></button><button type="button" class="f3" data-f="p">${U.ic('team')}<b>夢獸</b><small>${n}/${P.length}</small></button><button type="button" class="f4" data-f="r">${U.ic('flee')}<b>${O.wild ? '逃跑' : '不能跑'}</b></button></div>${lb ? `<button type="button" class="qb" data-f="q">${M.icon(lb)}<b>丟${M.ITEMS[lb].n}</b><small>${M.G.bag[lb]} 個</small></button>` : ''}</div>`, {cls: 'm-fgp', click: async (t, k) => {
     const end = x => { U.pop(p); ok(x); };
     if (k === 'f'){ if (B.locked(A) || !B.anyMove(A)){ end({a: 'move', i: 0}); return; } const i = await pickFight(A); if (i >= 0) end({a: 'move', i}); }
-    else if (k === 'q'){ M.G.lball = lb; M.addItem(lb, -1); end({a: 'ball', id: lb}); }
+    else if (k === 'q'){ if (M.boxFull()){ U.toast('收納箱滿了，先讓幾隻回去自由生活吧。'); M.sfx('no'); return; } M.G.lball = lb; M.addItem(lb, -1); end({a: 'ball', id: lb}); }
     else if (k === 'p'){ if (B.locked(A)){ U.toast('現在還不能換。'); return; } const i = await M.pickMon({title: '要換誰上場？', b: B, verb: '換上場', act: A.i}); if (i >= 0){ if (B.trapped(A)){ U.toast(`${esc(nm(A.m))}被纏住了，走不開！`); return; } end({a: 'sw', i}); } }
     else if (k === 'b'){ const x = await M.bagFight(B, O); if (x) end(x); }
     else if (k === 'r'){ if (!O.wild){ show('訓練家對戰，不能逃跑！'); M.sfx('no'); return; } if (O.noRun){ show('現在不能逃！'); M.sfx('no'); return; } end({a: 'run'}); } }});
@@ -98,7 +98,7 @@ const pickFight = A => new Promise(ok => {
 
 /* ---------- 過場：進對戰 ---------- */
 async function wipe(big){
-  if (M.FAST) return; if (M.calm()){ await U.fade(true, '#2b2440', 260); return; } for (let i = 0; i < (big ? 3 : 2); i++){ U.flash('#fff', 130); await M.wait(150); } const d = document.createElement('div'); d.className = 'm-wp' + (big ? ' big' : ''); d.innerHTML = big ? '<i></i>' : Array.from({length: 10}, (_, i) => `<i style="--i:${i}"></i>`).join(''); U.A.appendChild(d); await M.wait(big ? 520 : 460); wipe.el = d;
+  U.noBanner(); if (M.FAST) return; if (M.calm()){ await U.fade(true, '#2b2440', 260); return; } for (let i = 0; i < (big ? 3 : 2); i++){ U.flash('#fff', 130); await M.wait(150); } const d = document.createElement('div'); d.className = 'm-wp' + (big ? ' big' : ''); d.innerHTML = big ? '<i></i>' : Array.from({length: 10}, (_, i) => `<i style="--i:${i}"></i>`).join(''); U.A.appendChild(d); await M.wait(big ? 520 : 460); wipe.el = d;
 }
 async function unwipe(){ const d = wipe.el; wipe.el = null; if (M.calm()){ await U.fade(false, null, 220); return; } if (!d) return; d.classList.add('out'); setTimeout(() => d.remove(), 460); await M.wait(200); }
 /* 現在的地方 → 對戰背景 */

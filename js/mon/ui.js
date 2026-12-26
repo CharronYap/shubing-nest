@@ -63,7 +63,7 @@ U.push = (html, o = {}) => {
 U.set = (p, html) => { const y = [...p.el.querySelectorAll('.m-sc')].map(e => e.scrollTop), k = p.foc && p.foc.isConnected ? p.foc.dataset.f : null; p.el.innerHTML = html; p.el.querySelectorAll('.m-sc').forEach((e, i) => { e.scrollTop = y[i] || 0; }); if (p.init) p.init(p.el, p); p.foc = k ? [...p.el.querySelectorAll('[data-f]')].find(e => e.dataset.f === k) : null; U.refocus(); };
 U.pop = p => { const i = p ? panes.indexOf(p) : panes.length - 1; if (i < 0) return; panes.splice(i).forEach(q => { q.el.remove(); if (q.bye) q.bye(); }); const t = panes[panes.length - 1]; if (t){ t.el.hidden = false; if (t.show) t.show(t); U.refocus(); } };
 U.top = () => panes[panes.length - 1];
-U.stage = (html, cls) => { const s = $q('.m-stage'); if (html == null){ s.hidden = true; s.innerHTML = ''; s.className = 'm-stage'; return s; } s.hidden = false; s.className = 'm-stage ' + (cls || ''); s.innerHTML = html; return s; };
+U.stage = (html, cls) => { const s = $q('.m-stage'); if (html != null) U.noBanner(); if (html == null){ s.hidden = true; s.innerHTML = ''; s.className = 'm-stage'; return s; } s.hidden = false; s.className = 'm-stage ' + (cls || ''); s.innerHTML = html; return s; };
 const vis = e => e.offsetWidth > 0 && !e.disabled && !e.closest('[hidden]');
 const foc = () => { const p = U.top(); return p ? [...p.el.querySelectorAll('[data-f]')].filter(vis) : []; };
 U.refocus = () => { const p = U.top(); if (!p || p.pad) return; const l = foc(); if (!l.length) return; if (!p.foc || !l.includes(p.foc)) p.foc = l.find(e => e.hasAttribute('data-1')) || l[0]; mark(p, 1); };
@@ -96,7 +96,7 @@ function kd(e){
   if (k === 'run'){ M.hold.b = true; return; }
   if ('udlr'.includes(k)){ if (!e.repeat) press(k); if (!fieldPad() && !(e.repeat && Date.now() - rep < 90)){ rep = Date.now(); U.key(k); } return; }
   if (k === 'b' && !e.repeat) M.hold.b = true;
-  if (e.repeat && !(k === 'a' && talking)) return; U.key(k);
+  if (e.repeat && !(k === 'a' && reading())) return; U.key(k);
 }
 let rep = 0;
 function ku(e){ if (!U.root) return; const k = KEY[e.code]; if (!k) return; if ('udlr'.includes(k)) release(k); if (k === 'b' || k === 'run') M.hold.b = false; }
@@ -105,9 +105,11 @@ function release(k){ const h = M.hold; h.ds = h.ds.filter(x => x !== k); h.d = h
 function letGo(){ M.hold.ds = []; M.hold.d = null; M.hold.b = false; }
 U.press = press; U.release = release; U.letGo = letGo;
 const fieldPad = () => { const p = U.top(); return !!(p && p.pad) && !talking; };
+// 有話還沒看完（字還在跑，或等人按）。「要做什麼？」那種一直放著的話不算，不然底下的選單按鍵會沒反應
+const reading = () => talking && !choosing && !!(res || !done);
 U.key = k => {
-  if (talking && !choosing){ if (k === 'a' || k === 'b') advance(); return; }
-  const p = U.top(); if (!p) return; if (p.key && p.key(k)) return;
+  const p = U.top(); if (reading() || talking && !choosing && (!p || p.pad)){ if (k === 'a' || k === 'b') advance(); return; }
+  if (!p) return; if (p.key && p.key(k)) return;
   if (p.pad){ if (k === 'a' && M.onA) M.onA(); else if (k === 'm' && M.onMenu) M.onMenu(); else if (k === 'b' && M.onB) M.onB(); return; }
   if ('udlr'.includes(k)) nav(k); else if (k === 'a'){ if (p.foc && vis(p.foc)) act(p, p.foc); } else if (k === 'b' && p.back){ M.sfx('back'); p.back(); }
 };
@@ -154,7 +156,7 @@ U.ask = async (t, o = {}) => { await U.say(t, Object.assign({hold: 1}, o)); retu
 /* 數量：買賣用 */
 U.count = o => new Promise(ok => {
   let n = 1; const mx = Math.max(1, o.max), f = () => `<div class="m-hd"><b>${esc(o.title)}</b></div><div class="m-cnt"><button type="button" data-f="a:-10">－10</button><button type="button" data-f="a:-1">－1</button><b class="n">${n}</b><button type="button" data-f="a:1">＋1</button><button type="button" data-f="a:10">＋10</button></div><p class="m-cp">${o.sub ? o.sub(n) : ''}</p><div class="m-ch two"><button type="button" data-f="ok" data-1 class="go">${U.ic('ok')}<span>${o.ok || '好'}</span></button><button type="button" class="bk" data-f="back">${U.ic('back')}<span>不要了</span></button></div>`;
-  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }}); if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
+  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, key: k => { const d = {u: 1, d: -1, r: 10, l: -10}[k]; if (!d) return false; add(d); M.sfx('blip'); return true; }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }});   // 鍵盤：上下一次 1 個、左右一次 10 個 if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
 });
 /* 取名字 */
 U.input = o => new Promise(ok => {
@@ -165,6 +167,7 @@ U.input = o => new Promise(ok => {
 /* ---------- 地名、小提示、淡入淡出 ---------- */
 let bnT = 0, tsT = 0;
 U.banner = (n, s) => { const b = $q('.m-bn'); b.innerHTML = `<span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2400); };
+U.noBanner = () => { clearTimeout(bnT); if (U.root) $q('.m-bn').classList.remove('on'); };
 U.toast = (h, ms) => { if (!U.root) return; const b = $q('.m-ts'); b.innerHTML = `<span>${h}</span>`; b.classList.add('on'); clearTimeout(tsT); tsT = setTimeout(() => b.classList.remove('on'), ms || 1900); };
 U.fade = async (on, c, ms) => { if (!U.root) return; const f = $q('.m-fade'); ms = ms == null ? 260 : ms; f.style.background = c || '#2b2440'; f.style.transition = `opacity ${M.FAST ? 0 : ms}ms linear`; void f.offsetWidth; f.classList.toggle('on', on); await M.wait(ms + 20); };
 U.flash = (c, ms) => { if (M.FAST) return; const e = document.createElement('i'); e.className = 'm-flash'; e.style.background = c || '#fff'; e.style.animationDuration = (ms || 260) + 'ms'; U.A.appendChild(e); setTimeout(() => e.remove(), ms || 260); };
