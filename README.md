@@ -185,6 +185,7 @@ js/ny26out.js   跨年短片的外景戲：鎮上、山坡頂、滑雪橇、點�
 js/ny26town.js  外景場景：鎮上的街、山坡頂
 js/ny26way.js   外景場景：滑雪坡、雪橇、小窩外面
 js/ny26snd.js   跨年短片的配樂（audio/ny26/）和音效（程式合成）
+img/ny26/plan.jpg   跨年短片裡那張構圖的畫（Canva生成的蠟筆畫）
 js/cover.js     封面
 js/music.js     背景音樂和開關
 js/account.js   雲端帳號：登入、同步、好友碼、公開房間、今天收到幾顆愛心

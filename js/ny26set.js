@@ -77,14 +77,11 @@ const NY26Set = (() => {
   // 從手到星星的小棍子：棍子的上端在星星後面，經過手，剩下的在手下面
   const stickM = (star, hand) => { const d = V.nrm(V.sub(star, hand)), b = V.sub(star, V.mul(d, 1.3)), z = V.nrm(V.crs(Math.abs(d[0]) > .9 ? [0, 0, 1] : [1, 0, 0], d)), x = V.crs(d, z); return new Float32Array([x[0], x[1], x[2], 0, d[0], d[1], d[2], 0, z[0], z[1], z[2], 0, b[0], b[1], b[2], 1]); };
 
-  /* ---------- 構圖的紙：史努比畫的，每一隻都站得好好的 ---------- */
+  /* ---------- 構圖的紙：史努比畫的，每一隻都站得好好的 ----------
+     圖是在 Canva 生成的蠟筆畫（img/ny26/plan.jpg）。先放空白的紙，圖到了再換上去；沒抓到就維持空白的紙 */
   function plan(G){
-    const blob = (x, cx, by, w, h, c, o = {}) => { x.fillStyle = c; x.beginPath(); x.moveTo(cx - w / 2, by); x.bezierCurveTo(cx - w * .56, by - h * .9, cx - w * .3, by - h, cx, by - h); x.bezierCurveTo(cx + w * .3, by - h, cx + w * .56, by - h * .9, cx + w / 2, by); x.closePath(); x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(58,47,63,.62)'; x.stroke(); if (o.ear){ x.fillStyle = o.ear; [-1, 1].forEach(k => { x.beginPath(); x.ellipse(cx + k * w * .4, by - h * .66, w * .13, h * .26, k * .3, 0, 7); x.fill(); x.stroke(); }); } x.fillStyle = '#3a2f3f'; [-1, 1].forEach(k => { x.beginPath(); x.arc(cx + k * w * .15, by - h * (o.e || .62), 3.4, 0, 7); x.fill(); }); x.beginPath(); x.lineWidth = 2.6; x.arc(cx, by - h * (o.e || .62) + 5, w * .1, .2, PI - .2); x.stroke(); };
-    const c = card(G, 1.5, 1.14, (x, w, h) => {
-      rrp(x, 2, 2, w - 4, h - 4, 10); x.fillStyle = '#fffaf0'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(63,154,165,.34)'; x.setLineDash([9, 8]); [1 / 3, 2 / 3].forEach(k => { x.beginPath(); x.moveTo(w * .07, h * (.08 + k * .84)); x.lineTo(w * .93, h * (.08 + k * .84)); x.moveTo(w * (.07 + k * .86), h * .08); x.lineTo(w * (.07 + k * .86), h * .92); x.stroke(); }); x.setLineDash([]); x.strokeStyle = 'rgba(58,47,63,.55)'; x.lineWidth = 3; x.strokeRect(w * .07, h * .08, w * .86, h * .84);
-      const u = w / 100; blob(x, 26 * u, 58 * u, 21 * u, 23 * u, '#79b89a'); blob(x, 74 * u, 58 * u, 20 * u, 19 * u, '#e5cc93'); blob(x, 50 * u, 54 * u, 20 * u, 25 * u, '#a9683c'); blob(x, 33 * u, 65 * u, 18 * u, 17 * u, '#cda493'); blob(x, 67 * u, 65 * u, 13 * u, 18 * u, '#fffdf8', {ear: '#3a3340'}); blob(x, 20 * u, 68 * u, 10 * u, 11 * u, '#5c6588'); blob(x, 43.5 * u, 69 * u, 7 * u, 9 * u, '#fff3e4'); blob(x, 51 * u, 69 * u, 7 * u, 7 * u, '#eec6d2'); blob(x, 81 * u, 69 * u, 9 * u, 11 * u, '#f2c94e');
-      x.fillStyle = '#f0bd4a'; x.beginPath(); for (let i = 0; i < 10; i++){ const a = -PI / 2 + i * PI / 5, r = (i % 2 ? 2.4 : 5.6) * u; x.lineTo(50 * u + Math.cos(a) * r, 21 * u + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke();
-    }, {k: 420});
+    const c = card(G, 1.5, 1.14, (x, w, h) => { x.fillStyle = '#fff6dc'; x.fillRect(0, 0, w, h); }, {k: 40});
+    c.ready = G.img('img/ny26/plan.jpg').then(im => { c.tex = G.tex(im); }).catch(e => console.warn('[ny26] 構圖的畫', e));
     return c;
   }
 
