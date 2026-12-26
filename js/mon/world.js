@@ -78,12 +78,21 @@ function rast(key, svg, w, h, cb){                      // svg 字串 → 畫布
 const spr = M.spr = (id, v) => { const d = M.OBJ[id], k = TD / 48; return SPRC[id + ':' + v] || rast(id + ':' + v, M.mkSvg(d.W, d.H, () => d.d(v), k), Math.round(d.W * k), Math.round(d.H * k)); };
 const PS = .76;
 const sheet = id => SPRC['w:' + id] || (() => { const L = M.LOOK[id], k = TD / 48 * PS * (L.z || 1), o = rast('w:' + id, M.whoSheet(id, k), Math.round(864 * k), Math.round(100 * k)); o.k = k; return o; })();
-const DIMG = {};
+const DIMG = {}, dfile = M.dollFile = id => M.DOLL[id].src === 'spin' ? `img/spin/${id}.webp` : `img/mon/${id}.webp`;
+const dimg = id => { let s = DIMG[id]; if (!s){ s = DIMG[id] = {i: new Image()}; s.p = new Promise(ok => { s.i.onload = () => { s.ok = 1; ok(); }; s.i.onerror = () => ok(); }); s.i.src = dfile(id); } return s; };
 function doll(id, ang){                                 // 娃娃：先把要的那個角度縮好
-  const D = M.DOLL[id], key = 'd:' + id + ang; if (SPRC[key]) return SPRC[key]; let s = DIMG[id]; if (!s){ s = DIMG[id] = {i: new Image()}; s.p = new Promise(ok => { s.i.onload = () => { s.ok = 1; ok(); }; s.i.onerror = () => ok(); }); s.i.src = D.src === 'spin' ? `img/spin/${id}.webp` : `img/${id}.png`; }
-  if (!s.ok) return {p: s.p}; const f = D.src === 'spin' ? 384 : 112, k = TD * D.z / D.w, n = Math.round(f * k), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  const D = M.DOLL[id], key = 'd:' + id + ang; if (SPRC[key]) return SPRC[key]; const s = dimg(id);
+  if (!s.ok) return {p: s.p}; const f = D.src === 'spin' ? 384 : 448, k = TD * D.z / D.w, n = Math.round(f * k), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
   if (D.src === 'spin') x.drawImage(s.i, (ang % 6) * 384, (ang / 6 | 0) * 384, 384, 384, 0, 0, n, n); else x.drawImage(s.i, 0, 0, n, n); return SPRC[key] = {c, w: n, h: n, foot: D.foot * k};
 }
+/* 娃娃的大張正面圖（片頭、徽章頁、名人堂、說話的頭像）：從走路圖正面那一格切下來。走路圖還沒抓到的時候先給小張的；lazy＝沒抓到也不要特地去抓 */
+const DP = {};
+M.dollLoad = id => dimg(id).p;
+M.dollSrc = (id, lazy) => {
+  const D = M.DOLL[id], old = typeof SPR !== 'undefined' && SPR[id] || `img/${id}.png`; if (!D) return old; if (D.src !== 'spin') return dfile(id); if (DP[id]) return DP[id]; const s = lazy ? DIMG[id] : dimg(id); if (!s || !s.ok) return old;
+  try { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 384; x.drawImage(s.i, 0, 0, 384, 384, 0, 0, 384, 384); const a = x.getImageData(0, 0, 384, 384).data; let x0 = 384, y0 = 384, x1 = 0, y1 = 0; for (let i = 3, k = 0; i < a.length; i += 4, k++) if (a[i] > 24){ const u = k % 384, v = k / 384 | 0; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; }
+    const n = Math.max(x1 - x0, y1 - y0) + 10, o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').drawImage(c, (x0 + x1 - n) / 2, (y0 + y1 - n) / 2, n, n, 0, 0, n, n); return DP[id] = o.toDataURL('image/webp', .92); } catch (e) { return old; }
+};
 const ANG = {d: 0, r: 6, u: 12, l: 18};
 
 /* ---------- 會動的人（主角、路人、跟在後面的夢獸） ---------- */

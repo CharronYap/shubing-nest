@@ -58,7 +58,7 @@ M.start = async (G, fresh) => {
 };
 /* 封面 */
 M.title = s => {
-  M.mode = 'title'; const G = s ? M.unpackG(s) : null; M.bgm('title');
+  M.mode = 'title'; const G = s ? M.unpackG(s) : null; M.bgm('title'); for (const d of G ? [G.lead] : ['nyanko', 'sloth']) M.dollLoad(d);   // 等一下就會用到的娃娃圖先抓
   U.stage(`<div class="m-tt"><div class="q"></div><div class="mons">${[4, 1, 7].map((n, i) => `<i class="p${i}">${M.imgTag(n)}</i>`).join('')}</div><h1><span>夢</span><span>獸</span></h1><p>被窩地方的冒險</p></div>`, 'title');
   const p = U.push(`<div class="m-ch m-sc m-tl">${G ? `<button type="button" data-f="go" data-1 class="go big"><span>繼續冒險<small>${U.esc((M.mapOf(G.map) && (G.map === 'out' ? (M.out().area(G.x, G.y) || {}).n : M.ROOM[G.map].n)) || '')}　徽章 ${G.badge.length}　圖鑑 ${Object.keys(G.got).length}　${M.fmtT(G.sec)}</small></span></button>` : ''}<button type="button" data-f="new" ${G ? '' : 'data-1 class="go big"'}><span>${G ? '從頭開始' : '出門去'}</span></button><button type="button" class="bk" data-f="back">${U.ic('home')}<span>回小窩</span></button></div>`, {cls: 'm-choose', back: () => { M.close(); }, click: async (t, k) => { if (k === 'go'){ await U.fade(true); M.start(G); } else { if (G){ const i = await U.choose(['真的要從頭開始', '還是繼續就好'], {title: '現在的進度會不見喔', def: 1, cancel: false}); if (i !== 0) return; } await U.fade(true); M.start(M.newG(), true); } }});
 };

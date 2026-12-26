@@ -248,7 +248,7 @@ M.TCLASS = {lazy: '賴床小子', pilgirl: '枕頭女孩', bugkid: '抓蟲少年
 M.DOLL = {
   sloth: {n: '薯餅', src: 'spin', z: 1.42, w: 322, foot: 325}, egg: {n: '蛋黃哥', src: 'spin', z: 1.34, w: 324, foot: 354}, dino: {n: '龍龍', src: 'spin', z: 1.39, w: 290, foot: 320},
   dog: {n: '皮蛋', src: 'spin', z: 1.32, w: 280, foot: 318}, nyanko: {n: '貓咪老師', src: 'spin', z: 1.39, w: 326, foot: 358}, piggy: {n: '火腿', src: 'spin', z: 1.32, w: 290, foot: 320}, platy: {n: '鴨比', src: 'spin', z: 1.27, w: 250, foot: 275},
-  snoopy: {n: '史努比', src: 'one', z: 1.34, w: 92, foot: 103}, moodeng: {n: '彈跳豬', src: 'one', z: 1.27, w: 94, foot: 88},
+  snoopy: {n: '史努比', src: 'one', z: 1.34, w: 362, foot: 407}, moodeng: {n: '彈跳豬', src: 'one', z: 1.27, w: 376, foot: 345},   // 只有正面圖：img/mon/，448×448（tools/mon/doll.py）
 };
 M.isDoll = id => !!M.DOLL[id];
 M.spName = id => M.DOLL[id] ? M.DOLL[id].n : '';

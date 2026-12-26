@@ -48,11 +48,11 @@ ACT.shop = async (g, e, n) => { await M.shop(n.stock, n.nm || '店員'); };
 /* ================= 片頭 ================= */
 M.intro = async g => {
   const W = M.W; W.p.hide = 1; W.hideDraw = 1; M.bgm('intro'); const o = {who: 'nyanko'}, N = '貓咪老師';
-  const s = U.stage(`<div class="m-in"><div class="stg"><img class="tc" src="${typeof SPR !== 'undefined' ? SPR.nyanko : 'img/nyanko.png'}" alt=""></div></div>`, 'title'), stg = s.querySelector('.stg'); await U.fade(false, null, 700);
+  await Promise.race([Promise.all(['nyanko', 'sloth'].map(M.dollLoad)), M.wait(2500)]); const s = U.stage(`<div class="m-in"><div class="stg"><img class="tc" src="${M.dollSrc('nyanko')}" alt=""></div></div>`, 'title'), stg = s.querySelector('.stg'); await U.fade(false, null, 700);
   await g.say('喂。醒了沒。', N, o); await g.say('……算了，沒醒也沒關係。這裡本來就是你睡著以後才會來的地方。', N, o); await g.say('這裡叫【被窩地方】。整片地都是被子縫的，踩起來軟軟的，不要一直踩。', N, o);
   stg.insertAdjacentHTML('beforeend', `<i class="mn1">${M.imgTag(7)}</i>`); M.sfx('ball'); await g.wait(300); M.sfx('cry:7');
   await g.say('這種東西叫【夢獸】。好夢掉下來就會變成牠們。', N, o); await g.say('有人跟牠們一起睡，有人跟牠們一起對戰。本大爺負責研究。順便吃點心。', N, o); await g.say('用【捕夢球】可以讓牠們住進去。牠們自己願意才進得去，所以不要丟得太難看。', N, o);
-  stg.querySelector('.mn1').remove(); stg.querySelector('.tc').outerHTML = `<img class="tc" src="${typeof SPR !== 'undefined' ? SPR.sloth : 'img/sloth.png'}" alt="">`; await g.wait(200);
+  stg.querySelector('.mn1').remove(); stg.querySelector('.tc').outerHTML = `<img class="tc" src="${M.dollSrc('sloth')}" alt="">`; await g.wait(200);
   await g.say('……這隻一直在流口水的，是薯餅。今天輪到牠出門。', N, o); await g.say('本大爺在研究所等。麻煩死了，快點起床。', N, o); await U.fade(true, null, 600); U.stage(null); W.hideDraw = 0; W.p.hide = 0; g.put('me', 2, 4, 'd'); g.music(); await U.fade(false, null, 800);
   await g.emote('me', 'zz', 900); await g.say('……嗯？', 'sloth'); await g.say('睡過頭了。……還好，本來就會睡過頭。', 'sloth'); await g.say('（用十字鍵或直接點地圖走路，按 A 看東西、跟人說話。）');
 };

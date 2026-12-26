@@ -146,7 +146,7 @@ U.advance = advance;
 U.hideBox = () => { if (!U.box) return; U.box.hidden = true; talking = false; };
 U.keep = v => { U._keep = v; };                       // 對戰中對話框一直留著
 // 頭像：娃娃用小窩的照片、路人用正面、數字是夢獸
-U.face = k => { if (typeof k === 'number' || /^\d+$/.test(k)) return M.imgTag(+k); if (M.isDoll(k)) return `<img src="${typeof SPR !== 'undefined' && SPR[k] || `img/${k}.png`}" alt="">`; const L = M.LOOK[k]; return L ? `<img class="wh" src="data:image/svg+xml;utf8,${encodeURIComponent(M.mkSvg(76, 62, M.who(k, 'f', 0).replace(/^<svg[^>]*>|<\/svg>$/g, ''), 2, -2, -8)).replace(/'/g, '%27')}" alt="">` : ''; };
+U.face = k => { if (typeof k === 'number' || /^\d+$/.test(k)) return M.imgTag(+k); if (M.isDoll(k)) return `<img src="${M.dollSrc(k, 1)}" alt="">`; const L = M.LOOK[k]; return L ? `<img class="wh" src="data:image/svg+xml;utf8,${encodeURIComponent(M.mkSvg(76, 62, M.who(k, 'f', 0).replace(/^<svg[^>]*>|<\/svg>$/g, ''), 2, -2, -8)).replace(/'/g, '%27')}" alt="">` : ''; };
 
 /* ---------- 選項（出現在 B 螢幕，大顆好按） ---------- */
 U.choose = (list, o = {}) => new Promise(ok => {

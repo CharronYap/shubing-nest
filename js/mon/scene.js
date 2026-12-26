@@ -124,7 +124,7 @@ function drawMon(c, s){
 }
 const DOLLI = {}, LOOKI = {};
 function trainerImg(k, back){
-  if (M.isDoll(k)){ const D0 = M.DOLL[k], id = D0.src === 'spin' ? `img/spin/${k}.webp` : `img/${k}.png`; let i = DOLLI[k]; if (!i){ i = DOLLI[k] = new Image(); i.src = id; } if (!i.complete || !i.naturalWidth) return null; const f = D0.src === 'spin' ? 384 : i.naturalWidth, a = back ? 12 : 21; return {i, sx: D0.src === 'spin' ? (a % 6) * 384 : 0, sy: D0.src === 'spin' ? Math.floor(a / 6) * 384 : 0, sw: f, sh: f, foot: D0.foot / f, w: D0.w / f}; }
+  if (M.isDoll(k)){ const D0 = M.DOLL[k], id = M.dollFile(k); let i = DOLLI[k]; if (!i){ i = DOLLI[k] = new Image(); i.src = id; } if (!i.complete || !i.naturalWidth) return null; const f = D0.src === 'spin' ? 384 : i.naturalWidth, a = back ? 12 : 21; return {i, sx: D0.src === 'spin' ? (a % 6) * 384 : 0, sy: D0.src === 'spin' ? Math.floor(a / 6) * 384 : 0, sw: f, sh: f, foot: D0.foot / f, w: D0.w / f}; }
   const q = k + (back ? 'b' : 'f'); let i = LOOKI[q]; if (!i){ i = LOOKI[q] = new Image(); const svg = M.who(k, back ? 'b' : 'f', 0, 5); i.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg); } return i.complete && i.naturalWidth ? {i, sx: 0, sy: 0, sw: i.naturalWidth, sh: i.naturalHeight, foot: .96, w: .8} : null;
 }
 C.trainer = (s, k) => { C.tr[s] = k ? {k, ox: s ? 260 : -260, al: 1, oy: 0} : null; if (k) trainerImg(k, !s); return C.tr[s]; };
