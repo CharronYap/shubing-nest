@@ -49,10 +49,52 @@ function photoRaster(im, w, h){
   return photoClean(c) ? c : null;
 }
 const photoElName = el => { const it = el.closest && el.closest('.it'); if (it){ const o = items.find(x => String(x.uid) === it.dataset.u); return o ? o.id : 'it'; } const fx = el.closest && el.closest('.fx'); if (fx) return [...fx.classList].filter(c => c !== 'fx' && c !== 'ydx' && c !== 'tvx').join('.') || 'fx'; return el.closest && el.closest('#win') ? 'win' : el.closest && el.closest('.drop') ? 'drop' : 'svg'; };
-// 畫面上的 SVG 元素換成圖片；寬高設成要畫的大小，放大不會糊。回 null = 這一樣不畫
+/* ---------- 圖裡的字（2026-12-26）----------
+   SVG 一變成圖片就讀不到網頁載的字型，也讀不到 --f-body 這些變數，裡面的字會退回瀏覽器自己的字，跟畫面不一樣（牆上月曆的日期、聖誕卡上的英文）。
+   所以字先從圖裡拿掉，圖畫好再用 js/cvfont.js 的字型寫上去；位置、大小、顏色照 <text> 自己和外面那幾層 <g> 寫的。
+   寫 GenSenRounded、--f-head 的用源泉圓體；其他的（沒寫 font-family 也是）跟網頁內文一樣用粉圓。
+   字一律疊在那張圖的最上面，圖裡有東西要蓋住字的話得分成兩張 */
+function svgWords(c){   // c：要變成圖片的那一份。拿掉裡面的字，回傳每一行怎麼寫
+  return [...c.querySelectorAll('text')].map(t => {
+    const up = []; for (let n = t; n !== c; n = n.parentNode) up.push(n);   // 自己和外面每一層
+    const at = (k, d) => { const n = up.find(n => n.hasAttribute(k)); return n ? n.getAttribute(k) : d; };
+    let m = new DOMMatrix(), a = 1, mix = 'source-over';
+    up.forEach(n => {
+      const f = n.transform && n.transform.baseVal.consolidate();
+      if (f){ const q = f.matrix; m = new DOMMatrix([q.a, q.b, q.c, q.d, q.e, q.f]).multiply(m); }
+      a *= +(n.getAttribute('opacity') || 1);
+      mix = n.style.mixBlendMode || mix;
+    });
+    t.remove();
+    if (up.some(n => n.getAttribute('display') === 'none')) return null;   // 拍照時先藏起來的（.ph-no）
+    return {s: t.textContent.trim(), m, a, mix, x: +at('x', 0), y: +at('y', 0), z: +at('font-size', 16), ls: +at('letter-spacing', 0), fill: at('fill', '#000'),
+      font: `${at('font-style', 'normal')} ${at('font-weight', 400)}`, an: {middle: .5, end: 1}[at('text-anchor', '')] || 0, g: /GenSen|--f-head/.test(at('font-family', '')) ? 'head' : 'body'};
+  }).filter(Boolean);
+}
+// 把 svgImg 拿到的 {im, tx, vb} 畫到 x、y、w、h：先畫圖，再寫字
+function svgPut(ctx, o, x, y, w, h){
+  ctx.drawImage(o.im, x, y, w, h);
+  if (!o.tx.length) return;
+  const v = o.vb, k = Math.min(w / v.width, h / v.height);
+  ctx.save(); ctx.translate(x + (w - v.width * k) / 2, y + (h - v.height * k) / 2); ctx.scale(k, k); ctx.translate(-v.x, -v.y);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  o.tx.forEach(t => {
+    ctx.save(); ctx.transform(t.m.a, t.m.b, t.m.c, t.m.d, t.m.e, t.m.f);
+    const q = ctx.getTransform(), z = Math.hypot(q.a, q.b); ctx.scale(1 / z, 1 / z);   // 字級用真正寫出來的大小：小字放大著寫，字距會不準
+    ctx.globalAlpha *= t.a; ctx.globalCompositeOperation = t.mix; ctx.fillStyle = t.fill; ctx.font = `${t.font} ${t.z * z}px ${cvFam(t.s, t.g)}`;
+    const run = t.ls ? [...t.s] : [t.s], wd = run.map(r => ctx.measureText(r).width + t.ls * z);   // 有拉開字距的一個字一個字寫（iPhone 的畫布不一定有 letterSpacing）
+    let px = t.x * z - wd.reduce((p, n) => p + n, 0) * t.an;
+    run.forEach((r, i) => { ctx.fillText(r, px, t.y * z); px += wd[i]; });
+    ctx.restore();
+  });
+  ctx.restore();
+}
+// 畫面上的 SVG 元素換成圖片；寬高設成要畫的大小，放大不會糊。回 {im, tx, vb} 給 svgPut 畫，回 null = 這一樣不畫
 async function svgImg(el, w, h, name){
+  const c0 = el.cloneNode(true), tx = svgWords(c0), out = im => ({im, tx, vb: c0.viewBox.baseVal});
+  await Promise.all(['head', 'body'].map(g => cvFonts(tx.filter(t => t.g === g).map(t => t.s), g)));
   const make = strip => {
-    const c = el.cloneNode(true);
+    const c = c0.cloneNode(true);
     c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     c.setAttribute('width', Math.max(1, Math.round(w))); c.setAttribute('height', Math.max(1, Math.round(h)));
     c.removeAttribute('style');
@@ -63,9 +105,9 @@ async function svgImg(el, w, h, name){
     return loadImg(svgUrl(new XMLSerializer().serializeToString(c)));
   };
   let im = await make(false);
-  if (im && photoImgOk(im)) return im;
+  if (im && photoImgOk(im)) return out(im);
   im = await make(true);
-  if (im && photoImgOk(im)) return im;
+  if (im && photoImgOk(im)) return out(im);
   photoNote(name || photoElName(el));
   return null;
 }
@@ -278,13 +320,13 @@ async function photoShoot(opt = {}){
     ctx.fillStyle = window.PAPER ? window.PAPER.tone().wood2 : '#fff'; ctx.fillRect(0, wh - 4, W, 7);   // 牆腳的白條（新風格 js/paper.js 是一條木色的紙）
     paintFloor(ctx, s, W, H, wh, r.floor); chk('地板');
     const winEl = $('#win svg');
-    if (winEl){ const b = boxIn(winEl, R), im = await svgImg(winEl, b.w * s, b.h * s, 'win'); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); chk('窗戶'); }
+    if (winEl){ const b = boxIn(winEl, R), im = await svgImg(winEl, b.w * s, b.h * s, 'win'); if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h); chk('窗戶'); }
     // 房間固定的構造（門、磁磚、流理台、通往隔壁的門口…，js/rooms.js 的 .fx）：照片要跟畫面一樣
     // 門口上的箭頭和隔壁那一間的圖示是按鈕（class ph-no）：拍照時先藏起來，門本身留著
     // 背包（js/travel.js）掛在牆上、圖層在家具和娃娃上面：不在這裡畫，放到下面照 z-index 的那一段
     for (const fx of room.querySelectorAll('.fx:not(.fx-bag) svg')){
       const hid = [...fx.querySelectorAll('.ph-no')]; hid.forEach(e => e.setAttribute('display', 'none'));
-      try { const b = boxIn(fx, R), im = await svgImg(fx, b.w * s, b.h * s); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); }
+      try { const b = boxIn(fx, R), im = await svgImg(fx, b.w * s, b.h * s); if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h); }
       finally { hid.forEach(e => e.removeAttribute('display')); }
       chk(photoElName(fx));
     }
@@ -303,7 +345,7 @@ async function photoShoot(opt = {}){
     } else {
       if (trip) continue;   // 出遊：家具和地上的東西不畫
       const b = o.b, im = await svgImg(o.svg, b.w * s, b.h * s);
-      if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h);
+      if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h);
       chk(o.name);
     }
   }
