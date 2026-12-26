@@ -117,6 +117,14 @@ python3 -m http.server 8765
 
 - **一起畫畫**（2026-12-22，`js/draw.js`）：朋友面板的「一起畫畫」。兩個朋友各畫同一張圖的左半和右半，畫的時候看不到對方，每人 5 分鐘，兩邊都交了才合起來揭曉；兩個人都說有畫出題目就各拿 3 枚幣（一天 3 局）。畫筆之外可以填色。看到揭曉就自動收進相簿的「一起畫的」（最多 100 張）。`firestore.rules` 的三段 12/22 已發布。
 
+- **出門冒險「夢獸」**（1203-167，`js/mon/`，取代 1203-53 那一版的小怪冒險）：出門地圖的「冒險小路」走出去是「被窩地方」，照寶可夢的玩法做的完整冒險。娃娃當訓練家（一開始是薯餅，路上遇到的娃娃之後可以換成主角），用捕夢球抓 61 隻夢獸，帶牠們對戰、升級、學招式、進化。
+  - 會捲動的大地圖：13 個室外地區、48 間房子和洞窟，有草叢、跳台、滑冰、彈跳墊、釣魚、水上走、晚上和天氣；夢獸跟在主角後面走。
+  - 對戰：18 種屬性相剋、六項能力、個體值、性格、特性、攜帶道具、異常狀態、能力升降、天氣，206 招。丟球搖三下才抓到。訓練家看到你會走過來。
+  - 劇情：貓咪老師的研究所三選一 → 枕頭鎮蛋黃哥、泡泡港鴨比、泥巴村彈跳豬、雲朵市史努比四座道館 → 失眠團大樓 → 星星塔四天王、冠軍龍龍 → 通關後還有三隻傳說的夢獸。皮蛋是路上一直遇到的對手。
+  - 輸了回休息站睡一覺，什麼都不會少；同一個對手一直打不贏，牠會慢慢變好打。
+  - 手機分上下兩個螢幕（上面遊戲、下面十字鍵和選單），也可以直接點地圖走；電腦用方向鍵或 WASD，Z 確定、X 返回、C 選單。
+  - 主角今天在小窩吃過東西，跟人對戰時第一隻夢獸有加成；抓到的夢獸平常會出現在街上和店裡。設計和做法在 `docs/夢獸企劃_1227.md`。
+
 ## 檔案
 
 ```
@@ -124,6 +132,7 @@ index.html      頁面
 css/style.css   遊戲樣式
 css/cover.css   封面樣式
 css/account.css 帳號按鈕和登入視窗
+css/mon.css     夢獸的樣式（最前面兩行字型由 tools/mon/fonts.py 產生，不要手改）
 js/data.js      娃娃、家具、小事、規則數字
 js/looks.js     帽子、眼鏡這些配件的圖、每隻戴在哪裡（從蛋蛋島複製，位置重新對過）
 js/outfit.js    14 套衣服：每隻娃娃的身形（正面、左右 15 和 30 度），衣服照身形畫
@@ -172,6 +181,8 @@ js/xmkt.js      聖誕市集的場景和大聖誕樹的休息區
 js/xlife.js     聖誕市集的日子變化和生活事件（熱可可、雪人、禮物、小音樂會）
 js/xphoto.js    聖誕拍照區
 js/xbook.js     年度聖誕紀念冊「薯餅的冬日回憶」、收攤小劇場
+js/advdoor.js   出門冒險的門：按進去才載 js/mon/ 的檔案；街上要看抓到的夢獸時只載圖
+js/mon/         出門冒險「夢獸」：屬性、招式、61 隻資料、戰鬥引擎、大地圖、劇情、對戰畫面、選單、音樂（每個檔案做什麼見 docs/夢獸企劃_1227.md）
 js/x25in.js     聖誕彩蛋接進小窩的地方：樹頂的星星、看完記下來、家具「聖誕水晶球」（平常只載這一支）
 js/x25.js       聖誕彩蛋的短片：四幕的演出、對話泡泡、鏡頭、手勢
 js/x25gl.js     聖誕彩蛋的 3D 引擎（WebGL，沒有用別的函式庫）
@@ -191,6 +202,9 @@ docs/AI-LETTERS.md  AI 寫娃娃信的說明、上線步驟和花費上限
 docs/LETTERS.md     娃娃的信全部內容（給人看的版本，從 js/mail.js 整理出來）
 docs/gpt/           八隻娃娃的個性和寫信的規則（0 是總覽，1 到 8 是當初請 GPT 改寫時每隻貼的那一份）
 worker/         AI 寫信用的 Cloudflare Worker（保管 API 金鑰、檢查登入、限制一天幾封、請 Claude 寫）
+docs/夢獸企劃_1227.md  出門冒險「夢獸」的設計、做法、檔案和工具
+docs/夢獸生圖說明書_給Gemini_1226.md  61 隻夢獸的外型描述，拿去 Gemini 生圖用
+tools/mon/      夢獸的工具：規則測試、地圖檢查、自動從頭玩到尾、怪獸圖去背裁切、字型
 audio/          背景音樂（audio/sfx/ 是出門冒險的音效，h_ 開頭的是家裡的音效）
 img/            八隻娃娃的圖（img/cover/ 是封面用的）
 fonts/          封面標題字型
@@ -210,7 +224,7 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 
 ## 還沒做的
 
-- 小窩裡的音效（出門冒險有了，1203-118）
+- 夢獸的正式圖：61 隻現在是程式畫的暫代圖。照 `docs/夢獸生圖說明書_給Gemini_1226.md` 生好圖，用 `tools/mon/cut.py` 去背裁切放進 `img/mon/` 就會換上去
 
 ## 音樂
 
@@ -232,7 +246,9 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
   - `audio/mbox_santa_claus.m4a`：〈聖誕老人進城來〉
   - `audio/mbox_angels_on_high.m4a`：〈天使歌唱在高天〉
 
-出門冒險的音效（1203-118，`js/advfx.js`）：`audio/sfx/` 的 35 個短音效，從 Kenney（kenney.nl）的 RPG Audio、Impact Sounds、Interface Sounds 三個音效包挑出來，CC0（公眾領域）。原檔是 ogg，轉成 m4a（AAC 96 kbps 單聲道），全部約 240 KB。開關是小屋地圖最下面的「音效」（2026-12-21 以前跟背景音樂共用封面的音符按鈕）。來源：https://kenney.nl/assets/rpg-audio 、https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds
+出門冒險「夢獸」的音樂（1203-167，`js/mon/songs.js`、`js/mon/sound.js`）：40 首都是小窩自己寫的曲子，用程式即時合成，沒有音檔，也沒有用到別人的歌；61 隻夢獸的叫聲和招式音效也是合成的，另外用了下面 Kenney 的幾個短音效。
+
+出門冒險的音效（1203-118，`js/advfx.js`；1203-167 以後由 `js/mon/sound.js` 用）：`audio/sfx/` 的 35 個短音效，從 Kenney（kenney.nl）的 RPG Audio、Impact Sounds、Interface Sounds 三個音效包挑出來，CC0（公眾領域）。原檔是 ogg，轉成 m4a（AAC 96 kbps 單聲道），全部約 240 KB。開關是小屋地圖最下面的「音效」（2026-12-21 以前跟背景音樂共用封面的音符按鈕）。來源：https://kenney.nl/assets/rpg-audio 、https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds
 
 家裡的音效（2026-12-21，`js/homefx.js`）：`audio/sfx/` 裡 `h_` 開頭的 31 個短音效，同樣從 Kenney 的 RPG Audio、Impact Sounds、Interface Sounds 三包挑出來（CC0），轉成 m4a，全部約 200 KB；另外借用冒險的 `sparkle`、`grass0`～`4`、`swish0`、`swish1`、`weak`、`bump`。房間 15 種、娃娃機 11 種聲音，每一種都是使用者在樣張裡從兩三個候選聽過選的。音效和音樂是兩個開關：音效在小屋地圖最下面（`js/music.js` 的 `sfxOn`，預設開，只記在這台裝置），封面左上角的音符按鈕打開音量面板（`js/setting.js`），音樂和音效都能開關、調大小，只記在這台裝置。家裡、冒險、娃娃機的音效共用一個 AudioContext（`music.ctx`）。
 
