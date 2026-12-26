@@ -20,8 +20,8 @@ let ny26P = null;
 function ny26Load(){
   if (ny26Has()) return Promise.resolve(true); if (ny26P) return ny26P;
   const url = n => `js/${n}.js` + (typeof NEST_V !== 'undefined' ? '?v=' + NEST_V : ''), one = n => (x5Ran.has(n) ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = url(n); s.onload = () => { x5Ran.add(n); res(); }; s.onerror = () => { s.remove(); rej(new Error(n)); }; document.body.appendChild(s); }));
-  ['ny26set', 'ny26town', 'ny26way', 'ny26snd', 'ny26out', 'ny26'].forEach(n => { if (x5Ran.has(n)) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = url(n); document.head.appendChild(l); });
-  ny26P = (async () => { try { const a = await x5Load(); if (!a) return a; for (const n of ['ny26set', 'ny26town', 'ny26way', 'ny26snd', 'ny26out', 'ny26']) await one(n); return ny26Has(); } catch (e) { console.info('[ny26in] 短片的檔案這次沒抓到', e); return null; } finally { ny26P = null; } })();
+  ['ny26set', 'ny26town', 'ny26way', 'ny26snd', 'ny26fire', 'ny26out', 'ny26'].forEach(n => { if (x5Ran.has(n)) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = url(n); document.head.appendChild(l); });
+  ny26P = (async () => { try { const a = await x5Load(); if (!a) return a; for (const n of ['ny26set', 'ny26town', 'ny26way', 'ny26snd', 'ny26fire', 'ny26out', 'ny26']) await one(n); return ny26Has(); } catch (e) { console.info('[ny26in] 短片的檔案這次沒抓到', e); return null; } finally { ny26P = null; } })();
   return ny26P;
 }
 
