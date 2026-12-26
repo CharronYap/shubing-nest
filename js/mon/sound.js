@@ -17,7 +17,7 @@ const part = (d, f, amp, dec, ph = 0) => { if (f > SR * .46) return; const w = T
 const click = (d, amp, sec, lp) => { const n = sec * SR | 0; let y = 0; for (let i = 0; i < n && i < d.length; i++){ y += (noise[i + 900] - y) * lp; d[i] += y * amp * (1 - i / n); } };
 const soft = (d, sec) => { const n = sec * SR | 0; for (let i = 0; i < n && i < d.length; i++) d[i] *= i / n; };
 const tail = (d, sec) => { const n = Math.min(d.length, sec * SR | 0); for (let i = 0; i < n; i++) d[d.length - 1 - i] *= i / n; };
-const TB = 2048, table = f => { const a = new Float32Array(TB + 1); for (let n = 1; n < 200; n++){ const v = f(n); if (v === null) break; if (Math.abs(v) < 1e-4) continue; for (let i = 0; i < TB; i++) a[i] += v * Math.sin(TAU * n * i / TB); } a[TB] = a[0]; return a; };
+const TB = 2048, SN = Float64Array.from({length: TB}, (_, i) => Math.sin(TAU * i / TB)), table = f => { const a = new Float32Array(TB + 1); for (let n = 1; n < 200; n++){ const v = f(n); if (v === null) break; if (Math.abs(v) < 1e-4) continue; for (let i = 0; i < TB; i++) a[i] += v * SN[n * i & TB - 1]; } a[TB] = a[0]; return a; };
 const rd = (t, p) => { p = (p - Math.floor(p)) * TB; const i = p | 0; return t[i] + (t[i + 1] - t[i]) * (p - i); };
 /* 會一直響的樂器：前面 at 秒是起音，後面 T 秒可以接起來循環（頻率調成 T 秒剛好整數圈）；det 是一起唱的幾個聲音各差幾音分 */
 const held = (o) => ({len: o.at + o.T, mk(d, f){

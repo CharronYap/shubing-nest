@@ -1,6 +1,8 @@
 /* 夢獸：地面。整個世界是一床縫起來的被子：草地是綠布、路是米色棉布、水是藍緞、跳台是摺起來的被子邊。
    M.TER：每一種地面能不能走；M.TH：每個地方的顏色；M.drawGround：把一塊（n×n 格）畫到畫布上。 */
 (function(M){
+// iOS 16 以前的 Safari 沒有 roundRect，補一個（四個角一樣圓）
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){ r = Math.max(0, Math.min(Array.isArray(r) ? r[0] : r || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 'use strict';
 const mix = M.K.mix;
 /* 地面代號。s＝擋路、w＝水（要泡澡桶）、e＝會遇到夢獸、j＝跳台（只能往那個方向跳） */

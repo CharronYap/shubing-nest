@@ -252,9 +252,13 @@ const g = M.g = {
 M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = null; M.hold.t = performance.now(); try { await fn(g, a); } catch (e){ if (e !== 'quit') console.error('[mon] 劇情', e); U.keep(0); U.hideBox(); } W.busy = Math.max(0, W.busy - 1); if (!W.busy && U.root){ if (W.p) W.p.was = 0; if (!U._keep) U.hideBox(); if (W.map){ W.refresh(); W.follow(); } } };
 
 /* ================= 畫 ================= */
-const chunks = new Map(), CN = 8;
-function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > Math.max(16, Math.min(42, 27e6 / (c.width * c.width)))){   // 大螢幕一塊比較大，少留幾塊，免得吃太多記憶體
-     const f = chunks.keys().next().value; chunks.delete(f); } return c; }
+const chunks = new Map(), CN = 8, keepN = () => Math.max(16, Math.min(42, 27e6 / (CN * TD) ** 2));   // 大螢幕一塊比較大，少留幾塊，免得吃太多記憶體
+function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > keepN()){ const f = chunks.keys().next().value; chunks.delete(f); } return c; }
+// 旁邊一圈先在背後畫好（一次一塊，往前走的那一邊先），走過去才不會頓一下。留不下那麼多塊就不先畫
+let preT = 0;
+function ahead(a, b, c, d){ const now = performance.now(), m = W.map, p = W.p; if (now < preT || (c - a + 3) * (d - b + 3) > keepN()) return; const [vx, vy] = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]}[p.d] || [0, 0], mx = (a + c) / 2, my = (b + d) / 2; let best = null, bs = 1e9;
+  for (let cy = b - 1; cy <= d + 1; cy++) for (let cx = a - 1; cx <= c + 1; cx++){ if (chunks.has(cx + ',' + cy) || !m.out && (cx < 0 || cy < 0 || cx * CN >= m.w || cy * CN >= m.h)) continue; const s = Math.abs(cx - mx) + Math.abs(cy - my) - 3 * ((cx - mx) * vx + (cy - my) * vy); if (s < bs){ bs = s; best = [cx, cy]; } }
+  if (best) chunk(best[0], best[1]); preT = performance.now() + (!best ? 250 : p.mv ? 200 : 40); }
 W.redraw = (x, y) => { if (x == null){ chunks.clear(); return; } for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
 // 有些東西是照地面代號長出來的（樹、柵欄、石頭、灌木）
 function tileSpr(m, x, y){ const t = m.get(x, y); if (t === 'T'){ const h = m.th(x, y), id = h && h.tree || 'tree', n = M.OBJ[id].v || 1; return [id, hash(x, y, 1) * n | 0]; } if (t === 'F') return ['fence', 0]; if (t === 'R') return ['rock', hash(x, y, 1) * 2 | 0]; if (t === 'b') return M.F('cut_' + m.id + x + '_' + y) ? null : ['bush', 0]; if (t === 'M') return ['mudpile', 0]; if (t === 'f') return ['flower', hash(x, y, 1) * 4 | 0]; return null; }
@@ -264,7 +268,8 @@ W.draw = () => {
   const ox = Math.round(w / 2 - W.cam.x * TD), oy = Math.round(h / 2 - W.cam.y * TD), x0 = Math.floor(-ox / TD), y0 = Math.floor(-oy / TD), x1 = Math.ceil((w - ox) / TD), y1 = Math.ceil((h - oy) / TD); W.ox = ox; W.oy = oy;
   if (!m.out){ c.fillStyle = m.cave ? M.TH[m.o.th || 'cave'].wall : (m.room && m.room.bg) || '#2b2440'; c.fillRect(0, 0, w, h); }
   // 地面
-  for (let cy = Math.floor(y0 / CN); cy <= Math.floor((y1 - 1) / CN); cy++) for (let cx = Math.floor(x0 / CN); cx <= Math.floor((x1 - 1) / CN); cx++) c.drawImage(chunk(cx, cy), ox + cx * CN * TD, oy + cy * CN * TD);
+  const ca = Math.floor(x0 / CN), cb = Math.floor(y0 / CN), cc = Math.floor((x1 - 1) / CN), cd = Math.floor((y1 - 1) / CN); for (let cy = cb; cy <= cd; cy++) for (let cx = ca; cx <= cc; cx++) c.drawImage(chunk(cx, cy), ox + cx * CN * TD, oy + cy * CN * TD);
+  if (!W.busy || p.mv) ahead(ca, cb, cc, cd);
   const L = [], add = (y, f) => L.push([y, L.length, f]), t = W.t, calm = M.calm();
   // 水波
   c.lineCap = 'round'; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (m.get(x, y) === '~' && hash(x, y, 21) < .28){ const q = ((t / 2600 + hash(x, y, 22)) % 1), a = Math.sin(q * Math.PI); c.strokeStyle = `rgba(255,255,255,${(a * .75).toFixed(2)})`; c.lineWidth = TD * .045; const X = ox + (x + .2 + q * .3) * TD, Y = oy + (y + .35 + hash(x, y, 23) * .4) * TD; c.beginPath(); c.arc(X + TD * .12, Y, TD * .12, Math.PI * 1.12, Math.PI * 1.88); c.arc(X + TD * .35, Y, TD * .12, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); }
