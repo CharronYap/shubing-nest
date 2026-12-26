@@ -34,6 +34,8 @@ const NY26 = (() => {
 .x25.ny.nybk .x25-hint{bottom:calc(6.5% + 62px + var(--sab,0px))}
 .ny-say{position:absolute;left:0;right:0;top:calc(9% + var(--sat,env(safe-area-inset-top,0px)));text-align:center;color:#fff3d6;font-family:var(--f-body,inherit);font-size:15.5px;font-weight:700;line-height:1.95;letter-spacing:.03em;white-space:pre-line;text-shadow:0 1px 2px rgba(20,12,8,.75),0 2px 14px rgba(20,12,8,.8);pointer-events:none;z-index:2;opacity:0;transition:opacity .7s}.ny-say.on{opacity:1}
 @media (max-height:520px){.ny-ttl{top:7%}.ny-say{left:16px;right:auto;top:20%;text-align:left;font-size:13.5px}.ny-ttl i,.ny-ttl small{display:inline-block;margin:4px 12px 0}}
+/* 電腦的大畫面：字跟著畫面放大，坐遠一點也看得到 */
+@media (min-width:900px) and (min-height:560px){.x25.ny .x25-b{font-size:clamp(17px,2.6vmin,32px);padding:.42em .85em .5em;border-radius:1em}.x25.ny .x25-b.sm{font-size:clamp(15px,2.2vmin,27px)}.x25.ny .x25-b.big{font-size:clamp(20px,3.1vmin,38px)}.x25.ny .x25-hint{font-size:clamp(16px,2.2vmin,26px)}.x25.ny .ny-say{font-size:clamp(17px,2.4vmin,30px)}.x25.ny .x25-skip,.ny-q{font-size:clamp(14px,1.8vmin,20px)}.x25.ny .x25-end button{font-size:clamp(15px,2vmin,22px)}.ny-ttl b{font-size:clamp(34px,6.4vmin,76px)}.ny-ttl i{font-size:clamp(22px,4vmin,46px)}.ny-ttl small{font-size:clamp(14px,2vmin,24px)}}
 @media (prefers-reduced-motion:reduce){.ny-fl.on{animation:none}.ny-ttl b,.ny-ttl i,.ny-ttl small{animation:none}.ny-fr.on{animation:nyfr2 .4s}@keyframes nyfr2{0%,100%{opacity:0}40%{opacity:1}}}`;
 
   /* ---------- 鏡頭 ----------
