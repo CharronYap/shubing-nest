@@ -1,11 +1,11 @@
 /* ================= 跨年短片〈今年最後一張照片〉（1203-164，2026-12-26） =================
-   劇情是使用者定稿的，台詞一個字都不改。引擎用聖誕短片那一套（js/x25.js 的 play({film})），這一檔只有這部片：鏡頭、站位、四幕、三次互動、翻小書。
+   劇情是使用者定稿的，台詞一個字都不改。引擎用聖誕短片那一套（js/x25.js 的 play({film})），這一檔是在家裡的四幕：鏡頭、站位、三次互動、翻小書。外面的兩段（買相機回家、去山坡上看煙火）在 js/ny26out.js。
    道具在 js/ny26set.js、聲音在 js/ny26snd.js、接進遊戲（入口、家具、存檔）在 js/ny26in.js。
    - 照片是真的：第二幕每「喀嚓」一次，就從紙雕相機的位置把那一格另外畫一張存成貼圖（snap），第三幕桌上的照片、手翻小書的每一頁都是這些。
-     沒有存檔，也不讀任何真的照片。直接從第三幕開始、或在家裡點小書的時候，把第二幕快轉跑一次（build）重新拍，所以每次都跟短片一樣。
+     沒有存檔，也不讀任何真的照片。直接從看照片那一幕開始、或在家裡點小書的時候，把第二幕快轉跑一次（build）重新拍，所以每次都跟短片一樣。
    - 鏡頭用「要看到多寬、多高」來定（rig），直的橫的都放得下，轉手機也不用重算。
    - 泡泡會避開別人的臉（dodge）。
-   - 三次互動一定等你動手；等 9 秒開始輪流講悄悄話，三組順序每次不一樣，講過的不重複，講完就安靜陪你等。 */
+   - 四次互動一定等你動手；等 9 秒開始輪流講悄悄話，三組順序每次不一樣，講過的不重複，講完就安靜陪你等。 */
 const NY26 = (() => {
   'use strict';
   if (typeof X25 === 'undefined' || !X25 || typeof NY26Set === 'undefined' || !NY26Set) return null;
@@ -28,6 +28,7 @@ const NY26 = (() => {
 .ny-ttl b{display:block;font-size:clamp(23px,6.9vmin,36px);font-weight:900;letter-spacing:.06em;line-height:1.4;animation:nyup 1.5s ease-out backwards}
 .ny-ttl i{display:block;font-style:normal;margin-top:10px;font-size:clamp(17px,4.8vmin,24px);font-weight:800;letter-spacing:.24em;text-indent:.24em;animation:nyup 1.5s 1.1s ease-out backwards}
 .ny-ttl small{display:block;margin-top:9px;font-size:14px;font-weight:800;letter-spacing:.12em;opacity:.86;animation:nyup 1.5s 2s ease-out backwards}
+.ny-op{transition:opacity 1s}.ny-op.off{opacity:0}
 @keyframes nyup{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
 .x25.ny .x25-b::after{left:var(--bx,50%);top:var(--by,100%);bottom:auto;width:15px;height:var(--tl,12px);margin:0 0 0 -7.5px;transform-origin:50% 0;transform:rotate(var(--ta,0deg));clip-path:polygon(0 0,100% 0,50% 100%);border-radius:0;box-shadow:none}
 .x25.ny.nybk .x25-hint{bottom:calc(6.5% + 62px + var(--sab,0px))}
@@ -42,10 +43,10 @@ const NY26 = (() => {
     const asp = f.W / f.H, tx = Math.tan(FOV * PI / 360), hh = tx / Math.min(asp, .8), hw = hh * asp, d = Math.max(C.w / 2 / hw, C.h / 2 / hh), cp = Math.cos(C.pit), dir = [Math.sin(C.yaw) * cp, Math.sin(C.pit), Math.cos(C.yaw) * cp], up = [-Math.sin(C.yaw) * Math.sin(C.pit), cp, -Math.cos(C.yaw) * Math.sin(C.pit)], at = V.add(C.at, V.mul(up, (C.sy + (asp < .7 && !C.top ? .065 : 0) - .5) * 2 * hh * d));   // 直的手機：往下放一點，下面才不會空一大塊地板
     return {eye: V.add(at, V.mul(dir, d)), at, d};
   }
-  const DEF = {at: [0, 1.2, 0], yaw: 0, pit: .1, w: 6, h: 3, sy: .5, r: 0, blur: .6};
+  const DEF = {at: [0, 1.2, 0], yaw: 0, pit: .1, w: 6, h: 3, sy: .5, r: 0, blur: .6, roll: 0};
   // d＝0 直接切過去；有秒數就慢慢移。push：切過去以後每秒再靠近多少（很慢，畫面才不會是死的）
   function cut(C, d = 0, e){ f.tabOff = C.nt === undefined ? f.nt : C.nt; f.follow = null; const R = f.rig, k = ++R.k, a = Object.assign({}, R.C), b = Object.assign({}, DEF, C); R.push = CALM ? 0 : C.push === undefined ? .012 : C.push; if (!d){ R.C = b; f.stepK = -1; return Promise.resolve(); } return tw(d, t => { if (k !== R.k) return; const o = {}; Object.keys(b).forEach(q => { o[q] = q === 'at' ? V.mix(a.at, b.at, t) : typeof b[q] === 'number' ? mix(a[q] === undefined ? b[q] : a[q], b[q], t) : b[q]; }); R.C = o; }, e || E.io); }
-  function rigTick(dt){ const R = f.rig, C = R.C; if (f.follow) C.at = f.follow(); if (R.push && !f.fast){ C.w *= 1 - R.push * dt; C.h *= 1 - R.push * dt; } const q = rigCam(C); f.cam = {eye: q.eye, at: q.at, fov: FOV, roll: 0}; f.S.dof = [q.d, C.r || C.w * .34 + .35, C.w * .9 + 2.2, C.blur, C.blur]; }
+  function rigTick(dt){ const R = f.rig, C = R.C; if (f.follow) C.at = f.follow(); if (R.push && !f.fast){ C.w *= 1 - R.push * dt; C.h *= 1 - R.push * dt; } const q = rigCam(C); f.cam = {eye: q.eye, at: q.at, fov: FOV, roll: C.roll || 0}; f.S.dof = [q.d, C.r || C.w * .34 + .35, C.w * .9 + 2.2, C.blur, C.blur]; }
 
   /* ---------- 光 ---------- */
   const ENV = {
@@ -152,21 +153,23 @@ const NY26 = (() => {
     f.base = [...f.R.nodes, T.table, T.bench, T.stool, ...T.books, ...cn, ...stars, T.plan, ...T.wall, ...T.clock.nodes, T.far, ...f.C.nodes, ...f.cast2()]; S.nodes = f.base.slice(); f.R.door.M = M4.trs(f.R.door.at); f.R.lamp.M = M4.trs(f.R.lamp.at); f.R.bulb.M = M4.trs(f.R.bulb.at); f.R.bulb.vis = true; f.R.note.vis = false; stoolAt(SP.sloth);
     plate([1.55, TB.y + .02, 5.2]); clear();
     // 每一格畫之前：相機、星星、鏡頭、燈光；再來才拍照（位置都定了）
-    f.pre = dt => { if (f.dead) return; f.press *= Math.exp(-dt * 14); T.cam.set(M4.trs(f.camAt, f.camYaw, 0, 0, CAM.s), {press: Math.min(1, f.press * 1.6), dial: f.dialA}); starTick(dt); tabVis(); if (f.onPre) f.onPre(dt); rigTick(dt); light(dt); f.S.cam = Object.assign({}, f.cam, {near: .15, far: 60}); shake(); fire(dt); while (f.want.length) shoot(...f.want.shift()); };
-    if (f.o.from >= 2 || f.o.book) await build(); step(.95);
+    f.pre = dt => { if (f.dead) return; if (f.out) OUT.pre(dt); f.press *= Math.exp(-dt * 14); T.cam.set(M4.trs(f.camAt, f.camYaw, 0, 0, CAM.s), {press: Math.min(1, f.press * 1.6), dial: f.dialA}); starTick(dt); tabVis(); if (f.onPre) f.onPre(dt); rigTick(dt); if (f.out){ OUT.tick(dt); f.S.cam = Object.assign({}, f.cam, {near: .3, far: 420}); } else { light(dt); f.S.cam = Object.assign({}, f.cam, {near: .15, far: 60}); fire(dt); } shake(); while (f.want.length) shoot(...f.want.shift()); };
+    OUT.init(kit, ff); { const L = [['town', 'star', 'sled'], ['photo', 'rush'], ['rush', 'look'], ['look', 'flip'], ['cozy', 'dash', 'ask', 'carry'], ['carry', 'hill', 'sky', 'tag', 'last']], k = f.o.from || 0, sc = f.snd.score; await sc.ready(f.o.book ? ['last'] : L[k].slice(0, 1), 2500); if (me.dead) return; if (!f.o.book) sc.ready([...new Set(L.slice(k).flat())]); }
+    if (f.o.from >= 3 || f.o.book) await build(); step(.95);
   }
   // 拍娃娃的近景：桌子和桌上的東西會擋在前面，先收起來（nt＝1）
   function tabVis(){ const h = !!f.tabOff, T = f.T; if (h === f.tabH) return; f.tabH = h; [T.table, ...T.cam.nodes].forEach(n => { n.vis = !h; }); f.C.plate.vis = !h && !f.noPlate; f.C.cs.forEach((q, i) => { q.vis = !h && !f.noPlate && !(f.eaten && i === 3); }); }
   const post = () => ({bloom: .5, vig: .38, th: .86, sat: 1.05, grain: .028, fade: [0, 0, 0, 0]});
   const shake = () => { const s = f.shk; if (!s || f.t > s.t || CALM) return; const q = (s.t - f.t) / s.d * s.a; f.S.cam.eye = [f.S.cam.eye[0] + Math.sin(f.t * 61) * q, f.S.cam.eye[1] + Math.sin(f.t * 73) * q, f.S.cam.eye[2]]; };
   function plate(p){ const M = f.plateM = M4.trs(p, .3, 0, 0, .78); f.C.plate.M = f.C.crumbs.M = M; f.C.cs.forEach(q => { q.M = M4.mul(M, q.loc); q.vis = true; }); f.C.plate.vis = true; f.C.crumbs.vis = false; }
-  // 星星在誰手上：sloth（lift 0 在身前、1 舉過頭頂）、air（自己飛）、egg（蛋黃哥肚子上）、book（封面上）、off
+  // 星星在誰手上：hug（抱著）、sloth（lift 0 在身前、1 舉過頭頂）、air（自己飛）、egg（蛋黃哥肚子上）、book（封面上）、off
   const LIFT = [[0, -.30, .50, 1.02], [.34, -.44, .86, .92], [.62, -.50, 1.30, .74], [1, -.22, 1.86, .30]];
   function starTick(){
     const T = f.T.star, s = f.star2 || (f.star2 = {p: [0, 0, 0], r: 0, y: 0, k: 1}); let M = null, st = false;
     if (T.on === 'sloth'){ const n = A('sloth').n.M, u = clamp(f.lift), i = Math.max(1, LIFT.findIndex(q => q[0] >= u)), a = LIFT[i - 1], b = LIFT[i], t = sm((u - a[0]) / (b[0] - a[0])), q = [1, 2, 3].map(j => mix(a[j], b[j], t)), w = M4.pt(n, q).slice(0, 3), h = M4.pt(n, [-.60, .46, .42]).slice(0, 3), sw = Math.sin(f.t * 1.7) * .05; s.p = w; M = M4.mul(M4.trs(w, 0, 0, 0), M4.mul(rot(n), M4.trs([0, 0, .03], 0, -.05, sw))); T.stick.M = S26.stickM(w, h); st = true; }
     else if (T.on === 'air') M = M4.trs(s.p, s.y, s.x || 0, s.r);
     else if (T.on === 'egg'){ const n = A('egg').n.M, w = M4.pt(n, [.02, .30, .42]).slice(0, 3); s.p = [w[0], w[1] + .02, w[2]]; M = M4.trs([w[0], w[1] + .16, w[2] - .04], 0, -.75, .14 + Math.sin(f.t * 2.1) * .03); }
+    else if (T.on === 'hug') M = OUT.starHug();                             // 抱在懷裡（序幕）
     else if (T.on === 'book') M = f.book && f.book.st.open > .9 ? null : f.bookStar();   // 封面攤開朝下的時候星星壓在桌上，看不到
     T.s.vis = !!M && T.on !== 'off'; if (M) T.s.M = M; T.stick.vis = st || !!T.keepStick; if (!st && T.keepStick){ const h = M4.pt(A('sloth').n.M, [-.60, .46, .42]).slice(0, 3); T.stick.M = S26.stickM([h[0] + .14, h[1] + .52, h[2] + .34], h); }
   }
@@ -195,15 +198,16 @@ const NY26 = (() => {
   const WIDE = {at: [0, 1.1, 1.2], pit: .27, w: 6.9, h: 4.2, sy: .53, r: 4.4, blur: .4, nt: 0};
   // 等你動手的小段子：順序每次不一樣，講過的不重複；最後一段是空的，講完就安靜等
   const shuffle = L => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const back = id => { if (FLAT.includes(id)){ const a = A(id); a.on[a.on.length - 1].k = 1; a.yaw = PI; } };   // 立牌的背面
   const bits = L => [...shuffle(L), [1]], ASK = {loop: 3, first: 9, gap: 6};
 
   /* ================= 第一幕：拍一張全家福 ================= */
   async function act1(){
-    const {T, S, snd} = f; clear(); f.nt = 1; f.lamp = f.moon = 1; f.noPlate = 0; f.eaten = 0; f.tabH = null; f.camAt = [-1.35, TB.y, 5.0]; f.camYaw = .35; stoolAt(SP.sloth); f.S.env = Object.assign({}, ENV.eve); f.S.post = post(); f.S.post.fade = [.03, .02, .03, 1]; T.clock.set(-28); f.dialA = 0; f.lift = 0; T.star.on = 'sloth'; T.books.forEach(b => { b.vis = false; }); T.plan.vis = false;
+    const {T, S, snd} = f; indoor(); clear(); f.nt = 1; f.lamp = f.moon = 1; f.noPlate = 0; f.eaten = 0; f.tabH = null; f.camAt = [-1.35, TB.y, 5.0]; f.camYaw = .35; stoolAt(SP.sloth); f.S.env = Object.assign({}, ENV.eve); f.S.post = post(); f.S.post.fade = [.03, .02, .03, 1]; T.clock.set(-28); f.dialA = 0; f.lift = 0; T.star.on = 'sloth'; T.books.forEach(b => { b.vis = false; }); T.plan.vis = false;
     put('snoopy', [.3, TB.y + .01, 5.0], .05); put('dino', [-2.35, Y, .15], .3); put('piggy', [-1.05, Y, 2.35], .35); put('sloth', SP.sloth, SY.sloth); put('platy', [2.95, Y, 1.2], -.35); put('moodeng', [-.75, Y, .7], .1); put('dog', [-2.6, Y, 2.95], .8); put('nyanko', [3.3, Y, 2.0], -.6); lie('egg', [2.35, Y, 2.95], -.2);
     // 構圖的紙：史努比拿在旁邊
     const pl = {k: 0}; const planOff = ev(() => { T.plan.vis = pl.k > .02; if (T.plan.vis) T.plan.M = M4.mul(A('snoopy').n.M, M4.trs([1.12, .62 + Math.sin(f.t * 1.6) * .015, .14], -.12, -.06, .05 - (1 - pl.k) * .8, Math.max(.05, pl.k))); });
-    cut({at: [0, 1.7, 1.2], pit: .2, w: 8.2, h: 5.2, sy: .53, r: 6, blur: .3, nt: 0}); snd.score.play('play', {at: .5}); tw(1.5, t => { S.post.fade = [.03, .02, .03, 1 - t]; });
+    cut({at: [0, 1.7, 1.2], pit: .2, w: 8.2, h: 5.2, sy: .53, r: 6, blur: .3, nt: 0}); snd.score.play('photo', {at: .5}); tw(1.5, t => { S.post.fade = [.03, .02, .03, 1 - t]; });
     // 開場：各忙各的，鏡頭慢慢靠過去
     hop(A('dog'), [-2.05, Y, 2.5], 1.3, {n: 3, h: .22, v: .3, yaw: .5}); wait(1.6).then(() => jump(A('moodeng'), .22, .3, 2)); await wait(1.4); cut({at: [.55, 1.5, 5.0], pit: .12, w: 3.3, h: 2.5, sy: .53, r: 1.6, nt: 0}, 3.4); await wait(2.3); jump(A('snoopy'), .16, .3); await wait(1.0);
     await say('snoopy', '各位，今晚有一個重要任務。'); ['dog', 'piggy', 'moodeng'].forEach(k => face(k, 'snoopy'));
@@ -307,7 +311,7 @@ const NY26 = (() => {
     const {T, snd, S} = f; f.nt = 0; f.S.env = Object.assign({}, ENV.eve); f.S.post = post(); T.clock.set(-13); round();
     const cs = f.cs = S26.photos(f.G, f.tx), book = f.book = S26.book(f.G, f.tx); f.S.nodes = [...f.base, ...cs.flatMap(c => [c.b, c.a]), ...book.nodes]; book.vis(false);
     const home = cs.map((c, i) => { const h = K.hs(i * 2.3 + 4), g = K.hs(i * 7.1), q = FOUR.find(z => z[0] === i); return q ? [q[1], q[2], TOP + .05, q[3]] : [1.3 + (h - .5) * 1.1, 6.05 + (g - .5) * .7, TOP + i * .003, (h - .5) * 1.4]; }); cs.forEach((c, i) => c.set(flat(home[i][0], home[i][1], home[i][2], home[i][3])));
-    T.plan.vis = false; cut(TAB); snd.score.play('soft', {at: .3}); await wait(1.9);
+    T.plan.vis = false; cut(TAB); snd.score.play('look', {at: .3}); await wait(1.9);
     // 一張一張看
     const look = (i, w = 1.5) => ({at: [home[i][0], TOP, home[i][1]], pit: 1.18, w, h: w * .86, sy: .5, r: .9, blur: .4, push: .02, top: 1}); cut(look(FOUR[0][0])); await wait(1.75); for (let k = 1; k < 4; k++){ cut(look(FOUR[k][0]), .5); snd.slide(.25); await wait(1.75); }
     // 史努比拿構圖來比
@@ -376,18 +380,21 @@ const NY26 = (() => {
     o.rewind = async (d = 1) => { const a = o.p; o.v = 0; o.on = 0; o.quick = 1; await tw(d, t => { o.p = a * (1 - t); }, E.io); await wait(.25); o.quick = 0; o.on = 1; };
     return o;
   }
-  const RATE = p => (p < 3 ? 3.2 : p < 11 ? 4.6 : p < 14 ? 3.2 : p < 16 ? 2.1 : 1.15);   // 自己翻的速度：前面快，星星那幾頁慢下來
+  const RATE = p => (p < 2 ? 1.25 : p < 6 ? 2.2 : p < 11 ? 3.4 : p < 14.5 ? 1.45 : .72);   // 自己翻的速度：前面快，星星那幾頁慢下來
   const onSay = (x, y) => f.b.some(b => b.box && x > b.box[0] - 6 && x < b.box[2] + 6 && y > b.box[1] - 6 && y < b.box[3] + 10);
   async function flipIt(book){
     const M = f.bookM, st = book.st, {snd} = f; f.keepOut = () => { const c = f.G.proj(f.S, [M[12] + PW / 2, TB.y + .1, M[14]]); return c ? [[c[0] * f.W, c[1] * f.H, Math.min(f.W * .34, f.H * .2), .8]] : []; };
-    cut(BOOKC(M), 1.1); await wait(1.0); snd.paper(); await tw(.8, t => { st.open = t; book.lay(M); }, E.io); const o = f.flip = flipper(book, M); f.held = 0; let tapd = 0; f.onTap = (x, y) => { if (!onSay(x, y)) tapd = 1; };   // 點對話框只是看下一句，不算翻書
+    snd.score.dim(0, .8); cut(BOOKC(M), 1.1); await wait(1.0); snd.score.play('flip'); snd.paper(); await tw(.8, t => { st.open = t; book.lay(M); }, E.io); const o = f.flip = flipper(book, M); f.held = 0; let tapd = 0; f.onTap = (x, y) => { if (!onSay(x, y)) tapd = 1; };   // 點對話框只是看下一句，不算翻書
     await K.ask('往左滑，翻翻看', Object.assign({kind: 'drag'}, ASK, {ok: () => tapd || f.held || o.p >= book.n - 1.05 || (o.use > .7 && !f.pt.down && f.t - o.last > 1.1), bits: bits([
       [() => nod('snoopy'), () => say('snoopy', '這是本作家最新的作品。'), () => face('piggy', 'snoopy'), () => say('piggy', '裡面一個字都沒有。'), .4, () => say('snoopy', '這叫無字文學。')],
       [() => say('platy', '這本可以拿來墊碗嗎？'), () => face('piggy', 'platy'), () => say('piggy', '不可以。'), .5, () => say('platy', '那墊杯子呢？'), () => say('piggy', '也不可以。')],
       [() => jump(A('dino'), .2, .3), () => say('dino', '我知道了！這是動畫！'), () => jump(A('dog'), .2, .26), () => say('dog', '汪！'), () => say('dino', '我可以當導演！吼！'), .4, () => say('egg', '你先當安靜的。')]])}));
     f.onTap = null; f.held = 0; const seen = o.p;
     // 滑得多慢都會接到這裡：從停下來的那一頁一路翻完；中間跳過很多就從頭再翻一次
-    if (o.p > book.n - 2 || seen > 6){ if (o.p >= book.n - 1.05) await wait(1.2); await o.rewind(.9); } snd.score.dim(.75, 1); cut(BOOKC(M, 2.15), 5); await o.play(book.n - 1, RATE); await wait(.4); snd.ding(1046, .1); snd.score.dim(.5, 1.5); await wait(3.1);
+    if (o.p > book.n - 2 || seen > 6){ if (o.p >= book.n - 1.05) await wait(1.2); await o.rewind(.9); }
+    // 配樂跳到越翻越快的那一段：7.3 秒後最高點，正好是薯餅把星星舉起來的那幾頁
+    await wait(snd.score.jump(30.6)); const t0 = f.t; cut(BOOKC(M, 2.15), 6); await o.play(book.n - 1, RATE); await wait(Math.max(.4, 14.5 - (f.t - t0))); snd.ding(1046, .1); cut(BOOKC(M, 1.95), 3); await wait(2.6);
+    cut({at: [0, 1.05, 4.5], pit: .34, w: 5.2, h: 3.4, sy: .54, r: 3.2, blur: .4, push: .01}); await wait(.5); nod('sloth', 1.2, .08); await wait(Math.max(2, 22.6 - (f.t - t0)));
   }
 
   /* ================= 第四幕：把今天帶到明年 ================= */
@@ -395,41 +402,39 @@ const NY26 = (() => {
   async function act4(){
     const {T, snd, S} = f; f.nt = 0; f.S.env = Object.assign({}, ENV.eve); f.S.post = post(); T.clock.set(-2.2); f.keepOut = null; f.fw = []; const fresh = !f.book || !f.flip;
     if (fresh){ round(); f.book = S26.book(f.G, f.tx); f.bookM = M4.trs([-.02 - PW / 2 - .02, TB.y + .02, 5.92]); f.S.nodes = [...f.base, ...f.book.nodes]; f.book.st.open = 1; for (let i = 0; i < f.book.n - 1; i++) f.book.st.turn[i] = 1; f.bookStar = () => M4.mul(f.book.front.M, M4.mul(M4.trs(f.book.starAt, 0, 0, 0, .78), M4.trs([0, 0, 0], 0, -PI / 2))); T.star.on = 'book'; f.flip = flipper(f.book, f.bookM); f.flip.p = f.book.n - 1; f.flip.on = 0; }
-    const book = f.book, o = f.flip, st = book.st; o.on = 0; if (snd.score.mode !== 'soft') snd.score.play('soft'); snd.score.dim(.45, .5); IDS.forEach(id => { const a = A(id); a.rol = id === 'egg' ? 1.38 : 0; });
+    const book = f.book, o = f.flip, st = book.st; o.on = 0; snd.score.play('cozy', {at: .3}); IDS.forEach(id => { const a = A(id); a.rol = id === 'egg' ? 1.38 : 0; });
     cut(TAB); ['dino', 'moodeng', 'snoopy', 'sloth'].forEach(k => nod(k, 1.4, .09)); await wait(2.4);
     // 史努比：原本的構圖，跟這一本
     { const pl = {k: 0}, off = ev(() => { T.plan.vis = pl.k > .02; if (T.plan.vis) T.plan.M = M4.mul(A('snoopy').n.M, M4.trs([-1.08, .98, .16], .1, -.06, -.05, Math.max(.05, pl.k))); }); A('snoopy').p = [1.05, Y + .55, 3.6]; A('moodeng').p[0] = 2.75; A('sloth').p = [-2.0, Y + .45, 2.6]; stoolAt(A('sloth').p); A('dino').p = [-3.9, Y, 2]; A('piggy').p = [-.2, TB.y + .01, 4.85]; A('nyanko').p = [1.6, TB.y + .01, 5.0]; cut({at: [.55, 1.42, 4.0], pit: .16, w: 3.1, h: 2.4, sy: .54, r: 1.7}); snd.paper(); await tw(.4, t => { pl.k = t; }, E.back); pose(A('snoopy'), {yaw: .3}, .3); await wait(.9); pose(A('snoopy'), {yaw: -.3}, .4); await wait(.9); await say('snoopy', '嗯……'); await wait(.4); await say('snoopy', '我比較喜歡這一本。'); snd.paper(); await tw(.45, t => { pl.k = 1 - t; }); off(); T.plan.vis = false; ['snoopy', 'moodeng', 'sloth', 'dino'].forEach(k => { A(k).p = S3[k].slice(); }); stoolAt(S3.sloth); }
     // 蛋黃哥指著接到星星的那一頁
     { cut({at: [-.35, .8, 5.35], pit: .62, w: 2.9, h: 2.2, sy: .53, r: 2}); o.quick = 1; await tw(.9, t => { o.p = mix(book.n - 1, 14, t); }, E.io); o.quick = 0; await roll([-1.66, A('egg').p[1], 5.05], -1.38, 1.1, {yaw: 0}); await wait(.1); await say('egg', '這張也留。'); hop(A('piggy'), [.42, TB.y + .01, 5.0], .3, {n: 1, h: .14, yaw: -.7, v: .3}); await wait(.3); await say('piggy', '喔？你喜歡這張喔？'); await wait(.7); await say('egg', '懶得抽掉。'); { const p = A('piggy'); snd.giggle(2); tw(1.1, t => { p.sq = t >= 1 ? 1 : 1 + Math.sin(t * PI * 9) * .06 * (1 - t); p.pit = Math.sin(t * PI) * .12; }, E.lin); } await wait(1.0); }
     // 遠遠的聲音
-    snd.boom(.12); f.sky.c = [1, .7, .45]; f.sky.to = .35; await wait(.5); cut({at: [0, 1.9, .4], pit: .1, w: 7.4, h: 4.6, sy: .55, r: 6, blur: .3}); ['dino', 'moodeng', 'dog', 'nyanko', 'snoopy', 'piggy', 'platy'].forEach((k, i) => wait(i * .05).then(() => FLAT.includes(k) ? jump(A(k), .2, .26) : pose(A(k), {yaw: LOOK * (A(k).p[0] < 0 ? -1 : 1) * .8}, .3))); await wait(.7); snd.boom(.18); f.sky.to = .4; await say('dino', '要跨年了！吼！'); 
+    snd.boom(.12); f.sky.c = [1, .7, .45]; f.sky.to = .35; await wait(.5); cut({at: [0, 1.9, .4], pit: .1, w: 7.4, h: 4.6, sy: .55, r: 6, blur: .3}); ['dino', 'moodeng', 'dog', 'nyanko', 'snoopy', 'piggy', 'platy'].forEach((k, i) => wait(i * .05).then(() => FLAT.includes(k) ? jump(A(k), .2, .26) : pose(A(k), {yaw: LOOK * (A(k).p[0] < 0 ? -1 : 1) * .8}, .3))); await wait(.7); snd.boom(.18); f.sky.to = .4; snd.score.play('dash', {at: .05}); await say('dino', '要跨年了！吼！');
     // 跑到窗邊
-    const back = id => { if (FLAT.includes(id)){ const q = A(id).on[A(id).on.length - 1]; q.k = 1; A(id).yaw = 0; A(id).yaw = LOOK; } }; const run = (id, d, dl = 0, n = 5) => wait(dl).then(() => { const to = WN[id], a = A(id); back(id); if (id === 'egg') return; return hop(a, [to[0], Y, Math.max(to[2], -1.6)], d, {n, h: .3, yaw: FLAT.includes(id) ? LOOK : LOOK + (id === 'dino' ? -.3 : id === 'platy' ? .3 : id === 'dog' ? -.12 : 0), v: .55}).then(() => to[1] > .5 ? hop(a, to, .34, {n: 1, h: .5, v: .7}) : null); });
+    const run = (id, d, dl = 0, n = 5) => wait(dl).then(() => { const to = WN[id], a = A(id); back(id); if (id === 'egg') return; return hop(a, [to[0], Y, Math.max(to[2], -1.6)], d, {n, h: .3, yaw: FLAT.includes(id) ? LOOK : LOOK + (id === 'dino' ? -.3 : id === 'platy' ? .3 : id === 'dog' ? -.12 : 0), v: .55}).then(() => to[1] > .5 ? hop(a, to, .34, {n: 1, h: .5, v: .7}) : null); });
     ENVto(ENV.win, 2.5); f.camAt = [1.72, TB.y, 4.72]; run('dino', 1.4, .1, 4); const mr = run('moodeng', 1.25, 0, 6); run('nyanko', 1.05, .1, 7); run('dog', 1.2, .25, 6); run('snoopy', 1.4, .35, 5); await wait(1.0); cut({at: [-.6, 1.85, -2.4], pit: .08, w: 4.4, h: 3.2, sy: .58, r: 3}); await mr; await say('moodeng', '我要站最前面！！'); face('nyanko', [-1.5, 0, -3.1], .2); await say('nyanko', '本大爺先來的。'); pose(A('nyanko'), {yaw: LOOK}, .3);
     cut({at: [2.6, .8, 3.7], pit: .2, w: 4.6, h: 2.8, sy: .54, r: 2.8}); { const p = A('platy'); p.p = [4.35, Y, 3.0]; p.yaw = -.75; await wait(.4); await say('platy', '咦，已經要明年了嗎？'); run('platy', 1.9, 0, 5); } { const e = A('egg'); e.p = [WN.egg[0], WN.egg[1] + .38, WN.egg[2]]; e.yaw = LOOK; e.rol = 1.38; e.spin = 0; }
+    // 被山擋住了：大家改去山坡上看（薯餅還在桌邊，沒有人發現）
+    { const D = A('dino'), y = A('snoopy'), m = A('moodeng'); await wait(.5); snd.boom(.2); f.sky.c = [1, .6, .4]; f.sky.to = .5; cut({at: [.3, 1.55, -2.5], pit: .08, w: 5.6, h: 3.8, sy: .60, r: 4}); await wait(.7); await say('snoopy', '報告，煙火在山的另一邊。'); jump(m, .3, .3, 2); await say('moodeng', '只看得到一點點！！');
+      cut({at: [-1.5, 1.35, -1.2], pit: .1, w: 4.8, h: 3.4, sy: .56, r: 3}); await pose(D, {yaw: .25}, .3); jump(D, .22, .3); await say('dino', '我有一個計畫！去山坡上看！吼！'); cut({at: [0, 1.6, .8], pit: .12, w: 7.6, h: 4.8, sy: .56, r: 7, blur: .25}); snd.score.dim(1, .2);
+      const out = (id, dl, d, n) => wait(dl).then(() => { const q = A(id); if (FLAT.includes(id)) q.on[q.on.length - 1].k = 0; return hop(q, [6.6, Y, .6 + (n % 3) * .5], d, {n, h: .3, yaw: FLAT.includes(id) ? .3 : 1.3, v: .5}); }).then(() => { A(id).vis = false; }); [['moodeng', 0, 1.7, 8], ['dog', .15, 1.6, 8], ['dino', .3, 1.9, 6], ['nyanko', .35, 1.6, 9], ['snoopy', .5, 1.9, 7], ['platy', .4, 1.7, 5]].forEach(q => out(...q)); roll([5.9, Y + .38, 1.9], 1.38, 2.2, {quick: 1}); await wait(1.0); say('dog', '汪！走！', {keep: .1, d: 1.2}); await wait(1.7); snd.door && snd.door(); A('egg').vis = false; await wait(.9); }
     // 薯餅坐在桌邊，看時鐘，又看小書
-    const s = A('sloth'), p = A('piggy'); s.p = [-.62, Y + .45, 3.35]; stoolAt(s.p); s.yaw = .08; o.quick = 1; o.p = book.n - 1; p.p = [.42, TB.y + .01, 5.0]; p.yaw = .4; snd.score.play('slow', {at: .4}); await wait(.3); cut({at: [3.55, 5.35, -3.9], pit: 0, w: 2.6, h: 2.0, sy: .5, r: 1.5}); await wait(1.9);
-    const DUO = {at: [.12, 1.3, 4.0], pit: .17, yaw: .02, w: 3.0, h: 2.3, sy: .55, r: 1.5, blur: .75}; p.p = [.62, TB.y + .01, 4.5]; f.camAt = [-2.05, TB.y, 5.0]; f.camYaw = .4; cut(DUO); pose(s, {yaw: .5, pit: -.12}, .9); await wait(1.4); await pose(s, {yaw: .12, pit: .16}, 1.1); hop(p, [.98, TB.y + .01, 4.42], .6, {n: 2, h: .12, yaw: 2.4, v: .25}); await wait(1.2); pose(s, {pit: .02}, .6); await wait(.3); await say('sloth', '明年是從零開始嗎？'); await wait(.35); await pose(p, {yaw: -.75}, .45); await wait(.3); await say('piggy', '什麼從零開始？'); await say('sloth', '那我們今天玩的呢？'); await wait(.5); await say('piggy', '當然還在啊。'); await wait(1.3);
+    const s = A('sloth'), p = A('piggy'); s.p = [-.62, Y + .45, 3.35]; stoolAt(s.p); s.yaw = .08; o.quick = 1; o.p = book.n - 1; p.p = [.42, TB.y + .01, 5.0]; p.yaw = .4; snd.score.play('ask', {at: .3}); await wait(.3); cut({at: [3.55, 5.35, -3.9], pit: 0, w: 2.6, h: 2.0, sy: .5, r: 1.5}); await wait(1.9);
+    const DUO = {at: [.27, 1.3, 4.0], pit: .17, yaw: .02, w: 3.0, h: 2.3, sy: .55, r: 1.5, blur: .75}; p.p = [.62, TB.y + .01, 4.5]; f.camAt = [-2.05, TB.y, 5.0]; f.camYaw = .4; cut(DUO); pose(s, {yaw: .5, pit: -.12}, .9); await wait(1.4); await pose(s, {yaw: .12, pit: .16}, 1.1); hop(p, [.98, TB.y + .01, 4.42], .6, {n: 2, h: .12, yaw: 2.4, v: .25}); await wait(1.2); pose(s, {pit: .02}, .6); await wait(.3); await say('sloth', '明年是從零開始嗎？'); await wait(.35); await pose(p, {yaw: -.75}, .45); await wait(.3); await say('piggy', '什麼從零開始？'); await say('sloth', '那我們今天玩的呢？'); await wait(.5); await say('piggy', '當然還在啊。'); await wait(1.3);
     // 慢慢把小書闔起來，抱進懷裡
     cut({at: [-.35, .86, 5.25], pit: .5, w: 2.7, h: 2.1, sy: .54, r: 2}); o.off(); book.st.turn.fill(0); st.open = 1; await wait(.35); const M0 = f.bookM; snd.paper(); await tw(1.5, t => { st.open = 1 - t; book.lay(M0); }, E.io); snd.tap(.5); await wait(.35);
-    const hug = M4.mul(M4.trs([-book.cw / 2 * .56, .19, .28], 0, 0, 0, .56), M4.mul(M4.trs([0, PH / 2, 0], 0, -.06), M4.trs([0, 0, 0], 0, PI / 2))), hold = k => { const h = M4.mul(s.n.M, hug), q = new Float32Array(16); for (let i = 0; i < 16; i++) q[i] = mix(M0[i], h[i], k); return q; }; let hk = 0; const carry = ev(() => { const q = hk >= 1 ? M4.mul(s.n.M, hug) : hold(hk); if (hk > 0 && hk < 1) q[13] += Math.sin(hk * PI) * .35; book.lay(q); f.holdM = q; }); cut({at: [.12, 1.22, 3.95], pit: .14, w: 2.85, h: 2.2, sy: .55, r: 1.4, blur: .75, push: .02}, 1.2); tw(1.1, t => { hugArms(f, .5 * t); }, E.io); await tw(1.5, t => { hk = t; }, E.io); hk = 1; snd.tap(.3); await tw(.7, t => { hugArms(f, .5 + .5 * t); }, E.io); pose(s, {rol: .05, pit: .06}, .5);   // 先把手伸出來等，書到了再抱緊
+    const hug = HUGM(book), hold = k => { const h = M4.mul(s.n.M, hug), q = new Float32Array(16); for (let i = 0; i < 16; i++) q[i] = mix(M0[i], h[i], k); return q; }; let hk = 0; drop(); f.carry = ev(() => { const q = hk >= 1 ? M4.mul(s.n.M, hug) : hold(hk); if (hk > 0 && hk < 1) q[13] += Math.sin(hk * PI) * .35; book.lay(q); f.holdM = q; }); cut({at: [.27, 1.22, 3.95], pit: .14, w: 2.85, h: 2.2, sy: .55, r: 1.4, blur: .75, push: .02}, 1.2); tw(1.1, t => { hugArms(f, .5 * t); }, E.io); await tw(1.5, t => { hk = t; }, E.io); hk = 1; snd.tap(.3); await tw(.7, t => { hugArms(f, .5 + .5 * t); }, E.io); pose(s, {rol: .05, pit: .06}, .5);   // 先把手伸出來等，書到了再抱緊
      snd.score.stop(); await wait(.9);
-    await say('sloth', '那我要一起帶過去。', {d: 3.0}); pose(p, {pit: -.06, rol: .08}, .5); await wait(.7); snd.score.play('warm', {at: .15}); await wait(1.7);
-    // 一起走過去：從窗邊看牠們走來
-    T.far.vis = true; pose(s, {rol: 0, pit: 0}, .4); s.p = [-.25, Y, 2.6]; s.yaw = PI; p.p = [.72, Y, 2.75]; p.yaw = PI; p.rol = p.pit = 0; f.lamp = .9; const walk = (d, z) => { all([hop(s, [-.28, Y, z], d, {n: Math.round(d * 1.55), h: .075, yaw: PI, v: .28}), hop(p, [.74, Y, z + .06], d, {n: Math.round(d * 3.4), h: .09, yaw: PI, v: .16})]); return wait(d); };
-    stoolAt([-3.7, 0, 1.6]); f.S.env.key = [.2, .75, -.85]; cut({at: [0, .82, 2.6], yaw: PI, pit: .09, w: 2.65, h: 2.2, sy: .55, r: 1.4, blur: .8, push: 0}); f.follow = () => [0, .80, (s.p[2] + p.p[2]) / 2 + .1]; await walk(4.0, 1.15); f.follow = null; T.far.vis = false; f.S.env.key = ENV.win.key; tw(2.5, t => { f.moon = 1 - .5 * t; f.lamp = .9 - .25 * t; });
-    // 其他的挪一挪，中間空出兩個位置
-    cut({at: [0, 2.35, -1.7], pit: .07, w: 7.1, h: 4.9, sy: .58, r: 5, blur: .3, push: .006}); s.p = [-.28, Y, 1.6]; p.p = [.74, Y, 1.7]; wait(.5).then(() => { hop(A('dog'), [-1.75, Y, -1.15], .4, {n: 1, h: .15, v: .4}); hop(A('platy'), [2.7, Y, -1.45], .4, {n: 1, h: .1, v: .4, yaw: LOOK + .3}); }); await walk(2.3, -.95); T.clock.set(-.15); f.sky.to = .4; f.sky.c = [.6, .7, 1]; snd.boom(.15); await wait(.9);
-    await say('piggy', '來喔，三！', {big: 1}); const mid = t => all(['dino', 'snoopy', 'platy'].map((k, i) => say(k, t, {big: 1, mute: i > 0, d: .95, gap: .05})));   // 大家一起喊，薯餅沒有喊到
-     [...'2'].forEach(() => IDS.forEach(k => { if (k !== 'sloth' && k !== 'egg') jump(A(k), .14, .3); })); await mid('二！'); IDS.forEach(k => { if (k !== 'sloth' && k !== 'egg') jump(A(k), .22, .3); }); await mid('一！');
-    // 煙火
-    T.clock.set(0); firework({x: -.1, y: 4.95, R: 1.5, n: 96, c: 0, up: .5, near: .9}); await wait(.55); const off = show(.5, {near: .55}); IDS.forEach((k, i) => { if (k !== 'sloth' && k !== 'egg') wait(i * .06).then(() => jump(A(k), .32, .34, 2)); }); snd.score.dim(1, .3); await wait(.9); await say('dog', '新年快樂！汪！'); firework({c: 2, near: .8}); await say('dino', '新年快樂！吼！'); firework({c: 1, near: .8}); jump(A('moodeng'), .35, .3, 2); await say('moodeng', '新年快樂！！'); off(); f.offShow = null; snd.score.dim(.22, 1.2); await wait(2.1);
-    // 「……一。」
-    T.far.vis = true; s.yaw = PI; s.p = [-.28, Y, -.95]; hideBench(1); cut({at: [.0, .95, 1.45], yaw: PI - .1, pit: .07, w: 2.9, h: 2.4, sy: .55, r: 1.6, blur: .8, push: .01}); snd.score.dim(.02, .3); await wait(.9); await say('sloth', '……一。', {d: 2.0}); 
-    ['dog', 'piggy', 'dino', 'platy'].forEach(k => face(k, 'sloth', .22)); await wait(1.3); hideBench(0); T.far.vis = false; cut({at: [0, 1.5, -1.4], pit: .14, w: 6.9, h: 4.2, sy: .55, r: 5, blur: .3}); A('dino').p = [-3.75, Y, -1.85 + f.dz]; ['nyanko', 'dog', 'platy', 'piggy'].forEach(k => face(k, 'sloth', .25)); pose(A('dino'), {yaw: 1.0}, .3); wait(.55).then(() => { turnEgg(); cut({at: [.1, 1.35, -1.6], pit: .13, w: 5.0, h: 3.4, sy: .55, r: 4, blur: .3}, 1.7); }); FLAT.forEach(k => { A(k).on[A(k).on.length - 1].k = 0; A(k).yaw = clamp((A('sloth').p[0] - A(k).p[0]) * .2, -.4, .4); }); await wait(.5); palm(); await wait(1.5); snd.score.dim(1, .8); const ha = laugh(3.0, 1, IDS.filter(k => k !== 'sloth')); firework({c: 0, near: .5}); pose(s, {rol: .12}, .4); await wait(1.4); pose(s, {rol: -.06, yaw: PI + .3}, .5); await ha;
-    // 最後：懷裡的小書，星星映著煙火
-    T.far.vis = true; hideBench(1); s.yaw = PI; s.rol = 0; f.moon = .8; const sh2 = show(1.1, {near: .28}); const gl = ev(() => { const q = M4.pt(T.star.s.M, [0, 0, .1]), v = f.sky.v; f.glow = [q[0], q[1], q[2] - .5]; f.G.sprites.add(q[0], q[1], q[2] - .06, .30 + .1 * v, f.sky.c.map(c => mix(1, c, .6)), .06 + .16 * v, 2, 1, f.t * .2); }); snd.score.play('box', {at: .5}); cut({at: [-.28, .92, .95], yaw: PI + .05, pit: .09, w: 2.7, h: 2.2, sy: .55, r: 1.1, blur: .9, push: 0}); cut({at: [-.28, .52, .74], yaw: PI + .02, pit: .09, w: 1.15, h: 1.0, sy: .5, r: .5, blur: 1, push: 0}, 6.2); await wait(5.2); await tw(1.9, t => { S.post.fade = [.05, .03, .04, t]; }); sh2(); gl(); f.glow = null; carry(); hideBench(0); f.moon = 1; T.far.vis = false; await ending();
+    await say('sloth', '那我要一起帶過去。', {d: 3.0}); pose(p, {pit: -.06, rol: .08}, .5); await wait(.7); snd.score.play('carry', {at: .15}); await wait(1.9); await tw(1.0, t => { S.post.fade = [.03, .03, .07, t]; });
   }
+  /* ---------- 抱著小書走（外面那一幕）---------- */
+  const HUGM = book => M4.mul(M4.trs([-book.cw / 2 * .56, .19, .28], 0, 0, 0, .56), M4.mul(M4.trs([0, PH / 2, 0], 0, -.06), M4.trs([0, 0, 0], 0, PI / 2)));
+  const drop = () => { if (f.carry) f.carry(); f.carry = null; };
+  function hold(){
+    drop(); const s = A('sloth'); if (!f.book) f.book = S26.book(f.G, f.tx); const b = f.book; if (!f.S.nodes.includes(b.front)) f.S.nodes = [...f.S.nodes, ...b.nodes]; b.vis(true); b.st.open = 0; b.st.turn.fill(0); f.bookStar = () => M4.mul(b.front.M, M4.mul(M4.trs(b.starAt, 0, 0, 0, .78), M4.trs([0, 0, 0], 0, -PI / 2))); f.T.star.on = 'book'; f.T.star.keepStick = false; hugArms(f, 1); const m = HUGM(b), lay = () => b.lay(M4.mul(s.n.M, m)); lay(); f.carry = ev(lay);
+  }
+  // 從外面回到客廳
+  function indoor(){ if (f.out) OUT.leave(); drop(); const T = f.T; f.S.nodes = f.base.slice(); f.follow = null; f.fw = []; f.sky.v = f.sky.to = 0; T.far.vis = false; T.bench.vis = true; T.star.keepStick = false; f.glow = null; f.dz = 0; }
   /* ---------- 薯餅抱東西：只動手那一塊的點，樣子（貼圖、大小、臉）都不變 ----------
      每個點離手尖多遠（沿著表面走）→ 夠近的才算手，靠肩膀慢慢變成身體。手原本是一條直線，抱的時候一樣長，改成往前、往內彎 */
   const ARM = [{s: -1, a: [-.50, .53, .14], b: [-.91, .28, .29]}, {s: 1, a: [.50, .57, .11], b: [.91, .36, .23]}], HUG = [[-.05, -.24, 1], [-.9, -.24, .6]];   // 抱著的時候，肩膀這頭、手掌那頭各朝哪裡（右手；左手左右相反）。手長度不變，只轉方向
@@ -452,11 +457,6 @@ const NY26 = (() => {
       const q = [0, 1, 2].map(k => mix(R.N0[v.i * 4 + k], nn[k], v.w)), ql = V.len(q) || 1; for (let k = 0; k < 3; k++) R.N1[v.i * 4 + k] = Math.round(q[k] / ql * 127);
     }); f.G.move(d.m, R.P1, R.N1);
   };
-  // 蛋黃哥最慢：躺在長椅上翻一個身，臉轉過來看薯餅
-  const turnEgg = () => { const e = A('egg'), s = A('sloth').p, y1 = clamp(Math.atan2(s[0] - e.p[0], s[2] - e.p[2]), -.5, .5), y0 = e.yaw, r0 = e.rol; f.snd.slide(.3); return tw(1.0, t => { if (t >= 1) Object.assign(e, {spin: 0, yaw: y1, rol: -1.2}); else { e.spin = PI * t; e.yaw = y0 + y1 * t; e.rol = mix(r0, 1.2, t); } }, E.io); };
-  // 從窗戶往回看的時候，長椅和椅子上那三隻就在鏡頭前面，先收起來
-  const push = z => { const d = z - f.dz; f.dz = z; IDS.forEach(k => { A(k).p[2] += d; }); };
-  const hideBench = h => { push(h ? 2.3 : 0); f.S.env.key = h ? [.2, .75, -.85] : ENV.win.key; f.T.bench.vis = !h; ['moodeng', 'snoopy', 'nyanko', 'egg'].forEach(k => { A(k).vis = !h; }); };
   const ENVto = (e, d) => { const a = Object.assign({}, f.S.env); delete a.pl; return tw(d, t => { const pl = f.S.env.pl; f.S.env = K.mixE(a, e, t); f.S.env.pl = pl; }); };
 
   /* ---------- 片尾：桌上的小書 ---------- */
@@ -465,13 +465,13 @@ const NY26 = (() => {
     if (!f.book) f.book = S26.book(f.G, f.tx); f.book.vis(true); f.S.nodes = [...f.base, ...f.book.nodes]; f.book.st.open = 0; f.book.st.turn.fill(0); f.bookM = M4.trs([-PW / 2, TB.y + .02, 5.92]); f.book.lay(f.bookM); f.bookStar = () => M4.mul(f.book.front.M, M4.mul(M4.trs(f.book.starAt, 0, 0, 0, .78), M4.trs([0, 0, 0], 0, -PI / 2))); T.star.on = 'book'; T.star.keepStick = false;
   }
   async function ending(){
-    const {snd, S} = f; if (f.watched) return; f.skipped = 1; still(); f.watched = true; S.post.fade = [.05, .03, .04, 1]; S.post.vig = .7; f.lamp = .62; f.S.env.keyC = ENV.eve.keyC.map(v => v * .62); cut({at: [0, TB.y + .05, 5.75], pit: .66, w: 2.5, h: 2.2, sy: .62, r: 1.1, blur: .6, push: 0}); if (snd.score.mode !== 'box') snd.score.play('box');
+    const {snd, S} = f; if (f.watched) return; f.skipped = 1; still(); f.watched = true; S.post.fade = [.05, .03, .04, 1]; S.post.vig = .7; f.lamp = .62; f.S.env.keyC = ENV.eve.keyC.map(v => v * .62); cut({at: [0, TB.y + .05, 5.75], pit: .66, w: 2.5, h: 2.2, sy: .62, r: 1.1, blur: .6, push: 0}); if (snd.score.mode !== 'last') snd.score.play('last');
     ev(() => { const q = M4.pt(f.T.star.s.M, [0, 0, .1]), k = .5 + .5 * Math.sin(f.t * 1.3); f.G.sprites.add(q[0], q[1] + .05, q[2], .5, GOLD, .05 + .07 * k, 0, 1); f.G.sprites.add(q[0] + .13, q[1] + .06, q[2] - .12, .12 + .05 * k, [1, .95, .8], .1 + .3 * k, 2, 1, f.t * .12); });
     if (f.o.end) try { f.o.end(); } catch (e) { console.info('[ny26]', e); }
     const k = f.el.querySelector('.x25-skip'); if (k) k.remove(); const lv = f.el.querySelector('.ny-q'); if (lv) lv.remove(); await tw(1.6, t => { f.cv.style.visibility = ''; S.post.fade = [.05, .03, .04, 1 - t]; }); if (f.dead) return; const t = document.createElement('div'); t.className = 'ny-ttl'; t.innerHTML = '<b>《今年最後一張照片》</b><i>新年快樂</i><small>薯餅的小窩</small>'; f.el.appendChild(t); await wait(2.6); f.free1 = 1; f.free();
   }
   function skip(){
-    f.onTap = null; f.held = 0; f.shk = null; f.want = []; f.fast = 0; if (f.flip) f.flip = null; const m = f, b = f.el.querySelector('.x25-skip'); if (b) b.remove(); if (f.got >= SHOTS){ ending(); return; }
+    f.onTap = null; f.held = 0; f.shk = null; f.want = []; f.fast = 0; indoor(); if (f.flip) f.flip = null; f.el.querySelectorAll('.ny-op').forEach(e => e.remove()); const m = f, b = f.el.querySelector('.x25-skip'); if (b) b.remove(); if (f.got >= SHOTS){ ending(); return; }
     // 照片還沒拍完：先把畫面蓋住，重拍一次再到片尾（重拍是直接畫在畫布上的）
     f.cv.style.visibility = 'hidden'; Promise.resolve().then(() => build()).catch(e => console.warn('[ny26] 重拍', e)).then(() => { if (!m.dead && f === m) ending(); });
   }
@@ -480,7 +480,7 @@ const NY26 = (() => {
      不畫、不出聲、不出對話框，只走時間；要拍照的那幾格才畫 */
   async function build(){
     const me = f, D = X25.debug, was = D.still, snd = f.snd, wait0 = new MessageChannel(); let go = null; wait0.port1.onmessage = () => { const g = go; go = null; if (g) g(); }; const yieldT = () => new Promise(r => { go = r; wait0.port2.postMessage(0); });
-    const keep = [f.q, f.w, f.u, f.k, f.t]; f.q = []; f.w = []; f.u = []; f.k = []; f.fast = 1; f.building = 1; D.still = true; f.snd = new Proxy({}, {get: (t, k) => (k === 'score' ? {play(){}, stop(){}, dim(){}, mode: null} : () => {})}); let end = false, err = null; act2().then(() => { end = true; }, e => { end = true; err = e; });
+    const keep = [f.q, f.w, f.u, f.k, f.t]; f.q = []; f.w = []; f.u = []; f.k = []; f.fast = 1; f.building = 1; D.still = true; f.snd = new Proxy({}, {get: (t, k) => (k === 'score' ? {play(){}, stop(){}, dim(){}, jump(){ return 0; }, mode: null} : () => {})}); let end = false, err = null; act2().then(() => { end = true; }, e => { end = true; err = e; });
     try { for (let i = 0; i < 4200 && !end && !me.dead; i++){ K.tick(1 / 20); await yieldT(); } } finally { wait0.port1.close(); D.still = was; if (!me.dead){ f.fast = 0; f.building = 0; f.snd = snd; f.q = keep[0]; f.w = keep[1]; f.u = keep[2]; f.k = keep[3]; f.want = []; f.stepK = -1; f.cs = null; clear(); } }
     if (err) throw err;
   }
@@ -488,7 +488,7 @@ const NY26 = (() => {
   /* ---------- 家裡的小書：打開就可以翻 ---------- */
   const LINES = {sloth: '啊……是那天的星星。', dog: '汪！這裡有我！', dino: '我的屁股還是很帥！吼！', platy: '這台相機可以拍吃的嗎？', moodeng: '這次我沒有站歪！！', snoopy: '本作家的第一本無字小說。', egg: '躺得不錯。', piggy: '我跟你講，這本可是連拍的。', nyanko: '本大爺的餅乾呢？'};
   async function bookMode(){
-    const {snd} = f; still(); f.el.classList.add('nybk'); f.camAt = [2.55, TB.y, 4.35]; f.free1 = 1; f.free(); const M = f.bookM, st = f.book.st; f.S.post.fade = [.05, .03, .04, 1]; tw(.6, t => { f.S.post.fade = [.05, .03, .04, 1 - t]; }); cut({at: [0, TB.y + .05, 5.8], pit: .8, w: 2.3, h: 1.9, sy: .52, r: 1, blur: .5, push: 0}); snd.score.play('box', {at: .4}); snd.score.dim(.6, .1);
+    const {snd} = f; still(); f.el.classList.add('nybk'); f.camAt = [2.55, TB.y, 4.35]; f.free1 = 1; f.free(); const M = f.bookM, st = f.book.st; f.S.post.fade = [.05, .03, .04, 1]; tw(.6, t => { f.S.post.fade = [.05, .03, .04, 1 - t]; }); cut({at: [0, TB.y + .05, 5.8], pit: .8, w: 2.3, h: 1.9, sy: .52, r: 1, blur: .5, push: 0}); snd.score.play('last', {at: .4}); snd.score.dim(.6, .1);
     // 誰在旁邊看：桌子對面三隻，每次不一樣
     const near = shuffle(IDS).slice(0, 3), spot = [[-1.25, 3.2], [.05, 3.1], [1.35, 3.2]]; near.forEach((id, i) => { const a = A(id); a.vis = true; const low = a.d.h < 1.1; put(id, [spot[i][0], low ? TB.y - .02 : Y, low ? 4.55 : spot[i][1]], 0); if (low && a.d.d > 1.5) a.p = [spot[i][0], TB.y - .45, 2.9]; if (id === 'dino') a.p[2] = 2.5; });
     const nt = document.createElement('div'); nt.className = 'ny-say'; nt.textContent = '原本只想拍一張照片。\n後來發現，每一張都捨不得丟。\n薯餅說，要把它一起帶到明年。'; f.el.appendChild(nt); wait(.5).then(() => nt.classList.add('on')); wait(9).then(() => nt.classList.remove('on')); const seen = () => nt.classList.remove('on');
@@ -498,6 +498,8 @@ const NY26 = (() => {
   }
 
   /* ---------- 對外 ---------- */
-  const film = {dolls: {piggy: 'piggy_full'}, name: '今年最後一張照片', load: '正在擺姿勢……', fonts: ['31日月12', '今年最後一張照片新年快樂薯餅的小窩'], setup, acts: [act1, act2, act3, act4].map((a, i) => async (k, ff) => { if (ff.o.at) try { ff.o.at(i); } catch (e) {} await a(); }), skip, close: ff => setTimeout(() => { if (f === ff) f = null; }, 900)};
+  const OUT = typeof NY26Out === 'undefined' ? null : NY26Out({Y, IDS, FLAT, GOLD, cut, put, lie, face, nod, palm, laugh, clear, shuffle, back, hugArms: (...a) => hugArms(...a), hold, drop, eye: () => f.cam.eye}); if (!OUT) return null;
+  // 照片在第 2 幕拍，所以從第 3 幕以後開始看，要先把照片重拍一次（setup 的 from >= 3）
+  const film = {dolls: {piggy: 'piggy_full'}, name: '今年最後一張照片', load: '正在擺姿勢……', fonts: ['31日月12', '今年最後一張照片新年快樂薯餅的小窩', '相館熱湯書店'], setup, acts: [OUT.acts.street, act1, act2, act3, act4, async () => { await OUT.acts.outdoors(); await ending(); }].map((a, i) => async (k, ff) => { if (ff.o.at) try { ff.o.at(i); } catch (e) {} await a(); }), skip, close: ff => setTimeout(() => { if (f === ff) f = null; }, 900)};
   return {LINES, SHOTS, film, play: (o = {}) => X25.play(Object.assign({}, o, {film})), book: (o = {}) => X25.play(Object.assign({}, o, {film: Object.assign({}, film, {load: '翻開小書……', acts: [bookMode]}), book: 1, from: 0})), get f(){ return f; }, dbg: {build, cut, shoot}};
 })();
