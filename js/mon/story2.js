@@ -73,9 +73,10 @@ ST.stump = async g => {
 
 /* ================= 皮蛋第二戰（曬衣坡） ================= */
 ST.rivalIn = async (g, dx, dy) => { const me = M.W.p, e = g.add('dog', me.x + dx, me.y + dy, dx < 0 ? 'r' : dx > 0 ? 'l' : dy < 0 ? 'd' : 'u', {id: 'riv'}); M.bgm('rival'); return e; };
+ST.snack = async (g, t) => { if (G().party.every(m => m.hp >= M.maxHp(m) && !m.st)) return; await g.say(t, 'dog'); G().party.forEach(M.heal); M.sfx('heal'); await g.say('皮蛋把點心分給大家。夢獸們的精神全滿了！'); };
 ST.rival2 = async g => {
   const me = M.W.p, e = await ST.rivalIn(g, 7, 0), p = 'dog'; await g.say('汪！汪汪！{me}——！', p); await g.to(e, me.x + 1, me.y, {ms: 120}); g.face('me', 'r'); g.face(e, 'l');
-  await g.say('你有徽章了！我也有徽章了！我們一樣！汪！', p); await g.say('我抓到會麻麻的了！我被麻了三次！三次都好好玩！', p); await g.say('比！現在比！在這裡比！襪子當觀眾！', p); T.rival2.m[2] = [ST.rivMon(1), 17]; await M.trainer('rival2', e); if (!F('t_rival2')){ g.rm(e); return; }
+  await g.say('你有徽章了！我也有徽章了！我們一樣！汪！', p); await g.say('我抓到會麻麻的了！我被麻了三次！三次都好好玩！', p); await g.say('比！現在比！在這裡比！襪子當觀眾！', p); await ST.snack(g, '等一下！你的夢獸累累的！先吃這個！我藏的！……有一點口水！'); T.rival2.m[2] = [ST.rivMon(1), 16]; await M.trainer('rival2', e); if (!F('t_rival2')){ g.rm(e); return; }
   g.set('rival2'); await g.say('輸了——！汪！你好強！你什麼時候練的！你不是都在睡覺嗎！', p); await g.say('……有時候沒有睡。', 'sloth'); await g.say('這個給你！我挖洞挖到的！還有一點土！', p); await g.give('honey', 2); await g.say('前面是【泡泡港】！可以泡澡！可以玩水！我要去玩水！先走了！汪！', p); await g.walk(e, 'rrrrrrrr', {ms: 110, ghost: 1}); g.rm(e); g.music(); M.save(1);
 };
 
@@ -132,7 +133,7 @@ ST.page = async (g, i) => {
 };
 /* ================= 雪山：皮蛋第三戰、雪球小木屋 ================= */
 ST.rival3 = async g => {
-  const me = M.W.p, e = await ST.rivalIn(g, -7, 0), p = 'dog'; await g.say('汪！{me}！等我！等我！', p); await g.to(e, me.x - 1, me.y, {ms: 120}); g.face('me', 'l'); g.face(e, 'r'); await g.say('雪！你看！全部都是雪！我吃了好多！沒有味道！', p); await g.say('我現在超強！我每天都在練！一直練一直練！比！現在比！', p);
+  const me = M.W.p, e = await ST.rivalIn(g, -7, 0), p = 'dog'; await g.say('汪！{me}！等我！等我！', p); await g.to(e, me.x - 1, me.y, {ms: 120}); g.face('me', 'l'); g.face(e, 'r'); await g.say('雪！你看！全部都是雪！我吃了好多！沒有味道！', p); await g.say('我現在超強！我每天都在練！一直練一直練！比！現在比！', p); await ST.snack(g, '這個給你的夢獸吃！我不用！我一點都不累！');
   T.rival3.m[3] = [ST.rivMon(1), 35]; await M.trainer('rival3', e); if (!F('t_rival3')){ g.rm(e); return; }
   g.set('rival3'); await g.say('又輸了……為什麼……我明明一直練……', p); await g.say('都沒有睡覺……汪……', p); await g.say('……沒有睡？', 'sloth'); await g.say('失眠團的人跟我說，不睡覺就會變強……所以我三天沒睡了……', p); await g.say('可是我現在看你有三隻……', p); await g.emote('me', 'dots', 800); await g.say('……睡一下。', 'sloth'); await g.say('不行……我睡著的話，你會先跑掉……', p); await g.say('不會。我也要睡。', 'sloth');
   await U.fade(true, '#2b2440', 700); g.put(e, me.x, me.y + 1, 'u'); M.sfx('heal'); await g.wait(500); await g.say('……呼。……呼。……呼。'); G().party.forEach(M.heal); await U.fade(false, '#2b2440', 700); g.face('me', e);

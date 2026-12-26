@@ -172,6 +172,7 @@ class Battle {
     if (this.wx === 'rain') n *= mv.t === 'wa' ? 1.5 : mv.t === 'fi' ? .5 : 1;
     if (crit) n *= 1.5;
     n *= o.max ? .925 : (85 + M.ri(16)) / 100;
+    if (this.o.help) n *= b.side ? 1 - .06 * this.o.help : 1 + .07 * this.o.help;   // 輸過幾次的對手：大家比較有默契，打得比較痛、比較耐打
     if (mv.t && b.t.includes(mv.t)) n *= an === 'expert' ? 2 : 1.5;
     n *= k;
     if (phys && m.st === 'brn' && an !== 'guts' && mv.id !== 'facade') n *= .5;
@@ -215,7 +216,7 @@ class Battle {
     this.e('begin', {wild: this.wild});
     const f = this.S[1].mons.findIndex(M.alive), m = this.S[0].mons.findIndex(M.alive);
     if (this.wild){ this.S[1].b = this.mk(1, f); this.e('wildin', {i: f}); this.msg(o.legend ? `${M.nameOf(this.S[1].b.m)}出現了！` : `野生的${M.nameOf(this.S[1].b.m)}跳出來了！`); }
-    else { this.msg(`${this.S[1].name}要跟你對戰！`); this.sendOut(1, f, 'start'); }
+    else { this.msg(`${this.S[1].name}要跟你對戰！`); if (o.help) this.msg('大家記得上次的事，這次比較有默契了！'); this.sendOut(1, f, 'start'); }
     if (!o.demo || o.demo.mon) this.sendOut(0, m, 'start');
     if (o.wx && o.wx !== this.wx){ this.wx = o.wx; this.wxN = -1; this.e('wx', {w: o.wx}); }
     this.S[1].b.seen.add(m);

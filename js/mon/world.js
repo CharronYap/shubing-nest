@@ -177,7 +177,7 @@ M.rollEnc = l => { let s = 0; l.forEach(r => { s += r[3]; }); let q = Math.rando
 /* 訓練家看到了 */
 function sight(){
   const p = W.p, m = W.map; if (!M.G.party.some(q => q.hp > 0)) return false;
-  for (const e of W.ents){ const n = e.n; if (!n || !n.tr || M.F('t_' + n.tr) || n.nosee || e.mv) continue; const R = n.see || 5, dx = p.x - e.x, dy = p.y - e.y, [vx, vy] = DV[e.d]; const k = vx ? dx * vx : dy * vy; if (k < 1 || k > R || (vx ? dy : dx)) continue; let ok = true; for (let i = 1; i < k; i++) if (M.solidAt(m, e.x + vx * i, e.y + vy * i) || (M.TER[m.get(e.x + vx * i, e.y + vy * i)] || {}).w && !m.get(e.x, e.y) === '~'){ ok = false; break; } if (!ok) continue;
+  for (const e of W.ents){ const n = e.n; if (!n || !n.tr || M.F('t_' + n.tr) || n.nosee || e.mv) continue; const R = n.see || 5, dx = p.x - e.x, dy = p.y - e.y, [vx, vy] = DV[e.d]; const k = vx ? dx * vx : dy * vy; if (k < 1 || k > R || (vx ? dy : dx)) continue; let ok = true; for (let i = 1; i < k; i++) if (M.solidAt(m, e.x + vx * i, e.y + vy * i) || (M.TER[m.get(e.x + vx * i, e.y + vy * i)] || {}).w && m.get(e.x, e.y) !== '~'){ ok = false; break; } if (!ok) continue;
     W.path = null; p.slide = 0; M.run(async g => { M.sfx('spot'); M.bgm('spot'); await g.emote(e, '!'); for (let i = 1; i < k; i++) await g.walk(e, e.d, {thru: 1}); p.d = OP[e.d]; await M.trainer(n.tr, e); }); return true; }
   return false;
 }

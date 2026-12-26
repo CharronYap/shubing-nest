@@ -103,7 +103,7 @@
 .m-ab button.on,.m-ab button:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 1px 0 var(--ink)}
 .wide .m-mn{grid-template-columns:repeat(4,1fr)}
 .wide .m-pad{flex:0 1 200px}
-.wide .m-dp{height:min(100%,158px)}.wide .m-ab{width:134px}.wide .m-ab button{width:66px;height:66px}
+.wide .m-pad{gap:4px;padding:0 2px;container-type:inline-size}.wide .m-dp{height:min(100%,158px,52cqw)}.wide .m-ab{width:min(134px,45cqw)}.wide .m-ab button{width:min(66px,23cqw);height:min(66px,23cqw)}
 @media (max-height:700px){.mon:not(.wide) .m-mn button{height:46px;font-size:11.5px}.mon:not(.wide) .m-mn .m-i{width:20px;height:20px}.mon:not(.wide) .m-bar{font-size:13px}.m-box{min-height:84px;padding:12px 16px}.m-box .m-tx{font-size:16px}}
 @media (max-height:460px){.wide .m-mn button{height:40px;font-size:11px}.wide .m-mn .m-i{width:17px;height:17px}.wide .m-pane{padding-top:5px;gap:4px}.wide .m-bar{font-size:12px}}
 @media (min-width:900px) and (min-height:620px){.m-box{left:50%;right:auto;width:min(760px,94%);transform:translateX(-50%);bottom:18px;min-height:112px;padding:18px 26px}.m-box .m-tx{font-size:20px}.m-nm{font-size:17px}.m-pf{width:80px;height:80px}}
@@ -226,3 +226,26 @@
 .m-bg1 b{position:relative;padding:3px 20px;border-radius:14px;border:3px solid var(--ink);background:var(--cr);font:400 22px/1.5 var(--f-head)}
 @keyframes mRot{to{rotate:360deg}}@keyframes mPopIn{from{transform:scale(.2) rotate(-40deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.m-bg1 i,.m-bg1 img{animation:none}}
+/* 整座城市第一次關燈：窗戶照順序一盞一盞暗，然後星星出來 */
+.m-stage.night{background:#2c2660}
+.m-ct{position:absolute;inset:0;width:100%;height:100%}
+.m-ct .w{fill:#ffdc78;transition:fill .28s calc(var(--i)*13ms)}.m-stage.off .m-ct .w{fill:#39326a}
+.m-ct .s{fill:#fff6cf;opacity:0;transition:opacity .9s calc(var(--i,0)*22ms)}.m-ct .mo{fill:#fff3c0;transition-duration:1.6s}.m-stage.st .m-ct .s{opacity:1}
+/* 名人堂 */
+.m-stage.hof{background:#ffe7ad}
+.m-hf{position:absolute;inset:0 0 108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fffdf0 0,#ffeebc 42%,#ffdc92 76%)}
+.m-hf>i{position:absolute;left:50%;top:42%;width:160%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#ffffff70 0 7.500deg,transparent 7.500deg 15deg);animation:mRot 40s linear infinite}
+.m-hf>*{position:relative}.m-hf .pc{height:min(62%,320px);aspect-ratio:1.03;animation:mHf .6s cubic-bezier(.3,1.5,.5,1) both}.m-hf .pc img{width:100%;height:100%;object-fit:contain}
+.m-hf b{font:400 26px/1.4 var(--f-head)}.m-hf>span{display:flex;gap:6px}.m-hf small{font-size:14px;color:#7a5a30;text-align:center;padding:0 10px}
+@keyframes mHf{from{transform:translateY(26px) scale(.86);opacity:0}}
+.m-hf.all .gp{display:grid;grid-template-columns:repeat(3,1fr);width:min(88%,430px);margin-bottom:-6px}.m-hf.all .gp span{aspect-ratio:1.18;display:flex;align-items:flex-end;justify-content:center}.m-hf.all .gp img{width:86%;max-height:100%;object-fit:contain}.m-hf.all .me{height:min(27%,130px);object-fit:contain}
+/* 片尾：往上捲 */
+.m-cre{position:absolute;inset:0;overflow:hidden;color:#fff6e4;text-align:center;background:radial-gradient(circle at 20% 18%,#fff8 0 1.500px,transparent 2px),radial-gradient(circle at 72% 34%,#fff8 0 1.500px,transparent 2px),radial-gradient(circle at 44% 66%,#fff6 0 1.500px,transparent 2px),radial-gradient(circle at 88% 80%,#fff8 0 2px,transparent 2.500px),radial-gradient(circle at 10% 86%,#fff6 0 1.500px,transparent 2px);background-size:210px 230px;background-color:#1c1838}
+.m-cre .rl{position:absolute;left:0;right:0;top:0;padding:0 18px 30px;will-change:transform}
+.m-cre h2{margin:0;font:400 46px/1.3 var(--f-head);letter-spacing:.12em;text-indent:.12em}.m-cre h3{margin:64px 0 14px;font:400 21px/1.5 var(--f-head);color:#ffd98a}.m-cre h2+h3{margin-top:0;color:#fff6e4;font-size:18px}
+.m-cre .ms{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:20px auto 0;max-width:420px}.m-cre .ms img{width:31%;aspect-ratio:1.1;object-fit:contain}
+.m-cre .c{display:flex;align-items:center;justify-content:center;gap:14px;max-width:430px;margin:0 auto 22px;text-align:left}.m-cre .c img{flex:none;width:74px;height:78px;object-fit:contain}.m-cre .c p{flex:1;font-size:16px;line-height:1.6}.m-cre .c b{display:block;font:400 18px/1.4 var(--f-head);color:#ffc7d6}
+.m-cre.cm{overflow-y:auto}.m-cre.cm .rl{position:relative}
+@media (prefers-reduced-motion:reduce){.m-ct .w,.m-ct .s{transition:none}.m-hf>i,.m-hf .pc{animation:none}}
+/* 地圖頁：接下來可以去哪 */
+.m-dsc.go{flex:none;padding:7px 12px;border-radius:13px;background:#fff8dc;border:3px solid var(--ink);color:var(--ink);font-size:15px;line-height:1.5}
