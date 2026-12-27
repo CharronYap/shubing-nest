@@ -1,6 +1,6 @@
 /* ================= 跨年短片接進遊戲（1203-164，2026-12-26） =================
    短片本身在 js/ny26.js（道具 ny26set、聲音 ny26snd，引擎是聖誕短片的 x25gl／x25set／x25snd／x25），要看的時候才抓，不放進 NEST_JS。這一檔：
-   - 入口：12/29～1/1 客廳的窗戶起霧，擦開就進短片（1203-168，js/ny26win.js）；小屋地圖「回憶和手作」那一格（起霧的那幾天、還沒看過的人先不放，免得先看到片名）、12/31 薯餅寄的信、月曆的 12/31。
+   - 入口：都是 12/31 才出現（ny26Time）。12/31、1/1 客廳的窗戶起霧，擦開就進短片（1203-168，js/ny26win.js）；小屋地圖「回憶和手作」那一格（起霧的那幾天、還沒看過的人先不放，免得先看到片名）、12/31 薯餅寄的信、月曆的 12/31。
    - 看完（跳過也算）：送一本「今年最後一本小書」（家具，不用幣、每個人一本，重看不會再送）。點家裡的小書就打開來翻，不用重看短片；也可以往回翻。
    - 存檔只多一格 S.album.ny26 = {d 看完是哪一天, n 看過幾次}。照片不存：打開小書的時候照同一個劇本重新拍一次（js/ny26.js 的 build）。
    - 看到一半離開：看到第幾幕記在這台裝置（localStorage），下次問要繼續還是重新看。看完就清掉。
@@ -10,6 +10,8 @@ const NY26_ID = 'nybook', NY26_KEY = 'nest.ny26.at', NY = {play: false, put: fal
 const ny26Has = () => typeof NY26 !== 'undefined' && !!NY26;
 const ny26Ok = r => !!r && typeof r === 'object' && !Array.isArray(r) && /^\d{4}-\d\d-\d\d$/.test(r.d || '');
 const ny26Rec = () => { const r = S.album && S.album.ny26; return ny26Ok(r) ? r : null; };
+// 12/31 才看得到（使用者 12/27 指定）：信、地圖、月曆、窗戶、短片都看這一個。過了 12/31 一直都在；已經看過的人不會再被擋
+const NY26_DAY = '2026-12-31', ny26Time = () => todayStr() >= NY26_DAY || !!ny26Rec();
 // 兩台合併（js/account.js 的 mergeSave 會叫）：日期留比較早的，次數留比較多的，其他欄位照帶
 function ny26Merge(m, g){ const n = r => Math.max(1, Math.floor(+r.n) || 1); if (!ny26Ok(g.ny26)) return; m.ny26 = ny26Ok(m.ny26) ? Object.assign({}, g.ny26, m.ny26, {d: g.ny26.d < m.ny26.d ? g.ny26.d : m.ny26.d, n: Math.max(n(g.ny26), n(m.ny26))}) : Object.assign({}, g.ny26, {n: n(g.ny26)}); }
 const ny26Key = () => { const u = typeof acctUid === 'function' ? acctUid() : ''; return u ? NY26_KEY + '.' + u : NY26_KEY; };   // 換帳號不會問到別人看到第幾幕
@@ -31,11 +33,11 @@ const NY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tr
 const ny26Shut = () => { const sh = $('#sheet'); if (sh) sh.hidden = true; };
 // 從入口進來：上次看到一半的話先問一聲
 function ny26Open(){
-  if (VISIT || ny26Held()) return; const k = ny26At(); if (!k){ ny26Play(0); return; }
+  if (VISIT || ny26Held() || !ny26Time()) return; const k = ny26At(); if (!k){ ny26Play(0); return; }
   openSheet(`<div class="hd">${NY_ICON}<span>今年最後一張照片</span></div><div class="er-box"><p class="x5-note">上次看到第 ${k + 1} 幕。</p><div class="lt-row"><button type="button" class="btn y" data-nygo="${k}">繼續</button><button type="button" class="btn" data-nygo="0">重新觀看</button></div></div>`);
 }
 async function ny26Play(from){
-  if (VISIT || ny26Held()) return; NY.play = true; NY.first = !ny26Rec(); NY.put = false; let r = false;
+  if (VISIT || ny26Held() || !ny26Time()) return; NY.play = true; NY.first = !ny26Rec(); NY.put = false; let r = false;
   const ok = x5Slow('出門中……'), has = await ny26Load(); ok(); if (x5Has() && X25.on){ NY.play = false; return; }
   try { r = has && !VISIT ? await NY26.play({from: from || 0, btns: ny26Btns(), at: k => ny26At(k), end: ny26Got, done: ny26Done}) : has; } catch (e) { console.info('[ny26in] 短片沒放成', e); }
   NY.play = false; if (r) return; if (has && (r === null || VISIT)) return;   // 載入的時候自己離開
@@ -105,7 +107,7 @@ if (typeof roomUnquarantine === 'function') try { roomUnquarantine(); } catch (e
 
 /* ---------- 點小書：打開來翻 ---------- */
 async function ny26Book(){
-  if (VISIT || ny26Held()) return; NY.play = true; let r = false; const ok = x5Slow('翻開小書……'), has = await ny26Load(); ok(); if (x5Has() && X25.on){ NY.play = false; return; }
+  if (VISIT || ny26Held() || !ny26Time()) return; NY.play = true; let r = false; const ok = x5Slow('翻開小書……'), has = await ny26Load(); ok(); if (x5Has() && X25.on){ NY.play = false; return; }
   try { r = has && !VISIT ? await NY26.book({btns: [['從頭播放', () => NY26.f && NY26.f.bookPlay && NY26.f.bookPlay(), 1], ['再看一次短片', () => ny26Swap(() => ny26Play(0))]], done: ny26Done}) : has; } catch (e) { console.info('[ny26in]', e); }
   NY.play = false; if (r || (has && (r === null || VISIT))) return; if (r === null || (has && X25.why === 'net')) toast('網路不太穩，小書等一下再打開'); else if (has === false || X25.why === 'gl') ny26Note();
 }
@@ -116,7 +118,7 @@ function ny26Note(){ openSheet(`<div class="hd">${NY_ICON}<span>今年最後一�
 { const prev = typeof onFurnTap === 'function' ? onFurnTap : null; onFurnTap = function(it){ if (it && it.id === NY26_ID && !VISIT){ x5Wake(); ny26Book(); return true; } return prev ? prev(it) : false; }; }
 
 /* ---------- 起霧的窗戶（1203-168） ----------
-   12/29～1/1（1/2 早上跟聖誕布置一起收）客廳的窗戶起霧，上面有手指畫的圖：九個在框裡、一個在框外。看完短片換成十個都在框裡，多一顆星星。
+   12/31、1/1（1/2 早上跟聖誕布置一起收）客廳的窗戶起霧，上面有手指畫的圖：九個在框裡、一個在框外。看完短片換成十個都在框裡，多一顆星星。
    12/31 23:30～1/1 00:30 霧先散掉，看得到煙火和倒數。去朋友家、看明信片、裝飾自己家以外的地方都不畫。
    這裡只有房間裡那一扇小的和「點得到」；放大來擦在 js/ny26win.js，點了才抓。不加存檔欄位：看過沒有就看 S.album.ny26。 */
 const NYW = {on: false, st: [], bare: null, key: '', said: 'nest.ny26.fog'};
@@ -126,8 +128,8 @@ const NYW_BEFORE = 'M20.4 16.4Q38 15.2 58.2 16.2Q59 31 58.4 46.4Q38 47.2 20 46.6
 const NYW_AFTER = 'M18.4 15.6Q40 14.6 68 15.4Q68.9 31 68.2 46.6Q40 47.4 18 46.8Q17.6 31 18.4 15.6z' + [24, 31.6, 54.6, 62].map(x => nywMan(x, 22.6)).join('') + nywStar(46.4, 21.4, 4.3) + [22, 28.6, 35.4, 45, 51.8].map(x => nywMan(x, 38.4)).join('') + nywMan(60, 38.6, 1);
 // 現在有沒有霧
 function nywOn(){
-  if (VISIT || typeof xmOn !== 'function' || !xmOn()) return false; const d = todayStr().slice(5), t = new Date(), m = t.getHours() * 60 + t.getMinutes();
-  return (d >= '12-29' || d < '01-03') && !(d === '12-31' && m >= 1410) && !(d === '01-01' && m < 30);
+  if (VISIT || !ny26Time() || typeof xmOn !== 'function' || !xmOn()) return false; const d = todayStr().slice(5), t = new Date(), m = t.getHours() * 60 + t.getMinutes();
+  return (d >= '12-31' || d < '01-03') && !(d === '12-31' && m >= 1410) && !(d === '01-01' && m < 30);
 }
 const nywWait = () => nywOn() && !ny26Rec() && !ny26At();   // 還沒看過、也還沒看到一半：從窗戶進去
 const nywCut = s => { const i = s.indexOf('<path d="M39.1'), j = s.search(/<(?:rect|path)[^>]*?[ "M]39\.1[ "]/); return i >= 0 ? i : j >= 0 ? j : s.search(/<path d="M40 9v44/); };   // 十字窗框前面
@@ -166,7 +168,7 @@ setTimeout(() => nywFix(true), 0);
 
 /* ---------- 入口：小屋地圖、信、月曆 ---------- */
 { const prev = mapOpen; mapOpen = function(){
-    const r = prev.apply(this, arguments); try { const hm = document.querySelector('#sheet .hm'); if (hm && !VISIT && !nywWait() && !hm.querySelector('[data-nyopen]')) (hm.querySelector('.hm-grp.hm-two') || hm).insertAdjacentHTML('beforeend', `<button type="button" class="btn gd-in" data-nyopen="1" style="grid-column:1/-1">${NY_ICON}<span>今年最後一張照片</span></button>`); } catch (e) { console.info('[ny26in] 地圖', e); } return r;
+    const r = prev.apply(this, arguments); try { const hm = document.querySelector('#sheet .hm'); if (hm && !VISIT && ny26Time() && !nywWait() && !hm.querySelector('[data-nyopen]')) (hm.querySelector('.hm-grp.hm-two') || hm).insertAdjacentHTML('beforeend', `<button type="button" class="btn gd-in" data-nyopen="1" style="grid-column:1/-1">${NY_ICON}<span>今年最後一張照片</span></button>`); } catch (e) { console.info('[ny26in] 地圖', e); } return r;
   }; }
 { const prev = calInfo; calInfo = function(s){
     const h = prev.apply(this, arguments); if (VISIT || !s || calMonthOf(s) !== calM || s.slice(5) !== '12-31' || s < '2026-12-31' || s > todayStr()) return h;
