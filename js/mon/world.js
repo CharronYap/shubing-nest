@@ -30,7 +30,7 @@ function mkMap(id, x0, y0, w, h, cells, th, extra){
 }
 function addAll(m, o, dx, dy, aid){                     // 東西、人、門、道具放進去
   (o.obj || []).forEach(a => { const [id, x, y, v, e] = a, d = M.OBJ[id], ob = Object.assign({id, x: x + dx, y: y + dy, v: v || 0, ar: aid}, e || {}); if (!d){ console.warn('[mon] 沒有這個東西', id, aid); return; }
-    ob.foot = d.wall ? ob.y + d.h - .02 : ob.y + d.h; (d.f ? m.flat : m.obj).push(ob);
+    ob.foot = d.wall ? ob.y + d.h - .02 : ob.y + d.h; (d.f ? m.flat : m.obj).push(ob); if (d.bld || d.a && d.a[2]) (m.lit = m.lit || []).push(ob);
     const on = () => cond(ob.if); objSolid(ob, (X, Y) => { m.dyn = m.dyn || []; if (ob.if) m.dyn.push([X, Y, on]); else m.block(X, Y, 1); (m.act[X + ',' + Y] = m.act[X + ',' + Y] || []).push(ob); });
     if (!d.s && (ob.t || ob.run || ob.act)) (m.act[ob.x + ',' + ob.y] = m.act[ob.x + ',' + ob.y] || []).push(ob);
     if (ob.tg && !d.s) m.trg.push({x: ob.x, y: ob.y, w: 1, h: 1, if: ob.if, ar: aid, tg: ob.tg, run: g => toggle(g, ob)});
@@ -139,8 +139,9 @@ function areaCheck(quiet){ const a = M.areaNow(); if (!a || a === W.ar) return; 
 W.music = () => { const a = M.areaNow(); if (!a) return; const b = typeof a.bgm === 'function' ? a.bgm(M.G) : a.bgm; M.bgm(W.p.surf ? 'surf' : b || 'town'); };
 
 /* ---------- 每一格 ---------- */
-const night = M.night = () => (M.phase || (typeof skyPhase === 'function' ? skyPhase() : 'day')) === 'night';
-const phase = () => M.phase || (typeof skyPhase === 'function' ? skyPhase() : 'day');
+// 天色跟小窩一樣（js/sky.js）；沒有小窩的時候自己看時鐘
+const clock = h => h >= 19 || h < 5 ? 'night' : h < 7 ? 'dawn' : h >= 17 ? 'dusk' : 'day';
+const phase = M.sky = () => M.phase || (typeof skyPhase === 'function' ? skyPhase() : clock(new Date().getHours())), night = M.night = () => phase() === 'night';
 W.tick = dt => {
   W.t += dt; const p = W.p; if (!p || !W.map) return;
   for (const e of W.ents){ if (e.mv){ const q = e.mv; q.p += dt / q.ms; e.ph += dt / q.ms; if (q.p >= 1){ const over = (q.p - 1) * q.ms; e.mv = null; e.fx = e.x; e.fy = e.y; e.st = 1 - e.st; if (e === p) arrive(over); else if (e.onEnd){ const f = e.onEnd; e.onEnd = null; f(); } } else { e.fx = q.ox + (e.x - q.ox) * q.p; e.fy = q.oy + (e.y - q.oy) * q.p; } }
@@ -330,7 +331,7 @@ function sky(c, w, h, ox, oy, x0, y0, x1, y1){
   const q = 4, W2 = Math.ceil(w / q), H2 = Math.ceil(h / q); if (!lc) lc = document.createElement('canvas'); if (lc.width !== W2 || lc.height !== H2){ lc.width = W2; lc.height = H2; } const l = lc.getContext('2d'); l.globalCompositeOperation = 'source-over'; l.fillStyle = col; l.fillRect(0, 0, W2, H2);
   const glow = (x, y, r, k, cc) => { const X = (ox + x * TD) / q, Y = (oy + y * TD) / q, R = r * TD / q, g = l.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${cc || '255,226,160'},${k})`); g.addColorStop(.55, `rgba(${cc || '255,226,160'},${k * .55})`); g.addColorStop(1, `rgba(${cc || '255,226,160'},0)`); l.fillStyle = g; l.fillRect(X - R, Y - R, R * 2, R * 2); };
   if (dark || ph === 'night'){ l.globalCompositeOperation = 'lighter'; if (dark) glow(W.p.fx + .5, W.p.fy + .4, M.F('lamp') ? 5.2 : 1.9, M.F('lamp') ? .8 : .62, '255,244,214'); else glow(W.p.fx + .5, W.p.fy + .4, 2.4, .22);
-    for (const o of m.obj){ const d = M.OBJ[o.id]; if (o.x > x1 + 4 || o.x + d.w < x0 - 4 || o.y > y1 + 6 || o.y + d.h < y0 - 4) continue; if (d.a) glow(o.x + d.w / 2 + (d.a[0] - d.W / 2) / 48, o.y + d.h - (d.H - d.a[1]) / 48, 2.6, .75); else if (d.bld) glow(o.x + d.door + .5, o.y + d.h - .3, 2.4, .5), glow(o.x + d.w / 2, o.y + d.h - .8, d.w * .62, .38); } }
+    for (const o of m.lit || []){ const d = M.OBJ[o.id]; if (o.x > x1 + 4 || o.x + d.w < x0 - 4 || o.y > y1 + 6 || o.y + d.h < y0 - 4 || !cond(o.if)) continue; if (d.a) glow(o.x + d.w / 2 + (d.a[0] - d.W / 2) / 48, o.y + d.h - (d.H - d.a[1]) / 48, d.a[3] || 2.6, d.a[4] || .75, d.a[5]); else if (d.bld){ const on = a.lit && a.lit(M.G), H = d.H / 48; glow(o.x + d.door + .5, o.y + d.h - .3, 2.4, .5); if (on) for (let i = 0; i < d.w; i += 2) for (let j = .9; j < H; j += 1.7) glow(o.x + i + 1, o.y + d.h - j, 1.9, .55, '255,238,190'); else glow(o.x + d.w / 2, o.y + d.h - .8, d.w * .62, a.lit ? .12 : .38); } } }
   c.save(); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(lc, 0, 0, W2 * q, H2 * q); c.restore();
 }
 function weather(c, w, h, k){

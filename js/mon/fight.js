@@ -103,7 +103,7 @@ async function wipe(big){
 async function unwipe(){ const d = wipe.el; wipe.el = null; if (M.calm()){ await U.fade(false, null, 220); return; } if (!d) return; d.classList.add('out'); setTimeout(() => d.remove(), 460); await M.wait(200); }
 /* 現在的地方 → 對戰背景 */
 M.battlePlace = o => {
-  const a = M.areaNow() || {}, W = M.W, ph = M.night() ? 'night' : (M.phase || (typeof skyPhase === 'function' ? skyPhase() : 'day')); if (o.place) return o.place; if (a.bp) return Object.assign({ph}, a.bp); if (o.where === 'w' || W.p && W.p.surf) return W.map && W.map.cave ? {k: 'cave', th: W.map.o.th || 'cave'} : {k: 'water', ph, th: 'beach'};
+  const a = M.areaNow() || {}, W = M.W, ph = M.sky(); if (o.place) return o.place; if (a.bp) return Object.assign({ph}, a.bp); if (o.where === 'w' || W.p && W.p.surf) return W.map && W.map.cave ? {k: 'cave', th: W.map.o.th || 'cave'} : {k: 'water', ph, th: 'beach'};
   if (W.map && W.map.out) return {k: 'field', th: a.th || 'grass', ph: W.weather && W.weather() === 'rain' ? 'rain' : ph, grass: o.where === 'g'}; if (W.map && W.map.cave) return {k: 'cave', th: W.map.o.th || 'cave'}; const r = W.map && W.map.o || {}; return {k: 'room', fl: 'wood', wl: r.wl || '#fff0d8', deco: r.bdeco};
 };
 
