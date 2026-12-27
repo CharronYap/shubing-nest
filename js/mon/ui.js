@@ -68,12 +68,13 @@ U.top = () => panes[panes.length - 1];
 U.stage = (html, cls) => { const s = $q('.m-stage'); if (html != null) U.noBanner(); if (html == null){ s.hidden = true; s.innerHTML = ''; s.className = 'm-stage'; return s; } s.hidden = false; s.className = 'm-stage ' + (cls || ''); s.innerHTML = html; return s; };
 const vis = e => e.offsetWidth > 0 && !e.disabled && !e.closest('[hidden]');
 const foc = () => { const p = U.top(); return p ? [...p.el.querySelectorAll('[data-f]')].filter(vis) : []; };
-U.refocus = () => { const p = U.top(); if (!p || p.pad) return; const l = foc(); if (!l.length) return; if (!p.foc || !l.includes(p.foc)) p.foc = l.find(e => e.hasAttribute('data-1')) || l[0]; mark(p, 1); };
+const first = l => l.find(e => e.hasAttribute('data-1')) || l.find(e => !e.closest('.m-hd')) || l[0];   // 一打開停在內容的第一個，不要停在返回鍵
+U.refocus = () => { const p = U.top(); if (!p || p.pad) return; const l = foc(); if (!l.length) return; if (!p.foc || !l.includes(p.foc)) p.foc = first(l); mark(p, 1); };
 function mark(p, quiet){ p.el.querySelectorAll('.foc').forEach(e => e.classList.remove('foc')); if (p.foc){ p.foc.classList.add('foc'); if (!quiet || U.kb) p.foc.scrollIntoView({block: 'nearest', inline: 'nearest'}); if (p.move && p.last !== p.foc.dataset.f){ p.last = p.foc.dataset.f; p.move(p.foc); } } }
 U.focus = el => { const p = U.top(); if (p && el){ p.foc = el; mark(p); } };
 // 方向鍵：照畫面上的位置找最近的那一個
 function nav(k){
-  const p = U.top(), l = foc(); if (!p || !l.length) return; if (!p.foc || !l.includes(p.foc)){ p.foc = l[0]; mark(p); return; }
+  const p = U.top(), l = foc(); if (!p || !l.length) return; if (!p.foc || !l.includes(p.foc)){ p.foc = first(l); mark(p); return; }
   const a = p.foc.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9;
   for (const e of l){ if (e === p.foc) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let m, s;
     if (k === 'l' || k === 'r'){ m = k === 'l' ? a.left - r.right : r.left - a.right; if ((k === 'l' ? x >= ax - 4 : x <= ax + 4) || m < -a.width * .5) continue; const ov = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top); s = Math.max(0, m) + (ov > 4 ? 0 : 1000) + Math.abs(y - ay) * 2; if (ov <= 4) continue; }
@@ -135,7 +136,7 @@ const SPD = [34, 17, 0];
 /* t 文字（\n 換行）；o.n 名字；o.who 頭像（娃娃 id 或路人 id 或夢獸編號）；o.hold 不等點（後面接選項）；o.auto 過幾毫秒自己往下 */
 U.say = (t, o = {}) => new Promise(ok => {
   if (!U.root){ ok(); return; } clearTimeout(autoT); const b = U.box; b.hidden = false; talking = true; b.classList.toggle('bt', !!o.bt); b.classList.toggle('pl', !o.n && !o.who && !o.ic); b.classList.toggle('hd', !!o.hold);
-  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || (o.ic ? 'i:' + o.ic : ''); if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = o.who ? U.face(o.who) : o.ic ? M.icon(o.ic) : ''; } pf.hidden = !pk; pf.classList.toggle('it', !o.who && !!o.ic);
+  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || (o.ic ? 'i:' + o.ic : ''); if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = o.who ? U.face(o.who) : o.ic ? M.icon(o.ic) : ''; } pf.hidden = !pk; pf.classList.toggle('im', !o.who && !!o.ic);
   full = t; res = o.hold ? null : ok; done = false; b.classList.remove('nx'); const tx = $q('.m-tx', b), sp = M.FAST ? 0 : o.fast ? 0 : SPD[(M.G && M.G.opt && M.G.opt.txt) == null ? 1 : M.G.opt.txt]; clearInterval(typer);
   const fin = () => { clearInterval(typer); done = true; tx.innerHTML = fmt(full); if (!o.hold) b.classList.add('nx'); if (o.hold) ok(); if (o.auto && res) autoT = setTimeout(advance, M.FAST ? 1 : o.auto); if (M.FAST && res) setTimeout(advance, 0); };
   U._fin = fin; if (!sp){ fin(); return; } let i = 0; const ch = [...t]; tx.innerHTML = ''; typer = setInterval(() => { i += 1; if (i >= ch.length){ fin(); return; } tx.innerHTML = fmt(ch.slice(0, i).join('')) + `<span class="gh">${fmt(ch.slice(i).join(''))}</span>`; if (i % 3 === 1) M.sfx('talk'); }, sp);
