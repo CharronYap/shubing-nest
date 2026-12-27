@@ -68,22 +68,25 @@ M.loc = (a, x, y) => { const o = M.AREA[a]; return [o.at[0] + x, o.at[1] + y]; }
 M.areaNow = () => { const p = W.p; return !p || !W.map ? null : W.map.out ? (W.map.area(p.x, p.y) || W.ar) : W.map.o; };
 
 /* ---------- 圖：東西、路人、娃娃（照螢幕大小轉成點陣，之後每格重畫才快） ---------- */
-const SPRC = {}; let TD = 0;                            // 一格幾個實際像素
+const SPRC = {}; let TD = 0, TK = 0, swT = 0;          // TD 一格幾個實際像素；TK 現在第幾秒
+const use = k => { const o = SPRC[k]; if (o) o.t = TK; return o; };
+// 手機的畫布記憶體有上限：太多的時候，45 秒沒用到的先丟（再看到會重畫）
+function sweep(){ if (TK - swT < 5) return; swT = TK; const l = Object.keys(SPRC), sz = k => SPRC[k].w * SPRC[k].h * 4; let sum = l.reduce((a, k) => a + sz(k), 0); if (sum < 6e7) return; for (const k of l.sort((a, b) => SPRC[a].t - SPRC[b].t)){ if (sum < 45e6 || TK - SPRC[k].t < 45) break; sum -= sz(k); delete SPRC[k]; } }
 // 一格多大：手機橫的大約 9 格半；大螢幕最多看到 16×12 格半左右，跟 DS 差不多，不會縮得太小
-M.onFit = () => { const cap = Math.max(62, Math.min(104, U.h / 12.5, U.w / 16)), T = M.zoom || Math.max(32, Math.round(Math.min(cap, U.w / 9.4, U.h / 8))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; chunks.clear(); } W.dirty = 1; };
+M.onFit = () => { const cap = Math.max(62, Math.min(104, U.h / 12.5, U.w / 16)), T = M.zoom || Math.max(32, Math.round(Math.min(cap, U.w / 9.4, U.h / 8))); W.T = T; const n = Math.round(T * U.dpr); if (n !== TD){ TD = n; for (const k in SPRC) delete SPRC[k]; wipe(); } W.dirty = 1; };
 function rast(key, svg, w, h, cb){                      // svg 字串 → 畫布
-  let o = SPRC[key]; if (o) return o; o = SPRC[key] = {c: null, w, h}; const i = new Image(), mine = o;
+  let o = use(key); if (o) return o; o = SPRC[key] = {c: null, w, h, t: TK}; const i = new Image(), mine = o;
   o.p = new Promise(ok => { i.onload = () => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); c.getContext('2d').drawImage(i, 0, 0, w, h); mine.c = c; ok(); }; i.onerror = () => ok(); }); i.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg); return o;
 }
-const spr = M.spr = (id, v) => { const d = M.OBJ[id], k = TD / 48; return SPRC[id + ':' + v] || rast(id + ':' + v, M.mkSvg(d.W, d.H, () => d.d(v), k), Math.round(d.W * k), Math.round(d.H * k)); };
+const spr = M.spr = (id, v) => { const d = M.OBJ[id], k = TD / 48; return use(id + ':' + v) || rast(id + ':' + v, M.mkSvg(d.W, d.H, () => d.d(v), k), Math.round(d.W * k), Math.round(d.H * k)); };
 const PS = .76;
-const sheet = id => SPRC['w:' + id] || (() => { const L = M.LOOK[id], k = TD / 48 * PS * (L.z || 1), o = rast('w:' + id, M.whoSheet(id, k), Math.round(864 * k), Math.round(100 * k)); o.k = k; return o; })();
+const sheet = id => use('w:' + id) || (() => { const L = M.LOOK[id], k = TD / 48 * PS * (L.z || 1), o = rast('w:' + id, M.whoSheet(id, k), Math.round(864 * k), Math.round(100 * k)); o.k = k; return o; })();
 const DIMG = {}, dfile = M.dollFile = id => M.DOLL[id].src === 'spin' ? `img/spin/${id}.webp` : `img/mon/${id}.webp`;
 const dimg = id => { let s = DIMG[id]; if (!s){ s = DIMG[id] = {i: new Image()}; s.p = new Promise(ok => { s.i.onload = () => { s.ok = 1; ok(); }; s.i.onerror = () => ok(); }); s.i.src = dfile(id); } return s; };
 function doll(id, ang){                                 // 娃娃：先把要的那個角度縮好
-  const D = M.DOLL[id], key = 'd:' + id + ang; if (SPRC[key]) return SPRC[key]; const s = dimg(id);
+  const D = M.DOLL[id], key = 'd:' + id + ang, h = use(key); if (h) return h; const s = dimg(id);
   if (!s.ok) return {p: s.p}; const f = D.src === 'spin' ? 384 : 448, k = TD * D.z / D.w, n = Math.round(f * k), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  if (D.src === 'spin') x.drawImage(s.i, (ang % 6) * 384, (ang / 6 | 0) * 384, 384, 384, 0, 0, n, n); else x.drawImage(s.i, 0, 0, n, n); return SPRC[key] = {c, w: n, h: n, foot: D.foot * k};
+  if (D.src === 'spin') x.drawImage(s.i, (ang % 6) * 384, (ang / 6 | 0) * 384, 384, 384, 0, 0, n, n); else x.drawImage(s.i, 0, 0, n, n); return SPRC[key] = {c, w: n, h: n, foot: D.foot * k, t: TK};
 }
 /* 娃娃的大張正面圖（片頭、徽章頁、名人堂、說話的頭像）：從走路圖正面那一格切下來。走路圖還沒抓到的時候先給小張的；lazy＝沒抓到也不要特地去抓 */
 const DP = {};
@@ -116,7 +119,7 @@ const running = () => M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b)
 /* ---------- 換地圖 ---------- */
 /* o.fade 0＝不淡出；o.quiet 不跳地名 */
 W.enter = (id, x, y, d, o = {}) => {
-  const m = M.mapOf(id); if (!m) return; const was = W.map; applySw(m); W.map = m; chunks.clear(); W.path = null; W.goal = null; W.fx = []; if (!W.p) W.p = mkEnt({id: 'me'}); const p = W.p; p.k = M.G.lead; p.x = p.fx = x; p.y = p.fy = y; p.mv = null; p.slide = 0; if (d) p.d = d; p.ang = ANG[p.d]; p.surf = m.get(x, y) === '~'; W.cam.lock = null;
+  const m = M.mapOf(id); if (!m) return; const was = W.map; applySw(m); W.map = m; wipe(); W.path = null; W.goal = null; W.fx = []; if (!W.p) W.p = mkEnt({id: 'me'}); const p = W.p; p.k = M.G.lead; p.x = p.fx = x; p.y = p.fy = y; p.mv = null; p.slide = 0; if (d) p.d = d; p.ang = ANG[p.d]; p.surf = m.get(x, y) === '~'; W.cam.lock = null;
   W.ents = [p]; if (was !== m) m.npc.forEach(n => { n._e = null; }); W.follow(1); W.refresh(); W.camSnap(); W.ar = null; W.seen = 0; W.lampOn = M.F('lamp'); areaCheck(o.quiet); G2(); W.wx = null; M.G.map = id; M.G.x = x; M.G.y = y; M.G.d = p.d;
 };
 const G2 = () => { W.wait = preload(); };
@@ -262,17 +265,20 @@ M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = nu
 
 /* ================= 畫 ================= */
 const chunks = new Map(), CN = 8, keepN = () => Math.max(16, Math.min(42, 27e6 / (CN * TD) ** 2));   // 大螢幕一塊比較大，少留幾塊，免得吃太多記憶體
-function chunk(cx, cy){ const k = cx + ',' + cy; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = document.createElement('canvas'); c.width = c.height = CN * TD; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > keepN()){ const f = chunks.keys().next().value; chunks.delete(f); } return c; }
+// 丟掉的那幾塊留著重複用，不要一直開新的畫布（手機不會馬上把記憶體收回去）
+const pool = [], free = k => { const c = chunks.get(k); if (!c) return; chunks.delete(k); if (pool.length < 24) pool.push(c); else c.width = c.height = 0; }, wipe = () => [...chunks.keys()].forEach(free);
+function chunk(cx, cy){ const k = cx + ',' + cy, n = CN * TD; let c = chunks.get(k); if (c){ chunks.delete(k); chunks.set(k, c); return c; } c = pool.pop() || document.createElement('canvas'); c.width = n; if (c.height !== n) c.height = n; M.drawGround(c.getContext('2d'), W.map, cx * CN, cy * CN, CN, TD); chunks.set(k, c); if (chunks.size > keepN()) free(chunks.keys().next().value); return c; }
 // 旁邊一圈先在背後畫好（一次一塊，往前走的那一邊先），走過去才不會頓一下。留不下那麼多塊就不先畫
 let preT = 0;
 function ahead(a, b, c, d){ const now = performance.now(), m = W.map, p = W.p; if (now < preT || (c - a + 3) * (d - b + 3) > keepN()) return; const [vx, vy] = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]}[p.d] || [0, 0], mx = (a + c) / 2, my = (b + d) / 2; let best = null, bs = 1e9;
   for (let cy = b - 1; cy <= d + 1; cy++) for (let cx = a - 1; cx <= c + 1; cx++){ if (chunks.has(cx + ',' + cy) || !m.out && (cx < 0 || cy < 0 || cx * CN >= m.w || cy * CN >= m.h)) continue; const s = Math.abs(cx - mx) + Math.abs(cy - my) - 3 * ((cx - mx) * vx + (cy - my) * vy); if (s < bs){ bs = s; best = [cx, cy]; } }
   if (best) chunk(best[0], best[1]); preT = performance.now() + (!best ? 250 : p.mv ? 200 : 40); }
-W.redraw = (x, y) => { if (x == null){ chunks.clear(); return; } for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) chunks.delete(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
+W.redraw = (x, y) => { if (x == null){ wipe(); return; } for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) free(Math.floor((x + i) / CN) + ',' + Math.floor((y + j) / CN)); };
 // 有些東西是照地面代號長出來的（樹、柵欄、石頭、灌木）
 function tileSpr(m, x, y){ const t = m.get(x, y); if (t === 'T'){ const h = m.th(x, y), id = h && h.tree || 'tree', n = M.OBJ[id].v || 1; return [id, hash(x, y, 1) * n | 0]; } if (t === 'F') return ['fence', 0]; if (t === 'R') return ['rock', hash(x, y, 1) * 2 | 0]; if (t === 'b') return M.F('cut_' + m.id + x + '_' + y) ? null : ['bush', 0]; if (t === 'M') return ['mudpile', 0]; if (t === 'f') return ['flower', hash(x, y, 1) * 4 | 0]; return null; }
 const TU = {};
 W.draw = () => {
+  TK = performance.now() / 1000 | 0; sweep();
   const c = U.cv.getContext('2d'), w = U.cv.width, h = U.cv.height, m = W.map, p = W.p; if (!m || !p || !TD) return; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   const ox = Math.round(w / 2 - W.cam.x * TD), oy = Math.round(h / 2 - W.cam.y * TD), x0 = Math.floor(-ox / TD), y0 = Math.floor(-oy / TD), x1 = Math.ceil((w - ox) / TD), y1 = Math.ceil((h - oy) / TD); W.ox = ox; W.oy = oy;
   if (!m.out){ c.fillStyle = m.cave ? M.TH[m.o.th || 'cave'].wall : (m.room && m.room.bg) || '#2b2440'; c.fillRect(0, 0, w, h); }

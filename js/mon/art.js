@@ -307,7 +307,7 @@ M.K = {O, E, P, L, LB, N, FL, W2, TR, EY, EE, BL, MO, CL, SC, ST, DOTS, FIRE, ST
 M.mkSvg = (w, h, fn, k = 1, ox = 0, oy = 0) => { defs = {}; uid = 0; hue = 0; const b = typeof fn === 'function' ? fn() : fn; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ox} ${oy} ${w} ${h}" width="${Math.round(w * k)}" height="${Math.round(h * k)}"><defs>${Object.values(defs).join('')}</defs>${b}</svg>`; };
 
 /* ---------- 圖的網址和載入 ---------- */
-const url = {}, im = {};
+const url = {}, im = {}; let seen = 0;
 M.PICS = M.PICS || {};                                // js/mon/pics.js：{1:1, 4:1…} 有正式圖的
 const p3 = n => String(n).padStart(3, '0');
 M.pic = (no, back, sh) => {
@@ -328,6 +328,7 @@ function tint(i, no){
 M.img = (no, back, sh, cb) => {
   const k = no + (back ? 'b' : 'f') + (sh ? 's' : ''); let o = im[k];
   if (!o){
+    const ks = Object.keys(im); if (ks.length > 30) ks.sort((a, b) => im[a].t - im[b].t).slice(0, 10).forEach(q => { delete im[q]; });   // 手機記憶體有限，最久沒用的先丟
     o = im[k] = {c: null, w: 0, h: 0, foot: 0, wait: []}; const i = new Image(); i.decoding = 'async';
     i.onload = () => { const real = !!M.PICS[no]; o.w = i.naturalWidth || 424; o.h = i.naturalHeight || 412;
       if (real) o.c = sh ? tint(i, no) : i;
@@ -336,7 +337,7 @@ M.img = (no, back, sh, cb) => {
     i.onerror = () => { if (M.PICS[no]){ delete M.PICS[no]; delete im[k]; const w = o.wait; const n = M.img(no, back, sh); w.forEach(f => n.c ? f(n) : n.wait.push(f)); } };
     i.src = M.pic(no, back, sh);
   }
-  if (cb){ if (o.c) cb(o); else o.wait.push(cb); }
+  o.t = ++seen; if (cb){ if (o.c) cb(o); else o.wait.push(cb); }
   return o.c ? o : null;
 };
 M.imgTag = (no, o = {}) => `<img class="mi ${o.c || ''}" src="${M.pic(no, o.b, o.sh).replace(/"/g, '&quot;')}" alt="" draggable="false" style="${M.shCss(no, o.sh)}">`;
