@@ -251,11 +251,21 @@ function flushSaved() {
 // 用另一份存檔（雲端的、合併好的），或換到另一個帳號：寫好、重新整理
 // base：這份存檔是從雲端哪一版來的。不給就當它等於自己（完全同步）；合併過、還要再傳上去的給雲端那一版的時間
 // 回 false：這台寫不進去（空間滿了）。這時不換帳號、也不重新整理（以前照樣重新整理，讀到的還是舊的，又換一次，會一直重整），原本的存檔不動
+// 12/31：寫的時候沒報錯、重新整理後卻不見，也會一直重整。新的那份另外帶在分頁的暫存（js/save.js 的 handPut），
+// 而且 30 秒內為了換存檔重新整理過 3 次就停下來，當成這台寫不進去（次數記在 window.name，暫存壞掉時也還在）
+let reStop = false, reTold = false;
+function reOk() {
+  const m = /^nestRe:(\d+):(\d+)$/.exec(window.name || ''), now = Date.now(), n = m && now - m[2] < 30000 ? +m[1] : 0;
+  if (reStop || n >= 3) { reStop = true; window.name = ''; return false; }
+  window.name = `nestRe:${n + 1}:${n ? m[2] : now}`;
+  return true;
+}
 function useSave(data, acct, msg, base) {
   lockSave();
-  let ok = true;
-  if (data && acct && base === undefined) ledBase(acct, data);
-  if (data) { data.base = base === undefined ? data.t : base; ok = saveSet(saveKeyFor(acct), JSON.stringify(data)); }
+  let ok = reOk();
+  if (!ok && !reTold && typeof saveCard === 'function') { reTold = true; saveCard('雲端的進度換不過來', '試了幾次都沒有成功，雲端那份還在。現在玩的進度可能留不住，先空出一些空間，再把小窩關掉重開。'); }   // 一頁只說一次，不然每次存檔都跳
+  if (ok && data && acct && base === undefined) ledBase(acct, data);
+  if (ok && data) { data.base = base === undefined ? data.t : base; ok = saveSet(saveKeyFor(acct), JSON.stringify(data)); }
   if (ok) try { if (acct) localStorage.setItem(ACCT_KEY, acct); else localStorage.removeItem(ACCT_KEY); } catch (e) { ok = false; }
   if (!ok) {
     saveLock = false; packSave.bad = []; failN = Math.max(failN, 2);
@@ -264,6 +274,7 @@ function useSave(data, acct, msg, base) {
     return false;
   }
   try { if (msg) sessionStorage.setItem(MSG_KEY, msg); } catch (e) {}
+  if (data && acct) handPut(acct, data);
   location.reload();
   return true;
 }
@@ -648,6 +659,7 @@ async function signOut() {
   if (left) writeLocal();
   await cloud.signOut().catch(() => {});
   if (wallet) await wallet.signOut();
+  reStop = false; window.name = '';   // 自己按的登出：不受重新整理次數的限制
   useSave(null, '', left ? '登出了。剛剛的進度還沒存上雲端，留在這台裝置，下次在這台登入會接回來' : '登出了，現在用這台裝置的訪客存檔');
 }
 
