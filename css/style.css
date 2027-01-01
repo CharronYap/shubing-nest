@@ -2218,6 +2218,9 @@ span.yd-kind{cursor:default}
 .om-note{margin-top:10px}
 @media (min-width:700px){.om-nm{font-size:13px}.om-ds img{width:24px;height:24px}}
 /* ---------- 家裡的聖誕變化（1203-72，js/xhome.js） ---------- */
+.nyw-b{left:50%;width:30%;aspect-ratio:80/62;top:calc(var(--wh,52%)*.12);border-radius:10px;touch-action:manipulation}.screen.ppon .nyw-b{top:calc(var(--wh,52%)*.1)}
+.nyw-b:focus-visible{outline:3px solid var(--p-sun,#ffd36e);outline-offset:2px}.nyw-b.new::after{content:"";position:absolute;inset:-4%;border-radius:12px;box-shadow:0 0 0 3px var(--p-sun,#ffd36e),0 0 22px 4px color-mix(in srgb,var(--p-sun,#ffd36e) 60%,transparent);opacity:0;animation:nywGlow 1.8s ease-in-out 2s 3}@keyframes nywGlow{50%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.nyw-b.new::after{animation:none}}
 .xh-sill{pointer-events:none;z-index:6}
 .xh-sill .xh-it{pointer-events:auto;cursor:pointer}
 .xh-sill .xh-it:focus-visible{outline:2px solid #ff6fb0}

@@ -117,16 +117,18 @@ function guideOpen(){
 const GUIDE_MUSIC = [
   ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
   ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+  ['Investigations', '跨年短片連拍照片的那一段，有剪接並略微放慢', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'nye'],   // nye：12/31 才列（js/ny26in.js 的 ny26Time），免得先說出去
   // 1203-118：出門冒險的音效（js/mon/sound.js、audio/sfx/）；2026-12-21 家裡的音效也是這三包（js/homefx.js、audio/sfx/h_*）
   ['RPG Audio、Impact Sounds、Interface Sounds', '出門冒險和家裡的音效', 'Kenney（kenney.nl）', 'CC0（公眾領域）', 'https://kenney.nl/assets/rpg-audio'],
 ];
 // 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行（1203-99 留聲機改成旋轉音樂盒）
 const GUIDE_MUSIC_OWN = '旋轉音樂盒的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。出門冒險的四十首音樂和夢獸的叫聲也是小窩自己寫的，沒有用別人的曲子。';
+const GUIDE_MUSIC_NYE = '跨年短片的其他十四首配樂也是小窩自己寫的，用GarageBand的樂器演奏。', gdNye = () => typeof ny26Time === 'function' && ny26Time();
 function guideMusic(){
   openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
     <div class="er-box gd-box gd-mu">
-      ${GUIDE_MUSIC.map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
-      <div class="gd-mr"><small>${GUIDE_MUSIC_OWN}</small></div>
+      ${GUIDE_MUSIC.filter(m => m[5] !== 'nye' || gdNye()).map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
+      <div class="gd-mr"><small>${GUIDE_MUSIC_OWN}${gdNye() ? GUIDE_MUSIC_NYE : ''}</small></div>
       <button class="btn sm" data-gdopen="1">回到小窩指南</button>
     </div>`);
 }

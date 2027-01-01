@@ -40,9 +40,25 @@ function newGame(){
 const BAK='.bak', BAD='.bad';
 let loadRaw = null, loadNote = '';
 function saveParse(raw){try{const s=JSON.parse(raw);return s&&s.v===1&&s.home?s:null;}catch(e){return null;}}
+/* 換存檔要重新整理時（js/account.js useSave），新的那份另外帶一份在這個分頁的暫存（sessionStorage）。
+   12/31：手機寫存檔沒有報錯、重新整理後讀到的卻是舊的（空間滿的時候會這樣），就又跟雲端換一次、又重新整理，封面一直閃、進不了家。
+   打開時這台的跟帶過來的對不上（base 不同）：表示沒寫進去，用帶過來的那份接著玩，handLost 記下來；對得上就把暫存丟掉。 */
+const HAND_KEY = 'shubingNest.hand';
+let handLost = false;
+function handPut(u,d){try{sessionStorage.setItem(HAND_KEY,JSON.stringify({u,d}));}catch(e){try{sessionStorage.removeItem(HAND_KEY);}catch(e2){}}}
+function handTake(raw){
+  try{
+    const h=JSON.parse(sessionStorage.getItem(HAND_KEY)||'null'); if(!h)return null;
+    const d=h.u&&h.u===acctUid()&&h.d&&h.d.v===1&&h.d.home?h.d:null, s=raw&&saveParse(raw);
+    if(!d||s&&(s.base||0)===(d.base||0)){sessionStorage.removeItem(HAND_KEY);return null;}
+    handLost=true; return d;
+  }catch(e){return null;}
+}
 function loadGame(){
   const k = saveKeyFor(acctUid()); let raw = null;
   try{raw = localStorage.getItem(k);}catch(e){}
+  const h = handTake(raw);
+  if(h){uid=h.uid||1000;return h;}
   if(!raw)return newGame();
   const s = saveParse(raw);
   if(s){loadRaw=raw;uid=s.uid||1000;return s;}
@@ -58,6 +74,7 @@ function saveSet(k,v,keep){
   if(keep)return false;
   try{for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith(SAVE_KEY)&&n.endsWith(BAK))localStorage.removeItem(n);}localStorage.setItem(k,v);return true;}catch(e){return false;}
 }
+const handCard=()=>saveCard('這台裝置存不住進度','進度寫進去之後又不見了，多半是空間滿了。先用雲端的進度接著玩，有連上網路就會存到雲端。空出一些空間，再把小窩關掉重開。');
 // 跟存檔有關、一定要看到的事：一張小卡，按「知道了」才收
 function saveCard(t,s){
   const o=document.querySelector('.save-note');if(o)o.remove();
@@ -76,6 +93,7 @@ let saveWrote=(()=>{try{return localStorage.getItem(saveKeyFor(acctUid()))!==nul
 let saveFail=false;   // 這台寫不進去：只說一次，寫得進去之後再壞才會再說
 function writeLocal(){
   if(nestAway)return;S.uid=uid;
+  if(handLost)handPut(acctUid(),S);   // 這台寫不住：分頁的暫存也跟著更新，重新整理才接得上
   if(saveSet(saveKeyFor(acctUid()),JSON.stringify(S))){saveWrote=true;saveFail=false;return;}
   if(!saveFail){saveFail=true;saveCard('這台裝置存不下進度','瀏覽器的空間滿了，或是不讓小窩存東西。先不要關掉這一頁，到封面右上角的「存檔備份」存一份。');}
 }
@@ -116,6 +134,7 @@ addEventListener('storage',e=>{if(e.key===NEST_TAB_K&&e.newValue&&e.newValue.spl
 {
   const k=saveKeyFor(acctUid()),u=acctUid();
   setTimeout(()=>{const r=loadRaw;loadRaw=null;if(!r||nestAway)return;try{if(localStorage.getItem(k)!==null)localStorage.setItem(k+BAK,r);}catch(e){}},3000);
+  if(handLost)setTimeout(()=>{if(!saveLock)handCard();},900);
   if(loadNote)setTimeout(()=>{if(saveLock)return;
     if(loadNote==='back')saveCard('存檔出了一點問題','上次的存檔讀不出來，先用前一次打開時的進度接回來了。壞掉的那一份還留在這台裝置。');
     else if(u)saveCard('存檔出了一點問題','這台的存檔讀不出來。連上網路之後，會換回雲端的進度。');

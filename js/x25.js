@@ -88,6 +88,7 @@ const X25 = (() => {
     pose(k){
       const j = CALM ? 0 : this.jit, n = this.seed + k, b = Math.sin(k / FPS * 2.1 + this.seed) * .012 * this.sway, y = this.p[1] + this.up;
       const M = M4.trs([this.p[0] + (hs(n) - .5) * .012 * j, y, this.p[2] + (hs(n + 7) - .5) * .012 * j], this.yaw + (hs(n + 3) - .5) * .02 * j, this.pit + (hs(n + 5) - .5) * .014 * j, this.rol + (hs(n + 9) - .5) * .016 * j, this.s * (1 + (1 - this.sq) * .5), this.s * (this.sq + b), this.s * (1 + (1 - this.sq) * .5));
+      if (this.spin) M.set(M4.mul(M, M4.trs([0, 0, 0], this.spin)));   // 躺著翻身：繞自己的身體轉（跨年短片的蛋黃哥）
       this.n.M = this.par ? M4.mul(this.par(), M) : M; this.n.vis = this.vis && this.s > .01;
       this.on.forEach(q => { q.n.vis = this.n.vis && q.k > .02; if (q.n.vis) q.n.M = q.loc ? M4.mul(this.n.M, q.loc) : this.n.M; });
       if (this.hn){ this.hn.vis = this.n.vis && this.hat > .02; if (this.hn.vis){ const h = HAT[this.id]; this.hn.M = M4.mul(this.n.M, M4.trs(h.p, h.y || 0, h.x || 0, h.r || 0, h.s * this.hat)); } }
@@ -113,8 +114,9 @@ const X25 = (() => {
   const readT = s => .75 + s.replace(/[\s…。！？，]/g, '').length * .13 + (s.match(/[。！？…]/g) || []).length * .08;
   // at：娃娃的名字，或 () => 立體的位置，或 {x, y}（畫面上的比例，聲音從看不到的地方來）。wh：悄悄話（虛線框、氣音）
   async function say(at, text, o = {}){
+    if (F.fast) return wait(o.keep || (o.d || readT(text)) + (o.gap === undefined ? .12 : o.gap));
     const a = typeof at === 'string' ? A(at) : null, el = document.createElement('div'); el.className = 'x25-b' + (o.wh ? ' wh' : '') + (o.dk ? ' dk' : '') + (o.big ? ' big' : '') + (o.sm ? ' sm' : '') + (at && at.x !== undefined ? ' no' : ''); el.textContent = text; F.el.querySelector('.x25-bs').appendChild(el); try { if (window.fontFix) fontFix(el); } catch (e) {}
-    const b = {el, a: F.t, w: 0, h: 0, under: !!o.under, pos: typeof at === 'function' ? at : a ? () => (o.under ? M4.pt(a.n.M, CHIN[a.id]) : a.top(o.o)).slice(0, 3) : null, fix: at && at.x !== undefined ? at : null, dy: o.dy || 0}; F.b.push(b); place(b);
+    const b = {el, a: F.t, w: 0, h: 0, under: !!o.under, pos: typeof at === 'function' ? at : a ? () => (o.under ? M4.pt(a.n.M, CHIN[a.id]) : a.top(o.o)).slice(0, 3) : null, fix: at && at.x !== undefined ? at : null, dy: o.dy || 0, id: a && a.id, up: !!o.up}; F.b.push(b); place(b);
     const who = o.who || (a && a.id); if (who && !o.mute) F.snd.talk(who, text.replace(/[^\u4e00-\u9fff]/g, '').length || 2, o.wh ? 2 : o.dk);
     if (a && !o.still && !CALM) chat(a, Math.min(1.1, .25 + text.length * .06), o.wh ? .022 : .04);
     const bye = () => { const i = F ? F.b.indexOf(b) : -1; if (i >= 0) F.b.splice(i, 1); el.classList.add('out'); setTimeout(() => el.remove(), 260); };
@@ -124,11 +126,12 @@ const X25 = (() => {
     const W = F.W, H = F.H; if (!b.w){ b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
     let x, top;
     if (b.fix){ x = b.fix.x * W; top = b.fix.y * H - b.h / 2; } else { const q = b.pos && F.G.w ? F.G.proj(F.S, b.pos()) : null; if (!q){ b.el.style.visibility = 'hidden'; return; } b.el.style.visibility = ''; x = q[0] * W; top = b.under ? q[1] * H + 12 + b.dy : q[1] * H - 12 + b.dy - b.h; }
-    top = clamp(top, 54, (F.ask && F.hy ? F.hy - 8 : H - 18) - b.h); const cx = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10);
+    top = clamp(top, 54, (F.ask && F.hy ? F.hy - 8 : H - 18) - b.h); let cx = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10);
+    if (F.dodge && !b.fix && !b.under){ [cx, top] = F.dodge(b, x, top, cx); }
     const u = CALM ? 1 : clamp((F.t - b.a) / .24); b.el.style.transform = `translate(${(cx - b.w / 2).toFixed(1)}px,${top.toFixed(1)}px)` + (u < 1 ? ` scale(${(.45 + .55 * E.back(u)).toFixed(3)})` : ''); b.el.style.setProperty('--ax', clamp(x - cx, -b.w / 2 + 16, b.w / 2 - 16).toFixed(1) + 'px'); b.el.classList.toggle('up', b.under);
   }
   let capT = 0;
-  function cap(text, mid){ const e = F.el.querySelector('.x25-cap'); clearTimeout(capT); if (!text){ e.classList.remove('on'); return; } e.textContent = text; e.classList.toggle('mid', !!mid); try { if (window.fontFix) fontFix(e); } catch (x) {} void e.offsetWidth; e.classList.add('on'); }
+  function cap(text, mid){ if (F.fast) return; const e = F.el.querySelector('.x25-cap'); clearTimeout(capT); if (!text){ e.classList.remove('on'); return; } e.textContent = text; e.classList.toggle('mid', !!mid); try { if (window.fontFix) fontFix(e); } catch (x) {} void e.offsetWidth; e.classList.add('on'); }
   function hint(text, kind){ const e = F.el.querySelector('.x25-hint'); if (!text){ e.classList.remove('on'); return; } e.innerHTML = IC[kind === 'star' ? 'star' : 'tap'] + `<span>${text}</span>`; e.classList.toggle('drag', kind === 'drag' || kind === 'star'); e.classList.add('on'); F.hy = e.offsetTop; }
   /* ---------- 等你動手（1203-163） ----------
      使用者 12/25：「開燈關燈要等我自己操作不然我會錯過劇情 然後等太久的時候可以有一些小互動 比如說他們講悄悄話這樣」。
@@ -545,8 +548,8 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
   async function open(o = {}){
     if (F) return null;
     const host = document.getElementById('screen') || document.body; if (!document.getElementById('x25-css')){ const s = document.createElement('style'); s.id = 'x25-css'; s.textContent = CSS; document.head.appendChild(s); }
-    const el = document.createElement('div'); el.className = 'x25'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.globe ? '聖誕水晶球' : '今年換我們去找你');
-    el.innerHTML = `<canvas class="x25-cv"></canvas><div class="x25-bs"></div><div class="x25-cap" role="status"></div><div class="x25-hint" role="status"></div><div class="x25-load">${IC.star}<span>${o.globe ? '雪正在落下來……' : '噓……不要出聲'}</span><div class="x25-bar"><i></i></div></div><button type="button" class="x25-skip"${o.globe ? ' hidden' : ''}>跳過</button>`;
+    const el = document.createElement('div'); el.className = 'x25'; el.setAttribute('role', 'dialog'); const FM = o.film || null; el.setAttribute('aria-label', FM ? FM.name : o.globe ? '聖誕水晶球' : '今年換我們去找你');
+    el.innerHTML = `<canvas class="x25-cv"></canvas><div class="x25-bs"></div><div class="x25-cap" role="status"></div><div class="x25-hint" role="status"></div><div class="x25-load">${IC.star}<span>${FM ? FM.load : o.globe ? '雪正在落下來……' : '噓……不要出聲'}</span><div class="x25-bar"><i></i></div></div><button type="button" class="x25-skip"${o.globe ? ' hidden' : ''}>跳過</button>`;
     host.appendChild(el); void el.offsetWidth; el.classList.add('on'); const cv = el.querySelector('canvas'), G = X3.create(cv, {gl1: o.gl1, noms: o.noms}); if (!G){ why = 'gl'; el.remove(); return null; }
     F = {G, el, cv, o, t: 0, k: [], q: [], w: [], u: [], b: [], act: {}, S: {t: 0, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40}, env: {}, nodes: [], post: {}}, cam: {eye: [0, 3, 10], at: [0, 2, 0], fov: 40, roll: 0}, pt: {x: 0, y: 0, down: false}, st: {x: 0, y: 0}, kick: {p: 0, r: 0}, moon: 1, go: 1, dum: {p: [0, 0, 0]}, fxs: [], shk: null, stepK: -1, tap: 0, at: 0, ask: 0, z: null, treeLit: 1, dead: false, GM: M4.trs([0, 0, 0], 0, 0, 0, K), BM: M4.id()}; const f = F;
     /* 聲音 */
@@ -558,10 +561,11 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     /* 載入 */
     const bar = el.querySelector('.x25-bar i'), step = v => { bar.style.width = v * 100 + '%'; }; step(.08);
     try {
-      try { if (typeof cvFonts === 'function') await cvFonts(['12月25給你薯餅的小窩', o.to || '', ...(o.plate || [])]); } catch (e) {}
-      G.fiber = G.tex(await G.img('img/paper/fiber.png'), {rep: 1}); let n = 0; const D = await Promise.all(LEAD.map(id => G.doll(id, WIDE[id]).then(d => { step(.1 + .6 * ++n / LEAD.length); return d; }))); if (f.dead) return null;
+      try { if (typeof cvFonts === 'function') await cvFonts(FM ? FM.fonts : ['12月25給你薯餅的小窩', o.to || '', ...(o.plate || [])]); } catch (e) {}
+      if (FM && FM.dolls) G.file = FM.dolls; G.fiber = G.tex(await G.img('img/paper/fiber.png'), {rep: 1}); let n = 0; const D = await Promise.all(LEAD.map(id => G.doll(id, WIDE[id]).then(d => { step(.1 + .6 * ++n / LEAD.length); return d; }))); if (f.dead) return null;
       const hatM = X3Set.hat(G); D.forEach(d => { const a = F.act[d.id] = new Actor(d); a.hn = {m: hatM, M: M4.id(), vis: false}; }); F.wind = 0; F.C = X3Set.cookies(G); F.ck1 = {m: F.C.m, M: M4.id(), vis: false}; F.act.nyanko.on.push({n: {m: F.C.m, M: M4.id(), vis: false}, loc: M4.trs([0, .28, .27], 0, PI / 2 - .12, 0, .78), k: 0}); F.scarf = {m: G.build(q => X3Set.scarf(q, 0, 0)), M: M4.id(), vis: false}; F.act.snoopy.on.push({n: F.scarf, loc: null, k: 1}); const idle = () => new Promise(r => setTimeout(r, o.now ? 0 : 16));
-      F.T = X3Set.town(G, {orn: o.orn}); step(.82); await idle(); F.O = X3Set.outside(G, {plate: o.plate}); F.GA = X3Set.garland(); F.B = X3Set.box(G, o.to); F.star = X3Set.star(G); F.slet = X3Set.starlet(G); step(.92); await idle(); if (!o.globe) F.R = X3Set.room(G); const rib = g => { g.col('#f2c14e'); [0, 1].forEach(() => g.tube(Array.from({length: 15}, (_, i) => [0, i * .1, 0]), .07, 6, {flat: .4})); }; F.rib = {m: G.build(rib), M: M4.id(), vis: false};
+      if (FM){ await FM.setup(KIT, f, step); if (f.dead) return null; } else {
+      F.T = X3Set.town(G, {orn: o.orn}); step(.82); await idle(); F.O = X3Set.outside(G, {plate: o.plate}); F.GA = X3Set.garland(); F.B = X3Set.box(G, o.to); F.star = X3Set.star(G); F.slet = X3Set.starlet(G); step(.92); await idle(); if (!o.globe) F.R = X3Set.room(G); const rib = g => { g.col('#f2c14e'); [0, 1].forEach(() => g.tube(Array.from({length: 15}, (_, i) => [0, i * .1, 0]), .07, 6, {flat: .4})); }; F.rib = {m: G.build(rib), M: M4.id(), vis: false}; }
       if (f.dead) return null; step(1);
     } catch (e) { console.info('[x25] 沒載到', e && e.message); why = 'net'; if (F === f) close(true); return null; }
     F.cast = () => Object.values(F.act).flatMap(a => [a.n, a.hn, ...a.on.map(q => q.n)]);
@@ -572,7 +576,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     const f = F; if (!f) return; f.dead = true; F = null; cancelAnimationFrame(f.raf); removeEventListener('resize', size); document.removeEventListener('visibilitychange', vis); document.removeEventListener('keydown', key, true); removeEventListener('devicemotion', motion);
     try { f.snd.end(); if (f.bgm && f.ac){ f.bgm.gain.setTargetAtTime(0, f.ac.currentTime, .25); setTimeout(() => { try { f.bgm.disconnect(); } catch (e) {} }, 1500); } } catch (e) {} if (typeof music !== 'undefined' && music.hush) music.hush(false);
     f.el.parentNode && f.el.parentNode.classList.remove('x25-on'); try { if (f.lock) f.lock.release(); } catch (e) {} f.lock = null;
-    f.el.classList.add('bye'); setTimeout(() => { f.G.free(); f.el.remove(); }, fast ? 60 : 720); if (f.o.done) try { f.o.done(f.watched); } catch (e) { console.info('[x25]', e); }
+    if (f.o.film && f.o.film.close) f.o.film.close(f); f.el.classList.add('bye'); setTimeout(() => { f.G.free(); f.el.remove(); }, fast ? 60 : 720); if (f.o.done) try { f.o.done(f.watched); } catch (e) { console.info('[x25]', e); }
   }
   /* ---------- 每一格 ---------- */
   function size(){ const f = F; if (!f) return; const r = f.el.getBoundingClientRect(); f.W = Math.max(50, r.width || 390); f.H = Math.max(50, r.height || 844); const d = Math.min(2, f.o.dpr || devicePixelRatio || 1) * f.G.scale; f.cv.width = Math.round(f.W * d); f.cv.height = Math.round(f.H * d); f.G.size(f.cv.width, f.cv.height); f.hy = f.el.querySelector('.x25-hint').offsetTop; }
@@ -587,6 +591,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     f.fxs = f.fxs.filter(p => { const u = (f.t - p.a) / p.d; if (u >= 1) return false; if (u < 0) return true; const q = dt; p.v[1] -= p.g * q; p.v = p.v.map(v => v * (1 - p.dr * q)); p.p = [p.p[0] + p.v[0] * q, p.p[1] + p.v[1] * q, p.p[2] + p.v[2] * q]; f.G.sprites.add(...p.p, p.s * (1 - u * .4), p.c, (1 - u) * p.al, p.k, p.ad, p.r + u * p.vr); return true; });
     if (f.cam){ const c = f.cam, s = f.shk; let e = c.eye, at = c.at; if (s && f.t < s.t && !CALM){ const q = (s.t - f.t) / s.d * s.a; e = [e[0] + Math.sin(f.t * 61) * q, e[1] + Math.sin(f.t * 73) * q, e[2]]; at = [at[0] + Math.sin(f.t * 57) * q, at[1] + Math.sin(f.t * 67) * q, at[2]]; } f.S.cam = {eye: e, at, fov: c.fov, roll: c.roll || 0, near: .3, far: 1300}; }
     if (f.maskDirty){ f.G.tex(f.mask.c, {t: f.wipeTex, nomip: 1}); f.maskDirty = false; }
+    if (f.pre) f.pre(dt); if (F !== f) return;
     if (!DBG.still) f.G.draw(f.S); f.snd.pump && f.snd.pump(); f.b.forEach(place);
   }
   // 每隔一兩秒看一次最近幾格的中位數（偶爾卡一下不算），太慢就請 G.tune 降解析度
@@ -595,7 +600,7 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
   // 看的時候螢幕不要自己暗掉（飛行那一段有一分鐘左右不用碰）。等你動手等了兩分半都沒碰（可能睡著了）就放掉，讓手機照自己的設定關螢幕；動手再拿回來
   function awake(){ const f = F; try { if (f && !f.o.now && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (F === f) f.lock = l; else l.release(); }).catch(() => {}); } catch (e) {} }
   const leave = () => { quit = true; close(true); };
-  function key(e){ if (!F) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); F.free1 ? close() : F.ready ? F.skip() : leave(); } else if (e.key === ' ' || e.key === 'Enter'){ if (e.target && e.target.closest && e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); F.tap = 1; F.at = F.t; F.held = 1; F.clear = Math.max(F.clear || 0, .4); if (F.noteOk) F.noteOk(); if (F.spin) F.shook = 1; } }
+  function key(e){ if (!F) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); F.free1 ? close() : F.ready ? F.skip() : leave(); } else if (e.key === ' ' || e.key === 'Enter'){ const bt = e.target && e.target.closest && e.target.closest('button'); if (bt && F.el.contains(bt)) return; e.preventDefault(); e.stopPropagation(); F.tap = 1; F.at = F.t; F.held = 1; F.clear = Math.max(F.clear || 0, .4); if (F.noteOk) F.noteOk(); if (F.spin) F.shook = 1; } }
 
   /* ---------- 手指 ---------- */
   function wire(){
@@ -642,12 +647,16 @@ const CAM = [[0, .5, -.1, 13, 0], [.17, .4, .08, 10.5, .2], [.27, -.3, .16, 8.8,
     f.finish = () => { f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) { console.info('[x25]', e); } const t = document.createElement('div'); t.className = 'x25-ttl'; const s = '聖誕快樂'; t.innerHTML = `<b>${[...s].map((c, i) => `<i style="animation-delay:${i * .14}s">${c}</i>`).join('')}</b><small></small>`; t.querySelector('small').textContent = f.o.sub || ''; f.el.appendChild(t); globeMode(); f.free(); };
     f.free = () => { const k = f.el.querySelector('.x25-skip'); if (k) k.remove(); if (f.el.querySelector('.x25-x')) return; const x = document.createElement('button'); x.type = 'button'; x.className = 'x25-x'; x.setAttribute('aria-label', '關閉'); x.innerHTML = '<svg viewBox="0 0 14 14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>'; x.onclick = e => { e.stopPropagation(); close(); }; f.el.appendChild(x); const d = document.createElement('div'); d.className = 'x25-end'; (f.o.btns || []).forEach(([label, fn, y]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (y) b.className = 'y'; b.onclick = e => { e.stopPropagation(); fn(X25); }; d.appendChild(b); }); if (d.children.length) f.el.appendChild(d); };
     // 跳過：直接到最後的水晶球
-    f.skip = () => { if (f.free1 || f.dead) return; f.q = []; f.w = []; f.u = []; f.k = []; f.fxs = []; f.b.slice().forEach(b => b.el.remove()); f.b = []; const n = f.el.querySelector('.x25-note'); if (n) n.remove(); f.el.classList.remove('rd'); cap(''); hint(''); f.showShake(0); f.ask = 0; f.steer = f.wiping = f.touch = false; f.kick.p = f.kick.r = 0; f.moon = 1; f.snd.wipe && f.snd.wipe(0); f.snd.score.stop(); S.post = {}; globeStart(); f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) {} };
+    f.skip = () => { if (f.free1 || f.dead || f.o.film && f.skipped) return; f.skipped = 1; f.q = []; f.w = []; f.u = []; f.k = []; f.fxs = []; f.b.slice().forEach(b => b.el.remove()); f.b = []; const n = f.el.querySelector('.x25-note'); if (n) n.remove(); f.el.classList.remove('rd'); cap(''); hint(''); f.showShake(0); f.ask = 0; f.steer = f.wiping = f.touch = false; f.kick.p = f.kick.r = 0; f.moon = 1; f.snd.wipe && f.snd.wipe(0); f.snd.score.stop(); S.post = {}; if (f.o.film){ f.o.film.skip(KIT, f); return; } globeStart(); f.watched = true; if (f.o.end) try { f.o.end(); } catch (e) {} };
   }
 
+  /* ---------- 別部片（1203-164，跨年〈今年最後一張照片〉，js/ny26.js）共用的工具 ----------
+     play({film}) 就放那一部：film = {name, load, fonts, setup(kit, f, step), acts: [(kit, f) => …], skip(kit, f)}。沒給 film 就是聖誕短片，走原本的路。
+     kit 裡的工具跟聖誕短片用的是同一份；f 是正在放的這一部（跟這裡的 F 一樣）。f.pre：每一格畫之前；f.dodge：泡泡讓位；f.fast：快轉，不出對話框。 */
+  const KIT = {leave: () => leave(), wait, until, tw, every, Actor, A, HAT, CHIN, PIT, hop, pose, jump, chat, shiver, camTo, say, cap, hint, ask, idle, hushAll, nudge, readT, mixE, clamp, mix, sm, hs, E, IC, LEAD, WIDE, CALM, FPS, close, size, tick, get F(){ return F; }};
   /* ---------- 對外 ---------- */
   async function play(o = {}){
-    quit = false; why = ''; const f = await open(o); if (!f) return quit ? null : false; const run = async () => { const L = [act1, act2, act3, act4], i = o.from || 0; for (let k = i; k < L.length; k++){ f.nth = k + 1; await L[k](); if (f.dead) return; } }; run().catch(e => { console.warn('[x25] 演到一半出錯，直接到水晶球', e); if (F === f) f.skip(); }); return true;
+    quit = false; why = ''; const f = await open(o); if (!f) return quit ? null : false; const run = async () => { const L = o.film ? o.film.acts : [act1, act2, act3, act4], i = o.from || 0; for (let k = i; k < L.length; k++){ f.nth = k + 1; await L[k](KIT, f); if (f.dead) return; } }; run().catch(e => { console.warn('[x25] 演到一半出錯，直接到水晶球', e); if (F !== f) return; if (o.film && f.skipped){ f.free1 = 1; f.free(); } else f.skip(); }); return true;
   }
   async function globe(o = {}){ quit = false; why = ''; const f = await open(Object.assign({globe: 1}, o)); if (!f) return quit ? null : false; globeStart(); return true; }
   // 先把娃娃的檔案抓好（點星星第一下就開始抓，掉下來的時候大概就好了）

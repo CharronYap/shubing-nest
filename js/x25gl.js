@@ -290,6 +290,9 @@ c=mix(c,uFl.rgb,uFl.a);c=mix(c,uFd.rgb,uFd.a);gl_FragColor=vec4(c,1.);}`;
       const g = new Geo(); f(g); const n = g.P.length / 3, nn = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) nn[i * 4 + k] = Math.round(g.N[i * 3 + k] * 127);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.P), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.bufferData(gl.ARRAY_BUFFER, nn, gl.DYNAMIC_DRAW); return m;
     };
+    G.move = (m, P, N) => {   // 點數不變、只換位置和法線（娃娃的手往前彎）。N 是 Int8Array，一個點 4 格
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.bufferData(gl.ARRAY_BUFFER, N, gl.DYNAMIC_DRAW);
+    };
     G.tex = (src, o = {}) => {
       const t = o.t || gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!o.pre); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, !!o.flip);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -429,14 +432,15 @@ c=mix(c,uFl.rgb,uFl.a);c=mix(c,uFd.rgb,uFd.a);gl_FragColor=vec4(c,1.);}`;
     G.hasScan = id => !!SCAN[id];
     G.doll = async (id, wide) => {   // wide：從正面看多寬
       const c = SCAN[id]; if (!c) return G.stand(id, wide);
-      const [ab, im] = await Promise.all([fetch(`models/wash/${id}.bin${VER}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('bin')))), img(`models/wash/${id}.jpg${VER}`)]);
+      const fn = (G.file && G.file[id]) || id;   // 這部片要換用別的檔（跨年短片的火腿用補好腳的那一份）
+      const [ab, im] = await Promise.all([fetch(`models/wash/${fn}.bin${VER}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('bin')))), img(`models/wash/${fn}.jpg${VER}`)]);
       const hd = new Uint32Array(ab, 0, 4); if (hd[0] !== 0x314d5357) throw new Error('fmt');
       const n = hd[1], ni = hd[2], a = c.yaw || 0, co = Math.cos(a), si = Math.sin(a), p0 = new Float32Array(ab, 16, n * 3), u0 = new Uint16Array(ab, 16 + n * 12, n * 2), n0 = new Int8Array(ab, 16 + n * 16, n * 4);
       const P = new Float32Array(n * 3), N = new Float32Array(n * 3), Uv = new Float32Array(n * 2), lo = [9, 9, 9], hi = [-9, -9, -9];
       for (let i = 0; i < n; i++){ const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2], q = [x * co + z * si, y, -x * si + z * co], nx = n0[i * 4] / 127, nz = n0[i * 4 + 2] / 127; for (let j = 0; j < 3; j++){ P[i * 3 + j] = q[j]; if (q[j] < lo[j]) lo[j] = q[j]; if (q[j] > hi[j]) hi[j] = q[j]; } N[i * 3] = nx * co + nz * si; N[i * 3 + 1] = n0[i * 4 + 1] / 127; N[i * 3 + 2] = -nx * si + nz * co; Uv[i * 2] = u0[i * 2] / 65535; Uv[i * 2 + 1] = u0[i * 2 + 1] / 65535; }
       const k = wide / (hi[0] - lo[0]), cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2;
       for (let i = 0; i < n; i++){ P[i * 3] = (P[i * 3] - cx) * k; P[i * 3 + 1] = (P[i * 3 + 1] - lo[1]) * k; P[i * 3 + 2] = (P[i * 3 + 2] - cz) * k; }
-      return {id, m: G.mesh({P, N, U: Uv, I: new Uint16Array(ab, 16 + n * 20, ni)}), tex: G.tex(im), mode: 1, gm: c.gm || 1, w: wide, h: (hi[1] - lo[1]) * k, d: (hi[2] - lo[2]) * k, k, P};
+      const I = new Uint16Array(ab, 16 + n * 20, ni); return {id, m: G.mesh({P, N, U: Uv, I}), N, I, tex: G.tex(im), mode: 1, gm: c.gm || 1, w: wide, h: (hi[1] - lo[1]) * k, d: (hi[2] - lo[2]) * k, k, P};
     };
     // 照片的外框：沿著不透明的邊走一圈（從最上面那一點開始，順時針摸著邊走），回傳一圈點 [x, y, 往外的方向 x, y]
     const outline = (D, W, st) => {

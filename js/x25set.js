@@ -38,9 +38,10 @@ const X3Set = (() => {
   function lamp(g, h){ g.col('#3a2f3f'); g.cyl(.16, .12, .14, 10); g.cyl(.05, .045, h, 8, false); g.push().tr(0, h, 0); g.cyl(.17, .2, .06, 8); g.col('#ffd98a', .9); g.cyl(.15, .19, .34, 8, false); g.col('#3a2f3f'); g.push().tr(0, .34, 0); g.lathe([[.27, 0], [.16, .13], [.03, .22], [.001, .27]], 8, {flat: 1}); g.pop(); g.pop(); g.col('#f3f7ff'); g.push().tr(0, h + .45, 0).sc(1, .4, 1).sph(.2, 10, 6); g.pop(); }
   const twig = (g, R, n = 16, y = 0) => { for (let i = 0; i < n; i++){ const a = i / n * PI * 2; g.col(i % 2 ? '#3f8a5a' : '#2f7350'); g.push().tr(Math.cos(a) * R, y + Math.sin(a) * R, .02).rz(a + .5).sc(1, .62, .55).sph(R * .30, 8, 6); g.pop(); } g.col('#e2483d'); [[-.7, .72], [.95, .2], [.25, .98], [-.98, -.2]].forEach(([a, b]) => { g.push().tr(a * R, y + b * R, .09).sph(R * .13, 8, 6); g.pop(); }); g.push().tr(0, y - R, .1); bow(g, R * .62, '#e2483d'); g.pop(); };
 
-  /* ---------- 半夜的客廳 ---------- */
-  function room(G){
-    const N = [], W = 13, wz = -4.2;
+  /* ---------- 半夜的客廳 ----------
+     o.ny：跨年那天的同一個客廳（js/ny26.js）。聖誕的東西收起來（樹、門上的花圈、雪花、地上的包裝紙），換成金色和米白的紙；日曆是 31 號 */
+  function room(G, o = {}){
+    const N = [], W = 13, wz = -4.2, ny = !!o.ny;
     N.push(node(G.build(g => {
       const r = rng(7);
       // 地板：一條一條的木板
@@ -54,8 +55,8 @@ const X3Set = (() => {
       [-1, 1].forEach(k => { g.col('#d6c4c0'); g.push().tr(k * (W / 2 + .1), 5.8, 4).ry(-k * PI / 2).box(18, 11.8, .2, {b: 0}); g.pop(); });
       // 天花板、木梁、一串紙旗子、吊著的紙雪花和星星
       g.col('#c4b2b0'); g.push().tr(0, 11.6, 9).box(W + 3, .2, 28, {b: 0}); g.pop(); g.col('#74493a'); [-2.6, .7, 4].forEach(z => { g.push().tr(0, 11.3, z).box(W + 2, .42, .5, {b: .04}); g.pop(); }); g.push().tr(0, 11.36, wz + .12).box(W + 3, .3, .2, {b: .03}); g.pop();
-      const FC = ['#ff8a66', '#f2c14e', '#4fb0b8', '#fbf6ea', '#e2685a', '#4c9a78']; [[-6.4, 0, 9.5], [0, 6.4, 9.5]].forEach(([x0, x1, y], q) => { const P = t => [x0 + (x1 - x0) * t, y - 1.25 * 4 * t * (1 - t), wz + 1.1]; g.col('#fbf6ea'); g.tube(Array.from({length: 25}, (_, i) => P(i / 24)), .018, 5); for (let i = 0; i < 9; i++){ const a = P((i + .5) / 9), b = P((i + .6) / 9); g.col(FC[(i + q * 2) % 6]); g.push().tr(a[0], a[1], a[2]).rz(Math.atan2(b[1] - a[1], b[0] - a[0])).ext([[-.3, 0], [.3, 0], [0, -.62]], .03, {b: .008}); g.pop(); } });
-      [[-4.7, 7.5, 1.0, .5, 0], [4.6, 8.0, .6, .56, 1], [-3.1, 8.7, 2.2, .42, 1], [3.0, 7.2, 1.9, .4, 0], [5.7, 6.9, 1.6, .34, 0], [-5.9, 8.9, 1.8, .36, 1]].forEach(([x, y, z, k, st], i) => { g.col('#d9def2'); g.push().tr(x, y, z).cyl(.012, .012, 11.5 - y, 5, false); g.pop(); g.push().tr(x, y - k * .9, z).ry(.3 * (i % 3 - 1)); if (st){ g.col('#f2c14e'); g.star(k, k * .44, k * .2); } else { g.col('#fbfcff'); for (let q = 0; q < 6; q++){ g.push().rz(q * PI / 3); g.push().tr(0, k * .5, 0).box(k * .12, k, .03, {b: .006}); g.pop(); [-1, 1].forEach(m => { g.push().tr(m * k * .13, k * .66, 0).rz(-m * .85).box(k * .08, k * .34, .03, {b: .006}); g.pop(); }); g.pop(); } } g.pop(); });
+      const FC = ny ? ['#e9b949', '#fbf6ea', '#f3d58c', '#e7dcc4', '#d9a441', '#fffaf0'] : ['#ff8a66', '#f2c14e', '#4fb0b8', '#fbf6ea', '#e2685a', '#4c9a78']; [[-6.4, 0, 9.5], [0, 6.4, 9.5]].forEach(([x0, x1, y], q) => { const P = t => [x0 + (x1 - x0) * t, y - 1.25 * 4 * t * (1 - t), wz + 1.1]; g.col('#fbf6ea'); g.tube(Array.from({length: 25}, (_, i) => P(i / 24)), .018, 5); for (let i = 0; i < 9; i++){ const a = P((i + .5) / 9), b = P((i + .6) / 9); g.col(FC[(i + q * 2) % 6]); g.push().tr(a[0], a[1], a[2]).rz(Math.atan2(b[1] - a[1], b[0] - a[0])).ext([[-.3, 0], [.3, 0], [0, -.62]], .03, {b: .008}); g.pop(); } });
+      [[-4.7, 7.5, 1.0, .5, 0], [4.6, 8.0, .6, .56, 1], [-3.1, 8.7, 2.2, .42, 1], [3.0, 7.2, 1.9, .4, 0], [5.7, 6.9, 1.6, .34, 0], [-5.9, 8.9, 1.8, .36, 1]].forEach(([x, y, z, k, st], i) => { g.col('#d9def2'); g.push().tr(x, y, z).cyl(.012, .012, 11.5 - y, 5, false); g.pop(); g.push().tr(x, y - k * .9, z).ry(.3 * (i % 3 - 1)); if (st || ny && i % 3 === 0){ g.col(ny && !st ? '#fbf6ea' : '#f2c14e'); g.star(k, k * .44, k * .2); } else if (ny){ g.col(i % 2 ? '#fbf6ea' : '#f3d58c'); g.push().tr(0, k * .35, 0); for (let q = 0; q < 4; q++){ g.push().ry(q * PI / 4).ext(Geo.ell(k * .62, k * .62, 26), .02, {b: 0}); g.pop(); } g.pop(); } else { g.col('#fbfcff'); for (let q = 0; q < 6; q++){ g.push().rz(q * PI / 3); g.push().tr(0, k * .5, 0).box(k * .12, k, .03, {b: .006}); g.pop(); [-1, 1].forEach(m => { g.push().tr(m * k * .13, k * .66, 0).rz(-m * .85).box(k * .08, k * .34, .03, {b: .006}); g.pop(); }); g.pop(); } } g.pop(); });
       // 地毯
       g.col('#6a67a6'); g.push().tr(0, .035, .9).rx(-PI / 2).ext(Geo.ell(4.4, 3.1, 56), .05, {b: .015}); g.pop(); g.col('#a7a6d6'); g.push().tr(0, .066, .9).rx(-PI / 2); { const o = Geo.ell(4.05, 2.78, 64), q = Geo.ell(3.95, 2.69, 64); for (let i = 0; i < 64; i++){ const a = o[i], b = o[(i + 1) % 64], c = q[(i + 1) % 64], d = q[i]; g.quad([...a, 0], [...b, 0], [...c, 0], [...d, 0]); } } g.pop();
       // 窗框、窗台、窗簾桿
@@ -67,15 +68,16 @@ const X3Set = (() => {
       g.push().tr(-4.75, 0, wz + .62); g.col('#7f5240'); g.push().tr(0, 2.0, 0); [[-1.12, 0, .16, 4], [1.12, 0, .16, 4]].forEach(([x, y, w, h]) => { g.push().tr(x, y, 0).box(w, h, 1, {b: .03}); g.pop(); }); [-1.92, -.66, .62, 1.92].forEach(y => { g.push().tr(0, y, 0).box(2.3, .15, 1, {b: .03}); g.pop(); }); g.col('#5a3a30'); g.push().tr(0, 0, -.46).box(2.3, 4, .06, {b: 0}); g.pop();
       const bk = (x, y, w, h, c, t = 0) => { g.col(c); g.push().tr(x, y + h / 2, .02).rz(t).rbox(w, h, .62, .02, {b: .02}); g.pop(); };
       [[-.86, .24, .86, '#4fb0b8'], [-.6, .22, .98, '#ff8a66'], [-.36, .2, .8, '#f2c14e'], [-.12, .22, .92, '#6a67a6']].forEach(([x, w, h, c]) => bk(x, -.58, w, h, c)); bk(.18, -.58, .2, .84, '#4c9a78', -.16); g.col('#fbf6ea'); g.push().tr(.7, -.36, .1).sc(1, 1.15, 1).sph(.24, 14, 10); g.pop();
-      [[-.8, .22, .84, '#e2483d'], [-.56, .2, .9, '#5b7fc4'], [.4, .24, .88, '#f7f0df'], [.66, .2, .8, '#ff8a66'], [.88, .2, .94, '#4c9a78']].forEach(([x, w, h, c]) => bk(x, .7, w, h, c)); g.push().tr(-.1, .7, .1); gift(g, .4, .34, .4, '#4fb0b8', '#fbf6ea'); g.pop();
+      [[-.8, .22, .84, '#e2483d'], [-.56, .2, .9, '#5b7fc4'], [.4, .24, .88, '#f7f0df'], [.66, .2, .8, '#ff8a66'], [.88, .2, .94, '#4c9a78']].forEach(([x, w, h, c]) => bk(x, .7, w, h, c)); g.push().tr(-.1, .7, .1); if (!ny) gift(g, .4, .34, .4, '#4fb0b8', '#fbf6ea'); g.pop();
       [[-.5, .5, .46, '#c98f56'], [.4, .7, .4, '#4fb0b8']].forEach(([x, w, h, c]) => { g.col(c); g.push().tr(x, -1.84 + h / 2, .1).rbox(w, h, .6, .05, {b: .03}); g.pop(); }); g.pop(); g.pop();
       // 沙發
       g.push().tr(4.05, 0, -1.5).ry(-.5); g.col('#d9694f'); g.push().tr(0, 1.35, -.62).rbox(3.5, 2.1, .62, .42, {b: .1}); g.pop(); g.col('#f07f5f'); g.push().tr(0, .72, .1).rbox(3.1, .62, 1.62, .16, {b: .1}); g.pop(); g.col('#ff9c7e'); [-1.62, 1.62].forEach(x => { g.push().tr(x, .84, .06).ry(PI / 2).rbox(1.74, 1.34, .56, .34, {b: .12}); g.pop(); }); g.col('#623f30'); [[-1.4, .7], [1.4, .7]].forEach(([x, z]) => { g.push().tr(x, 0, z).cyl(.08, .1, .42, 8); g.pop(); }); g.col('#4fb0b8'); g.push().tr(-.72, 1.4, -.16).rx(-.24).rz(.16).rbox(.92, .86, .3, .16, {b: .1}); g.pop(); g.pop();
       // 窗邊的小松樹（家具）
-      g.push().tr(-2.95, 0, wz + 1.25); g.col('#c98f56'); g.cyl(.3, .4, .46, 14); g.push().tr(0, .3, 0); pine(g, 3.0, true, '#3a8462', '#479372'); g.pop(); g.pop();
+      if (!ny){ g.push().tr(-2.95, 0, wz + 1.25); g.col('#c98f56'); g.cyl(.3, .4, .46, 14); g.push().tr(0, .3, 0); pine(g, 3.0, true, '#3a8462', '#479372'); g.pop(); g.pop(); }
       // 門框、門墊
       g.push().tr(4.1, 0, wz + .1); g.col('#74493a'); [[-1.12, 2.1, .24, 4.3], [1.12, 2.1, .24, 4.3], [0, 4.22, 2.5, .26]].forEach(([x, y, w, h]) => { g.push().tr(x, y, .06).box(w, h, .3, {b: .03}); g.pop(); }); g.col('#c98f56'); g.push().tr(0, .03, .75).box(1.9, .06, .8, {b: .02}); g.pop(); g.pop();
       // 盒子旁邊的包裝紙、膠帶、剪下來的紙星星
+      if (ny) return;
       g.col('#4fb0b8'); g.push().tr(-2.5, .19, 2.15).ry(.5).rz(PI / 2).cyl(.17, .17, 1.5, 14); g.pop(); g.col('#f2c14e'); g.push().tr(2.75, .1, 2.35).rx(PI / 2).cyl(.17, .17, .1, 16); g.pop();
       const r2 = rng(3); ['#f2c14e', '#ff8a66', '#fbf6ea', '#4fb0b8', '#f2c14e', '#e2483d'].forEach((c, i) => { g.col(c); g.push().tr(-2.6 + r2() * 5.4, .085, 2.3 + r2() * 1.3).rx(-PI / 2).rz(r2() * 6).star(.17, .075, .02); g.pop(); });
     })));
@@ -88,10 +90,10 @@ const X3Set = (() => {
     const door2 = card(G, 2.1, 4.1, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1b2a5c'); gr.addColorStop(.62, '#4a6fae'); gr.addColorStop(1, '#dfe9fb'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#f4f8ff'; x.beginPath(); x.moveTo(0, h * .8); x.quadraticCurveTo(w * .5, h * .7, w, h * .82); x.lineTo(w, h); x.lineTo(0, h); x.fill(); });
     door2.M = M4.trs([4.1, 2.08, wz + .05]); door2.tint = [1, 1, 1, 1.1]; door2.cast = false; N.push(door2);
     // 門（從左邊的鉸鏈打開）
-    const door = node(G.build(g => { g.tr(1.05, 0, 0); g.col('#4fb0b8'); g.push().tr(0, 2.08, 0).rbox(2.06, 4.1, .14, .06, {b: .03}); g.pop(); g.col('#3f9aa5'); [[0, 3.0, 1.5, 1.5], [0, 1.1, 1.5, 1.5]].forEach(([x, y, w, h]) => { g.push().tr(x, y, .08).rbox(w, h, .05, .08, {b: .02}); g.pop(); }); g.col('#f2c14e'); g.push().tr(.78, 2.05, .16).sph(.1, 12, 8); g.pop(); g.push().tr(0, 3.05, .14); twig(g, .46); g.pop(); }));
+    const door = node(G.build(g => { g.tr(1.05, 0, 0); g.col('#4fb0b8'); g.push().tr(0, 2.08, 0).rbox(2.06, 4.1, .14, .06, {b: .03}); g.pop(); g.col('#3f9aa5'); [[0, 3.0, 1.5, 1.5], [0, 1.1, 1.5, 1.5]].forEach(([x, y, w, h]) => { g.push().tr(x, y, .08).rbox(w, h, .05, .08, {b: .02}); g.pop(); }); g.col('#f2c14e'); g.push().tr(.78, 2.05, .16).sph(.1, 12, 8); g.pop(); if (!ny){ g.push().tr(0, 3.05, .14); twig(g, .46); g.pop(); } }));
     door.at = [3.05, 0, wz + .2]; N.push(door);
     // 牆上的日曆：12 月 25
-    const cal = card(G, .92, 1.12, (x, w, h) => { rrp(x, 3, 3, w - 6, h - 6, 14); x.fillStyle = '#fbf6ea'; x.fill(); x.save(); x.clip(); x.fillStyle = '#e2685a'; x.fillRect(0, 0, w, h * .27); x.restore(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = FT('12月', h * .15); x.fillText('12月', w / 2, h * .15); x.fillStyle = '#4a2c2a'; x.font = FT('25', h * .5); x.fillText('25', w / 2, h * .655); });
+    const cal = card(G, .92, 1.12, (x, w, h) => { rrp(x, 3, 3, w - 6, h - 6, 14); x.fillStyle = '#fbf6ea'; x.fill(); x.save(); x.clip(); x.fillStyle = '#e2685a'; x.fillRect(0, 0, w, h * .27); x.restore(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = FT('12月', h * .15); x.fillText('12月', w / 2, h * .15); x.fillStyle = '#4a2c2a'; const dd = ny ? '31' : '25'; x.font = FT(dd, h * .5); x.fillText(dd, w / 2, h * .655); });
     cal.M = M4.trs([2.45, 4.55, wz + .06], 0, 0, .03); N.push(cal);
     // 吊燈：開燈的時候燈罩裡面會亮
     const lampM = G.build(g => { g.col('#623f30'); g.push().tr(0, .62, 0).cyl(.022, .022, 4.3, 6, false); g.pop(); g.col('#ff8a66'); g.lathe([[.98, 0], [.94, .06], [.42, .58], [.1, .7], [.001, .72]], 32); g.col('#ffe9c0'); g.lathe([[.1, .64], [.4, .54], [.92, .03], [.97, .0]], 32); });

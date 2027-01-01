@@ -135,7 +135,7 @@ const amb = (() => {
     const w = {rain: 0, wind: 0, bugs: 0, cafe: 0, kit: 0, bath: 0, step: 0, in: true};
     try {
       const cv = document.getElementById('cover');
-      if (!on || document.hidden || (cv && !cv.hidden) || (typeof page !== 'undefined' && page !== 'room')) return w;
+      if (!on || document.hidden || (typeof music !== 'undefined' && music.hushed && music.hushed()) || (cv && !cv.hidden) || (typeof page !== 'undefined' && page !== 'room')) return w;
       const sw = document.getElementById('stw'), street = !!sw && !sw.hidden, shop = street && typeof stwIn !== 'undefined' ? stwIn : '';
       const r = typeof roomId !== 'undefined' ? roomId : 'living', out = street ? !shop : r === 'yard' || r === 'balcony';
       const wet = typeof skyWeather === 'function' && skyWeather() === 'rain', night = typeof isNight === 'function' && isNight();

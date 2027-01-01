@@ -143,7 +143,7 @@ function x5Reset(){ X5.busy = false; X5.n = 0; if (X5.lay){ X5.lay.remove(); X5.
 const x5Orn = () => { try { return Object.assign({}, xmData().o); } catch (e) { return {}; } };
 const x5Opt = () => { const n = x5Name(); return {orn: x5Orn(), plate: [`${n || '薯餅'}的小窩`, x5Date()], to: n ? `給${n}` : '給你', sub: x5Date().replace('・', '　')}; };
 async function x5Play(again){
-  if (X5.play) return; X5.play = true; X5.first = !scHas('xstar'); X5.put = false; let r = false;
+  if (X5.play || (typeof NY !== 'undefined' && NY.play)) return; X5.play = true; X5.first = !scHas('xstar'); X5.put = false; let r = false;
   const ok = x5Slow('皮蛋跑去哪裡了……'), has = await x5Load(); ok();
   try { r = has ? await X25.play(Object.assign(x5Opt(), {btns: x5Btns(), end: x5Got, done: x5Done})) : has; } catch (e) { console.info('[x25in] 短片沒放成', e); }
   X5.play = false; if (r) return;
@@ -280,7 +280,7 @@ if (typeof renderGlow === 'function'){ const prev = renderGlow; renderGlow = fun
 if (typeof roomUnquarantine === 'function') try { roomUnquarantine(); } catch (e) { console.info('[x25in]', e); }
 // 點一下：打開立體的水晶球
 async function x5Globe(){
-  if (X5.play || (x5Has() && X25.on)) return; X5.play = true; let r = false;
+  if (X5.play || (typeof NY !== 'undefined' && NY.play) || (x5Has() && X25.on)) return; X5.play = true; let r = false;
   const ok = x5Slow('水晶球正在亮起來……'), has = await x5Load(); ok();
   try { r = has ? await X25.globe(Object.assign(x5Opt(), {btns: [['存成照片', x5Photo, 1], ['再看一次短片', x5Again]]})) : has; } catch (e) { console.info('[x25in]', e); }
   X5.play = false; if (r === null && has) return; if (r === null || (has && !r && X25.why === 'net')) toast('網路不太穩，水晶球等一下再打開'); else if (!r) toast('這台裝置打不開立體的水晶球');
