@@ -130,7 +130,7 @@ W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
 W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
 function preload(){                                     // 附近會看到的圖先準備好
-  const m = W.map, p = W.p, R = 16, s = new Set(), a = []; for (const o of m.obj.concat(m.flat)) if (Math.abs(o.x - p.x) < R + 8 && Math.abs(o.y - p.y) < R) s.add(o.id + '|' + o.v); s.forEach(k => { const [i, v] = k.split('|'); a.push(spr(i, +v).p); });
+  const m = W.map, p = W.p, R = 16, s = new Set(), a = []; for (const o of m.obj.concat(m.flat)) if (Math.abs(o.x - p.x) < R + 8 && Math.abs(o.y - p.y) < R) s.add(o.id + '|' + (typeof o.v === 'function' ? o.v(M.G) : o.v)); s.forEach(k => { const [i, v] = k.split('|'); a.push(spr(i, +v).p); });
   const vw = Math.ceil(U.w / W.T / 2) + 1, vh = Math.ceil(U.h / W.T / 2) + 2; for (let y = p.y - vh; y <= p.y + vh; y++) for (let x = p.x - vw; x <= p.x + vw; x++){ const q = tileSpr(m, x, y); if (q) a.push(spr(q[0], q[1]).p); } W.ents.forEach(e => { if (Math.abs(e.x - p.x) < R && Math.abs(e.y - p.y) < R) a.push(entImg(e)); }); return Promise.all(a.filter(Boolean));
 }
 const entImg = e => { if (M.isDoll(e.k)) return (doll(e.k, ANG[e.d]) || {}).p; if (typeof e.k === 'number') return new Promise(ok => M.img(e.k, false, e.sh, ok)); return M.LOOK[e.k] ? sheet(e.k).p : null; };
@@ -165,12 +165,13 @@ let stepN = 0;
 function arrive(over){
   const p = W.p, m = W.map, G = M.G, t = M.TER[m.get(p.x, p.y)] || {}, a = M.areaNow(); G.map = m.id; G.x = p.x; G.y = p.y; G.d = p.d; G.steps = (G.steps || 0) + 1;
   areaCheck(); const ch = m.get(p.x, p.y); stepN++; if (!p.surf && stepN % (running() ? 2 : 1) === 0) M.sfx(ch === '"' || ch === 'g' ? 'grass' : ch === 'm' ? 'mud' : m.room ? 'floor' : 'step'); if (ch === '"') W.fx.push({k: 'leaf', x: p.x + .5, y: p.y + .8, t: W.t});
-  if (G.steps % 128 === 0) G.party.forEach(q => { if (q.hp > 0) M.addFr(q, 1); }); if (G.spray > 0 && --G.spray === 0) U.toast('噴霧的味道散掉了。');
+  if (G.steps % 128 === 0) G.party.forEach(q => { if (q.hp > 0) M.addFr(q, 1); }); if (G.spray > 0 && --G.spray === 0) W.spent = 1;
   const w = m.warp[p.x + ',' + p.y]; if (w){ if (warp(w)) return; }
   const pd = m.pad[p.x + ',' + p.y]; if (pd && !p.fly){ p.fly = 1; W.path = null; p.slide = 0; const f = W.fol; if (f) f.hide = 1; M.sfx('jump'); const n = Math.abs(pd[0] - p.x) + Math.abs(pd[1] - p.y); go(p, Math.abs(pd[0] - p.x) > Math.abs(pd[1] - p.y) ? (pd[0] > p.x ? 'r' : 'l') : pd[1] > p.y ? 'd' : 'u', {tx: pd[0], ty: pd[1], jump: Math.min(2.2, .8 + n * .16)}, 260 + n * 55); return; } if (p.fly){ p.fly = 0; M.sfx('step'); }
   if (trigger()) return;
   if (sight()) return;
   if (t.ice || m.get(p.x, p.y) === 'i'){ const c = can(p, p.d); if (c){ p.slide = 1; go(p, p.d, c, 95); const f = W.fol; if (f) f.hide = 1; return; } } p.slide = 0;
+  if (W.spent){ W.spent = 0; W.path = null; M.run(M.sprayAsk); return; }   // 噴霧散掉了：問要不要再噴一瓶
   if (t.e && encounter(t.e, a)) return;
   if (M.hold.d || W.path) control(over); else p.was = 0;
 }

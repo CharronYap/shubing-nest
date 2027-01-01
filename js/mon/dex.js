@@ -14,7 +14,7 @@ function a(n, id, name, t, b, o){
 }
 /* 初始 */
 a(1,'songya','松芽甲','gr',[52,55,65,48,53,42],{c:45,g:'m',ab:'grow',z:.8,m:.5,kg:9,k:'松芽夢獸',tm:'roll tomb dig brick',to:[2,'lv',16],
-  ls:'1 tackle|1 growl|4 harden|7 absorb|10 vine|14 leech|18 leaf|22 roll|26 seedb|30 synth|35 blade|40 slam|45 idef|50 wood|56 quake',
+  ls:'1 tackle|1 growl|4 absorb|7 harden|10 vine|14 leech|18 leaf|22 roll|26 seedb|30 synth|35 blade|40 slam|45 idef|50 wood|56 quake',
   tx:'睡覺時會把自己捲成一顆松果。頭上的小芽如果轉來轉去，就是在找太陽。'});
 a(2,'songlin','松鱗甲','gr',[65,70,84,58,68,60],{c:45,g:'m',ab:'grow',z:1,m:1,kg:28,k:'盾鱗夢獸',tm:'roll tomb dig brick',to:[3,'lv',34],
   tx:'手臂上的兩面小盾牌每天都會自己擦亮。站在牠後面睡午覺，很安心。'});

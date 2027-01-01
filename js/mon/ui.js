@@ -23,7 +23,7 @@ const I = U.I = {
   back: '<path d="M10 6l-6 6 6 6"/><path d="M4.500 12H20"/>', run: '<path d="M4 16l5-8 4 3 3-5M4 20h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   fight: '<path d="M5 19l9-9M14 10l5-5-1 4-3 3zM5 15l4 4M4 20l2-2"/>', flee: '<path d="M4 7h7M3 12h7M5 17h6"/><path d="M13 5l7 7-7 7"/>', swap: '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>', moon: '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/>',
-  star: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900L6.700 20l1.100-6L3.400 9.800l6-.8z"/>', ok: '<path d="M5 12.500l5 5 9.500-11"/>', fly: '<path d="M3 11.500L21 4l-6 16-3.500-6.500z"/><path d="M11.500 13.500L21 4"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.600v.2"/>',
+  star: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900L6.700 20l1.100-6L3.400 9.800l6-.8z"/>', ok: '<path d="M5 12.500l5 5 9.500-11"/>', plus: '<path d="M12 5.500v13M5.500 12h13"/>', fly: '<path d="M3 11.500L21 4l-6 16-3.500-6.500z"/><path d="M11.500 13.500L21 4"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.600v.2"/>',
 };
 U.ic = (k, c) => `<svg class="m-i ${c || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k] || ''}</svg>`;
 U.coin = '<i class="m-coin" aria-hidden="true"></i>';
@@ -90,7 +90,7 @@ function clickB(e){
 function act(p, t){ const [k, ...v] = t.dataset.f.split(':'); if (k === 'back'){ if (p.back){ M.sfx('back'); p.back(); } return; } if (!t.dataset.q) M.sfx('click'); if (p.click) p.click(t, k, v.join(':')); }
 
 /* ---------- 按鍵 ---------- */
-const KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', KeyZ: 'a', Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyC: 'm', KeyM: 'm', KeyE: 'm', Tab: 'm', ShiftLeft: 'run', ShiftRight: 'run'};
+const KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', KeyZ: 'a', Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyC: 'm', KeyM: 'm', KeyE: 'm', Tab: 'm', KeyQ: 'q', ShiftLeft: 'run', ShiftRight: 'run'};
 function kd(e){
   if (!U.root || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return; const ip = /^(INPUT|TEXTAREA)$/.test(e.target.tagName || ''); const k = KEY[e.code] || (e.code ? '' : {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', Enter: 'a', Escape: 'b'}[e.key]); if (!k) return;
   if (ip){ if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); else return; }
@@ -113,7 +113,7 @@ const reading = () => talking && !choosing && !!(res || !done);
 U.key = k => {
   const p = U.top(); if (reading() || talking && !choosing && (!p || p.pad)){ if (k === 'a' || k === 'b') advance(); return; }
   if (!p) return; if (p.key && p.key(k)) return;
-  if (p.pad){ if (k === 'a' && M.onA) M.onA(); else if (k === 'm' && M.onMenu) M.onMenu(); else if (k === 'b' && M.onB) M.onB(); return; }
+  if (p.pad){ if (k === 'a' && M.onA) M.onA(); else if (k === 'm' && M.onMenu) M.onMenu(); else if (k === 'b' && M.onB) M.onB(); else if (k === 'q' && M.onReg) M.onReg(); return; }
   if ('udlr'.includes(k)) nav(k); else if (k === 'a'){ if (p.foc && vis(p.foc)) act(p, p.foc); } else if (k === 'b' && p.back){ M.sfx('back'); p.back(); }
 };
 function tapA(e){ if (e.target.closest('[data-f]')) return; if (talking && !choosing){ advance(); return; } const p = U.top(); if (p && p.pad && M.onTap){ const r = U.cv.getBoundingClientRect(); M.onTap(e.clientX - r.left, e.clientY - r.top); } }
@@ -127,7 +127,7 @@ U.bindPad = el => {
   el.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); if (k === 'b') M.hold.b = true; U.key(k); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => { b.classList.remove('on'); if (k === 'b') M.hold.b = false; })); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 };
-U.padHtml = `<div class="m-pad"><div class="m-dp" data-d="" aria-label="方向鍵"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="m-ab"><button type="button" class="b" data-k="b" aria-label="B：跑、返回"><span>B</span></button><button type="button" class="a" data-k="a" aria-label="A：說話、確定"><span>A</span></button></div></div>`;
+U.padHtml = `<div class="m-pad"><div class="m-dp" data-d="" aria-label="方向鍵"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="m-ab"><button type="button" class="b" data-k="b" aria-label="B：跑、返回"><span>B</span></button><button type="button" class="a" data-k="a" aria-label="A：說話、確定"><span>A</span></button><button type="button" class="s" data-k="q" aria-label="快捷：用放在這裡的重要道具"></button></div></div>`;
 
 /* ---------- 對話框 ---------- */
 let talking = false, choosing = false, typer = 0, full = '', done = true, res = null, autoT = 0;
@@ -159,7 +159,8 @@ U.ask = async (t, o = {}) => { await U.say(t, Object.assign({hold: 1}, o)); retu
 /* 數量：買賣用 */
 U.count = o => new Promise(ok => {
   let n = 1; const mx = Math.max(1, o.max), f = () => `<div class="m-hd"><b>${esc(o.title)}</b></div><div class="m-cnt"><button type="button" data-f="a:-10">－10</button><button type="button" data-f="a:-1">－1</button><b class="n">${n}</b><button type="button" data-f="a:1">＋1</button><button type="button" data-f="a:10">＋10</button></div><p class="m-cp">${o.sub ? o.sub(n) : ''}</p><div class="m-ch two"><button type="button" data-f="ok" data-1 class="go">${U.ic('ok')}<span>${o.ok || '好'}</span></button><button type="button" class="bk" data-f="back">${U.ic('back')}<span>不要了</span></button></div>`;
-  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, key: k => { const d = {u: 1, d: -1, r: 10, l: -10}[k]; if (!d) return false; add(d); M.sfx('blip'); return true; }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }});   // 鍵盤：上下一次 1 個、左右一次 10 個 if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
+  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, key: k => { const d = {u: 1, d: -1, r: 10, l: -10}[k]; if (!d) return false; add(d); M.sfx('blip'); return true; }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }});   // 鍵盤：上下一次 1 個、左右一次 10 個
+  if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
 });
 /* 取名字 */
 U.input = o => new Promise(ok => {

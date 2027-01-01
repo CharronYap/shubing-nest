@@ -82,7 +82,8 @@ ST.nick = async (g, m) => { if (!await g.ask(`要幫${M.DEX[m.no].n}取名字嗎
 ST.rivMon = k => M.STARTERS[(F('riv') || 2) - 1] + (k || 0);
 ST.rival1 = async g => {
   const p = 'dog', me = M.W.p, e = g.add('dog', me.x + 5, 15, 'l', {id: 'riv'}); M.bgm('rival'); await g.say('汪！等一下！', p); await g.to(e, me.x + 1, me.y, {ms: 130}); g.face('me', 'r'); g.face(e, 'l'); await g.say('薯餅！來比！來比來比！我的跟你的！看誰的比較厲害！', p);
-  M.TR.rival1.m = [[ST.rivMon(), 5]]; const w = await M.trainer('rival1', e, {can: 1, noLose: 1}); g.set('t_rival1'); if (w === 'win') await g.say('輸了！輸了可是好好玩！汪！再一次！明天再一次！', p); else await g.say('贏了！我贏了！汪！牠好厲害！你的也好厲害！', p);
+  const no = ST.rivMon(); M.TR.rival1.m = [[no, no === 1 ? 4 : 5, {mv: M.DEX[no].ls.slice(0, 2).map(q => q[1])}]];   // 第一場只會兩招普通的，不然牠的屬性剛好剋你；松芽甲比較硬，低一級才公平
+  const w = await M.trainer('rival1', e, {can: 1, noLose: 1}); g.set('t_rival1'); if (w === 'win') await g.say('輸了！輸了可是好好玩！汪！再一次！明天再一次！', p); else await g.say('贏了！我贏了！汪！牠好厲害！你的也好厲害！', p);
   G().party.forEach(M.heal); await g.say('啊。……這個。這個給你。', p); await g.emote(e, 'sweat'); await g.say('皮蛋從背後拖出一雙拖鞋，上面都是口水。'); await g.give('shoes'); await g.say('不是我藏的！是它自己跑進我床底下的！真的！', p); await g.say('……謝謝。還是溫的。', 'sloth');
   await g.say('（穿上【快跑拖鞋】以後會自己用跑的。按住 B 可以慢慢走，設定裡可以改。）'); await g.say('我要去外面！外面好大！聽說星星塔的冠軍超強！我先去！汪！', p); await g.walk(e, 'llllll', {ms: 120, ghost: 1}); g.rm(e); g.set('rival1'); g.music(); M.save(1);
 };

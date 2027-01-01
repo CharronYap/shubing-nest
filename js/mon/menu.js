@@ -55,7 +55,7 @@ M.pickMon = o => new Promise(ok => {
 
 /* ================= 圖鑑 ================= */
 const where = no => { const l = []; for (const a of Object.values(M.AREA).concat(Object.values(M.ROOM))) if (a.enc && a.n && Object.values(a.enc).some(t => t.some(r => r[0] === no)) && !l.includes(a.n)) l.push(a.n); return l; };
-M.dexCard = (no, sh) => { const d = M.DEX[no], got = G().got[no], b = d.t[0]; return `<div class="m-dx" style="--c:${M.TYPES[b].c}"><div class="hd"><span>No.${pad3(no)}</span><b>${d.n}</b>${got ? '<i class="gt"></i>' : ''}</div><div class="bd"><div class="pc">${M.imgTag(no, {sh})}</div><div class="rt"><em>${got ? d.k : '？？？'}</em><div class="ty">${typesOf(no)}</div><dl><dt>身高</dt><dd>${got ? d.m + ' 公尺' : '？'}</dd><dt>體重</dt><dd>${got ? d.kg + ' 公斤' : '？'}</dd></dl></div></div><p>${got ? d.tx : '還沒有抓到，詳細的資料不知道。'}</p></div>`; };
+M.dexCard = (no, sh) => { const d = M.DEX[no], got = G().got[no], b = d.t[0]; return `<div class="m-dx" style="--c:${M.TYPES[b].c}"><div class="hd"><span>No.${pad3(no)}</span><b>${d.n}</b>${got ? '<i class="gt"></i>' : ''}</div><div class="mbd"><div class="pc">${M.imgTag(no, {sh})}</div><div class="rt"><em>${got ? d.k : '？？？'}</em><div class="ty">${typesOf(no)}</div><dl><dt>身高</dt><dd>${got ? d.m + ' 公尺' : '？'}</dd><dt>體重</dt><dd>${got ? d.kg + ' 公斤' : '？'}</dd></dl></div></div><p>${got ? d.tx : '還沒有抓到，詳細的資料不知道。'}</p></div>`; };
 M.dexMenu = () => new Promise(ok => {
   const S0 = G().seen, C = G().got; let p, cur = 0; const n1 = M.seenN(), n2 = M.dexN();
   const html = () => head('夢獸圖鑑', `<span class="dn">看過 ${n1}　抓到 ${n2}</span><button type="button" class="hbt" data-f="ty">相剋表</button>`) + `<div class="m-sc m-dg">${M.DEX_IDS.map(n => S0[n] ? `<button type="button" data-f="d:${n}" class="${C[n] ? 'got' : ''}"><i>${M.imgTag(n, {lz: 1})}</i><small>${pad3(n)}</small></button>` : `<span class="no"><b>？</b><small>${pad3(n)}</small></span>`).join('')}</div>`;
@@ -69,7 +69,7 @@ let tyc = '';
 M.typeMenu = () => new Promise(ok => {
   const T = M.TYPE_IDS, my = G().party[0]; if (!tyc) tyc = my ? M.DEX[my.no].t[0] : 'fi'; let p;
   const show = t => { tyc = t; const q = M.TYPES[t], A = f => T.filter(x => f(M.eff(t, [x]))), D = f => T.filter(x => f(M.eff(x, [t]))), row = (c, n, l) => l.length ? `<dt class="${c}">${n}</dt><dd>${l.map(x => U.type(x)).join('')}</dd>` : '', up = e => e > 1, lo = e => e > 0 && e < 1, no = e => e === 0;
-    U.stage(`<div class="m-tyc" style="--c:${q.c}"><div class="hd"><b>${q.n}</b></div><div class="bd"><h4>用${q.n}的招式打</h4><dl>${row('g', '效果絕佳', A(up))}${row('b', '不太好', A(lo))}${row('n', '沒有效果', A(no))}</dl><h4>${q.n}的夢獸被打</h4><dl>${row('g', '特別痛', D(up))}${row('b', '不太痛', D(lo))}${row('n', '沒感覺', D(no))}</dl></div></div>`, 'cr'); };
+    U.stage(`<div class="m-tyc" style="--c:${q.c}"><div class="hd"><b>${q.n}</b></div><div class="mbd"><h4>用${q.n}的招式打</h4><dl>${row('g', '效果絕佳', A(up))}${row('b', '不太好', A(lo))}${row('n', '沒有效果', A(no))}</dl><h4>${q.n}的夢獸被打</h4><dl>${row('g', '特別痛', D(up))}${row('b', '不太痛', D(lo))}${row('n', '沒感覺', D(no))}</dl></div></div>`, 'cr'); };
   const html = () => head('相剋表') + `<div class="m-sc m-tyg">${T.map(t => `<button type="button" data-f="y:${t}" class="${t === tyc ? 'on' : ''}" ${t === tyc ? 'data-1' : ''} style="--c:${M.TYPES[t].c};--d:${M.TYPES[t].d}">${M.TYPES[t].n}</button>`).join('')}</div>`, pick = t => { show(t); p.el.querySelectorAll('.m-tyg button').forEach(b => b.classList.toggle('on', b.dataset.f === 'y:' + t)); };
   p = U.push(html(), {back: () => { U.pop(p); U.stage(null); ok(); }, move: t => { const v = t.dataset.f.split(':'); if (v[0] === 'y') if (p) pick(v[1]); else show(v[1]); }, click: (t, k, v) => { if (k === 'y') pick(v); }}); show(tyc);
 });
@@ -87,17 +87,26 @@ M.bagMenu = () => new Promise(ok => {
   let tab = fullTab(lastTab, M.BAG_TABS), p; const l = () => listOf(tab), html = () => bagHtml(tab, l(), `<button type="button" class="hbt" data-f="buy">${U.coin} 叫外送</button>`, M.BAG_TABS), re = () => { U.set(p, html()); const f = p.foc && p.foc.dataset.f.split(':'); U.stage(itemStage(f && f[0] === 'i' ? f[1] : l()[0]), 'cr'); }, close = v => { U.pop(p); U.stage(null); ok(v); };
   p = U.push(html(), {back: () => close(), move: t => { const v = t.dataset.f.split(':'); if (v[0] === 'i') U.stage(itemStage(v[1]), 'cr'); }, key: k => { if (k !== 'l' && k !== 'r') return; const T = M.BAG_TABS.map(q => q[0]), i = (T.indexOf(tab) + (k === 'l' ? -1 : 1) + T.length) % T.length; lastTab = tab = T[i]; p.foc = null; M.sfx('blip'); re(); return true; }, click: async (t, k, v) => {
     if (k === 't'){ lastTab = tab = v; p.foc = null; re(); return; } if (k === 'buy'){ await M.shop(null, null, {deliver: 1}); re(); return; } const it = M.ITEMS[v]; U.stage(itemStage(v), 'cr');
-    const can = it.hp || it.cure && it.g === 'med' || it.rev || it.pp || it.ppup || it.ev || it.lvup || it.evo || it.tm || it.repel || it.rope || ['plane', 'rod', 'moonbell', 'sunfan'].includes(v), acts = []; if (can) acts.push({t: it.tm ? '教給夢獸' : '用', k: 'u'}); if (it.g === 'hold') acts.push({t: '讓夢獸帶著', k: 'h'}); if (M.sellOf(it) && !it.tm) acts.push({t: `賣掉（一個 ${M.sellOf(it)}）`, k: 's'}); if (!acts.length){ U.toast(it.ds); return; }
+    const can = it.hp || it.cure && it.g === 'med' || it.rev || it.pp || it.ppup || it.ev || it.lvup || it.evo || it.tm || it.repel || it.rope || KEYUSE.includes(v), acts = []; if (can) acts.push({t: it.tm ? '教給夢獸' : v === 'trike' && M.F('ride') ? '下車' : '用', k: 'u'}); if (KEYUSE.includes(v)) acts.push({t: M.regs().includes(v) ? '從快捷鍵拿下來' : '放到快捷鍵', k: 'r'}); if (it.g === 'hold') acts.push({t: '讓夢獸帶著', k: 'h'}); if (M.sellOf(it) && !it.tm) acts.push({t: `賣掉（一個 ${M.sellOf(it)}）`, k: 's'}); if (!acts.length){ U.toast(it.ds); return; }
     const r = await U.choose(acts, {title: it.n, no: '返回'}); if (r < 0) return; const a = acts[r].k;
-    if (a === 'h'){ const i = await M.pickMon({title: '給誰帶？'}); if (i >= 0) giveHold(G().party[i], v); } else if (a === 's'){ const n = await U.count({title: `${it.n}要賣幾個？`, max: G().bag[v], sub: q => `拿到 ${(M.sellOf(it) * q).toLocaleString()} 顆鈕扣`}); if (n){ M.addItem(v, -n); G().money += M.sellOf(it) * n; M.sfx('coin'); U.toast(`賣了 ${n} 個，拿到 ${(M.sellOf(it) * n).toLocaleString()} 顆鈕扣。`); } }
+    if (a === 'r') reg(v, !M.regs().includes(v)); else if (a === 'h'){ const i = await M.pickMon({title: '給誰帶？'}); if (i >= 0) giveHold(G().party[i], v); } else if (a === 's'){ const n = await U.count({title: `${it.n}要賣幾個？`, max: G().bag[v], sub: q => `拿到 ${(M.sellOf(it) * q).toLocaleString()} 顆鈕扣`}); if (n){ M.addItem(v, -n); G().money += M.sellOf(it) * n; M.sfx('coin'); U.toast(`賣了 ${n} 個，拿到 ${(M.sellOf(it) * n).toLocaleString()} 顆鈕扣。`); } }
     else { const x = await useItem(v); if (x === 'close'){ close(v); return; } } re(); }}); U.stage(itemStage(l()[0]), 'cr');
 });
+/* 噴霧：散掉的時候（world.js 走到新的一格）會問要不要再噴一瓶 */
+const spray = id => { G().spray = M.ITEMS[id].repel; M.addItem(id, -1); G().opt.spr = id; M.sfx('spray'); U.toast('噴了一圈。比較弱的夢獸不會靠過來了。'); };
+M.sprayAsk = async g => { const l = ['spray', 'spray2'].filter(M.hasItem), id = l.includes(G().opt.spr) ? G().opt.spr : l[0]; if (!id) return g.say('噴霧的味道散掉了。'); if (await g.ask(`噴霧的味道散掉了。要再噴一次【${M.ITEMS[id].n}】嗎？\n（還有 ${G().bag[id]} 瓶）`, null, {yes: '再噴一次', no: '不用了'})) spray(id); };
+/* 快捷鍵（鍵盤 Q、手機 A 鍵左邊那一顆）：把會用到的重要道具放上去，不用開包包。最多四樣，存在 opt.reg，中間用點隔開 */
+const KEYUSE = ['trike', 'rod', 'plane', 'moonbell', 'sunfan'];
+M.regs = () => String(G().opt.reg || '').split('.').filter(k => M.ITEMS[k] && M.hasItem(k)); M.regCan = () => KEYUSE.filter(k => M.ITEMS[k] && M.hasItem(k));
+const reg = (id, on) => { const l = M.regs().filter(k => k !== id); if (on) l.push(id); G().opt.reg = l.slice(-4).join('.') || 0; M.sfx(on ? 'key' : 'back'); U.toast(on ? `【${M.ITEMS[id].n}】放到快捷鍵了。` : '從快捷鍵拿下來了。'); };
+M.onReg = async () => { const w = M.W; if (w.busy || U.talking() || !w.p || w.p.mv) return; w.path = null; let l = M.regs(), id = l[0]; if (!l.length){ l = M.regCan(); if (!l.length) return; const i = await U.choose(l.map(k => ({t: M.ITEMS[k].n, ic: M.icon(k)})), {title: '要把哪一樣放到快捷鍵？', cls: 'g2'}); if (i >= 0) reg(l[i], 1); return; }
+  if (l.length > 1){ const i = await U.choose(l.map(k => ({t: M.ITEMS[k].n, ic: M.icon(k)})), {title: '要用哪一樣？', cls: 'g2'}); if (i < 0) return; id = l[i]; } if (await useItem(id) === 'close') await afterMenu(); };
 /* 在地圖上用道具 */
 async function useItem(id){
   const it = M.ITEMS[id], P = G().party;
-  if (it.repel){ if (G().spray > 0){ U.toast('上一瓶的味道還在。'); return; } G().spray = it.repel; M.addItem(id, -1); M.sfx('spray'); U.toast('噴了一圈。比較弱的夢獸不會靠過來了。'); return; }
+  if (it.repel){ if (G().spray > 0) U.toast('上一瓶的味道還在。'); else spray(id); return; }
   if (it.rope){ const o = M.W.map; if (!o.cave && !(o.o && o.o.rope) || !G().back){ U.toast('這裡不用拉繩子也走得出去。'); return; } M.addItem(id, -1); M.after = 'rope'; return 'close'; }
-  if (id === 'plane'){ M.after = 'fly'; return 'close'; } if (id === 'rod'){ M.after = 'rod'; return 'close'; } if (id === 'moonbell' || id === 'sunfan'){ M.after = id; return 'close'; }
+  if (id === 'plane'){ M.after = 'fly'; return 'close'; } if (id === 'rod'){ M.after = 'rod'; return 'close'; } if (id === 'trike'){ M.after = 'ride'; return 'close'; } if (id === 'moonbell' || id === 'sunfan'){ M.after = id; return 'close'; }
   const okm = m => { if (it.tm) return M.canTm(m, it.tm); if (it.evo) return !!M.evoTo(m, 'it', id); if (it.pp && !it.all || it.ppup) return m.hp >= 0; return M.useOn(id, M.unpack(M.pack(m)), 0).ok; };
   for (;;){ const i = await M.pickMon({title: `${it.n}給誰？`, can: okm, why: m => it.tm ? (m.mv.some(q => q.id === it.tm) ? `${esc(nm(m))}已經會了。` : `${esc(nm(m))}學不會這一招。`) : '用了也沒有效果。'}); if (i < 0) return; const m = P[i]; let mi = 0; if (it.pp && !it.all || it.ppup){ mi = await U.choose(m.mv.map(q => ({t: M.MOVES[q.id].n, s: `PP ${q.pp}/${M.ppMax(q)}`})), {title: '哪一招？', no: '返回'}); if (mi < 0) continue; }
     const r = M.useOn(id, m, mi); if (!r.ok){ U.toast(esc(r.msg)); M.sfx('no'); continue; } if (it.tm){ if (await M.learnAsk(m, it.tm)) M.addFr(m, 1); U.stage(itemStage(id), 'cr'); return; }
@@ -165,8 +174,12 @@ const OPEN = {team: () => M.teamMenu(), dex: () => M.dexMenu(), bag: () => M.bag
 M.menu = async k => {
   M.sfx('menu'); const can = q => q === 'team' ? G().party.length > 0 : q === 'dex' ? M.F('dex') : true; if (k === 'main'){ const l = [['team', '夢獸'], ['dex', '圖鑑'], ['bag', '包包'], ['map', '地圖'], ['card', '徽章'], ['save', '記錄'], ['set', '設定'], ['home', '回小窩']]; M.W.busy++; const i = await U.choose(l.map(([q, n]) => ({t: n, ic: U.ic(q), dis: !can(q)})), {no: '返回', cls: 'g2', def: M.lastMn || 0}); M.W.busy--; if (i < 0) return; M.lastMn = i; k = l[i][0]; if (k === 'home'){ M.leave(); return; } if (k === 'save'){ M.run(async g => { if (M.save()) U.toast('記錄好了！'); await g.wait(400); }); return; } }
   if (!OPEN[k] || !can(k)) return; M.after = null; M.W.busy++; let r; try { r = await OPEN[k](); } finally { M.W.busy = Math.max(0, M.W.busy - 1); }
-  if (k === 'map' && r) return M.run(() => M.fly(r)); const a = M.after; M.after = null; if (a === 'fly') return M.run(async g => { if (!M.W.map.out || M.W.p.surf) return g.say('在外面的平地才能坐紙飛機。'); const v = await M.mapMenu(1); if (v) await M.fly(v); });
+  if (k === 'map' && r) return M.run(() => M.fly(r)); return afterMenu();
+};
+// 要關掉包包才做的事（飛、釣魚、進化……），快捷鍵也走這裡
+const afterMenu = () => {
+  const a = M.after; M.after = null; if (!a) return; if (a === 'fly') return M.run(async g => { if (!M.W.map.out || M.W.p.surf) return g.say('在外面的平地才能坐紙飛機。'); const v = await M.mapMenu(1); if (v) await M.fly(v); });
   if (a === 'rod') return M.run(async g => { const [dx, dy] = M.DV[M.W.p.d], T = M.TER[M.W.map.get(M.W.p.x + dx, M.W.p.y + dy)]; if (T && T.w) await M.ACT.fish(g); else await g.say('要面向水邊才能釣魚。'); });
-  if (a === 'rope') return M.run(async g => { const b = G().back; M.sfx('stairs'); await M.W.go(b.map, b.x, b.y, 'd'); M.save(1); }); if (a === 'evo'){ const [m, to] = M.evoNow; return M.run(async () => { await M.tryEvo(m, to); M.W.follow(1); M.save(1); }); } if (a === 'moonbell' || a === 'sunfan') return M.run(g => M.ST[a] ? M.ST[a](g) : g.say('輕輕的，沒有發生什麼事。'));
+  if (a === 'rope') return M.run(async g => { const b = G().back; M.sfx('stairs'); await M.W.go(b.map, b.x, b.y, 'd'); M.save(1); }); if (a === 'evo'){ const [m, to] = M.evoNow; return M.run(async () => { await M.tryEvo(m, to); M.W.follow(1); M.save(1); }); } if (a === 'ride') return M.ride(); if (a === 'moonbell' || a === 'sunfan') return M.run(g => M.ST[a] ? M.ST[a](g) : g.say('輕輕的，沒有發生什麼事。'));
 };
 })(globalThis.MON = globalThis.MON || {});
