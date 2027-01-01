@@ -19,6 +19,15 @@ const COMBOS = [
   // 咖啡館系列（FUR-06，2026-12-18，js/cafe.js）：企劃的「冰箱＋咖啡機＋小吧台：早上的咖啡」。薯餅、史努比最喜歡街上的咖啡店（js/street.js 的 STW_FAV）
   {id: 'cb-coffee', f: ['fridge', 'espresso', 'cafebar'], d: ['sloth', 'snoopy'], name: '早上的咖啡',
     t: '咖啡機熱好了，冰箱裡還有牛奶。史努比說今天早上要在小吧台喝咖啡。', end: '史努比在奶泡上畫了自己的臉。薯餅那杯喝到一半，就趴在吧台上睡著了。'},
+  // 1224 多四組（使用者：「新增下午茶、深夜讀書會、室內露營、音樂會、生日派對、一起做蛋糕、流星觀測等情境」；下午茶、露營、電影上面已經有了）
+  {id: 'cb-read', f: ['tallshelf', 'readlamp', 'readchair'], d: ['snoopy', 'nyanko'], name: '深夜讀書會',
+    t: '高書架、讀書燈、讀書椅都在。史努比說今晚開讀書會，貓咪老師說牠只是路過。', end: '史努比唸了自己寫的第一章。貓咪老師聽到一半睡著了，說那是在閉著眼睛品味。'},
+  {id: 'cb-star', f: ['telescope', 'lounger', 'starlight'], d: ['nyanko', 'sloth'], name: '流星觀測',
+    t: '望遠鏡架好了，看星星躺椅也搬出來了。貓咪老師說今晚的星星值得看一下。', end: '流星劃過去的時候，薯餅的願望才許到一半。貓咪老師說牠沒有許願，可是嘴巴動了一下。'},
+  {id: 'cb-rain', f: ['umbrellalamp', 'dropchime', 'puddlecushion'], d: ['platy', 'egg'], name: '聽雨的下午',
+    t: '雨傘燈亮著，雨滴風鈴叮叮響。鴨比說這種時候最適合坐在小水坑坐墊上聽雨。', end: '鴨比數雨滴數到一百多。蛋黃哥在旁邊聽著聽著就不動了，跟平常一樣。'},
+  {id: 'cb-cake', f: ['stove', 'cakecab', 'puddingtable'], d: ['sloth', 'moodeng'], name: '一起做蛋糕',
+    t: '爐台熱了，蛋糕櫃空著一格。薯餅說今天來做蛋糕，彈跳豬說牠負責攪拌。', end: '蛋糕做好了，上面有一個腳印。彈跳豬說那是特別的裝飾。'},
 ].filter(c => c.f.every(id => FURN[id]) && c.d.every(d => DOLLS.includes(d)));
 COMBOS.forEach(c => EVENTS.push({id: c.id, d: c.d, when: 'combo', t: c.t, end: c.end}));
 // 這一組擺齊在哪一間（沒有回 null）

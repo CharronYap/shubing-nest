@@ -521,7 +521,7 @@ function startDrop(){
   const free = !S.day.free;
   // 幣不夠：不只說「明天再來」，列出現在還能賺幣的事（js/earn.js）
   if (!free && S.coins < COST){ if (typeof earnOpen === 'function') earnOpen(true); else toast('幣不夠了，明天再來領'); return; }
-  if (typeof music !== 'undefined' && music.wake) music.wake();   // 手機要在按下去這一下叫醒音效，夾到稀有時才叮得出來（js/music.js）
+  if (typeof music !== 'undefined' && music.wake) music.wake();   // 手機要在按下去這一下叫醒音效，夾到稀有時才叮得出來（js/music.js；看的是「音效」的開關）
   if (free){ S.day.free = 1; toast('今天第一次，不用幣'); } else S.coins -= COST;
   S.misses++; renderHud(); save();
   const target = topToyAt(claw.x);

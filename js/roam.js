@@ -83,7 +83,7 @@ function roamHome(it){
   if (typeof furnSpecial === 'function') furnSpecial();
   roamPaint();
 }
-function roamReset(){ Object.keys(RS).forEach(k => { clearTimeout(RS[k].timer); delete RS[k]; }); }
+function roamReset(){ Object.keys(RS).forEach(k => { clearTimeout(RS[k].timer); clearTimeout(RS[k].lifeT); delete RS[k]; }); }
 
 /* ---------- 一跳一跳 ---------- */
 function roamHopTo(it, tx, ty, done){
@@ -102,11 +102,13 @@ function roamHopTo(it, tx, ty, done){
     const b = el.querySelector('.body');
     b.style.setProperty('--hop', P.high ? '-52%' : '-26%'); b.style.setProperty('--hopt', P.hop + 'ms');
     b.classList.remove('roam-hop'); void b.offsetWidth; b.classList.add('roam-hop');
+    if (typeof amb !== 'undefined' && amb.step) amb.step(P.hop * .92);   // 落地的腳步聲（js/ambient.js）
     st.timer = setTimeout(i < n ? step : () => end(true), P.hop + 40);
   };
   step();
 }
-const roamSeatTaken = (f, k, me) => roamEvery().some(o => o.uid !== me && ((o.sit === f.uid && o.seat === k) || (RS[o.uid] && RS[o.uid].sit === f.uid && RS[o.uid].seat === k)));
+const roamSeatTaken = (f, k, me) => roamEvery().some(o => o.uid !== me && ((o.sit === f.uid && o.seat === k) || (RS[o.uid] && RS[o.uid].sit === f.uid && RS[o.uid].seat === k)))
+  || (typeof bunkTaken === 'function' && bunkTaken(f, k));   // 別間來睡的（js/bunk.js）
 // 晚上睡哪裡：這件家具對這隻有多適合睡（js/roamdata.js），越大越好；0 是不睡那裡
 function roamSleepScore(it, f){
   const base = typeof ROAM_SLEEP_SPOT !== 'undefined' && f.id in ROAM_SLEEP_SPOT ? ROAM_SLEEP_SPOT[f.id] : (f.id === 'bed' ? 10 : 1);
@@ -219,7 +221,7 @@ function roamAct(it, st, canMove){
   if (act === 'move'){ st.trips++; if (Math.random() < .5) roamWalk(it, st, x, y); else roamHopTo(it, Math.max(10, Math.min(90, x + rnd(-28, 28))), Math.max(60, Math.min(94, y + rnd(-14, 14)))); }
   else if (act === 'sit'){ st.trips++; const [f, k] = seats[Math.floor(Math.random() * seats.length)]; roamSitOn(it, f, k); }
   else if (act === 'own'){ st.trips++; st.ownOn = true; st.ownAt = Date.now(); st.ownStay = rnd(20, 40) * 1000; const [f, k] = own[0]; roamSitOn(it, f, k); }
-  else if (act === 'follow'){ st.trips++; const o = others[Math.floor(Math.random() * others.length)], [ox, oy] = roamPos(o); roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -9 : 9))), Math.max(60, Math.min(94, oy + 1))); }
+  else if (act === 'follow'){ st.trips++; const o = typeof palPick === 'function' ? palPick(it, others) : others[Math.floor(Math.random() * others.length)], [ox, oy] = roamPos(o); roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -9 : 9))), Math.max(60, Math.min(94, oy + 1))); }
   else if (act === 'hide'){
     // 躲在家具後面：故意被擋住，躲一下就出來（js/seen.js 過 7 秒會讓牠跳到看得到的地方）
     st.trips++; const f = cover[Math.floor(Math.random() * cover.length)];
@@ -233,7 +235,7 @@ function roamAct(it, st, canMove){
     if (Math.random() < (ROAM_JUMP[it.id] || 0) || !list.length) roamIdle(it, 'jump');
     else roamIdle(it, list[Math.floor(Math.random() * list.length)]);
   }
-  else if (act === 'talk'){ const s = roamLine(it.id, st.last); st.last = s; if (s) roamSay(it, s); }
+  else if (act === 'talk'){ const s = roamLine(it.id, st.last, it); st.last = s; if (s) roamSay(it, s); }
 }
 /* 走遠一點（2026-11-28）：move 有一半是在整個地板上挑一個點。離得遠的話，先跳到半路停一下再走完，像在散步。
    落點一樣會經過 js/seen.js（被家具擋住就換位置）。半路停的時候有別的事插進來（被拖、回家、去坐、睡覺、停下來），就留在半路。 */
@@ -262,7 +264,7 @@ function roamWalk(it, st, x, y){
    - 在看的時候天黑了（這一隻在這一間醒著被看過，st.awake）：照舊自己走過去，走到了就睡。
    睡哪裡：先看這台記的（localStorage ROAM_SLEEP_KEY，只記這一晚哪一間哪一隻睡哪個位子；只是畫面，不進存檔、不上雲端，讀不到就算了），
    那件家具還在、位子空著就睡那裡；沒記的照 roamTick 的挑法（分數高的、近的）挑一個，都沒有就在原地睡。去朋友家不讀也不記。
-   關掉「讓娃娃自己玩」、減少動態效果、存檔裡就坐著的，跟以前一樣在原地睡。 */
+   關掉「讓娃娃自己玩」的在原地睡。減少動態效果的直接出現在床上（2026-12-22，以前是在原地睡）。 */
 const ROAM_SLEEP_KEY = 'shubingNest.sleepAt';
 const roamNight = () => { const d = new Date(); if (d.getHours() < WAKE_AT) d.setDate(d.getDate() - 1); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 function roamSleepMem(){
@@ -273,27 +275,48 @@ function roamSleepSave(it, v){
   try { const s = roamSleepMem(), r = s[roomId] = s[roomId] && typeof s[roomId] === 'object' ? s[roomId] : {}; r[it.uid] = v; localStorage.setItem(ROAM_SLEEP_KEY, JSON.stringify({n: roamNight(), s})); } catch (e) {}
 }
 const roamSleepOk = (it, f) => (!FURN[f.id].own || (FURN[f.id].own === it.id && !it.guest)) && roamSleepScore(it, f) > 0;
+/* 在不在床上（2026-12-22 使用者：「娃娃睡覺的時候不會找床還是沙發睡覺，他們會在原地睡」）
+   原因：以前「睡了」只記一次，而且只看存檔裡有沒有座位。這幾種情況會睡在原地，之後也不再找：
+   平常坐沙發、天黑時剛好晃到地上；走去床的半路被打斷（房間重畫）；天黑時剛好坐在凳子上；睡著後床被收走；晚上被抱到地上。
+   現在每一輪都看牠是不是真的在能睡的位子上，沒有就再去一次。玩家自己放在凳子上的不動牠。 */
+const roamKey = (u, k) => u + ':' + (k || 0);
+const roamFurn = u => items.find(o => o.kind === 'furn' && String(o.uid) === String(u) && FURN[o.id] && FURN[o.id].seats);
+const roamMemOf = it => { const m = !VISIT && !it.guest ? (roamSleepMem()[roomId] || {})[it.uid] : ''; return typeof m === 'string' && m.includes(':') ? m : ''; };
+function roamInBed(it, st){
+  if (st.sit !== null){ const f = roamFurn(st.sit); return !!f && (st.sleepTo === roamKey(st.sit, st.seat) || roamSleepScore(it, f) > 0); }
+  if (st.x !== null || !it.sit) return false;
+  const f = roamFurn(it.sit); if (!f) return false;
+  if (roamSleepOk(it, f)) return true;
+  const m = roamMemOf(it); return !st.nap && (!m || m === roamKey(it.sit, it.seat));   // 今晚睡在別的地方，被抱到凳子上的：不算
+}
+/* 去哪裡睡：被吵醒的回原本睡的位子（st.nap，js/wake.js）→ 今晚記的位子 → 玩家放牠坐的位子（回傳 'home'）→ 分數高的、近的。都沒有回 null。
+   going：別隻正在走過去的位子，先跳過 */
+function roamBed(it, st, going){
+  const open = (u, k) => { const f = roamFurn(u); return f && FURN[f.id].seats[+k || 0] && !roamSeatTaken(f, +k || 0, it.uid) && !(going && going.has(roamKey(u, k))) ? [f, +k || 0] : null; };
+  if (st.nap && st.nap.sit != null){ const n = open(st.nap.sit, st.nap.seat); if (n) return n; }
+  const m = roamMemOf(it);
+  if (m){ const [u, k] = m.split(':'), n = open(u, k); if (n && roamSleepOk(it, n[0])) return n; }
+  if (it.sit && !st.nap && roamAway(st) && roamFurn(it.sit)) return 'home';
+  return roamSeats(it, f => roamSleepOk(it, f)).filter(([f, k]) => !(going && going.has(roamKey(f.uid, k))))
+    .sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]))[0] || null;
+}
+// 直接出現在睡的地方，不走、不跳（關掉「讓娃娃自己玩」的在原地睡）
 function roamSleepFirst(it, st){
   st.slept = true; clearTimeout(st.timer); st.busy = false;
-  if (!roamOn || REDUCE || it.sit || st.sit !== null) return;   // 原地睡（跟 roamTick 一樣）
-  const m = !VISIT && !it.guest ? (roamSleepMem()[roomId] || {})[it.uid] : undefined;
-  let pick = null;
-  if (typeof m === 'string' && m.includes(':')){
-    const [fu, k] = m.split(':'), f = items.find(o => o.kind === 'furn' && String(o.uid) === fu && FURN[o.id] && FURN[o.id].seats);
-    if (f && FURN[f.id].seats[+k] && !roamSeatTaken(f, +k, it.uid) && roamSleepOk(it, f)) pick = [f, +k];
-  }
-  if (!pick) pick = roamSeats(it, f => roamSleepOk(it, f)).sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]))[0] || null;
-  if (!pick) return;
-  st.x = null; st.y = null; st.sit = pick[0].uid; st.seat = pick[1]; st.sleepTo = pick[0].uid + ':' + pick[1];
-  roamSleepSave(it, st.sleepTo);
+  if (!roamOn || roamInBed(it, st)) return;
+  const b = roamBed(it, st), n = st.nap; st.nap = null;
+  if (b === 'home'){ roamHome(it); return; }
+  if (b){ st.x = null; st.y = null; st.sit = b[0].uid; st.seat = b[1]; st.sleepTo = roamKey(b[0].uid, b[1]); roamSleepSave(it, st.sleepTo); }
+  else if (n && n.sit == null){ st.sit = null; st.x = n.x; st.y = n.y; }
+  else return;
   roamApply(it, elFor(it));
 }
 // 畫一間的時候（load 之後）：這一間已經睡著的先放好，不等下一輪 roamTick（不然會先在家出現一下再跳過去）
 function roamSleepAll(){
   if (typeof asleep !== 'function') return;
   // 記得睡哪裡的先放，才不會被沒記的搶走位子
-  const L = roamDolls().filter(it => asleep(it.id) && !(RS[it.uid] && RS[it.uid].slept));
-  const has = it => { const m = !VISIT && !it.guest ? (roamSleepMem()[roomId] || {})[it.uid] : undefined; return typeof m === 'string' && m.includes(':'); };
+  const L = roamDolls().filter(it => asleep(it.id) && !(RS[it.uid] && RS[it.uid].slept && roamInBed(it, RS[it.uid])));
+  const has = it => !!roamMemOf(it);
   [...L.filter(has), ...L.filter(it => !has(it))].forEach(it => { try { roamSleepFirst(it, roamSt(it)); } catch (e) { console.info('[roam] 睡覺的位子', e); } });
 }
 // 兩個動作之間隔幾秒（2026-11-28 F；js/roamdata.js 的 every 不改，這裡蓋過去）
@@ -312,24 +335,33 @@ function roamTick(){
     const st = roamSt(it);
     if (st.busy || now < st.rest) continue;
     if (typeof asleep === 'function' && asleep(it.id)){
-      if (!st.slept && !st.awake){ roamSleepFirst(it, st); continue; }   // 一出現就已經是睡覺時間：直接在睡的地方（上面）
+      if (!st.slept && !st.awake && !st.nap){ roamSleepFirst(it, st); continue; }   // 一出現就已經是睡覺時間：直接在睡的地方（上面）
       // 晚上：還沒坐著的，自己找一個適合睡的空位（js/roamdata.js 的 ROAM_SLEEP_SPOT、ROAM_SLEEP_FAV：床、懶骨頭分數高，
       // 凳子、木箱是 0 不睡；每隻有自己最喜歡睡的地方），一樣分數挑近的，之後就不動了。都沒有就在原地睡
       // 同時在走的已經滿了：有好位子的先別睡，下一輪再走過去（以前這時候就直接在原地睡了，娃娃一多就大多睡在原地）。
       // 別隻正在走過去的位子先跳過，不然兩隻會搶同一個
-      if (!st.slept && !REDUCE && !it.sit && st.sit === null){
-        const going = new Set(dolls.filter(o => o !== it && RS[o.uid] && RS[o.uid].busy && RS[o.uid].sleepTo).map(o => RS[o.uid].sleepTo));
-        const s = roamSeats(it, f => (!FURN[f.id].own || (FURN[f.id].own === it.id && !it.guest)) && roamSleepScore(it, f) > 0)
-          .filter(([f, k]) => !going.has(f.uid + ':' + k))
-          .sort((a, b) => roamSleepScore(it, b[0]) - roamSleepScore(it, a[0]) || roamSleepFar(it, a[0]) - roamSleepFar(it, b[0]));
-        if (s.length){
-          if (moving >= cap) continue;
-          st.sleepTo = s[0][0].uid + ':' + s[0][1]; roamSitOn(it, s[0][0], s[0][1]); moving++; roamSleepSave(it, st.sleepTo);
+      if (!roamInBed(it, st)){
+        if (REDUCE) roamSleepFirst(it, st);
+        else {
+          const going = new Set(dolls.filter(o => o !== it && RS[o.uid] && RS[o.uid].busy && RS[o.uid].sleepTo).map(o => RS[o.uid].sleepTo));
+          const b = roamBed(it, st, going), n = st.nap;
+          if (b || (n && n.sit == null)){
+            if (moving >= cap) continue;
+            moving++; st.slept = true;
+            if (b === 'home'){ const [hx, hy] = seatPos(roamFurn(it.sit), it.seat || 0); st.sleepTo = null; roamFree = true; try { roamHopTo(it, hx, Math.max(40, hy), () => roamHome(it)); } finally { roamFree = false; } }
+            else if (b){ st.sleepTo = roamKey(b[0].uid, b[1]); roamSitOn(it, b[0], b[1]); roamSleepSave(it, st.sleepTo); }
+            else { st.nap = null; roamHopTo(it, n.x, n.y); }   // 本來就睡在地上的：走回原本那個地方
+            continue;
+          }
         }
       }
+      st.nap = null;
+      if (st.woke){ st.woke = false; if (typeof paintSleep === 'function') paintSleep(); }   // 被吵醒的回到位子上了：又睡著
       st.slept = true; continue;
     }
+    if (st.morn || (st.slept && typeof mornCatch === 'function' && mornCatch(it, st))) continue;   // 早上還在床上，等 js/sleepy.js 一隻一隻叫起來
     st.awake = true;   // 在這一間醒著被看過：之後天黑了照舊自己走去睡
+    st.nap = null; st.woke = false;
     if (st.slept){ st.slept = false; st.sleepTo = null; st.trips = st.tripMax || 3; }   // 睡醒：下一個動作是回家
     if (now < st.next) continue;
     const before = st.busy;
@@ -351,7 +383,7 @@ document.addEventListener('visibilitychange', roamStart);   // 頁面在背景�
    - 看明信片（js/card.js）和拍照重畫（js/pic.js 的 photoScene，PIC_LOCK）只是借用畫面：進去前記下、拍完照記的畫回來，不清。 */
 const RSK = {};
 let roamAt = null;   // 上一次 load 的是哪裡：{r:房間, mine:是不是自己家}
-const RS_KEEP = ['x', 'y', 'sit', 'seat', 'trips', 'tripMax', 'ownOn', 'ownAt', 'ownStay', 'ownOff', 'ownCool', 'lastAct', 'acted', 'last', 'hid', 'rest', 'slept'];
+const RS_KEEP = ['x', 'y', 'sit', 'seat', 'trips', 'tripMax', 'ownOn', 'ownAt', 'ownStay', 'ownOff', 'ownCool', 'lastAct', 'acted', 'last', 'hid', 'rest', 'slept', 'sleepTo', 'nap'];
 function roamKeep(){
   const out = {}, tuck = typeof duoT !== 'undefined' && duoT ? duoT.a : null;   // js/duo.js：正在塞（或正要去塞）的那隻照 duo 的規定從家開始，不記
   items.forEach(it => {
@@ -419,6 +451,8 @@ const roamRelease = () => {
     if (g.vis.sit !== null){ st.sit = g.vis.sit; st.seat = g.vis.seat; } else { st.x = g.vis.x; st.y = g.vis.y; }
     quiet = true; render(); quiet = false;
   }
+  // 點了一下正在做一連串事情的那隻：手上的先放下，不接著做（js/lifeact.js）
+  if (!moved && (g.away || st.chain || st.trio) && typeof lifeStop === 'function') try { lifeStop(it); } catch (e) { console.info('[roam]', e); }
   // 玩家把別隻放到某個座位上：原本晃過去坐在那裡的讓開，回自己家
   roamDolls().forEach(o => { const s = RS[o.uid]; if (s && s.sit !== null && items.some(q => q !== o && q.kind === 'doll' && q.sit === s.sit && q.seat === s.seat)) roamHome(o); });
 

@@ -19,7 +19,7 @@ const MAIL_ARCH = 24;
    朋友寄來的明信片不在 l 裡，在 S.mail.pc（js/card.js），畫的時候一起排進「明信片」和「全部」；朋友分的旅行明信片（有 tv 的）「朋友家」也列。
    上限各類各算，免得更新信把娃娃的信擠掉：小窩更新不設上限；其他三類各 60 封。滿了只刪最舊的「看過、附件也領了」的，沒看的不會不見。
    兩台裝置合併存檔（js/account.js）也叫 mailTrim，用同一套。朋友寄來的明信片的上限在 js/card.js（CARD_KEEP），這裡不管。 */
-const MAIL_CATS = [['all', '全部'], ['doll', '娃娃的信'], ['news', '小窩更新'], ['pc', '明信片'], ['pal', '朋友家']];
+const MAIL_CATS = [['all', '全部'], ['doll', '娃娃的信'], ['news', '更新紀錄'], ['pc', '明信片'], ['pal', '朋友家']];
 const MAIL_CAT_NAME = Object.fromEntries(MAIL_CATS);
 const MAIL_CAT_MAX = {doll: 60, pal: 60, pc: 60};
 const MAIL_EMPTY = {all: '還沒有信。娃娃們偶爾會寫信給你，不用特別等。', doll: '還沒有信。娃娃們偶爾會寫信給你，不用特別等。', news: '還沒有更新信。', pc: '還沒有明信片。朋友拍照後可以寄給你。', pal: '還沒有。娃娃去朋友家過夜回來，或朋友送娃娃來，都會放在這裡。'};
@@ -464,7 +464,7 @@ const MAIL_NEWS = [
   {id:'air2', t:'2026-11-27', b:'護照又多了四頁喔。\n泰國的鄭王廟、義大利的比薩斜塔、土耳其的聖索菲亞、冰島的哈爾格林姆教堂。\n鄭王廟的塔上面貼滿小小的瓷片，拼成一朵一朵的花。\n比薩斜塔是歪的，真的歪歪的。我歪著頭看，它就直了。\n機票一樣放進門旁邊的背包，去哪裡牠們自己決定。\n每個地方有三張明信片，還有一樣那裡才有的小東西。\n冰島那間教堂蓋了四十一年才蓋好，我覺得我跟它很合得來。'},
   {id:'re1', t:'2026-11-27', b:'朋友寄來的信，現在可以回了喔。\n朋友送來的娃娃、去朋友家過夜的日記、朋友寄的明信片，打開來，下面都有一顆「回信」。\n點它，寫你想說的話，一封可以寫 100 個字。\n朋友打開小窩就會收到，他也可以再回給你，一直回下去。\n要先登入喔，朋友也要加你當朋友，信才寄得過去。\n還有喔，背包搬到門的左邊了。收納架點一下會整個拉開，東西放好，它自己會收起來。\n去朋友家留言的時候，貼紙換新的了，每張都有字，大部分還有娃娃，一共 32 張。\n我也想寫一封給你，寫了三個字，第四個字還在想。'},
   // 2026-11-27 朋友的 PR #3～#6：家具第四批（小小遊樂園，湊齊送旋轉木馬）、電視小遊戲「這是誰的」、小劇場 12 段
-  {id:'park1', t:'2026-11-27', b:'家裡多了一個小小遊樂園喔。\n木馬搖椅、摩天輪燈、爆米花機、小火車櫃、熱氣球吊飾、售票亭，一共六件。娃娃機夾得到，火腿的小店也有賣。\n六件都收齊，會送你一座旋轉木馬。上面有兩匹馬，兩隻娃娃可以一起坐。\n電視多了一個小遊戲，叫「這是誰的」。東西跑出來，點它的主人，就送回去了。點錯也沒關係，牠只會搖搖頭。\n小劇場也多了 12 段，有的要在甜點、露營、海邊、太空的家具旁邊才看得到，有的在下雨天和晚上。\n大家都坐上去轉好幾圈了，我才走到門口。'},
+  {id:'park1', t:'2026-11-27', b:'家裡多了一個小小遊樂園喔。\n木馬搖椅、摩天輪燈、爆米花機、小火車櫃、熱氣球吊飾、售票亭，一共六件。娃娃機夾得到，火腿的小店也有賣。\n六件都收齊，會送你一座旋轉木馬。上面有兩匹馬，兩隻娃娃可以一起坐。\n電視多了一個小遊戲，叫「這是誰的」。東西跑出來，點它的主人，就送回去了。點錯也沒關係，牠只會搖搖頭。\n大家的日常也多了 12 件小事，有的要在甜點、露營、海邊、太空的家具旁邊才看得到，有的在下雨天和晚上。\n大家都坐上去轉好幾圈了，我才走到門口。'},
   // 2026-11-27 三本本子合成一顆放主畫面（js/hud.js），朋友搬到原本音樂的位置
   {id:'bk1', t:'2026-11-27', b:'我把三本本子拿出來放在外面了。\n相簿旁邊多了一顆，畫著一疊書。\n點它，裡面有紀念冊、旅行，還有花園的花和小客人。\n以前要先打開相簿才找得到，現在不用了。\n朋友那一顆，搬到原本音樂的位置。音樂要回封面才開關得到喔。\n我的那一本，我放在枕頭下面了。'},
   {id:'gd1', t:'2026-11-28', b:'門外面的小島有名字了喔。\n叫「咕嚕嚕秘密花園」。\n上面的房間鈕，寫著「花園」的那一顆就是它。\n花、樹，還有來玩的小客人，都在原本的地方，其他都一樣喔。\n咕嚕嚕、咕嚕嚕，我念了好幾次，念起來好好聽。'},
@@ -491,7 +491,25 @@ const MAIL_NEWS = [
   // 歡迎信：不在下面的迴圈裡寄，mailCheck 最後才寄，這樣會排在信箱最上面
   // 咖啡館系列（FUR-06，2026-12-18）和晚上的星球燈、小帳篷（js/cafe.js、js/furnlight.js）
   {id:'cafe1', t:'2026-12-18', b:'廚房那邊有咖啡的味道喔。\n家裡多了咖啡館系列：咖啡機、小吧台、黑板菜單、咖啡麻袋、咖啡樹盆栽、掛牆吊燈，一共六件。娃娃機夾得到，火腿的小店也有賣……小吧台只有娃娃機有，要拼兩片。\n六件都收齊，會送你一塊「咖啡館招牌」。\n冰箱、咖啡機、小吧台擺在同一間，早上會有咖啡喝……這是史努比跟我說的。\n還有，晚上星球燈會在牆上照出一圈星星，小帳篷裡面也會亮亮的。\n我喝了咖啡也沒有比較有精神……我試過了。'},
+  // 小劇場的特效和動畫（js/skitfx.js，1203-125）：全部重新排一次（js/skit.js 的 skitData 第二輪）
+  {id:'skit2', t:'2026-12-20', b:'大家的日常，看起來不一樣了喔。\n以前大家在做什麼，只有頭上冒一句話。現在開始之前會有一張小卡片，寫是哪一天、發生什麼事、誰在旁邊。\n講話的那一隻身上會亮亮的，字會一個一個跑出來。生氣會冒煙，想到事情頭上會有燈泡……皮蛋找拖鞋那一天，你仔細看牠的嘴巴。\n不在這件事裡的娃娃會往後站一點，不會擋住。\n以前你看過的那些事，最近會再發生一次，看完一樣送你 1 枚幣。相簿裡寫「有新畫面」的，也可以直接按「重看」。\n我做什麼都很慢……可是大家說這樣剛好。'},
+  // 一起畫畫第一期（js/draw.js，1203-135）：入口在朋友面板每位朋友的「一起畫畫」
+  {id:'draw1', t:'2026-12-22', b:'朋友那邊多了一個小遊戲，叫「一起畫畫」喔。\n按上面那排的「朋友」，找到想一起玩的朋友，「去過夜」旁邊多了一顆「一起畫畫」，按下去就開始了。\n兩個人畫同一張圖，一個畫左邊，一個畫右邊，畫的時候看不到對方畫什麼。\n每個人有 5 分鐘。不用同時在喔，你先畫完，朋友晚一點再來畫也可以。\n兩邊都交出去，圖才會合在一起。接起來常常怪怪的……大家都說這樣才好玩。\n看完回答有沒有畫出題目，兩個人都說有，各拿 3 枚幣，一天最多 3 局有幣。\n畫過的都會自己收進相簿，娃娃相簿裡多了「一起畫的」那一頁。\n要先登入帳號，也要跟朋友互相加好友，才能玩喔。\n我畫長頸鹿的脖子，才畫到一半，時間就到了。'},
+  // 洗澎澎（js/wash.js，1203-140）：入口在客廳的電視，小遊戲清單最下面。2026-12-23 使用者：「寫一封信介紹洗澎澎」
+  {id:'wash1', t:'2026-12-23', b:'客廳的電視多了一個小遊戲，叫「洗澎澎」喔。\n點客廳的電視，清單最下面那一個就是。\n家裡會有一隻玩得滿身泥巴……按住牠，拖著水柱慢慢沖，泥巴就會一塊一塊掉下來。\n按住旁邊空空的地方拖一下，或是按兩邊的箭頭，牠會轉過去。背面和頭頂也有泥巴，要轉一圈才洗得乾淨喔。\n不用趕時間，沖多久都可以。洗好了牠會跟你說一句話，還有幣可以拿。\n每次髒的都不一樣，是誰我也不知道……昨天是我。\n水沖在肚子上癢癢的，我忍了好久才沒有笑出來。'},
+  {id:'life1', t:'2026-12-24', b:'小窩多了幾個新東西喔。\n最上面「回封面」旁邊多了一顆按鈕，可以換三種樣子。\n「生活」會把收納架收起來，房間變大。「布置」是原本的樣子。「拍照」只剩房間。\n下面還有「陪伴」。你要念書、做事的時候，我們在旁邊安靜陪你。\n收納架上面可以找名字。格子右上角的愛心點一下，就是你喜歡的。\n還有，大家最近會自己找事情做。我會澆花，火腿會數錢，蛋黃哥……在找地方躺。\n你不用做什麼，看著就好喔。'},
+  {id:'life2', t:'2026-12-24', b:'小窩現在有聲音了喔。\n下雨天聽得到雨聲，晚上有蟲鳴，花園和陽台有風聲。\n都很小聲。不想聽的話，音樂圖示點開，最下面那一排可以關。\n還有，小窩裡藏了幾件小事。\n小屋地圖最下面有一頁「小發現」，上面寫了線索。\n我只偷偷說一個：晚上去花園看看，有東西在發光。\n不用急著找，哪一天遇到都可以喔。'},
+  {id:'life3', t:'2026-12-24', b:'花園裡多了幾件看得到的小事。\n池塘可以點一點，晴天、下雨、晚上看到的都不一樣。\n花開得多的時候，也會有東西飛過來。\n看過的會記在「小發現」那一頁。\n還有一面回憶牆，在小屋地圖最下面。\n娃娃來的那一天、做完的小事、花園的客人，都可以挑出來貼上去，用手指拖著排。\n週末的時候，娃娃們會自己辦跳蚤市場和交換會喔。\n另外，聖誕這幾天房間明信片寄不出去的問題，修好了。'},
+  {id:'life4', t:'2026-12-24', b:'街上的店裡，現在可以自己動手了。\n走進店裡，左下角有一顆小鈕。\n咖啡店可以拉花，麵包店可以烤麵包，花店包花束，冰淇淋店疊冰淇淋。\n書店的書架亂了可以幫忙排，夜市有套圈圈。\n不花幣，做幾次都可以。\n小屋地圖最下面多了一張手作桌。\n可以做押花書籤、小旗子，也可以做小東西送給娃娃。\n旁邊的「這個月的小窩」，記著這個月發生的事。\n拍照的時候，也可以把照片貼到回憶牆了。'},
+  // 1203-160 聖誕彩蛋的線索（js/x25in.js）：樹頂的星星。最後三行是伏筆，短片第一幕大家裝睡
+  {id:'x25', t:'2026-12-25', win:['12-25', '01-01'], b:'聖誕快樂～叮叮噹，叮叮噹，今天我唱給大家聽了喔。\n市集那棵大聖誕樹，可以掛二十四顆吊飾。\n可是我今天數了好幾次……每次都數到二十五。\n最上面那一顆，好像一直對著我眨眼睛。\n你經過的話，幫我點點看好不好？我跳了一下午都碰不到。\n對了，今天晚上大家都會很早睡，連龍龍也會乖乖睡覺。\n所以半夜要是聽到什麼聲音……\n那一定是你聽錯了喔。'},
+  // 跨年短片〈今年最後一張照片〉（1203-164，js/ny26in.js）：12/31 當天寄；那天沒打開小窩的，之後收到另一封（ny26b），內文不寫「今天」。兩封信下面都有一顆「看短片」
+  {id:'ny26', t:'2026-12-31', title:'今年最後一張照片', gate: () => todayStr() === '2026-12-31', b:'今天是今年的最後一天了喔。\n史努比說要幫大家拍一張照片，還畫了一張圖，每一隻要站哪裡都寫好了。\n我也想拿一個東西，正在練習把它舉高……還要一下下。\n現在還缺一個人幫我們按快門。\n你有空的話，可以來嗎？'},
+  {id:'ny26b', t:'2027-01-01', title:'今年最後一張照片', gate: () => todayStr() > '2026-12-31' && !(S.mail && S.mail.s && S.mail.s['news-ny26']), b:'跨年那一天，史努比說要幫大家拍一張照片，還畫了一張圖，每一隻要站哪裡都寫好了。\n我也想拿一個東西，那時候一直在練習把它舉高……\n後來發生了什麼事，我們幫你留著喔。\n快門也還沒有人按。\n你哪一天有空，再來看就好。'},
   {id:'hi', hi:1, title:'歡迎來小窩', a:'coin-30', b:'你好喔，我是薯餅。\n這裡是小窩，我跟大家一起住在這裡。\n我講話比較慢，走路也比較慢，你慢慢聽就好囉。\n送你 30 枚幣，放在信裡面了。\n娃娃機夾一次要 2 枚，每天第一次不用錢喔。\n幣不夠的話，點上面那個幣，它會跟你說可以做什麼。\n下面還有好幾封信，在講小窩有什麼好玩的，不用急，慢慢看。\n我想跟你揮揮手，等我一下喔，手快舉起來了。'},
+  // 年貨大街（js/lnmkt.js）：火腿寫的兩封。哪幾天寄照每年的初一算（js/season.js 的 seasonOn：初一前 17～15 天、前 14 天～後 14 天），不能用 win 寫死月日；{open}、{last} 換成那一年開市、最後一天的日子（lnNewsFill）
+  {id:'ln0', t:'2027-01-20', from:'piggy', ln:1, gate: () => !!seasonOn({near: LNY_DAY, from: -17, to: -15}, todayStr()), b:'大事不好，我的零用錢可能不夠。\n車站後面那塊空地要擺年貨大街了，{open}開市，一路擺到元宵。我剛剛去偷看，棚子是紅色的，風吹過來都是甜甜的味道。\n我把零用錢倒出來，分成吃的一堆、燈籠一堆、賀年卡一堆。\n分完發現吃的那堆最大。我又分了一次，還是一樣。\n算了，開市那天你陪我去，我們一起想辦法。'},
+  {id:'ln1', t:'2027-01-23', from:'piggy', ln:1, gate: () => !!seasonOn({near: LNY_DAY, from: -14, to: 14}, todayStr()), b:'開了開了！我一早就去了，早餐只吃一半就出門。\n出門逛街一直往右走，過了車站就是。你會先聞到，再看到。\n我本來說好每一攤只買一樣，結果糖葫蘆買了兩支。有一支是幫你試吃的，不算。\n中間那個燈籠架還空空的。我想掛一個，可是最下面那格我也搆不到，你來幫我掛好不好。\n大街會擺到{last}，我們可以每天逛一點點。\n我今天全身都是蘿蔔糕的味道，你回家就知道了。'},
 ];
 
 /* ---------- 存檔 ---------- */
@@ -620,6 +638,9 @@ function mailCheck(atOpen){
   const first = Object.values(met).sort()[0] || t;
   let changed = !!ydMig || dup > 0;
   const old = first < MAIL_HI_FROM;   // 歡迎信做好以前就在玩的人
+  // 第一次打開的新玩家（1224）：以前的更新信一次寄三十封，信箱一打開全是沒看的。信照樣全部寄（都留在「更新紀錄」），
+  // 只是沒有附件的直接算看過；有附件的留著沒看，才知道有東西可以領。已經在玩的人不受影響
+  const brandNew = !old && !m.l.length && !Object.keys(m.s).some(k => k.startsWith('news-'));
   MAIL_NEWS.forEach(n => {
     if (n.hi || n.mig || m.s['news-' + n.id]) return;
     if (n.win && !mailInWin(t.slice(5), n.win)) return;   // 只在這段日子寄（例如預告信 12-10～12-11、聖誕市集 12-11～01-01）；沒碰到就等明年，不補
@@ -629,6 +650,7 @@ function mailCheck(atOpen){
     m.s['news-' + n.id] = t;
     if (m.l.some(o => mailBare(o.k) === 'sloth.news.0#id=' + n.id)) return;   // 信箱裡已經有這一封（另一台裝置寄過、合併進來的）：只補記，不再寄一次
     mailAdd('sloth', 'news', 'id=' + n.id, t); changed = true;
+    if (brandNew && !n.a && m.l[0] && mailBare(m.l[0].k) === 'sloth.news.0#id=' + n.id) m.l[0].r = 1;
   });
   // 歡迎信：沒收過、也沒收過 coin1 的新玩家。最後寄，排在最上面
   if (!old && !m.s['news-hi'] && !m.s['news-coin1']){ m.s['news-hi'] = t; if (!m.l.some(o => mailBare(o.k) === 'sloth.news.0#id=hi')) mailAdd('sloth', 'news', 'id=hi', t); changed = true; }
@@ -692,13 +714,15 @@ function mailText(k, o){   // o：信箱裡那一筆（朋友的回信找原信�
   const {d, type, i, p} = mailParse(k);
   let title = mailFill(MAIL_TITLE[type] || '', p), body;
   let zz = type !== 'news', pv2 = false, nf = '';   // 薯餅寫到一半睡著的結尾：牠自己的信都有，更新信只有標了 zz 的那幾封
-  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.b; if (n.title) title = n.title; zz = !!n.zz; pv2 = !!n.pv2; nf = n.from || ''; }
+  if (type === 'news'){ const n = MAIL_NEWS.find(n => n.id === p.id) || MAIL_NEWS[0]; body = n.ln && typeof lnNewsFill === 'function' ? lnNewsFill(n.b, o) : n.b; if (n.title) title = n.title; zz = !!n.zz; pv2 = !!n.pv2; nf = n.from || ''; }
   else if (type === 'pc' && typeof tvMailText === 'function'){
     // 旅行寄回來的明信片（js/travel.js）
     const r = tvMailText(d, p);
     return {d, type, title: r.title, body: r.body, from: r.from, pic: r.pic, sv: r.sv};
   } else if (type === 'xcard' && typeof xcMailText === 'function'){
     return xcMailText(d, p);   // 送聖誕卡給娃娃，隔天的回信（js/xcard.js）：一句話，不接小說、薯餅不睡著
+  } else if (type === 'lncard' && typeof lcMailText === 'function'){
+    return lcMailText(d, p);   // 送賀年卡給娃娃，隔天的回信（js/lncard.js）：先是牠自己畫的卡片，下面一句話
   } else if (type === 're'){
     // 朋友寫的信（js/letter.js）：只有他打的字，走 txSlot。最下面一行小字寫是回哪一封
     return {d, type: 're', title: p.rt ? `${p.w || '朋友'}回信了` : `${p.w || '朋友'}寫給你的信`, body: txSlot(mailDec(p.x)), from: p.w || '朋友', note: typeof letterReNote === 'function' ? letterReNote(p, o) : '', zz: false};
@@ -759,6 +783,7 @@ function mailCard(o, j, open, tag, old){
     if (x.type === 'pc' && x.sv && typeof thTvHTML === 'function') inner += thTvHTML(x.sv.p, x.sv.c, x.sv.ds, x.sv.big);
     inner += mailWhenRow(mailWhenW(o));   // FIX-03：寄出、收到、看過
     if (!th && !ts && typeof letterBtn === 'function' && !inner.includes('data-flip')) inner += letterBtn(o, () => openMail(true));
+    if (x.type === 'news' && !old && typeof ny26Open === 'function' && /^ny26b?$/.test(mailParse(o.k).p.id)) inner += '<div class="lt-row"><button type="button" class="btn y" ' + (typeof nywWait === 'function' && nywWait() ? 'data-nywin="1">去窗邊看看' : 'data-nyopen="1">看短片') + '</button></div>';   // 跨年短片（js/ny26in.js）
     if (o.a) inner += `<div class="ml-att ${o.g ? 'got' : ''}">${mailAtt(o.a).svg}<span>${o.a.startsWith('coin-') ? '附上 ' : o.a === 'ticket' || o.a === 'boat' ? '附上一張' : '附上一個'}${mailAtt(o.a).name}</span>${o.g ? '<small>收下了</small>' : `<button class="btn y sm" data-take="${j}">收下</button>`}</div>`;
   }
   return `<div class="ml ${o.r ? '' : 'unread'} ${open ? 'open' : ''}">
@@ -769,6 +794,7 @@ let mlOpenIx = -1, mlOpenX = -1, mlOpenPc = '';   // 打開著的是第幾封：
 // 朋友寄來的明信片（S.mail.pc）在信箱裡的一列：一張一列，點了開那一張（js/card.js 的 cardOpen）
 function mailPcRow(c, i, tag, old){
   if (c.tv) return mailTvRow(c, i, tag, old);
+  if (typeof lcIs === 'function' && lcIs(c.xc)) return lcMailRow(c, i, tag, old);   // 賀年卡（js/lncard.js）
   if (Number.isInteger(c.xc) && typeof xcMailRow === 'function') return xcMailRow(c, i, tag, old);   // 聖誕卡（js/xcard.js）
   return `<div class="ml pc ${c.r ? '' : 'unread'}"><button class="ml-hd" data-mpc${old ? 'x' : ''}="${i}"><span class="pc-st">${typeof CARD_ICON !== 'undefined' ? CARD_ICON : ''}</span><span><b>${txSlot(c.w)}寄來的明信片</b><small>${tag ? MAIL_CAT_NAME.pc + '・' : ''}${cardWhenOf(c)}</small><i>${c.msg ? txSlot(c.msg) : '這張沒有寫字。'}</i></span></button></div>`;
 }
@@ -827,7 +853,8 @@ const mailPcs = () => (S.mail && Array.isArray(S.mail.pc) ? S.mail.pc : []);
 // 這一類裡有哪些：信（l 裡的第幾封）和朋友的明信片（pc 裡的第幾張），照日期新的在前
 function mailRowsOf(cat){
   const m = mailInit(), rows = [];
-  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' || mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });
+  // 「全部」不列看過的更新信（1224）：它們集中在「更新紀錄」。還沒看的、附件還沒領的照樣列，不會漏掉
+  m.l.forEach((o, j) => { if (o && typeof o.k === 'string' && (cat === 'all' ? mailInAll(o) || j === mlOpenIx : mailCatOf(o) === cat)) rows.push({o, j, t: o.t || '', h: mailHmSort(mailHm(o))}); });   // 正打開著的那封留著：不然沒附件的更新信一點開就算看過、馬上從「全部」消失，看不到內文（1203-164）
   mailPcs().forEach((c, i) => { if (mailPcIn(c, cat)) rows.push({c, i, t: c.t || '', h: mailHmSort(c.h)}); });
   // 按「看更早的」讀回來的舊信、舊明信片（js/keep.js）：接在後面，主存檔裡已經有的不重複列
   if (cat !== 'news' && typeof mailOld !== 'undefined'){
@@ -839,13 +866,22 @@ function mailRowsOf(cat){
   const cmp = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
   return rows.map((r, n) => [r, n]).sort((a, b) => cmp(a[0].t, b[0].t) || cmp(a[0].h, b[0].h) || a[1] - b[1]).map(x => x[0]);
 }
+const mailInAll = o => mailCatOf(o) !== 'news' || !o.r || (!!o.a && !o.g);
+// 更新信算不算進房間信封上的數字：有附件還沒領的、這三天內寄來的才算；更早以前沒看的只在「更新紀錄」那顆分類上亮小圓點
+function mailNewsLoud(o){
+  if (o.a && !o.g) return true;
+  const d = new Date(); d.setDate(d.getDate() - 3);
+  const p = n => String(n).padStart(2, '0');
+  return (o.t || '') >= `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+const mailLoud = o => !!o && !o.r && (mailCatOf(o) !== 'news' || mailNewsLoud(o));
 const mailUnreadOf = cat => mailRowsOf(cat).filter(r => !r.old && !(r.o || r.c).r).length;
 function openMail(keep){
   const m = mailInit();
   if (!keep){ mlOpenIx = -1; mlOpenX = -1; mlOpenPc = ''; }
   if (!MAIL_CAT_NAME[mailCat]) mailCat = 'all';
   const rows = mailRowsOf(mailCat), all = mailCat === 'all';
-  const total = mailUnreadOf('all'), unread = rows.filter(r => !r.old && !(r.o || r.c).r).length, todo = rows.filter(r => !r.old && r.o && r.o.a && !r.o.g).length;
+  const total = m.l.filter(mailLoud).length + mailPcs().filter(c => c && !c.r).length, unread = rows.filter(r => !r.old && !(r.o || r.c).r).length, todo = rows.filter(r => !r.old && r.o && r.o.a && !r.o.g).length;
   const more = typeof mailOldMore === 'function' && mailOldMore(mailCat);
   const on = typeof sNet === 'function' && !!sNet();
   const chips = MAIL_CATS.map(([k, name]) => { const n = k === 'all' ? total : mailUnreadOf(k); return `<button class="ng-chip ${k === mailCat ? 'on' : ''}" data-mcat="${k}" aria-pressed="${k === mailCat}" aria-label="${name}${n ? `，${n} 封沒看` : ''}">${name}${n ? '<b></b>' : ''}</button>`; }).join('');   // 有沒看的：右上角一顆小圓點，數量放在 aria-label（顯示數字的話 375 寬排不下五顆）
@@ -918,7 +954,7 @@ const mailIsPal = o => /^[a-z]+\.(gift|trip|re)\./.test((o && o.k) || '');
 function mailBadge(){
   const b = $('#mailBtn'); if (!b) return;
   // 全部沒看的：信、朋友家的、旅行和朋友寄來的明信片都算。朋友鈕上的數字照它自己的算法
-  const n = S.mail && Array.isArray(S.mail.l) ? S.mail.l.filter(o => o && !o.r).length + mailPcs().filter(c => c && !c.r).length : 0;
+  const n = S.mail && Array.isArray(S.mail.l) ? S.mail.l.filter(mailLoud).length + mailPcs().filter(c => c && !c.r).length : 0;
   if (typeof frBadge === 'function') frBadge();
   b.querySelector('.bd').textContent = n; b.querySelector('.bd').hidden = !n;
   b.classList.toggle('wig', !!n && !REDUCE);

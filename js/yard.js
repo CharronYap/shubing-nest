@@ -6,7 +6,7 @@
    - 種花：點空位選花種下去，照真的時間長（芽 4 小時 → 花苞 → 12 小時開花），不會枯；一天可以澆一次水快 2 小時；開花點一下收成。
      一開始 3 種，一共 12 種（小客人會帶新的來）。
    - 搖樹：樹每天結 3 顆果子，點樹掉下來、再點撿起來；偶爾掉別的小東西。
-   - 招待小客人：點心盤放一份點心，過一陣子有小客人來（12 種），走的時候留小東西；不在的時候也會來。
+   - 招待小客人：點心盤放一份點心，過一陣子有小客人來（23 種，有的看季節、下雨天、晚上），走的時候留小東西；不在的時候也會來。
    不懲罰、不催人：沒有任何東西會枯掉、過期、變回去。
    存檔：全部在 S.yard（規則本來就收這一欄，內容不限），所以不用等規則發布。
      yard = {v:2, rm:{wall,floor,items}（花園這間房間的擺設）, bed:[null 或 {k:花, t:種下的時間, w:'澆水那天'}×6], kinds:[有哪幾種花],
@@ -92,8 +92,9 @@ function ydFlowerSVG(k, stage){
   return `<svg viewBox="0 0 30 44">${s}</svg>`;
 }
 
-/* ---------- 13 種小客人（40×32；麻雀 12/5 跟著街上的麵包店來）。like：喜歡哪種點心；其他條件在 ydGuestPick ---------- */
+/* ---------- 小客人（40×32；麻雀 12/5 跟著街上的麵包店來）。like：喜歡哪種點心；night、se、rain：只在晚上、那個季節、下雨天來 ---------- */
 const ydG = body => `<svg viewBox="0 0 40 32">${body}</svg>`;
+const ydEye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#23264a"/><circle cx="${x + r * .35}" cy="${y - r * .38}" r="${r * .36}" fill="#fff"/>`;   // 有亮點的眼睛
 const YD_GUESTS = {
   butterfly: {name: '蝴蝶', like: ['flower'], say: '在盤子上停了一下，翅膀一開一合。', svg: () => ydG(ydSh('<path d="M20 16C12 2 2 6 5 14c1 4 6 5 15 2zM20 16c8-14 18-10 15-2-1 4-6 5-15 2z"/>', '#ff8a66') + ydSh('<path d="M20 17c-7 2-10 7-7 10 3 2 6-2 7-10zM20 17c7 2 10 7 7 10-3 2-6-2-7-10z"/>', '#ffd36e', .8) + '<rect x="19" y="10" width="2" height="16" rx="1" fill="#23264a"/>')},
   bee:       {name: '蜜蜂', like: ['flower'], say: '繞著盤子飛了三圈，才肯停下來。', svg: () => ydG('<ellipse cx="15" cy="9" rx="7" ry="4.5" fill="#fbf6ea" opacity=".85"/><ellipse cx="24" cy="8" rx="7" ry="4.5" fill="#fbf6ea" opacity=".85"/>' + ydSh('<ellipse cx="20" cy="18" rx="11" ry="8"/>', '#ffd36e') + '<path d="M15 11.5v13M21 10v16M27 12v12" stroke="#23264a" stroke-width="3"/><circle cx="12" cy="17" r="1.3" fill="#23264a"/>')},
@@ -107,23 +108,44 @@ const YD_GUESTS = {
   hedgehog:  {name: '刺蝟', like: ['fruit'], night: 1, say: '把點心頂在背上的刺，搖搖晃晃地走了。', svg: () => ydG(ydSh('<path d="M4 25c0-3 1-5 3-6l-2-3 4 1 0-4 3 3 2-5 2 4 3-4 1 5 4-3 0 4 4-1-1 4c2 1 3 3 3 5z"/>', '#8a5a45') + ydSh('<path d="M24 25c0-5 3-8 7-8 4 0 6 3 7 6l-3 2z"/>', '#f2dcc4', .8) + '<circle cx="32" cy="21" r="1.2" fill="#23264a"/><circle cx="37.5" cy="23" r="1.3" fill="#23264a"/>')},
   rabbit:    {name: '兔子', like: ['flower', 'cookie'], say: '耳朵先從草裡冒出來，然後才是臉。', svg: () => ydG(ydSh('<path d="M12 14C10 4 12 1 14.5 1S18 5 17 14zM22 14c-1-9 0-13 2.5-13S28 4 26 14z"/>', '#fbf6ea', .8) + ydSh('<ellipse cx="19" cy="21" rx="12" ry="9"/>', '#fbf6ea') + '<circle cx="15" cy="19" r="1.3" fill="#23264a"/><circle cx="23" cy="19" r="1.3" fill="#23264a"/><ellipse cx="19" cy="23" rx="1.8" ry="1.2" fill="#f6a6c1"/>')},
   turtle:    {name: '烏龜', like: ['cookie', 'fruit'], say: '從池塘爬上來，脖子伸得好長。', svg: () => ydG('<ellipse cx="8" cy="25" rx="4" ry="2.5" fill="#7dbb96"/><ellipse cx="28" cy="25" rx="4" ry="2.5" fill="#7dbb96"/>' + ydSh('<path d="M30 19c3-3 8-2 8 2 0 3-4 4-8 2z"/>', '#7dbb96', .8) + ydSh('<path d="M4 23a14 12 0 0 1 28 0z"/>', '#4c9a78') + '<path d="M11 14l5 9M25 14l-5 9M14 12h8" fill="none" stroke="#3a7a5e" stroke-width="1.6"/><circle cx="35" cy="19.5" r="1.1" fill="#23264a"/>')},
-  sparrow:   {name: '麻雀', like: ['bread', 'xbread'], say: '跳過來啄了兩口，又跳開，再跳回來。', svg: () => ydG(ydSh('<path d="M30 15l8-4-3 7z"/>', '#8a5a45', .8) + ydSh('<ellipse cx="19" cy="18" rx="12" ry="9"/>', '#b07a52') + '<ellipse cx="17" cy="21.500" rx="8" ry="5" fill="#f3dcc0"/>' + ydSh('<circle cx="11" cy="12" r="6.500"/>', '#8a5a45', .8) + '<path d="M19 14q6 1 9 6" fill="none" stroke="#623f30" stroke-width="1.600" stroke-linecap="round"/><path d="M4.500 12.500l-3.500 1.500 3.500 1.200z" fill="#ffb02e"/><circle cx="9" cy="11" r="1.300" fill="#23264a"/><path d="M15 27v3M21 27v3" stroke="#d98e00" stroke-width="1.300" stroke-linecap="round"/>')},
+  sparrow:   {name: '麻雀', like: ['bread', 'xbread', 'fagao'], say: '跳過來啄了兩口，又跳開，再跳回來。', svg: () => ydG(ydSh('<path d="M30 15l8-4-3 7z"/>', '#8a5a45', .8) + ydSh('<ellipse cx="19" cy="18" rx="12" ry="9"/>', '#b07a52') + '<ellipse cx="17" cy="21.500" rx="8" ry="5" fill="#f3dcc0"/>' + ydSh('<circle cx="11" cy="12" r="6.500"/>', '#8a5a45', .8) + '<path d="M19 14q6 1 9 6" fill="none" stroke="#623f30" stroke-width="1.600" stroke-linecap="round"/><path d="M4.500 12.500l-3.500 1.500 3.500 1.200z" fill="#ffb02e"/><circle cx="9" cy="11" r="1.300" fill="#23264a"/><path d="M15 27v3M21 27v3" stroke="#d98e00" stroke-width="1.300" stroke-linecap="round"/>')},
+  // 12/25 新客人：看季節（se）、下雨天（rain）、晚上（night）才來。季節每年都會輪到，沒遇到明年再來；條件在 ydGuestCan
+  swallow:   {name: '燕子', like: ['fruit', 'bread', 'cookie'], se: 'spring', say: '在樹上面繞了一圈，才停下來吃一口。', svg: () => ydG(ydSh('<path d="M13 18L1 9l5 8-6 1 13 6z"/>', '#2f3c68', .8) + ydSh('<path d="M9 21c1-7 7-10 13-11 2-5 6-7 10-6 4 1 6 5 5 9-1 8-8 14-16 14-6 0-12-2-12-6z"/>', '#3f5088') + '<path d="M17 25.500c7 1 14-3 17-11l-5-1c-2 6-7 9-13 9.500z" fill="#fbf6ea"/><path d="M36.500 9.500c.6 3-.4 5.200-2.700 6.200-2.600-.4-4-2-4.300-4.700z" fill="#e0704f"/>' + ydSh('<path d="M8 20c4-6 11-7 17-5-2 6-9 9-17 5z"/>', '#2f3c68', .7) + '<path d="M36.600 7.500l3.200 1.300-3 1.300z" fill="#ffd36e"/>' + ydEye(32.4, 8, 1.7) + '<path d="M19 27v3M24 26.500v3.500" stroke="#c98a5a" stroke-width="1.300" stroke-linecap="round"/>')},
+  worm:      {name: '毛毛蟲', like: ['flower', 'fruit'], se: 'spring', say: '一拱一拱地爬過來，在葉子上咬了一個洞。', svg: () => ydG([[5, 25, 4], [10.5, 20.5, 5], [17, 17.5, 5.6], [23.5, 20.5, 5.4]].map(([x, y, r], i) => ydSh(`<circle cx="${x}" cy="${y}" r="${r}"/>`, i % 2 ? '#a9cf6a' : '#8bbd5c', .9)).join('') + '<path d="M29 9c-1-4-3-5-5-5M33.500 9c1-4 3-5 4.500-4" fill="none" stroke="#5f8a45" stroke-width="1.400" stroke-linecap="round"/><circle cx="24" cy="4" r="1.500" fill="#ff8a66"/><circle cx="38" cy="5" r="1.500" fill="#ff8a66"/>' + ydSh('<circle cx="31" cy="16.500" r="7.600"/>', '#a9cf6a') + ydEye(28.6, 15.6, 1.9) + ydEye(34.6, 15.6, 1.9) + '<path d="M30 19.500q1.600 1.500 3.200 0" fill="none" stroke="#23264a" stroke-width="1.200" stroke-linecap="round"/><circle cx="26" cy="19" r="1.500" fill="#f6a6c1" opacity=".8"/><circle cx="36.600" cy="19" r="1.500" fill="#f6a6c1" opacity=".8"/>')},
+  beetle:    {name: '獨角仙', like: ['fruit'], se: 'summer', night: 1, say: '用角把果子推來推去，推到滿意才開始吃。', svg: () => ydG('<path d="M10 24l-4 5M17 26l-2 5M24 25l2 5M29 23l4 5" stroke="#4a2c22" stroke-width="1.800" stroke-linecap="round"/>' + ydSh('<path d="M31 15c1-5 2-8 4-9l-2.500-3 1.500-1 2.300 2.500L39 2l1 1.500-2 3c-1 4-2 7-3 10z"/>', '#5a3528', .8) + ydSh('<path d="M3 21C3 12 10 7 18 7c5 0 9 3 10 7l-1 10c-3 3-8 4-13 3-6 0-11-2-11-6z"/>', '#8a5038') + '<path d="M4 20c7-2 15-3 24-3" fill="none" stroke="#5a3528" stroke-width="1.300"/><path d="M9 12c3-2.500 6-3 9-3" fill="none" stroke="#c98a6a" stroke-width="1.800" stroke-linecap="round"/>' + ydSh('<path d="M25 11c5-1 9 2 10 6 0 4-3 7-8 7-3-3-4-9-2-13z"/>', '#6e402e', .8) + ydEye(31, 17, 1.8) + '<path d="M29 21q2 1.200 3.600 0" fill="none" stroke="#2a1812" stroke-width="1.100" stroke-linecap="round"/>')},
+  egret:     {name: '白鷺鷥', like: ['cookie', 'bread'], se: 'summer', say: '單腳站在盤子旁邊，站了好久才低頭吃一口。', svg: () => ydG('<path d="M18 23v8M18 31h3.500M23 23l2 3.500-3 1.500" fill="none" stroke="#3a3f5c" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round"/>' + ydSh('<path d="M3 21c5-7 11-10 17-9 1-2 4-3 4-5 0-4 3-6 6-5.500 3 .5 4.500 3 4 5.500-.6 3-5 4-5.500 7-.5 6-5 10-12 10-5 0-9-1-13.500-3z"/>', '#fbf6ea') + '<path d="M6 20.500c5-5 11-6 17-4-3 5-10 7-17 4z" fill="#dfe3f0"/><path d="M27.500 3c-3-1-6-.4-8 1.800M27 4.500c-2.500-.4-4.600.4-6 2.200" fill="none" stroke="#dfe3f0" stroke-width="1.100" stroke-linecap="round"/><path d="M34 5l6 2.300-6.200.9z" fill="#ffb02e"/>' + ydEye(30.8, 5.6, 1.5))},
+  owl:       {name: '貓頭鷹', like: ['cookie', 'bread'], night: 1, say: '從樹上飛下來，頭轉了半圈看看後面，才開始吃。', svg: () => ydG(ydSh('<path d="M8 4c3 0 5 1 7 2.500h10C27 5 29 4 32 4c-.5 3 0 5 1 8 2 9-3 17-13 17S5 21 7 12c1-3 1.500-5 1-8z"/>', '#a9735c') + '<path d="M13 19c2-2 12-2 14 0 1 5-2 9-7 9s-8-4-7-9z" fill="#f2dcc4"/><path d="M16 21.500l1.500 1.500 1.500-1.500M21 21.500l1.500 1.500 1.500-1.500M18.500 25l1.500 1.500 1.500-1.500" fill="none" stroke="#a9735c" stroke-width="1.100" stroke-linecap="round" stroke-linejoin="round"/>' + ydSh('<path d="M7 14c-3 5-2 10 2 13 2-4 1-9-2-13zM33 14c3 5 2 10-2 13-2-4-1-9 2-13z"/>', '#8a5a45', .7) + '<circle cx="14.500" cy="13" r="5.600" fill="#fbf6ea"/><circle cx="25.500" cy="13" r="5.600" fill="#fbf6ea"/>' + ydEye(15, 13, 3.1) + ydEye(25, 13, 3.1) + '<path d="M18.400 15.500h3.200L20 18.600z" fill="#ffb02e"/><path d="M16 29.500v1.500M18 29.500v1.500M22 29.500v1.500M24 29.500v1.500" stroke="#d98e00" stroke-width="1.300" stroke-linecap="round"/>')},
+  leopardcat: {name: '石虎', like: ['bread', 'cookie'], se: 'autumn', say: '從草叢裡探出頭，看了好久才走過來。', svg: () => ydG(ydSh('<path d="M7 27C0 25 0 15 5 12c2-1 4 1 2.500 3C5 18 7 21 11 22z"/>', '#c98a5a', .8) + ydSh('<path d="M7 26c0-7 5-10 12-10 7 0 11 4 10 11 .3 2.600-1 3.400-3 3.400h-3c-1 0-1.600-.6-2-1.600h-5c-.4 1-1 1.600-2 1.600h-4c-2 0-3-1.400-3-4.400z"/>', '#d9a066') + '<path d="M11 21l2 1.500M16 18.500l1.500 2M11.500 26l2 .4M17 24l1.500 1.500" stroke="#7a4a35" stroke-width="2" stroke-linecap="round"/>' + ydSh('<path d="M18 11c-.6-4 0-7 1.400-8 2 .4 3.600 1.600 4.600 3h5c1-1.400 2.600-2.600 4.600-3 1.400 1 2 4 1.400 8 .6 6-3 9.500-8.500 9.500S17.400 17 18 11z"/>', '#d9a066') + '<path d="M24.700 6.500l.6 4.500M28.300 6.500l-.6 4.500" stroke="#7a4a35" stroke-width="1.500" stroke-linecap="round"/><path d="M23.600 7l.4 4M29.400 7l-.4 4" stroke="#fbf6ea" stroke-width=".9" stroke-linecap="round"/><ellipse cx="26.500" cy="16.700" rx="4.200" ry="2.900" fill="#fbf6ea"/>' + ydEye(22.6, 13, 1.9) + ydEye(30.4, 13, 1.9) + '<path d="M25.500 15.400h2l-1 1.200z" fill="#c25a4a"/><path d="M25 17.800q1.500.9 3 0" fill="none" stroke="#7a4a35" stroke-width=".9" stroke-linecap="round"/>')},
+  tit:       {name: '長尾山雀', like: ['fruit', 'bread', 'xbread', 'fagao', 'cookie'], se: 'winter', say: '圓得像一顆雪球，吃一口就把自己蓬得更圓。', svg: () => ydG(ydSh('<path d="M12 17L0 5l2.500-1.500L16 13z"/>', '#4a4f6a', .8) + ydSh('<circle cx="24" cy="17" r="12"/>', '#fdfbf4') + '<path d="M12.300 18c1-6 5-8 9-6 1 4-2 9-7.500 10.500-1-1.300-1.600-2.800-1.500-4.500z" fill="#c9a9a0"/><path d="M13 20.500c2-4 5-6 8-6" fill="none" stroke="#4a4f6a" stroke-width="1.600" stroke-linecap="round"/>' + ydEye(25.5, 14.5, 1.6) + ydEye(32.5, 14.5, 1.6) + '<path d="M28 16.300h2.400L29.200 18.200z" fill="#3a3f5c"/><circle cx="23.600" cy="18" r="1.500" fill="#f6a6c1" opacity=".7"/><circle cx="33.800" cy="18" r="1.300" fill="#f6a6c1" opacity=".7"/><path d="M22 28.500v2.500M26 28.500v2.500" stroke="#4a4f6a" stroke-width="1.200" stroke-linecap="round"/>')},
+  spoonbill: {name: '黑面琵鷺', like: ['cookie', 'fruit', 'xbread', 'fagao'], se: 'winter', say: '嘴巴像一支湯匙，左邊撈一下，右邊撈一下。', svg: () => ydG('<path d="M14 24v7M14 31h3M20 24v7M20 31h3" fill="none" stroke="#3a3f5c" stroke-width="1.400" stroke-linecap="round"/>' + ydSh('<path d="M2 18c6-6 12-8 18-6 2-1 2-4 3-6 1.500-3 5-4 7.500-2.500C33 5 33 9 31 11c-2 2-3 3-3.500 6-1 6-6 9-13 8.500C8 25 4 22 2 18z"/>', '#fbf6ea') + '<path d="M5 18.500c6-4 11-5 17-3-3 5-11 7-17 3z" fill="#dfe3f0"/><path d="M23.500 3.500c-3 0-4.500 1.500-5 3.500M24.500 2.500c-3-1-5-.4-6.500 1.200" fill="none" stroke="#ffd98a" stroke-width="1.300" stroke-linecap="round"/><path d="M28 3.400c3-.6 5 1.200 5 3.800 0 2-.6 3-1.500 4.200l4.500 6.800c2.200.4 3 2 2.300 3.500-1 1.700-3.600 1.400-4.300-.4-.4-1-.2-1.600.2-2.300L28.500 11c-1.500-2-2-5.500-.5-7.600z" fill="#33374f"/><circle cx="29.800" cy="6.600" r="1.700" fill="#fbf6ea"/><circle cx="30" cy="6.700" r="1.100" fill="#23264a"/><circle cx="36.300" cy="20" r=".8" fill="#6f7594"/>')},
+  duckling:  {name: '小鴨', like: ['bread', 'cookie', 'xbread', 'fagao'], rain: 1, say: '踩著水窪過來，吃完又踩著水窪回去。', svg: () => ydG('<ellipse cx="20" cy="29" rx="15" ry="2.400" fill="#a9d6e4" opacity=".75"/><path d="M15 26v3l-2.500.6M22 26v3l-2.500.6" fill="none" stroke="#e8902e" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>' + ydSh('<path d="M4 16c1.500 1 3 1.400 5 1 5-2 12-2 15 2 2 4-2 8-9 8-7 0-11-5-11-11z"/>', '#ffdf73') + ydSh('<circle cx="25" cy="12" r="8"/>', '#ffe48a') + '<path d="M24 4.500c-.4-2 .4-3 1.800-3.400M26 4.300c.2-1.300 1-2 2-2" fill="none" stroke="#f2c84a" stroke-width="1.400" stroke-linecap="round"/><path d="M10 20c3-1.600 7-1.300 9 .8-2 2.700-7 2.700-9-.8z" fill="#f2c84a"/>' + ydSh('<path d="M30 12.500c3-1.400 6-1 7.500.6-1.500 2-5 2.600-7.500 1.400z"/>', '#ff9d3d', .6) + ydEye(27, 10.5, 1.9) + '<circle cx="24" cy="14.500" r="1.600" fill="#f6a6c1" opacity=".8"/>')},
+  pangolin:  {name: '穿山甲', like: ['fruit', 'flower'], se: 'autumn', night: 1, say: '捲成一顆球滾過來，到盤子旁邊才打開。', svg: () => ydG(ydSh('<path d="M10 27C4 27 0 23 1 18c3 3 6 4 10 3z"/>', '#a9805c', .8) + ydSh('<path d="M6 26C5 14 12 6 20 6c7 0 11 6 11 13l-2 8H9z"/>', '#b98d66') + [[11, 13], [17, 9.5], [23, 10], [9, 19], [15, 16], [21, 16], [27, 16.5], [12, 23], [18.5, 22.5], [25, 23]].map(([x, y]) => `<path d="M${x - 3} ${y - 1.5}q3-2 6 0q-.4 4-3 5.200q-2.600-1.200-3-5.200z" fill="#8f6646"/><path d="M${x - 2.2} ${y - 1.2}q2.200-1.300 4.400 0" fill="none" stroke="#d8b48c" stroke-width=".9" stroke-linecap="round"/>`).join('') + ydSh('<path d="M27 16c4-1 7 1.500 9 5l3.500 3.500c.4 1-.4 1.800-1.500 1.700-4 .3-8 .2-11-1.200-2-3-2-7 0-9z"/>', '#f2dcc4', .8) + ydEye(32, 20.5, 1.7) + '<circle cx="39" cy="25" r="1" fill="#23264a"/><circle cx="30" cy="23.500" r="1.400" fill="#f6a6c1" opacity=".7"/><path d="M13 27v2.500M22 27v2.500M27 26.500v3" stroke="#f2dcc4" stroke-width="2.400" stroke-linecap="round"/>')},
 };
 const YD_SNACKS = {
   fruit:  {name: '果子', cost: '用 1 顆果子'},
   flower: {name: '花蜜', cost: '用 1 朵花'},
   cookie: {name: '餅乾', cost: '2 枚幣'},
   bread:  {name: '小餐包', cost: '用 1 個小餐包'},   // 街上的麵包店買的（js/street.js 的 S.album.street.bread）
+  fagao:  {name: '發糕', cost: '用 1 個發糕'},   // 年貨大街期間麵包店買的（js/lnmkt.js，S.album.street.fg）；手上有才列出來
   xbread: {name: '聖誕麵包', cost: '用 1 個聖誕麵包'},   // 聖誕市集期間麵包店買的（js/xmas.js，S.album.street.xb）；手上有才列出來
 };
 const YD_COOKIE = 2;
-const ydSnackSVG = (k, c) => (k === 'fruit' ? `<circle cx="20" cy="9" r="5" fill="${c.a1}"/><path d="M20 4c0-2 1-3 3-3" fill="none" stroke="${c.wood2}" stroke-width="1.4"/>` : k === 'flower' ? `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="20" cy="5" rx="2.2" ry="3.4" transform="rotate(${a} 20 9)" fill="#f6a6c1"/>`).join('')}<circle cx="20" cy="9" r="2" fill="${c.sun}"/>` : k === 'xbread' ? `<path d="M13 12.5c0-4.6 3.2-7 7-7s7 2.4 7 7z" fill="#d99a52"/><path d="M14 9.5c2-2.6 10-2.6 12 0" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.6" cy="10.8" r=".9" fill="#e8564a"/><circle cx="20.6" cy="11.4" r=".9" fill="#6cc36a"/><circle cx="23.2" cy="10.6" r=".9" fill="#e8564a"/>` : k === 'bread' ? `<ellipse cx="20" cy="10" rx="6.4" ry="4.6" fill="#e0a85a"/><ellipse cx="20" cy="9" rx="5.2" ry="3.4" fill="#f2c27a"/><path d="M17.400 7.600l1.200 2M20 7.200l1.200 2M22.600 7.600l1 1.800" stroke="#fbe7c8" stroke-width=".8" stroke-linecap="round"/>` : `<circle cx="20" cy="9" r="5.5" fill="#e9c28a"/><circle cx="18" cy="8" r="1" fill="${c.wood2}"/><circle cx="22" cy="10" r="1" fill="${c.wood2}"/><circle cx="20.5" cy="6.5" r=".8" fill="${c.wood2}"/>`);
+// 發糕：紙杯裡蒸到裂成三瓣的粉紅色小蛋糕，頂上點一顆紅點（新畫，2026-12-25）
+const YD_FAGAO = '<path d="M14.6 11.2h10.8l-1.3 4.1q-.2.7-1 .7h-6.2q-.8 0-1-.7z" fill="#fff6e6"/><path d="M16.8 11.3l.7 4.5M20 11.3v4.7M23.2 11.3l-.7 4.5" stroke="#e8cfa8" stroke-width=".5"/>'
+  + '<path d="M13.6 11.4q-1.2-3.6 2-4.8 1-3.4 4.4-3.6 3.4.2 4.4 3.6 3.2 1.2 2 4.8z" fill="#f28f9f"/><path d="M15.2 10.6q-.4-2 1.5-2.7M24.8 10.6q.4-2-1.5-2.7" fill="none" stroke="#fbc4cc" stroke-width=".8" stroke-linecap="round"/>'
+  + '<path d="M20 9.9L17.7 6.8M20 9.9l2.3-3.1M20 9.9v1.5" fill="none" stroke="#fff1ee" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="5.3" r=".95" fill="#d8362f"/>';
+const ydSnackSVG = (k, c) => (k === 'fruit' ? `<circle cx="20" cy="9" r="5" fill="${c.a1}"/><path d="M20 4c0-2 1-3 3-3" fill="none" stroke="${c.wood2}" stroke-width="1.4"/>` : k === 'flower' ? `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="20" cy="5" rx="2.2" ry="3.4" transform="rotate(${a} 20 9)" fill="#f6a6c1"/>`).join('')}<circle cx="20" cy="9" r="2" fill="${c.sun}"/>` : k === 'fagao' ? YD_FAGAO : k === 'xbread' ? `<path d="M13 12.5c0-4.6 3.2-7 7-7s7 2.4 7 7z" fill="#d99a52"/><path d="M14 9.5c2-2.6 10-2.6 12 0" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.6" cy="10.8" r=".9" fill="#e8564a"/><circle cx="20.6" cy="11.4" r=".9" fill="#6cc36a"/><circle cx="23.2" cy="10.6" r=".9" fill="#e8564a"/>` : k === 'bread' ? `<ellipse cx="20" cy="10" rx="6.4" ry="4.6" fill="#e0a85a"/><ellipse cx="20" cy="9" rx="5.2" ry="3.4" fill="#f2c27a"/><path d="M17.400 7.600l1.200 2M20 7.200l1.200 2M22.600 7.600l1 1.800" stroke="#fbe7c8" stroke-width=".8" stroke-linecap="round"/>` : `<circle cx="20" cy="9" r="5.5" fill="#e9c28a"/><circle cx="18" cy="8" r="1" fill="${c.wood2}"/><circle cx="22" cy="10" r="1" fill="${c.wood2}"/><circle cx="20.5" cy="6.5" r=".8" fill="${c.wood2}"/>`);
 
 /* ---------- 戶外家具：原本長在地上的三種裝飾（蘑菇燈、雲朵長椅、小木牌），現在可以自己擺。小店也買得到 ---------- */
 Object.assign(FURN, {
   ydlamp:  {room: 'yard', name: '蘑菇燈', vb: [40, 54], w: 11, svg: () => '<ellipse cx="20" cy="51" rx="11" ry="2.5" fill="#12152a" opacity=".18"/>' + ydSh('<rect x="15" y="24" width="10" height="26" rx="4"/>', '#fbf6ea', 1.4) + ydSh('<path d="M2 26C2 12 10 4 20 4s18 8 18 22z"/>', '#ff8a66', 1.6) + '<circle cx="12" cy="16" r="3" fill="#fbf6ea"/><circle cx="24" cy="11" r="2.4" fill="#fbf6ea"/><circle cx="28" cy="20" r="2.6" fill="#fbf6ea"/>'},
   ydbench: {room: 'yard', name: '雲朵長椅', vb: [90, 46], w: 26, seats: [[.3, .5], [.7, .5]], svg: () => '<rect x="14" y="30" width="6" height="14" rx="2.5" fill="#8a5a45"/><rect x="70" y="30" width="6" height="14" rx="2.5" fill="#8a5a45"/>' + ydSh('<path d="M8 22a8 8 0 0 1 10-9 11 11 0 0 1 20-3 12 12 0 0 1 22 1 10 10 0 0 1 18 5 8 8 0 0 1 4 6z"/>', '#fbf6ea', 1.6) + ydSh('<rect x="4" y="22" width="82" height="11" rx="5.5"/>', '#dfe3f0', 1.6)},
   ydsign:  {room: 'yard', name: '小木牌', vb: [40, 46], w: 11, svg: () => '<rect x="18" y="20" width="4" height="24" rx="1.5" fill="#623f30"/>' + ydSh('<path d="M4 6h26l7 8-7 8H4z"/>', '#c98a5a', 1.4) + '<rect x="9" y="11" width="16" height="2" rx="1" fill="#fbf6ea"/><rect x="9" y="15" width="11" height="2" rx="1" fill="#fbf6ea"/>'},
+  // 野花小花環（2026-12-22，js/dig.js）：花園挖挖土的 8 種野花都收過送的。gift:1 所以不進扭蛋、小店不賣，也不放進 ROOM_FURN.yard
+  ydwreath: {room: 'yard', name: '野花小花環', gift: 1, vb: [44, 60], w: 12, svg: () => '<ellipse cx="22" cy="57" rx="10" ry="2.4" fill="#12152a" opacity=".18"/>' + ydSh('<rect x="20" y="30" width="4" height="27" rx="1.6"/>', '#8a5a45', 1.2) + ydSh('<rect x="12" y="6" width="20" height="3.4" rx="1.7"/>', '#623f30', 1)
+    + '<path d="M22 9v4" stroke="#fbf6ea" stroke-width="1.2"/>' + ydSh('<path d="M22 12a13 13 0 1 0 .01 0zm0 6.5a6.5 6.5 0 1 1-.01 0z" fill-rule="evenodd"/>', '#4c9a78', 1.4)
+    + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<ellipse cx="22" cy="14" rx="2.2" ry="3.6" fill="#7dbb96" transform="rotate(${i * 45 + 22} 22 25)"/>`).join('')
+    + [['#8fb8f0', 0], ['#f6a6c1', 60], ['#ffd36e', 120], ['#7a5cc4', 180], ['#e8647a', 240], ['#fbf6ea', 300]].map(([c, a]) => `<g transform="rotate(${a} 22 25)"><circle cx="22" cy="15.2" r="3" fill="#12152a" opacity=".2" transform="translate(0 .8)"/><circle cx="22" cy="15.2" r="3" fill="${c}"/><circle cx="22" cy="15.2" r="1.1" fill="${c === '#ffd36e' ? '#c98a5a' : '#ffd36e'}"/></g>`).join('')},
 });
 ROOM_FURN.yard = ['ydlamp', 'ydbench', 'ydsign'];
 // 舊信裡還沒領的種子附件：現在沒有種子了，領的時候換成 1 枚幣（js/mail.js）
@@ -358,13 +380,20 @@ function ydDropTap(j){
 }
 
 /* ---------- 點心盤和小客人 ---------- */
+const YD_SEASON = {spring: '春天', summer: '夏天', autumn: '秋天', winter: '冬天'};
+const ydSeason = at => ['winter', 'spring', 'summer', 'autumn'][Math.floor(((new Date(at).getMonth() + 1) % 12) / 3)];   // 3～5 月春天、6～8 夏天、9～11 秋天、12～2 冬天
+const ydDateStr = at => { const d = new Date(at), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const ydGuestCan = (g, at) => { const G = YD_GUESTS[g], h = new Date(at).getHours();   // 客人到的那個時間，牠會不會來（季節、下雨、晚上）
+  return (!G.night || h >= 19 || h < 5) && (!G.se || G.se === ydSeason(at)) && (!G.rain || (typeof skyWeather === 'function' && skyWeather(ydDateStr(at)) === 'rain')); };
+// 本子裡還沒來過的那一格寫的提示：冬天會來／夏天晚上／下雨天
+const ydGuestWhen = g => { const G = YD_GUESTS[g], w = [G.se && YD_SEASON[G.se], G.rain && '下雨天', G.night && '晚上'].filter(Boolean).join(''); return w && w.length < 3 ? w + '會來' : w; };
 const ydInYard = d => S.yard.rm.items.some(i => i.kind === 'doll' && i.id === d);
 function ydGuestPick(snack, at){
   const y = S.yard, h = new Date(at).getHours(), night = h >= 19 || h < 5;
-  const rain = typeof skyWeather === 'function' && skyWeather(todayStr()) === 'rain', bloom = y.bed.some(b => ydStage(b) === 3);
-  const ids = Object.keys(YD_GUESTS).filter(g => YD_GUESTS[g].like.includes(snack) && (!YD_GUESTS[g].night || night));
+  const rain = typeof skyWeather === 'function' && skyWeather(ydDateStr(at)) === 'rain', bloom = y.bed.some(b => ydStage(b) === 3);
+  const ids = Object.keys(YD_GUESTS).filter(g => YD_GUESTS[g].like.includes(snack) && ydGuestCan(g, at));
   const w = g => (y.gs[g] ? 1 : 1.6)   // 還沒來過的機會高一點
-    * (night && YD_GUESTS[g].night ? 3 : 1) * (bloom && (g === 'butterfly' || g === 'bee') ? 2 : 1)
+    * (night && YD_GUESTS[g].night ? 3 : 1) * (YD_GUESTS[g].se ? 2 : 1) * (YD_GUESTS[g].rain ? 2.5 : 1) * (bloom && (g === 'butterfly' || g === 'bee') ? 2 : 1)
     * (ydInYard('moodeng') && (g === 'frog' || g === 'dragonfly') ? 2.5 : 1) * (rain && (g === 'snail' || g === 'frog') ? 2.5 : 1);
   const ws = ids.map(w), sum = ws.reduce((a, b) => a + b, 0); let r = Math.random() * sum;
   for (let i = 0; i < ids.length; i++){ r -= ws[i]; if (r <= 0) return ids[i]; }
@@ -376,6 +405,7 @@ function ydPlateSet(k){
   if (k === 'cookie'){ if (S.coins < YD_COOKIE){ toast(`還差 ${YD_COOKIE - S.coins} 枚幣`); return; } S.coins -= YD_COOKIE; }
   else if (k === 'bread'){ const st = typeof stwData === 'function' ? stwData() : null; if (!st || !(st.bread > 0)){ toast('手上沒有小餐包。街上的麵包店有賣'); return; } st.bread--; }
   else if (k === 'xbread'){ const st = typeof stwData === 'function' ? stwData() : null; if (!st || !(st.xb > 0)){ toast('手上沒有聖誕麵包'); return; } st.xb--; }
+  else if (k === 'fagao'){ const st = typeof stwData === 'function' ? stwData() : null; if (!st || !(st.fg > 0)){ toast('手上沒有發糕'); return; } st.fg--; }
   else { if (!e || !(e.bag[k] > 0)){ toast(k === 'fruit' ? '手上沒有果子。搖一搖樹就有' : '手上沒有花。花圃開花了點一下就收得到'); return; } e.bag[k]--; }
   const now = ydNow(), wait = (10 + Math.random() * 30) * (ydInYard('nyanko') ? .5 : 1) * 60000;   // 貓咪老師在花園的時候，客人來得比較快
   const g = ydGuestPick(k, now + wait), locked = Object.keys(YD_FLOWERS).filter(f => !y.kinds.includes(f) && !y.left.some(l => l.gift === 'kind-' + f));
@@ -390,7 +420,9 @@ function ydPlateSet(k){
 // 客人來過、走了：留下的東西放在盤子旁邊
 function ydGuestTick(){
   const y = S.yard, p = y.plate; if (!p || ydNow() < p.till) return false;
-  y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西 if (y.left.length > YD_LEFT_MAX) y.left.splice(0, y.left.length - YD_LEFT_MAX);
+  y.left.push({g: p.g, gift: p.gift, at: p.at, till: p.till});   // FIX-03：來和走的時間（UTC 毫秒）跟著留下的東西
+  // 原本這裡最多留 YD_LEFT_MAX 份，但那一段被寫進註解、從來沒有作用；現在補回去會讓還沒撿的東西消失，所以改成只擋不合理的量（12/25）
+  if (y.left.length > YD_LEFT_MAX * 10) y.left.splice(0, y.left.length - YD_LEFT_MAX * 10);
   y.gs[p.g] = (y.gs[p.g] || 0) + 1;
   if (typeof ydPicMake === 'function') try { ydPicMake(p); } catch (e) { console.info('[ydpic] 沒收成照片', e); }   // FIX-06：來訪照（js/ydpic.js）
   y.plate = null;
@@ -402,13 +434,13 @@ function ydPlateTap(){
   const p = y.plate;
   if (p){ toast(ydNow() >= p.at ? `${YD_GUESTS[p.g].name}正在吃` : '點心放著了。過一陣子會有小客人來，不用等'); return; }
   const e = typeof earnData === 'function' ? earnData().bag : {fruit: 0, flower: 0};
-  const have = {fruit: e.fruit || 0, flower: e.flower || 0, cookie: Math.floor(S.coins / YD_COOKIE), bread: typeof stwData === 'function' ? stwData().bread : 0, xbread: typeof stwData === 'function' ? stwData().xb || 0 : 0};
-  const sn = Object.keys(YD_SNACKS).filter(k => k !== 'xbread' || have[k] > 0);   // 聖誕麵包手上有才列出來
+  const have = {fruit: e.fruit || 0, flower: e.flower || 0, cookie: Math.floor(S.coins / YD_COOKIE), bread: typeof stwData === 'function' ? stwData().bread : 0, xbread: typeof stwData === 'function' ? stwData().xb || 0 : 0, fagao: typeof stwData === 'function' ? stwData().fg || 0 : 0};
+  const sn = Object.keys(YD_SNACKS).filter(k => (k !== 'xbread' && k !== 'fagao') || have[k] > 0);   // 聖誕麵包、發糕手上有才列出來
   const c = ydC();
   openSheet(`<div class="hd">${YARD_ICON}<span>放一份點心</span></div>
     <div class="yd-box"><p class="st-hi">放好之後過一陣子，會有小客人來。你不在的時候牠也會來，走的時候留一個小東西。</p>
       <div class="yd-grid${sn.length === 3 ? ' three' : ''}">${sn.map(k => `<button class="tile yd-kind ${have[k] ? '' : 'dim'}" data-ydsn="${k}" aria-label="${YD_SNACKS[k].name}，${YD_SNACKS[k].cost}"><svg viewBox="8 0 24 18">${ydSnackSVG(k, c)}</svg><small>${YD_SNACKS[k].name}</small><i>${YD_SNACKS[k].cost}${k === 'cookie' ? '' : `，有 ${have[k]}`}</i></button>`).join('')}</div>
-      <p class="bk-note">放的點心不一樣，來的客人也不一樣。有幾種只在晚上來。</p></div>
+      <p class="bk-note">放的點心不一樣，來的客人也不一樣。有幾種只在晚上、下雨天，或某個季節來。</p></div>
     <div class="ml-ft"><button class="btn" data-yd="book">花和小客人</button></div>`);
   evOpen = false; alOpen = false;
 }
@@ -447,11 +479,11 @@ function yardBookOpen(from){
     : `<span class="tile yd-kind no"><span class="yd-sil">${ydFlowerSVG(k, 3)}</span><small>？</small></span>`)).join('');
   const gs = Object.keys(YD_GUESTS).map(g => (y.gs[g]
     ? `<span class="tile yd-kind">${YD_GUESTS[g].svg()}<small>${YD_GUESTS[g].name}</small><i>來過 ${y.gs[g]} 次</i></span>`
-    : `<span class="tile yd-kind no"><span class="yd-sil">${YD_GUESTS[g].svg()}</span><small>？</small></span>`)).join('');
+    : `<span class="tile yd-kind no"><span class="yd-sil">${YD_GUESTS[g].svg()}</span><small>？</small>${ydGuestWhen(g) ? `<i>${ydGuestWhen(g)}</i>` : ''}</span>`)).join('');
   openSheet(`<div class="hd">${YARD_ICON}<span>花園</span></div>
     <div class="yd-box yd-book"><div class="al-sec">花<small>${y.kinds.length} / 12 種</small></div><div class="yd-grid">${fl}</div>
-      <div class="al-sec">小客人<small>${Object.keys(y.gs).filter(g => YD_GUESTS[g]).length} / 12 種</small></div><div class="yd-grid">${gs}</div>
-      <p class="bk-note">新的花是小客人帶來的。點心盤放不一樣的點心，來的客人也不一樣；有幾種只在晚上來。</p>${typeof ydPicSec === 'function' ? ydPicSec() : ''}</div>
+      <div class="al-sec">小客人<small>${Object.keys(y.gs).filter(g => YD_GUESTS[g]).length} / ${Object.keys(YD_GUESTS).length} 種</small></div><div class="yd-grid">${gs}</div>
+      <p class="bk-note">新的花是小客人帶來的。點心盤放不一樣的點心，來的客人也不一樣；有幾種只在晚上、下雨天，或某個季節來，季節每年都會再輪到。</p>${typeof ydPicSec === 'function' ? ydPicSec() : ''}</div>
     <div class="ml-ft"><button class="btn" data-yd="go">去花園</button><button class="btn" data-yd="album">返回</button></div>`);
   evOpen = false; alOpen = false;
 }

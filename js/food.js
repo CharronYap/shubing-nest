@@ -18,6 +18,8 @@ const FED_FX = {
   'c.latte': 'spd', 'c.ginger': 'spd',
   'k.toast': 'spe', 'k.jelly': 'spe', 'c.lemon': 'spe', 'x.gman': 'spe',
   'c.berry': 'hp',
+  'x.xapple': 'spd', 'x.xgtea': 'def', 'x.gstar': 'spa', 'x.ghouse': 'atk',   // 1203-130 聖誕市集多的四樣（js/xmas.js 的 XM_HOT）
+  'n.niangao': 'def', 'n.luobo': 'def', 'n.tanghulu': 'def', 'c.jujube': 'spd',   // 年貨大街（js/lnmkt.js）：小吃攤三樣跟熱可可一樣，桂圓紅棗茶跟薑餅拿鐵一樣
 };
 const FED_HP = 10;          // 草莓牛奶：開場多 10 體力
 const FED_HOUR = 36e5;      // 吃完一小時內走路輕快、偶爾講吃飽的話
@@ -43,19 +45,21 @@ function fedData(){
   if (!f.w || typeof f.w !== 'object' || Array.isArray(f.w)) f.w = {};
   return f;
 }
-// 東西的名字：k 廚房的菜、c 咖啡店、x 聖誕市集
+// 東西的名字：k 廚房的菜、c 咖啡店、x 聖誕市集、n 年貨大街
 function fedName(key){
   const [src, id] = key.split('.');
   if (src === 'k') return (KC_DISH[id] || {}).n || '';
-  if (src === 'c') return (STW_DRINKS.find(x => x.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : {})).name || '';
+  if (src === 'c') return (STW_DRINKS.find(x => x.id === id) || (typeof XM_LATTE !== 'undefined' && XM_LATTE.id === id ? XM_LATTE : typeof LN_TEA !== 'undefined' && LN_TEA.id === id ? LN_TEA : {})).name || '';
+  if (src === 'n') return ((typeof LN_FOOD !== 'undefined' ? LN_FOOD : []).find(x => x.id === id) || {}).name || '';
   if (src === 'x') return id === 'gman' ? '薑餅人' : ((typeof XM_HOT !== 'undefined' ? XM_HOT : []).find(x => x.id === id) || {}).name || '';
   return '';
 }
-const fedDrink = key => /^c\.|^x\.xcocoa$/.test(key);
+const fedDrink = key => /^c\.|^x\.xcocoa$/.test(key) || (/^x\./.test(key) && typeof XM_HOT !== 'undefined' && !!(XM_HOT.find(x => 'x.' + x.id === key) || {}).dr);
 function fedSet(d, key, by, n){
   if (VISIT || !DOLL_NAME[d] || !FED_FX[key]) return;
   fedData().w[d] = `${key}|${DOLL_NAME[by] ? by : ''}|${n > 1 ? 2 : 1}|${Date.now()}`;
   fedPaint();
+  if (typeof hopeHit === 'function') hopeHit('eat', d, key);   // 娃娃的小心願（js/hope.js）：牠吃到想吃的那一樣
 }
 function fedOf(d){
   if (VISIT) return null;
@@ -80,6 +84,7 @@ function fedTapTag(it){
 function fedTrip(d){
   const f = fedOf(d); if (!f) return '';
   if (f.key.startsWith('k.')) return `出門前吃了${f.by && f.by !== d ? DOLL_NAME[f.by] + '煮的' : f.by === d ? '自己煮的' : ''}${f.name}。`;
+  if (f.key.startsWith('n.')){ const o = (typeof LN_FOOD !== 'undefined' ? LN_FOOD : []).find(x => 'n.' + x.id === f.key); return o ? `出門前${o.did}。` : ''; }
   if (f.key === 'x.gman') return '出門前吃了一個薑餅人。';
   if (f.key === 'x.xmallow') return '出門前吃了一串烤棉花糖。';
   return `出門前喝了一杯${f.name}。`;
@@ -137,7 +142,7 @@ async function fedAdv(side){
   await advSay(`${advName(m)}${verb}${f.name}，${ADV_STAT[f.stat]}${f.n > 1 ? '升高了很多' : '升高了'}！`);
 }
 
-/* ---------- 咖啡店外帶：放進出門冒險的背包 ---------- */
+/* ---------- 咖啡店「冒險包」（原本叫外帶，12/20 外帶改成帶回家放冰箱，這顆改名）：放進出門冒險的背包 ---------- */
 function fedTakeaway(id){
   const k = FED_TO[id], x = STW_DRINKS.find(z => z.id === id); if (!k || !x) return;
   if (S.coins < FED_TO_P){ toast(`還差 ${FED_TO_P - S.coins} 枚幣`); return; }
@@ -147,9 +152,9 @@ function fedTakeaway(id){
   bag[k] = (bag[k] >= 0 ? bag[k] : 0) + 1;
   stwData().dk++;
   save(); stwAfterBuy();
-  toast(`外帶一杯${x.name}，放進出門冒險的背包了`);
+  toast(`一杯${x.name}放進出門冒險的背包了`);
 }
-const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="外帶一杯${label}，${FED_TO_P} 枚幣">外帶${COIN}${FED_TO_P}</button>` : '';
+const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="買一杯${label}放進出門冒險的背包，${FED_TO_P} 枚幣">冒險包${COIN}${FED_TO_P}</button>` : '';
 
 /* ---------- 鴨比貪吃：偷吃冰箱 ---------- */
 const fedFridgeAt = () => (typeof RIDS !== 'undefined' ? RIDS : []).find(r => home[r] && home[r].items.some(i => i.kind === 'furn' && i.id === 'fridge')) || '';

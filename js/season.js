@@ -20,7 +20,12 @@ const RED_ENVELOPE = 6;   // 過年火腿給的紅包（枚幣）
 
 const dnum = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
 // 這段時間有沒有在今天：有的話回傳算在哪一年（過年和中秋看那一年的日子，其他看今天的年份）
+// near＋span：那天的前後幾天；near＋from、to：那天的第幾天到第幾天（負的是之前，辦年貨的小事用）
 function seasonOn(w, t){
+  if (w.near && w.from !== undefined){
+    for (const [y, d] of Object.entries(w.near)){ const n = dnum(t) - dnum(d); if (n >= w.from && n <= w.to) return y; }
+    return null;
+  }
   if (w.near){
     for (const [y, d] of Object.entries(w.near)) if (Math.abs(dnum(t) - dnum(d)) <= w.span) return y;
     return null;
@@ -121,10 +126,13 @@ const SEASONS = [
 // 節日的小事：只在這幾天排得到
 const FEST_WHEN = {
   lny:{near:LNY_DAY, span:3}, moon:{near:MOON_DAY, span:3},
+  lnprep:{near:LNY_DAY, from:-14, to:-2},   // 辦年貨：年貨大街開市那天到初一前 2 天
   hallo:{md:['10-25','10-31']}, xmas:{md:['12-20','12-25']},
 };
 EVENTS.push(
   {id:'lny-red', d:['piggy'], when:'lny', t:'火腿把紅包排成一排，說要先算一下利息。', end:'算完了。火腿說利息明年再給你。'},
+  {id:'lny-clean', d:['moodeng'], when:'lnprep', t:'大掃除才剛開始，彈跳豬就跟拖把吵起來，還把水桶踢倒了。', end:'水擦乾了，彈跳豬抱著拖把睡著了，看起來已經和好了。'},
+  {id:'lny-couplet', d:['dino'], when:'lnprep', t:'龍龍把春聯貼在自己的肚子上，在家裡跑來跑去說牠是門。', end:'春聯貼回門上了，有一點皺。龍龍說那是牠肚子的形狀。'},
   {id:'moon-cake', d:['nyanko'], when:'moon', t:'中秋的月餅少了一個，貓咪老師的嘴邊有餅屑。', end:'貓咪老師交出半個月餅，說另一半是證據。'},
   {id:'hallo-ghost', d:['snoopy'], when:'hallo', t:'史努比披著床單在房間裡飄，說自己是幽靈。', end:'幽靈被床腳絆了一下，掀開還是史努比。'},
   {id:'xmas-sock', d:['dino'], when:'xmas', t:'龍龍把襪子掛在別人的床頭，說聖誕老人比較常去那邊。', end:'襪子收回來了，裡面多了一顆糖。龍龍說不是牠放的。'},

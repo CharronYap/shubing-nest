@@ -61,7 +61,7 @@ function cardSnap(){
   // 從別間來串門子的（js/roam2.js）：是自己的娃娃，衣服照自己的
   if (typeof RV !== 'undefined' && !VISIT) Object.values(RV).forEach(v => {
     if (v.to !== roomId || !SPR[v.id]) return;
-    snap.room.items.push({uid: u++, kind: 'doll', id: v.id, x: Math.round(v.x), y: Math.round(v.y), sit: null, seat: 0});
+    snap.room.items.push({uid: u++, kind: 'doll', id: v.id, x: Math.round(v.x), y: Math.round(v.y), sit: v.nap ? v.nap.f : null, seat: v.nap ? v.nap.k : 0});
     if (S.look && S.look[v.id]) snap.look[v.id] = JSON.parse(JSON.stringify(S.look[v.id]));
   });
   // 來過夜的客人（js/stay.js，只會在客廳）：當成一隻娃娃放進去，位置照現在畫面上的、衣服帶在那一筆上（look），
@@ -116,13 +116,18 @@ async function cardSend(){
   if (!f || f.hasMe === false){ cardBusy = false; return; }
   try {
     // FIX-04：副本多帶 pz（姿勢）、q（原本的故事）、at（原本的時間）。規則還沒發布會擋（permission-denied，雲端什麼都沒寫），就拿掉這三格再寄一次，不會變兩張
-    const send = tv => net.cardSend({to: d.to, ...(tv ? {tv} : {snap: d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
+    const send = (tv, snap) => net.cardSend({to: d.to, ...(tv ? {tv} : {snap: snap || d.snap}), msg: sText(d.msg, CARD_LEN), fromName: net.me.name});
     let cid;
     try { cid = await send(d.tv); }
     catch (e) {
+      if (!(e && e.code === 'permission-denied')) throw e;
       const base = d.tv && cardTvBase(d.tv);
-      if (!(e && e.code === 'permission-denied' && base && Object.keys(base).length < Object.keys(d.tv).length)) throw e;
-      cid = await send(base);
+      /* 2026-12-24 使用者回報聖誕期間房間明信片寄不出去（「雲端還沒開好這個功能」）：1203-72 起房間的擺法多帶 xm、xk（聖誕裝飾，js/xhome.js 的 xhSnap），
+         規則的 okCardSnap 還沒收這兩格，整張被擋。跟上面旅行明信片一樣：被擋的時候雲端什麼都沒寫，拿掉這兩格再寄一次，不會變兩張、張數也只算一次。
+         規則發布（okCardSnap 收 xm、xk）以後第一次就會過，朋友那邊才看得到聖誕裝飾。 */
+      if (base && Object.keys(base).length < Object.keys(d.tv).length) cid = await send(base);
+      else if (!d.tv && d.snap && ('xm' in d.snap || 'xk' in d.snap)){ const s2 = Object.assign({}, d.snap); delete s2.xm; delete s2.xk; cid = await send(null, s2); }
+      else throw e;
     }
     // 朋友回這張時，回信下面寫得出你寫了什麼（js/letter.js）；c、tv：這張的編號、分出去的是哪一張旅行明信片，留言串用（js/thread.js）
     if (typeof letterWrote === 'function') letterWrote('pc', d.to, d.msg, {c: typeof cid === 'string' ? cid : '', tv: d.tv || null, s: !d.tv && d.snap && typeof thPack === 'function' ? thPack(d.snap) : ''});   // s：房間縮圖（1203-25）
@@ -144,7 +149,7 @@ const cardTvBase = t => ({p: t.p, c: t.c, ds: t.ds, k: t.k});
 const CARD_Q_RE = /^[a-z0-9=;.-]{1,120}$/;
 const cardTvOf = t => Object.assign(cardTvBase(t), Number.isInteger(t.pz) && t.pz >= 1 && t.pz <= 99999 ? {pz: t.pz} : {},
   typeof t.q === 'string' && CARD_Q_RE.test(t.q) ? {q: t.q} : {}, Number.isInteger(t.at) && t.at > 0 ? {at: t.at} : {});
-const cardXc = n => (Number.isInteger(n) && n >= 0 && n <= 299999 ? n : 0);   // 聖誕卡的格式之外的值：平面卡 0（大聖誕樹）
+const cardXc = n => (Number.isInteger(n) && n >= 0 && n <= 599999 ? n : 0);   // 0～299999 聖誕卡、300000～599999 賀年卡（js/lncard.js）；格式之外的值：聖誕的平面卡 0（大聖誕樹）
 function cardOk(c){
   if (c && c.xc !== undefined && c.xc !== null && !c.snap && !c.tv) return true;   // 聖誕卡（js/xcard.js）：一個整數記種類、娃娃、信封、封蠟（xcDec）。不合格的值不刪，抄的時候當平面卡 0（企劃 12/11）
   if (c && c.tv) return !c.snap && cardTvOk(c.tv);
@@ -156,10 +161,10 @@ async function cardRefresh(redraw){
   let list;
   try { list = await net.cardsTo(); } catch (e) { sQuiet('card', e); return; }
   const m = cardMail();
-  let changed = false;
+  let changed = false; const del = [];
   list.sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(c => {
     if (!c || typeof c.id !== 'string') return;
-    if (!m.pcd.includes(c.id) && cardOk(c)){
+    if (!m.pcd.includes(c.id) && sId(c.id) && cardOk(c)){
       // h：收到的時間，用朋友寄出的那一刻（js/mail.js 的 mailWhen 畫成「11月27日 20:58」，2026-11-27 以前的沒有）
       // FIX-03（2026-12-03）：ws 寄出、wr 收到，UTC 毫秒（js/when.js）。只放主存檔；搬去舊明信片時 js/keep.js 的 keepCard 不帶（規則的白名單沒有這兩格），那邊照舊用 t、h
       m.pc.unshift({id: c.id, w: sText(c.fromName, 12) || '朋友', t: ngDay(c.t), h: mailHmOf(c.t || Date.now()), ...(whenOk(c.t) ? {ws: c.t} : {}), wr: whenNow(), msg: sText(c.msg, CARD_LEN), ...(c.tv ? {tv: cardTvOf(c.tv)} : c.snap ? {snap: c.snap} : {xc: cardXc(c.xc)}), r: 0, ...(typeof c.from === 'string' && /^[\w-]{1,64}$/.test(c.from) ? {u: c.from} : {})});   // u：寄的人的帳號，用來對「我的娃娃是不是正住在他家」
@@ -167,10 +172,11 @@ async function cardRefresh(redraw){
       changed = true;
     }
     // 抄好了：等自己的存檔上了雲端才刪雲端那筆（js/social.js sAfterSave）；格式不對的直接刪
-    if (m.pcd.includes(c.id)) sAfterSave(() => net.cardDel(c.id)); else net.cardDel(c.id).catch(e => sQuiet('card', e));
+    if (m.pcd.includes(c.id)) del.push(c.id); else net.cardDel(c.id).catch(e => sQuiet('card', e));
   });
   if (cardTrim(m)) changed = true;
   if (changed){ save(); mailBadge(); if (redraw && !$('#sheet').hidden && $('#sheet .ml-box')) openMail(true); }
+  del.forEach(id => sAfterSave(() => net.cardDel(id)));   // 一定要在 save() 之後排：之前排的話，那一刻看起來還是「都存好了」，會馬上刪掉
 }
 // 信箱最上面那一區
 function cardSection(){

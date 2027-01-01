@@ -49,10 +49,52 @@ function photoRaster(im, w, h){
   return photoClean(c) ? c : null;
 }
 const photoElName = el => { const it = el.closest && el.closest('.it'); if (it){ const o = items.find(x => String(x.uid) === it.dataset.u); return o ? o.id : 'it'; } const fx = el.closest && el.closest('.fx'); if (fx) return [...fx.classList].filter(c => c !== 'fx' && c !== 'ydx' && c !== 'tvx').join('.') || 'fx'; return el.closest && el.closest('#win') ? 'win' : el.closest && el.closest('.drop') ? 'drop' : 'svg'; };
-// 畫面上的 SVG 元素換成圖片；寬高設成要畫的大小，放大不會糊。回 null = 這一樣不畫
+/* ---------- 圖裡的字（2026-12-26）----------
+   SVG 一變成圖片就讀不到網頁載的字型，也讀不到 --f-body 這些變數，裡面的字會退回瀏覽器自己的字，跟畫面不一樣（牆上月曆的日期、聖誕卡上的英文）。
+   所以字先從圖裡拿掉，圖畫好再用 js/cvfont.js 的字型寫上去；位置、大小、顏色照 <text> 自己和外面那幾層 <g> 寫的。
+   寫 GenSenRounded、--f-head 的用源泉圓體；其他的（沒寫 font-family 也是）跟網頁內文一樣用粉圓。
+   字一律疊在那張圖的最上面，圖裡有東西要蓋住字的話得分成兩張 */
+function svgWords(c){   // c：要變成圖片的那一份。拿掉裡面的字，回傳每一行怎麼寫
+  return [...c.querySelectorAll('text')].map(t => {
+    const up = []; for (let n = t; n !== c; n = n.parentNode) up.push(n);   // 自己和外面每一層
+    const at = (k, d) => { const n = up.find(n => n.hasAttribute(k)); return n ? n.getAttribute(k) : d; };
+    let m = new DOMMatrix(), a = 1, mix = 'source-over';
+    up.forEach(n => {
+      const f = n.transform && n.transform.baseVal.consolidate();
+      if (f){ const q = f.matrix; m = new DOMMatrix([q.a, q.b, q.c, q.d, q.e, q.f]).multiply(m); }
+      a *= +(n.getAttribute('opacity') || 1);
+      mix = n.style.mixBlendMode || mix;
+    });
+    t.remove();
+    if (up.some(n => n.getAttribute('display') === 'none')) return null;   // 拍照時先藏起來的（.ph-no）
+    return {s: t.textContent.trim(), m, a, mix, x: +at('x', 0), y: +at('y', 0), z: +at('font-size', 16), ls: +at('letter-spacing', 0), fill: at('fill', '#000'),
+      font: `${at('font-style', 'normal')} ${at('font-weight', 400)}`, an: {middle: .5, end: 1}[at('text-anchor', '')] || 0, g: /GenSen|--f-head/.test(at('font-family', '')) ? 'head' : 'body'};
+  }).filter(Boolean);
+}
+// 把 svgImg 拿到的 {im, tx, vb} 畫到 x、y、w、h：先畫圖，再寫字
+function svgPut(ctx, o, x, y, w, h){
+  ctx.drawImage(o.im, x, y, w, h);
+  if (!o.tx.length) return;
+  const v = o.vb, k = Math.min(w / v.width, h / v.height);
+  ctx.save(); ctx.translate(x + (w - v.width * k) / 2, y + (h - v.height * k) / 2); ctx.scale(k, k); ctx.translate(-v.x, -v.y);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  o.tx.forEach(t => {
+    ctx.save(); ctx.transform(t.m.a, t.m.b, t.m.c, t.m.d, t.m.e, t.m.f);
+    const q = ctx.getTransform(), z = Math.hypot(q.a, q.b); ctx.scale(1 / z, 1 / z);   // 字級用真正寫出來的大小：小字放大著寫，字距會不準
+    ctx.globalAlpha *= t.a; ctx.globalCompositeOperation = t.mix; ctx.fillStyle = t.fill; ctx.font = `${t.font} ${t.z * z}px ${cvFam(t.s, t.g)}`;
+    const run = t.ls ? [...t.s] : [t.s], wd = run.map(r => ctx.measureText(r).width + t.ls * z);   // 有拉開字距的一個字一個字寫（iPhone 的畫布不一定有 letterSpacing）
+    let px = t.x * z - wd.reduce((p, n) => p + n, 0) * t.an;
+    run.forEach((r, i) => { ctx.fillText(r, px, t.y * z); px += wd[i]; });
+    ctx.restore();
+  });
+  ctx.restore();
+}
+// 畫面上的 SVG 元素換成圖片；寬高設成要畫的大小，放大不會糊。回 {im, tx, vb} 給 svgPut 畫，回 null = 這一樣不畫
 async function svgImg(el, w, h, name){
+  const c0 = el.cloneNode(true), tx = svgWords(c0), out = im => ({im, tx, vb: c0.viewBox.baseVal});
+  await Promise.all(['head', 'body'].map(g => cvFonts(tx.filter(t => t.g === g).map(t => t.s), g)));
   const make = strip => {
-    const c = el.cloneNode(true);
+    const c = c0.cloneNode(true);
     c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     c.setAttribute('width', Math.max(1, Math.round(w))); c.setAttribute('height', Math.max(1, Math.round(h)));
     c.removeAttribute('style');
@@ -63,9 +105,9 @@ async function svgImg(el, w, h, name){
     return loadImg(svgUrl(new XMLSerializer().serializeToString(c)));
   };
   let im = await make(false);
-  if (im && photoImgOk(im)) return im;
+  if (im && photoImgOk(im)) return out(im);
   im = await make(true);
-  if (im && photoImgOk(im)) return im;
+  if (im && photoImgOk(im)) return out(im);
   photoNote(name || photoElName(el));
   return null;
 }
@@ -146,7 +188,11 @@ function boxIn(el, R){ const r = el.getBoundingClientRect(); return {x: r.left -
    - 有 3D 的七隻側身就畫旋轉圖的那一格（img/spin，js/spin.js），沒有 3D 的兩隻照畫面左右翻；睡著、坐著照畫面。
    - 蛋黃哥照舊左右翻（牠本來就懶得看鏡頭，不算擺姿勢）。畫面上牠剛好側身的時候照那一格畫、不再翻，不然方向會跟畫面相反。 */
 const phSpinImg = {};   // 側身用的旋轉圖：畫之前先載好（photoShoot 的 phSpinReady）
+// 衣服每個角度一張，娃娃轉身時畫面上那張會換掉（js/spin.js）：按快門那一刻另外留一份，畫之前等它載好
+const phKept = [];
+function phKeep(im){ const c = new Image(); phKept.push(new Promise(ok => { c.onload = c.onerror = ok; })); c.src = im.src; return c; }
 async function phSpinReady(){
+  await Promise.all(phKept.splice(0));
   await Promise.all(Object.keys(typeof SPIN === 'object' ? SPIN : {}).map(d => phSpinImg[d] && phSpinImg[d].complete ? null : new Promise(ok => {
     const im = new Image(); im.onload = () => { phSpinImg[d] = im; ok(); }; im.onerror = () => ok(); im.src = SPIN[d].src;
   })));
@@ -172,9 +218,9 @@ function phSnapDoll(el, R, d){
   else pic.querySelectorAll('img').forEach(im => {
     if (!im.classList.contains('dz-hat') && !im.classList.contains('dz-out')){ L.push(base(im)); return; }
     const p = k => parseFloat(im.style[k]) / 100 || 0;
-    const rot = /rotate\((-?[\d.]+)deg\)/.exec(im.style.transform || ''), op = im.style.opacity;
-    L.push({im, x: b.x + p('left') * b.w, y: b.y + p('top') * b.h, w: p('width') * b.w, h: p('height') * b.h,
-      rot: rot ? +rot[1] : 0, sx: parseFloat(String(im.style.scale || '').split(' ')[0]) || 1, a: op === '' ? 1 : +op});
+    const rot = (parseFloat((/rotate\((-?[\d.]+)deg\)/.exec(im.style.transform || '') || [])[1]) || 0) + (parseFloat(im.style.rotate) || 0), op = im.style.opacity;
+    L.push({im: im.classList.contains('dz-out') ? phKeep(im) : im, x: b.x + p('left') * b.w, y: b.y + p('top') * b.h, w: p('width') * b.w, h: p('height') * b.h,
+      rot, sx: parseFloat(String(im.style.scale || '').split(' ')[0]) || 1, a: op === '' ? 1 : +op});
   });
   return {d, b: spin ? spin.s : b, L, hop,   // 側身時畫的是旋轉圖：拍糊的動作線、左右翻都照它的框（皮蛋的旋轉圖有放大，框跟正面的 png 不一樣）
     sleep: el.classList.contains('sleep'), flip: (d === 'egg' && !spin) !== el.classList.contains('flipx'), eb: boxIn(el, R)};
@@ -225,7 +271,7 @@ function drawDoll(ctx, D){
 // 這一間看得到的娃娃都要入鏡（2026-11-27 使用者說朋友帶來過夜的玩偶拍不到）：自己的、朋友家來過夜的客人（.gst.st-guest，穿著牠出門時的衣服）、
 // 從隔壁房間來串門子的（.rv）。客人頭上的名牌、紙條不畫
 function phSnapAll(R){
-  return [...room.querySelectorAll('.it,.drop,.gst.st-guest,.rv,.fx-bag')].filter(e => e.offsetParent !== null)
+  return [...room.querySelectorAll('.it,.drop,.gst.st-guest,.rv,.fx-bag,.slp-quilt')].filter(e => e.offsetParent !== null)
     .map((e, i) => ({e, i, z: +getComputedStyle(e).zIndex || 0})).sort((a, b) => a.z - b.z || a.i - b.i)
     .map(({e}) => {
       const it = items.find(o => String(o.uid) === e.dataset.u), other = !it && e.dataset.pd && SPR[e.dataset.pd] ? {id: e.dataset.pd} : null;
@@ -236,7 +282,7 @@ function phSnapAll(R){
         return {D, who, guest, pn: e.dataset.pn, pu: e.dataset.pu};
       }
       const svg = e.querySelector('svg'); if (!svg) return null;
-      return {svg, b: boxIn(svg, R), name: it ? it.id : e.classList.contains('fx-bag') ? 'fx-bag' : 'drop'};
+      return {svg, b: boxIn(svg, R), name: it ? it.id : e.classList.contains('fx-bag') ? 'fx-bag' : e.classList.contains('slp-quilt') ? 'quilt' : 'drop'};
     }).filter(Boolean);
 }
 
@@ -274,13 +320,13 @@ async function photoShoot(opt = {}){
     ctx.fillStyle = window.PAPER ? window.PAPER.tone().wood2 : '#fff'; ctx.fillRect(0, wh - 4, W, 7);   // 牆腳的白條（新風格 js/paper.js 是一條木色的紙）
     paintFloor(ctx, s, W, H, wh, r.floor); chk('地板');
     const winEl = $('#win svg');
-    if (winEl){ const b = boxIn(winEl, R), im = await svgImg(winEl, b.w * s, b.h * s, 'win'); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); chk('窗戶'); }
+    if (winEl){ const b = boxIn(winEl, R), im = await svgImg(winEl, b.w * s, b.h * s, 'win'); if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h); chk('窗戶'); }
     // 房間固定的構造（門、磁磚、流理台、通往隔壁的門口…，js/rooms.js 的 .fx）：照片要跟畫面一樣
     // 門口上的箭頭和隔壁那一間的圖示是按鈕（class ph-no）：拍照時先藏起來，門本身留著
     // 背包（js/travel.js）掛在牆上、圖層在家具和娃娃上面：不在這裡畫，放到下面照 z-index 的那一段
     for (const fx of room.querySelectorAll('.fx:not(.fx-bag) svg')){
       const hid = [...fx.querySelectorAll('.ph-no')]; hid.forEach(e => e.setAttribute('display', 'none'));
-      try { const b = boxIn(fx, R), im = await svgImg(fx, b.w * s, b.h * s); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); }
+      try { const b = boxIn(fx, R), im = await svgImg(fx, b.w * s, b.h * s); if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h); }
       finally { hid.forEach(e => e.removeAttribute('display')); }
       chk(photoElName(fx));
     }
@@ -299,7 +345,7 @@ async function photoShoot(opt = {}){
     } else {
       if (trip) continue;   // 出遊：家具和地上的東西不畫
       const b = o.b, im = await svgImg(o.svg, b.w * s, b.h * s);
-      if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h);
+      if (im) svgPut(ctx, im, b.x, b.y, b.w, b.h);
       chk(o.name);
     }
   }
@@ -363,6 +409,7 @@ function photoRecord(dolls, guests){
   // 兩個人的紀念冊也記一筆（js/memo.js）
   if (typeof memoAdd === 'function') gs.forEach(g => { if (g.u) memoAdd('photoWith', g.u, g.n, {id: 'pw' + t + g.u + g.d, d: g.d}); });
   save();
+  if (typeof hopeHit === 'function') hopeHit('photo', dolls);   // 娃娃的小心願（js/hope.js）：照片裡有牠
 }
 function photoRows(d){
   const l = ((S.album.photos || {})[d]) || [];

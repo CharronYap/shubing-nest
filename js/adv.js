@@ -3,6 +3,12 @@
    - 第一次進來：薯餅說明，三選一（皮蛋、火腿、史努比），5 級。
    - 地圖：小窩後面的小路（js/advdata.js 的 ADV_MAP）。方向鍵、按住方向鈕、點地圖都能走；走進草叢有機會遇到小怪。
      小窩後門：休息（全部回滿，不用錢）、小店（用小窩的幣買道具）、隊伍和花園、回小窩。最上面是枕頭山怪。
+   - 第二張地圖（1203-124）：打贏枕頭山怪以後，小路最上面通到花園外面的森林（js/advdata.js 的 FOREST_MAP、ADV_AREAS）。
+     森林的樹洞小屋跟小窩後門一樣；最下面的出口回小路；最上面是樹墩爺爺（20 級，打贏送 30 枚和家具「樹墩小桌」）。
+     一張地圖只遇到一隻娃娃（使用者 12/20）：小路池塘的鴨比、森林樹上的薯餅。
+   - 地圖畫法 12/20 改成水彩繪本（advDraw，使用者從四種樣張選的）。「看一隻」的能力值改成六角形（advRadar）。
+   - 大改版（企劃 docs/出門冒險企劃_1219.md）：泥巴地後面接小鎮、館主、徽章、對手、冠軍（js/advworld.js），新小怪和長大（js/advmons.js），
+     脾氣、天生資質、練習點數、特性、帶在身上的東西、天氣、新狀態、招式卡（js/advdata2.js）。這個檔是大家共用的：存檔、數值、地圖畫法、小視窗、對戰。
    - 對戰：一對一，回合制；速度快的先出手、招式有先後；同屬性招式 ×1.5、屬性相剋、偶爾打得特別準 ×1.5、85%～100% 隨機。
      狀態：睡著、濕答答（速度減半、偶爾滑倒）、黏黏（每回合扣八分之一）、分心（會自己絆倒）、嚇一跳。能力升降 ±6 階。
    - 交朋友：送點心，小怪越沒力氣、有狀態越容易收下。交到的朋友可以上場，隊伍最多 6 隻，多的去花園。
@@ -10,8 +16,11 @@
    - 經驗：有上場的拿全部，在隊伍裡沒上場的拿一半。升級照等級的三次方。學招滿 4 招時選一招忘掉，也可以不學。
    - 幣：每天前 ADV_WIN_COIN_TOP 場打贏或交到朋友各 ADV_WIN_COINS 枚；第一次打贏枕頭山怪 ADV_BOSS_COINS 枚。
    存檔：S.album.adv = {v, p: 隊伍, box: 花園, bag: {道具: 個數}, dex: {小怪: 1 見過 / 2 交到朋友}, pos: [x, y], n: 下一個編號,
-     boss: 打贏枕頭山怪的時間, d: 哪一天, w: 那天拿過幣的場數, t0: 第一次來的時間}
-   每一隻：{u 編號, s 種類, l 等級, x 經驗, h 體力, m [招式], p [剩幾次], st 狀態, sl 還要睡幾回合, t 哪天變朋友} */
+     boss: 打贏枕頭山怪的時間, d: 哪一天, w: 那天拿過幣的場數, t0: 第一次來的時間,
+     platy/pm: 鴨比加入了／問過了, at: 在哪一張地圖（'path' 小路、'forest' 森林）, fv: 第一次進森林的時間, fb: 打贏樹墩爺爺的時間, sloth/sm: 薯餅加入了／問過了,
+     大改版：badge {徽章: 時間}, tr {訓練家: 第一次打贏的時間}, pick {地上的東西: 時間}, ev {劇情: 時間}, last 最後休息的地方, spray 香包還剩幾步, hof 相簿}
+   每一隻：{u 編號, s 種類, l 等級, x 經驗, h 體力, m [招式], p [剩幾次], st 狀態, sl 還要睡幾回合, t 哪天變朋友,
+     大改版：nt 脾氣, iv [天生資質], ep [練習點數], ab 特性, it 帶著的東西, sh 閃亮亮} */
 
 /* ---------- 小怪的圖（2026-12-08 重畫：紙雕，每隻是一隻小動物加上家裡的東西） ----------
    advPaper 一層一層疊色紙：後面的先寫。每層 {d 形狀, c 顏色, sh 下面墊影子, clip 只畫在這層裡面的花紋, hl 亮面, t 轉動, w 線條粗細（只畫線）}。
@@ -208,8 +217,97 @@ const ADV_ART = {
 const advSvg = (s, cls = '') => `<svg class="adv-svg ${cls}" viewBox="0 0 100 100" aria-hidden="true">${ADV_ART[s]()}</svg>`;
 // 娃娃用小窩的圖（SPR），小怪用上面的圖
 const advPic = (s, cls = '') => ADV_SP[s].doll ? `<img class="adv-img ${cls}" src="${SPR[s]}" alt="">` : advSvg(s, cls);
-// 一隻的圖：閃亮亮的換顏色（1/512，娃娃沒有）
+// 一隻的圖（閃亮亮的換顏色）
 const advPicM = (m, cls = '') => advPic(m.s, cls + (m.sh ? ' adv-shiny' : ''));
+/* 森林的小怪（1203-124）：松果球、橡實小帽、青苔糰子、樹枝竹節蟲、蜂蜜小蜂、螢火小燈、樹墩爺爺 */
+Object.assign(ADV_ART, {
+  // 松果球：整顆松果縮成一團滾來滾去，頭頂冒一根松針
+  cone: () => advGround(28) + advPaper([
+    {d: advEll(36, 88, 6, 3.4) + advEll(64, 88, 6, 3.4), c: '#8a5a3c'},
+    {d: 'M50 6Q47 14 50 20M50 8Q56 10 58 16M50 9Q44 10 42 15', c: '#6aa860', w: 2.2},
+    {d: advEll(50, 56, 27, 33), c: '#a8693f', sh: 1, hl: [38, 34, 6, 4, -25],
+      clip: [
+        ...[30, 42, 54, 66, 78].flatMap((y, r) => [-30, -15, 0, 15, 30].map(dx => ({d: `M${50 + dx + (r % 2) * 7.5 - 7} ${y}Q${50 + dx + (r % 2) * 7.5} ${y + 9} ${50 + dx + (r % 2) * 7.5 + 7} ${y}Z`, c: r % 2 ? '#7f4a2c' : '#8f5634'}))),
+        {d: advEll(50, 60, 15, 13), c: '#f3dcb6'},
+      ]},
+  ]) + `${advEye(44, 58, 3.6, 4.4, '#8a5a2a')}${advEye(56, 58, 3.6, 4.4, '#8a5a2a')}${advBlush(39, 61, 65, 3.2)}${advLine('M47.6 66q2.4 2.4 4.8 0')}
+    <g fill="#c9a074"><circle cx="16" cy="78" r="1.8"/><circle cx="86" cy="72" r="1.4"/></g>`,
+
+  // 橡實小帽：帽子太大，一直蓋到眼睛，所以常常撞到樹
+  acorn: () => advGround(26) + advPaper([
+    {d: advEll(38, 89, 5.6, 3.2) + advEll(62, 89, 5.6, 3.2), c: '#b9814f'},
+    {d: 'M24 50Q22 82 50 88Q78 82 76 50Z', c: '#e9b878', sh: 1, hl: [33, 60, 3.6, 9, 10],
+      clip: [{d: advEll(50, 86, 20, 8), c: '#d49a5c'}]},
+    {d: 'M50 6Q55 4 56 10Q53 12 50 12Z', c: '#6b4630', sh: 1},
+    {d: 'M14 52Q12 22 50 14Q88 22 86 52Q68 58 50 56Q32 58 14 52Z', c: '#8a5a3c', sh: 1, t: 'rotate(-6 50 40)',
+      clip: [{d: 'M0 46Q30 58 50 54Q70 58 100 44V70H0Z', c: '#6b4630'}]},
+    {d: Array.from({length: 5}, (_, i) => `M${24 + i * 12} 28l5 8l-5 8`).join(''), c: '#a8714a', w: 1.6, t: 'rotate(-6 50 40)'},
+  ]) + `${advEye(42, 64, 3.8, 4.4, '#8a5a2a')}${advEye(58, 64, 3.8, 4.4, '#8a5a2a')}${advBlush(35, 65, 72, 3.4)}
+    <ellipse cx="50" cy="74" rx="2.6" ry="2" fill="${ADV_INK}"/>`,
+
+  // 青苔糰子：石頭上長了太久的一團青苔，頭頂開一朵小白花，走得很慢
+  moss: () => advGround(32) + advPaper([
+    {d: advBlob(50, 64, 30, 14, 2.6), c: '#7cbf6a', sh: 1, hl: [36, 50, 8, 4, -20],
+      clip: [{d: advEll(50, 92, 34, 14), c: '#5f9f58'}, {d: advEll(28, 62, 4, 2.6) + advEll(70, 58, 3.4, 2.2) + advEll(60, 78, 3, 2), c: '#a3d68c'}]},
+    {d: advEll(40, 89, 7, 3.4) + advEll(62, 89, 7, 3.4), c: '#5f9f58'},
+    {d: 'M52 36Q52 28 53 22', c: '#5f9f58', w: 1.8},
+    ...[0, 72, 144, 216, 288].map(t => ({d: advEll(53 + Math.cos(t * Math.PI / 180) * 4, 20 + Math.sin(t * Math.PI / 180) * 4, 3, 3), c: '#fffdf8', sh: 1})),
+    {d: advEll(53, 20, 2.2, 2.2), c: '#f2b33d'},
+    advLeaf(36, 38, -30, '#9bd36f', .5),
+  ]) + `${advLine('M38 64q4 3 8 0M54 64q4 3 8 0', ADV_INK, 2.2)}${advBlush(34, 66, 71, 3.8)}${advLine('M47 74q3 2 6 0')}
+    <g fill="#a3d68c"><circle cx="12" cy="70" r="1.6"/><circle cx="90" cy="64" r="1.3"/></g>`,
+
+  // 樹枝竹節蟲：一根會走路的小樹枝，裝成樹枝的時候誰都找不到
+  twig: () => advGround(30) + advPaper([
+    {d: 'M30 60L18 86M36 62L30 88M60 62L68 88M66 60L80 86', c: '#7a5236', w: 2.6, sh: 1},
+    {d: 'M22 60Q50 50 80 40', c: '#9a6a44', w: 9, sh: 1},
+    {d: 'M44 54L40 40M62 47L70 34', c: '#9a6a44', w: 3.4},
+    advLeaf(40, 41, -20, '#7cc46a', .55), advLeaf(70, 35, 25, '#9bd36f', .5),
+    {d: advEll(84, 38, 9, 8), c: '#a8784f', sh: 1, hl: [81, 34, 2.6, 1.6]},
+    {d: 'M88 30Q92 20 98 18M84 30Q84 20 80 14', c: '#7a5236', w: 1.6},
+    {d: 'M30 58l2 -3M50 52l2 -3M68 46l2 -3', c: '#7a5236', w: 1.4},
+  ]) + `${advEye(82, 37, 2.4, 3, '#5f7f3a')}${advEye(89, 36, 2.4, 3, '#5f7f3a')}${advBlush(79, 92, 43, 2.4)}`,
+
+  // 蜂蜜小蜂：抱著一根蜂蜜棒，飛到哪裡都滴一點，所以走過的地方都甜甜的
+  bee: () => advGround(22) + advPaper([
+    {d: advEll(34, 30, 12, 9, -30) + advEll(64, 28, 12, 9, 30), c: '#eef6ff', sh: 1},
+    {d: advEll(50, 58, 25, 22), c: '#ffd25e', sh: 1, hl: [38, 44, 7, 4, -25],
+      clip: [{d: 'M20 62H80V70H20Z M20 76H80V84H20Z', c: '#7a4a2a'}]},
+    {d: 'M40 38Q36 26 30 24M60 38Q64 26 70 24', c: '#7a4a2a', w: 2},
+    {d: advEll(29, 23, 3, 3) + advEll(71, 23, 3, 3), c: '#7a4a2a'},
+    {d: 'M82 50L74 74', c: '#c98a3a', w: 2.6},
+    {d: advBlob(83, 46, 6, 8, 1.4), c: '#f2b33d', sh: 1, clip: [{d: 'M74 44H92V46H74Z M74 49H92V51H74Z', c: '#c98a3a'}]},
+    {d: 'M84 54q1.6 4 0 6q-1.6 -2 0 -6Z', c: '#f2b33d'},
+  ]) + `${advEye(42, 52, 3.8, 4.6, '#c9832a')}${advEye(57, 52, 3.8, 4.6, '#c9832a')}${advBlush(36, 63, 59, 3.4)}${advLine('M47 60q2.6 2.6 5.2 0')}`,
+
+  // 螢火小燈：屁股是一盞小燈，晚上在森林裡幫迷路的人照路。很少見
+  firefly: () => { const g = 'ag' + (advUid++); return `<defs><radialGradient id="${g}"><stop offset="0" stop-color="#fff3a8" stop-opacity=".95"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="52" cy="70" r="34" fill="url(#${g})"/>` + advGround(20) + advPaper([
+    {d: advEll(36, 36, 13, 8, -35) + advEll(66, 34, 13, 8, 35), c: '#e9f0ff', sh: 1},
+    {d: advEll(52, 70, 15, 15), c: '#fff3a8', sh: 1, clip: [{d: advEll(52, 70, 9, 9), c: '#fffbe0'}]},
+    {d: advEll(50, 48, 17, 15), c: '#5b5a8f', sh: 1, hl: [43, 40, 4.4, 2.6, -20]},
+    {d: 'M44 36Q40 24 34 20M58 36Q62 24 68 20', c: '#5b5a8f', w: 1.8},
+    {d: advEll(33, 19, 2.6, 2.6) + advEll(69, 19, 2.6, 2.6), c: '#fff3a8'},
+  ]) + `${advEye(44, 48, 3.6, 4.4, '#9d8fe0')}${advEye(57, 48, 3.6, 4.4, '#9d8fe0')}${advBlush(39, 62, 55, 3)}${advLine('M48.4 55q2 2 4 0', '#fffdf8')}
+    <g fill="#fff3a8"><circle cx="16" cy="40" r="1.6"/><circle cx="86" cy="60" r="1.4"/><circle cx="20" cy="76" r="1.1"/><circle cx="84" cy="22" r="1.2"/></g>`; },
+
+  // 樹墩爺爺：森林最裡面的老樹墩，年輪是牠的皺紋，鬍子是青苔，頭上冒一棵小樹苗
+  stump: () => advGround(42) + advPaper([
+    {d: 'M14 90Q8 84 12 78L20 82ZM86 90Q92 84 88 78L80 82Z', c: '#7a5236', sh: 1},
+    {d: 'M18 40Q16 70 14 88Q50 96 86 88Q84 70 82 40Z', c: '#a8784f', sh: 1,
+      clip: [{d: 'M24 40Q22 70 22 92H28Q28 70 30 40ZM70 40Q72 70 72 92H78Q78 70 76 40Z', c: '#946640'}]},
+    {d: advEll(50, 40, 32, 11), c: '#e9c79a', sh: 1,
+      clip: [{d: advEll(50, 40, 24, 8), c: '#d9b07e'}, {d: advEll(50, 40, 16, 5.4), c: '#e9c79a'}, {d: advEll(50, 40, 8, 2.8), c: '#d9b07e'}]},
+    {d: 'M50 30Q49 20 51 12', c: '#6aa860', w: 2},
+    advLeaf(51, 14, -35, '#7cc46a', .55), advLeaf(51, 14, 40, '#9bd36f', .5),
+    {d: 'M30 70Q34 84 42 80Q46 88 50 82Q54 88 58 80Q66 84 70 70Q50 76 30 70Z', c: '#7cbf6a', sh: 1, clip: [{d: advEll(50, 82, 12, 4), c: '#5f9f58'}]},
+    {d: advEll(78, 60, 7, 4.4, -10), c: '#e2504f', sh: 1, clip: [{d: advEll(76, 59, 1.4, 1.2) + advEll(80, 61, 1.2, 1), c: '#fffdf8'}]},
+    {d: 'M77 63L78 70', c: '#fff5e6', w: 2.4},
+  ]) + `${advLine('M30 58q6 -3 12 0M58 58q6 -3 12 0', '#5b3a26', 2.6)}${advLine('M33 64q4 2.6 8 0M59 64q4 2.6 8 0', ADV_INK, 2.4)}
+    ${advBlush(28, 72, 72, 4.2)}<ellipse cx="50" cy="69" rx="4" ry="3" fill="#7a5236"/>
+    ${advLine('M4 18h6l-6 7h6M2 6h4l-4 4.6h4', '#8a5a3c', 2)}`,
+});
+
 const advItemSvg = {
   cookie: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e9b26a" stroke="#a8682a" stroke-width="1.6"/><g fill="#7a4a24"><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="10" r="1.3"/><circle cx="11" cy="15" r="1.3"/><circle cx="16" cy="15" r="1"/></g></svg>',
   cake: '<svg viewBox="0 0 24 24"><path d="M6 13h12l-1.6 8H7.6z" fill="#ffc2dc" stroke="#d9608f" stroke-width="1.4"/><path d="M5 13c0-5 14-5 14 0z" fill="#fffaf2" stroke="#d9608f" stroke-width="1.4"/><circle cx="12" cy="6.5" r="2" fill="#ff5a7a"/></svg>',
@@ -228,53 +326,67 @@ function advData(){
   const ok = m => m && ADV_SP[m.s];
   for (const k of ['p', 'box']) if (!Array.isArray(a[k])) a[k] = []; else if (!a[k].every(ok)) a[k] = a[k].filter(ok);
   if (!a.bag || typeof a.bag !== 'object') a.bag = {};
-  for (const k of ADV_ITEM_ORDER) if (!(a.bag[k] >= 0)) a.bag[k] = 0;
+  for (const k of ADV_ITEM_BASE) if (!(a.bag[k] >= 0)) a.bag[k] = 0;   // 新道具沒有就不寫，存檔才不會變長
   if (!a.dex || typeof a.dex !== 'object') a.dex = {};
   for (const k of ['badge', 'tr', 'pick', 'ev']) if (!a[k] || typeof a[k] !== 'object' || Array.isArray(a[k])) a[k] = {};
-  if (!a.map || !ADV_WORLD[a.map]) a.map = 'r1';
-  if (!Array.isArray(a.pos) || !advWalkT(a.pos[0], a.pos[1])){ a.map = 'r1'; a.pos = ADV_START.slice(); }
+  // 在哪一張地圖（1203-124）：at 'path' 小路／'forest' 森林；森林要打贏枕頭山怪才開
+  // 1203-130 泥巴地（js/advmud.js）要打贏樹墩爺爺才開
+  // 大改版的新地圖（js/advworld.js）自己寫什麼時候開（open）
+  if (!ADV_AREAS[a.at] || (a.at === 'forest' && !a.boss) || (a.at === 'mud' && !a.fb) || (ADV_AREAS[a.at].open && !ADV_AREAS[a.at].open(a))) a.at = 'path';
+  if (!Array.isArray(a.pos) || !advWalkT(a.pos[0], a.pos[1])) a.pos = advArea().start.slice();
   a.n = a.n || 1; a.boss = a.boss || 0;
+  for (const m of a.p) advFix(m);
+  for (const m of a.box) advFix(m);
   // 1203-112 學招等級調過：已經過了那一級、還沒會的，下次升級補問一次（m.lx）
   if (!a.m112){ a.m112 = 1; for (const m of [...a.p, ...a.box]){ const x = ADV_LEARN_112[m.s]; if (x && m.l >= x[1] && m.l <= x[2] && !m.m.includes(x[0])) m.lx = x[0]; } }
   if (a.d !== todayStr()){ a.d = todayStr(); a.w = 0; }
-  // 1219 大改版：每一隻補個性、天生資質、練習點數、特性、帶著的東西（舊存檔第一次打開時補，資質隨機，只會變強一點點）
-  for (const m of [...a.p, ...a.box]) advFix(m);
+  // 樹墩小桌補送（12/20 除錯）：打贏樹墩爺爺時如果家具還沒載到（開著上線前的舊分頁），只記了 fb 沒拿到桌子，之後也打不到第二次。
+  // ft = 桌子給過了，給過就不再補（之後送人、收掉都不會再冒出來）
+  if (typeof FURN_OWN !== 'undefined' && FURN_OWN.stumptable) a.ft = 1;
+  else if (a.fb && !a.ft && typeof VISIT !== 'undefined' && !VISIT && typeof FURN !== 'undefined' && FURN.stumptable){
+    a.ft = 1; FURN_OWN.stumptable = 1;
+    if (typeof newFurnAdd === 'function') try { newFurnAdd('stumptable'); } catch (e) {}
+    if (typeof renderTray === 'function') try { renderTray(); } catch (e) {}
+  }
   return a;
 }
 const advLvExp = l => l * l * l;
-const advIv = () => ADV_SK.map(() => Math.floor(Math.random() * 32));
+// 每一隻補上脾氣、天生資質、練習點數、特性（大改版以前的存檔第一次打開時補；資質隨機，只會變強一點點）
 function advFix(m){
   const sp = ADV_SP[m.s];
   if (!(m.nt >= 0 && m.nt < 25)) m.nt = Math.floor(Math.random() * 25);
-  if (!Array.isArray(m.iv) || m.iv.length !== 6) m.iv = advIv();
+  if (!Array.isArray(m.iv) || m.iv.length !== 6) m.iv = ADV_SK.map(() => Math.floor(Math.random() * 32));
   if (!Array.isArray(m.ep) || m.ep.length !== 6) m.ep = [0, 0, 0, 0, 0, 0];
-  if (!m.ab || !ADV_ABIL[m.ab]) m.ab = (sp.ab || ['thick'])[Math.floor(Math.random() * (sp.ab || [1]).length)];
-  if (m.it && !ADV_ITEMS[m.it]) m.it = '';
-  if (m.it == null) m.it = '';
+  if (!ADV_ABIL[m.ab]){ const ab = sp.ab || ['cure']; m.ab = ab[Math.floor(Math.random() * ab.length)]; }
+  if (m.it && !ADV_ITEMS[m.it]) delete m.it;
   return m;
 }
-// 數值照原版：(2×底子＋資質＋練習÷4)×等級÷100＋5，個性再 ×1.1 或 ×0.9；體力 …＋等級＋10
-// 資質和練習都是 0、個性沒有變化的時候，跟初版 floor(底子×等級÷50)＋5 一模一樣
+// 數值：(2×底子＋資質＋練習÷4)×等級÷100＋5，脾氣再 ×1.1 或 ×0.9；體力 …＋等級＋10
+// 資質、練習都是 0、脾氣沒有變化的時候，跟初版的 floor(底子×等級÷50)＋5 一模一樣
 function advStats(m){
   const b = ADV_SP[m.s].b, L = m.l, iv = m.iv || [], ep = m.ep || [], [up, dn] = advNt(m.nt | 0);
   const f = i => Math.floor((2 * b[i] + (iv[i] | 0) + Math.floor((ep[i] | 0) / 4)) * L / 100);
   const r = {hp: f(0) + L + 10};
-  for (let i = 1; i < 6; i++){ let v = f(i) + 5; if (up !== dn){ if (i === up) v = Math.floor(v * 1.1); else if (i === dn) v = Math.floor(v * .9); } r[ADV_SK[i]] = v; }
+  for (let i = 1; i < 6; i++){
+    let v = f(i) + 5;
+    if (up !== dn) v = i === up ? Math.floor(v * 1.1) : i === dn ? Math.floor(v * .9) : v;
+    r[ADV_SK[i]] = v;
+  }
   return r;
 }
 const advMax = m => advStats(m).hp;
-// o：{nt 個性, iv 資質, ab 特性, it 帶著的東西, sh 閃亮亮, m 招式}（訓練家的小怪用）
+// o（訓練家的隊伍用）：{nt 脾氣, iv 資質, ab 特性, it 帶著的東西, sh 閃亮亮, m 招式}
 function advNew(s, l, o = {}){
   const a = advData(), sp = ADV_SP[s];
-  const ms = sp.ls.filter(x => x[0] <= l).map(x => x[1]);
-  const m = {u: a.n++, s, l, x: advLvExp(l), h: 0, m: o.m ? o.m.slice() : [...new Set(ms)].slice(-4), p: [], st: '', sl: 0};
-  m.p = m.m.map(id => ADV_MOVES[id].pp);
-  if (o.nt != null) m.nt = o.nt;
-  if (o.iv) m.iv = o.iv.slice();
-  if (o.ab) m.ab = o.ab;
-  m.it = o.it || '';
-  m.sh = o.sh != null ? o.sh : (!sp.doll && Math.random() < 1 / 512 ? 1 : 0);
+  const ms = o.m || sp.ls.filter(x => x[0] <= l).map(x => x[1]);
+  const m = {u: a.n++, s, l, x: advLvExp(l), h: 0, m: [...new Set(ms)].slice(-4), p: [], st: '', sl: 0};
+  // 大隻的（枕頭山怪那些）資質固定中間、脾氣普通：每個人遇到的一樣強，也跟大改版以前調好的差不多
+  if (sp.boss){ m.nt = 0; m.iv = [12, 12, 12, 12, 12, 12]; }
+  for (const k of ['nt', 'iv', 'ab', 'it']) if (o[k] != null) m[k] = Array.isArray(o[k]) ? o[k].slice() : o[k];
+  // 閃亮亮：1/512，顏色不一樣（娃娃、大隻的沒有）
+  if (o.sh != null ? o.sh : !sp.doll && !sp.boss && Math.random() < 1 / 512) m.sh = 1;
   advFix(m);
+  m.p = m.m.map(id => ADV_MOVES[id].pp);
   m.h = advMax(m);
   return m;
 }
@@ -292,24 +404,26 @@ const advDark = () => { try { return typeof skyPhase === 'function' ? ['night', 
 // 聖誕市集期間（12/11～1/1，js/xmas.js）：草叢多滾滾雪球、小路積雪
 const advXm = () => { try { return typeof xmOn === 'function' && xmOn(); } catch (e) { return false; } };
 // 第一次遇到滾滾雪球，隊伍第一隻說一句（從花園換上來的小怪不說）
-const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。', platy: '雪球……泡進池塘裡會不會化掉？'};
+const ADV_SNOW_HI = {dog: '汪！會動的雪球！', piggy: '滾滾雪球，冬天才有。這個我早就知道了。', snoopy: '冬天的小路，有新的訪客。', platy: '雪球……泡進池塘裡會不會化掉？', sloth: '雪球滾得好慢……跟我一樣。'};
 const advRain = () => { try { return typeof ydC === 'function' && !!ydC().wet; } catch (e) { return false; } };
 const advR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-// 1219：好幾張地圖（js/advworld.js 的 ADV_WORLD），advHere 是現在這一張
-const advHere = () => ADV_WORLD[(S.album && S.album.adv && S.album.adv.map) || 'r1'] || ADV_WORLD.r1;
-const advRows = () => advHere().map;
-const advW = () => advRows()[0].length, advH = () => advRows().length;
-const advTile = (x, y) => (advRows()[y] || '')[x] || (advHere().inside ? '#' : 'T');
-const advWalkT = (x, y) => '.gf,'.includes(advTile(x, y));
-// 站著的（說話、訓練家）、地上的東西也擋路
-const advSOf = n => typeof n.s === 'function' ? n.s() : n.s;
-const advNpcs = () => { const a = S.album.adv; return (advHere().npc || []).filter(n => !n.show || n.show(a)); };
-const advNpcAt = (x, y) => advNpcs().find(n => n.x === x && n.y === y);
-const advItemAt = (x, y) => { const a = S.album.adv; return (advHere().items || []).find(it => it.x === x && it.y === y && !(a.pick || {})[it.k]); };
-const advWalk = (x, y) => advWalkT(x, y) && !advNpcAt(x, y) && !advItemAt(x, y);
-// 碰了會做事的格子（advfx 不出撞到的聲音、點地圖會走到旁邊再碰一下）
-const advSpecial = (x, y) => { const a = S.album.adv, c = advTile(x, y);
-  return 'HSBCMG'.includes(c) || (c === 'w' && a.map === 'r1' && !a.platy) || !!advNpcAt(x, y) || !!advItemAt(x, y) || (advHere().go || []).some(o => o.x === x && o.y === y); };
+// 現在在哪一張地圖（js/advdata.js 的 ADV_AREAS）。直接讀存檔，advData 自己也會用到
+const advArea = () => { const a = S.album && S.album.adv; return ADV_AREAS[a && a.at] || ADV_AREAS.path; };
+const advTile = (x, y) => (advArea().map[y] || '')[x] || 'T';
+const advWalkT = (x, y) => '.gfLkmJu,'.includes(advTile(x, y));   // J 踏腳石、u 泥巴坑（泥巴地，1203-130）、, 館裡和山洞的地板
+// 站在那裡的小怪、地上的東西也會擋路（js/advworld.js 包一層）
+function advBlock(){ return false; }
+const advWalk = (x, y) => advWalkT(x, y) && !advBlock(x, y);
+const advAt = (x, y, p) => x === p[0] && y === p[1];
+const advNear = (x, y, p) => Math.abs(x - p[0]) + Math.abs(y - p[1]) === 1;
+// 碰了會做事的格子：點地圖會走到旁邊再碰一下，advfx 也不會出撞到的聲音（新地圖的門、小怪在 js/advworld.js 包一層）
+function advSpecial(x, y){
+  const a = S.album.adv, A = advArea(), c = advTile(x, y);
+  return 'HSBOEQ'.includes(c) || (c === 'w' && A.k === 'path' && !a.platy) || (A.k === 'forest' && !a.sloth && advAt(x, y, FOREST_SLOTH));
+}
+// 香包（背包裡用）：帶頭那隻比這一段草叢最強的還高級，就不會遇到
+const advSprayOk = row => { const a = advData(), z = a.spray > 0 && advArea().zones.find(z => row >= z.rows[0] && row <= z.rows[1]), lead = z && a.p.find(m => m.h > 0); return !!lead && lead.l > z.lv[1]; };
+const advSprayStep = a => { if (a.spray > 0 && !--a.spray){ delete a.spray; advTip('香包的味道散掉了。'); } };
 
 /* ---------- 畫面 ---------- */
 // 選單的小圖示（線條，跟著字的顏色）
@@ -374,8 +488,8 @@ function advEl(){
 }
 function advFit(){
   const w = advQ('.adv-wrap'), m = advQ('.adv-map'); if (!w || !m) return;
-  const cw = advW(), ch = advH(), W = w.clientWidth, H = w.clientHeight, k = Math.min(W / cw, H / ch);
-  m.style.width = (k * cw).toFixed(1) + 'px'; m.style.height = (k * ch).toFixed(1) + 'px';
+  const W = w.clientWidth, H = w.clientHeight, k = Math.min(W / 11, H / 16);
+  m.style.width = (k * 11).toFixed(1) + 'px'; m.style.height = (k * 16).toFixed(1) + 'px';
 }
 function advOpen(){
   if (typeof VISIT !== 'undefined' && VISIT) return;
@@ -398,124 +512,194 @@ function advClose(){
 }
 function advCoins(){ const n = advQ('.adv-cn'); if (n) n.textContent = S.coins; if (typeof renderHud === 'function') renderHud(); }
 
-/* ---------- 最後休息的地方：輸了回這裡（js/advworld.js 有好幾張地圖以後，是最後一個休息站） ---------- */
-function advSetLast(){ const a = advData(); a.last = {map: a.map || 'r1', pos: a.pos.slice()}; }
-function advRespawn(){
-  const a = advData(), L = a.last;
-  if (L && typeof ADV_WORLD !== 'undefined' && ADV_WORLD[L.map]){ a.map = L.map; a.pos = L.pos.slice(); }
-  else { a.map = 'r1'; a.pos = ADV_START.slice(); }
-}
-const advRestName = () => { const a = advData(), L = a.last; return L && typeof ADV_WORLD !== 'undefined' && ADV_WORLD[L.map] && ADV_WORLD[L.map].rest ? ADV_WORLD[L.map].rest : '小窩後門'; };
-
 /* ---------- 地圖 ---------- */
-/* 12/8 改成小窩的紙雕畫法（使用者說畫面要美化）：每一塊是色紙剪出來的，沒有描邊，下面一塊往下錯開的影子。
-   顏色用 class，css/adv.css 照 js/paper.js 的天色（--p-*）上色，白天晚上會跟著換。
-   草叢是一整片的紙（旁邊的格子連起來，外面的角才圓）；樹是一叢一叢重疊的圓；池塘是割開的洞（上緣、左緣有影子）。 */
+/* 12/20 改成水彩繪本（使用者從四種樣張選了 C，樣張在 樣張/冒險森林_1220/map_styles.js）：
+   顏色暈開、邊緣比較深，上面一層鉛筆線，紙上有一點顆粒。
+   不會動的部分畫成一張圖（<img>）：水彩的 SVG 濾鏡只算一次，走路的時候不用重畫。
+   會變的（池塘裡的鴨比、樹上的薯餅、大隻的、牌子上的字、晚上的螢火蟲）疊在上面一層 SVG。
+   一格是 10，整張 110 × 160；小路和森林共用這一套，顏色照地圖和白天晚上換（AW_PAL、awNight）。 */
 const advHash = (x, y) => (((x + 3) * 73856093) ^ ((y + 7) * 19349663)) >>> 0;
-// 四個角各自圓不圓的方塊（r：左上、右上、右下、左下）
-function advRR(X, Y, w, h, r){
-  const [a, b, c, d] = r;
-  return `M${X + a} ${Y}H${X + w - b}${b ? `Q${X + w} ${Y} ${X + w} ${Y + b}` : ''}V${Y + h - c}${c ? `Q${X + w} ${Y + h} ${X + w - c} ${Y + h}` : ''}H${X + d}${d ? `Q${X} ${Y + h} ${X} ${Y + h - d}` : ''}V${Y + a}${a ? `Q${X} ${Y} ${X + a} ${Y}` : ''}Z`;
+const awH = (x, y) => { let h = Math.imul(x + 31, 374761393) ^ Math.imul(y + 17, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+const awF = v => +v.toFixed(2);
+const AW_PAL = {
+  path: {bg: '#f8f1e3', pb: '#e4d6bb', wash: ['#e6dcc0', '#dfe8c8', '#e9dcc4', '#dce9d0', '#efe0c8'], g: ['#98c97b', '#7fb06c'],
+    t: [['#8fc27f', '#5f9a5e'], ['#a6d08b', '#74a866'], ['#7fb878', '#4f8a55']], trunk: '#9b7254', bark: '#a47a58',
+    w: ['#5e9fc0', '#7dbcdb', '#ffffff'], rock: ['#cfc9c0', '#aaa39a'], fl: ['#f49aae', '#f7d06e', '#b7a2ec', '#ffffff'], fc: '#f2b84b',
+    wall: '#fbf5ea', roof: ['#ec8f74', '#cf6c53'], wood: ['#d2aa7c', '#9b7254'], leaf: ['#f0a35e', '#f6cc66', '#dc7f55'], cap: '#ea6a5e', ink: '#6b5444', snow: '#fbfdff'},
+  forest: {bg: '#f1e8d4', pb: '#dccbaa', wash: ['#d9dfbf', '#cfe0c0', '#e3d6b8', '#cde0c6', '#e6d8bc'], g: ['#86bb72', '#66a060'],
+    t: [['#77b06e', '#467f52'], ['#8cbf7c', '#558c5a'], ['#68a466', '#3a7149']], trunk: '#8e6648', bark: '#9c6f4c',
+    w: ['#4f92b4', '#74b3d2', '#ffffff'], rock: ['#c9c3b8', '#a49c90'], fl: ['#f49aae', '#f7d06e', '#ffffff', '#b7a2ec'], fc: '#f2b84b',
+    wall: '#fbf5ea', roof: ['#ec8f74', '#cf6c53'], wood: ['#c99f70', '#8e6648'], leaf: ['#ee9a52', '#f4c45a', '#d6743f'], cap: '#e45c52', ink: '#5f4a3a', snow: '#fbfdff'},
+};
+// 晚上：每個顏色往藍紫的夜色混一半；水上的亮光、雪改成淡藍，蘑菇變成會發光的紫色
+const awMix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+function awNight(P){
+  const f = v => typeof v === 'string' ? (v[0] === '#' ? awMix(v, '#29305a', .5) : v) : v.map(f);
+  const N = {}; for (const k in P) N[k] = f(P[k]);
+  N.w[2] = '#cfe0ff'; N.snow = '#d6e0f0'; N.cap = '#b7a6ff'; N.ink = '#2a2440'; N.night = 1;
+  return N;
 }
-function advDraw(){
-  const a = advData(), bg = advQ('.adv-bg');
-  const is = (x, y, c) => advTile(x, y) === c, ROWS = advRows(), MW = advW(), MH = advH(), HERE = advHere();
-  const ttl = advQ('.adv-ttl span'); if (ttl) ttl.textContent = HERE.n;
-  advQ('.adv-map').classList.toggle('inside', !!HERE.inside); advQ('.adv-map').dataset.theme = HERE.theme || '';
-  let gpS = '', gp = '', tuftS = '', tuft = '', ground = '', deco = '', water = '';
-  const trees = [];
-  // 房子：小窩後門（珊瑚色屋頂）、休息站（紅屋頂）、小店（藍屋頂）、館（紫屋頂、大一點）
-  const house = (X, Y, roof, mark = '') => `<g transform="translate(${X} ${Y})"><rect class="am-sh" x="1" y="1.4" width="8.6" height="9" rx=".6"/><rect class="am-hw" x=".7" y=".6" width="8.6" height="9.2" rx=".6"/>
-      <path class="am-sh" d="M-.6 2.2L5 -2.6L10.6 2.2Z" transform="translate(0 .9)"/><path class="am-hr ${roof}" d="M-.6 2.2L5 -2.6L10.6 2.2Z"/>
-      <rect class="am-hd" x="3.2" y="4.2" width="3.6" height="5.6" rx="1.6"/><circle class="am-fc" cx="6" cy="7.2" r=".35"/><rect class="am-hwin" x="1.5" y="3.4" width="1.3" height="1.6" rx=".3"/><rect class="am-hwin" x="7.2" y="3.4" width="1.3" height="1.6" rx=".3"/>${mark}</g>`;
-  let inside = '';
-  ROWS.forEach((row, y) => [...row].forEach((c, x) => {
-    const X = x * 10, Y = y * 10, h = advHash(x, y);
-    // 館裡：牆是一塊一塊有厚度的紙，擋路的是一團一團（棉花館是棉花）
-    if (c === '#'){ inside += `<rect class="am-walls" x="${X + .2}" y="${Y + 1}" width="9.6" height="9.4" rx="1.4"/><rect class="am-wall" x="${X + .2}" y="${Y + .2}" width="9.6" height="9.2" rx="1.4"/>`; return; }
-    if (c === 'x'){ inside += `<path class="am-sh" d="${advBlob(X + 5, Y + 6.2, 3.8, 8, 1.2)}"/><path class="am-x ${HERE.theme || ''}" d="${advBlob(X + 5, Y + 5.4, 3.8, 8, 1.2)}"/><circle class="am-xl" cx="${X + 3.8}" cy="${Y + 4}" r="1.2"/>`; return; }
-    if (c === 'C'){ deco += house(X, Y, 'c', '<path class="am-fc" d="M5 .1v2.2M3.9 1.2h2.2" stroke-width=".7" stroke="#fff"/>'); return; }
-    if (c === 'M'){ deco += house(X, Y, 'm', '<rect class="am-hwin" x="4" y=".2" width="2" height="1.6" rx=".4"/>'); return; }
-    if (c === 'G'){ deco += house(X, Y, 'g', `<path fill="#ffd36e" d="${advStar(5, .1, 1.5, .7)}"/>`); return; }
-    if (c === 'g'){
-      const n = (dx, dy) => is(x + dx, y + dy, 'g');
-      const R = 3.2, r = [!n(-1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, 1) ? R : 0, !n(-1, 0) && !n(0, 1) ? R : 0];
-      const ex = [n(-1, 0) ? .5 : 0, n(0, -1) ? .5 : 0, n(1, 0) ? .5 : 0, n(0, 1) ? .5 : 0];
-      const d = advRR(X + .4 - ex[0], Y + .4 - ex[1], 9.2 + ex[0] + ex[2], 9.2 + ex[1] + ex[3], r);
-      gpS += `<path d="${d}" transform="translate(0 1.1)"/>`; gp += `<path d="${d}"/>`;
-      // 兩叢草：三片葉子
-      for (let k = 0; k < 2; k++){
-        const tx = X + 1.6 + ((h >> (k * 4)) % 5) * .9 + k * 3.4, ty = Y + 4.4 + ((h >> (k * 4 + 2)) % 4) * 1.2 + k * 1.4;
-        const blade = `M${tx} ${ty}l.9 -3.4l.9 3.4ZM${tx + 1.3} ${ty}l1.1 -4.4l1.1 4.4ZM${tx + 2.9} ${ty}l.8 -2.9l.8 2.9Z`;
-        tuftS += `<path d="${blade}" transform="translate(.5 .6)"/>`; tuft += `<path d="${blade}"/>`;
-      }
-    } else if (c === 'T'){
-      const r = 5.3 + (h % 5) * .22;
-      trees.push({x: X + 5 + ((h >> 3) % 3 - 1) * .45, y: Y + 5 + ((h >> 5) % 3 - 1) * .35, r, h});
-    } else if ('.fHSBr,'.includes(c) && (h % 7 === 0) && !HERE.inside){
-      deco += `<ellipse class="am-pb" cx="${X + 2 + (h >> 4) % 6}" cy="${Y + 3 + (h >> 7) % 5}" rx=".7" ry=".45"/>`;
-    }
-    if (c === 'f'){
-      for (const [fx, fy] of [[X + 3, Y + 3.6], [X + 6.8, Y + 6.6]]){
-        deco += `<g transform="translate(${fx} ${fy})"><circle class="am-sh" cy=".7" r="1.5"/>${[0, 72, 144, 216, 288].map(t => `<circle class="am-fl" cx="${(Math.cos(t * Math.PI / 180) * .85).toFixed(2)}" cy="${(Math.sin(t * Math.PI / 180) * .85).toFixed(2)}" r=".7"/>`).join('')}<circle class="am-fc" r=".55"/></g>`;
-      }
-    }
-    if (c === 'r') deco += `<path class="am-sh" d="M${X + 1.8} ${Y + 9.2}q-.4 -4.2 3.4 -5q4.4 -.4 3.8 5z"/><path class="am-rk" d="M${X + 1.6} ${Y + 8.4}q-.4 -4.2 3.4 -5q4.4 -.4 3.8 5z"/><path class="am-rkl" d="M${X + 3.4} ${Y + 5.4}q1.2 -1 2.6 -.8"/>`;
-    if (c === 'S') deco += `<rect class="am-sh" x="${X + 1.6}" y="${Y + 2.4}" width="7.2" height="4.6" rx=".8"/><rect class="am-w2" x="${X + 4.4}" y="${Y + 5}" width="1.2" height="4.6"/><rect class="am-w1" x="${X + 1.4}" y="${Y + 1.6}" width="7.2" height="4.4" rx=".8"/><path class="am-wl" d="M${X + 2.8} ${Y + 3.2}h4.4M${X + 2.8} ${Y + 4.5}h3"/>`;
-    if (c === 'H') deco += house(X, Y, '');
+const awT = (M, x, y) => (M[y] || '')[x] || 'T';
+// 四個角各自圓不圓的方塊（r：左上、右上、右下、左下）
+function advRR(X, Y, w, h, [a, b, c, d]){
+  return `M${awF(X + a)} ${awF(Y)}H${awF(X + w - b)}${b ? `A${b} ${b} 0 0 1 ${awF(X + w)} ${awF(Y + b)}` : ''}V${awF(Y + h - c)}${c ? `A${c} ${c} 0 0 1 ${awF(X + w - c)} ${awF(Y + h)}` : ''}H${awF(X + d)}${d ? `A${d} ${d} 0 0 1 ${awF(X)} ${awF(Y + h - d)}` : ''}V${awF(Y + a)}${a ? `A${a} ${a} 0 0 1 ${awF(X + a)} ${awF(Y)}` : ''}Z`;
+}
+// 草叢一格：跟旁邊的草叢連成一片，外面的角才圓
+function awPatch(M, x, y, R = 3.2){
+  const n = (dx, dy) => awT(M, x + dx, y + dy) === 'g', X = x * 10, Y = y * 10;
+  const r = [!n(-1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, -1) ? R : 0, !n(1, 0) && !n(0, 1) ? R : 0, !n(-1, 0) && !n(0, 1) ? R : 0];
+  const e = [n(-1, 0) ? .5 : 0, n(0, -1) ? .5 : 0, n(1, 0) ? .5 : 0, n(0, 1) ? .5 : 0];
+  return advRR(X + .4 - e[0], Y + .4 - e[1], 9.2 + e[0] + e[2], 9.2 + e[1] + e[3], r);
+}
+// 草叢外圍的鉛筆線（往內縮 k）
+function awEdge(M, k){
+  let d = '';
+  M.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== 'g') return; const X = x * 10, Y = y * 10, n = (dx, dy) => awT(M, x + dx, y + dy) === 'g';
+    const a = n(-1, 0) ? 0 : 3.4, b = n(1, 0) ? 0 : 3.4, t = n(0, -1) ? 0 : 3.4, u = n(0, 1) ? 0 : 3.4;
+    if (!n(0, -1)) d += `M${X + a} ${Y + k}H${X + 10 - b}`;
+    if (!n(0, 1)) d += `M${X + a} ${Y + 10 - k}H${X + 10 - b}`;
+    if (!n(-1, 0)) d += `M${X + k} ${Y + t}V${Y + 10 - u}`;
+    if (!n(1, 0)) d += `M${X + 10 - k} ${Y + t}V${Y + 10 - u}`;
   }));
-  // 池塘：同一片連起來的水算一個洞
-  const seen = new Set();
-  ROWS.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c !== 'w' || seen.has(x + ',' + y)) return;
-    let x0 = x, x1 = x, y0 = y, y1 = y; const q = [[x, y]]; seen.add(x + ',' + y);
-    while (q.length){ const [px, py] = q.pop(); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const k = (px + dx) + ',' + (py + dy); if (is(px + dx, py + dy, 'w') && !seen.has(k)){ seen.add(k); q.push([px + dx, py + dy]); } } }
-    const X = x0 * 10 + .5, Y = y0 * 10 + .5, W = (x1 - x0 + 1) * 10 - 1, H = (y1 - y0 + 1) * 10 - 1;
-    water += `<rect class="am-we" x="${X}" y="${Y}" width="${W}" height="${H}" rx="3.6"/><rect class="am-wt" x="${X + .9}" y="${Y + 1}" width="${W - .9}" height="${H - 1}" rx="3"/>
-      <path class="am-wv" d="M${X + 3} ${Y + H * .38}q1.6 -1.2 3.2 0t3.2 0M${X + W - 9} ${Y + H * .7}q1.6 -1.2 3.2 0t3.2 0"/>`;
-    // 鴨比還沒加入：在池塘裡探出頭，旁邊冒泡泡（點池塘或走到旁邊就會說話）
-    if (a.map === 'r1' && !a.platy && typeof SPR !== 'undefined' && SPR.platy){
-      const cx = X + W / 2, cy = Y + H / 2, cid = 'advpc' + (++advUid);
-      water += `<clipPath id="${cid}"><rect x="${cx - 9}" y="${cy - 13}" width="18" height="14.6"/></clipPath>
+  return d;
+}
+// 地圖上有哪些東西：草叢、樹（由上往下排，下面的蓋在前面）、水（連起來的算一片，橋下也是水）、其他小東西
+function awGeo(M){
+  const g = [], trees = [], water = [], deco = [], seen = new Set();
+  const isW = (x, y) => x >= 0 && y >= 0 && x < 11 && y < M.length && 'wL'.includes(awT(M, x, y));
+  M.forEach((row, y) => [...row].forEach((c, x) => {
+    const h = awH(x, y);
+    if (c === 'g') g.push([x, y, h]);
+    else if (c === 'T') trees.push({x: x * 10 + 5 + ((h >> 3) % 3 - 1) * .5, y: y * 10 + 5 + ((h >> 5) % 3 - 1) * .4, r: 5.3 + (h % 5) * .22, h});
+    else if (!'.wB'.includes(c)) deco.push({c, X: x * 10, Y: y * 10, h});
+    if (isW(x, y) && !seen.has(x + ',' + y)){
+      let x0 = x, x1 = x, y0 = y, y1 = y; const q = [[x, y]]; seen.add(x + ',' + y);
+      while (q.length){ const [px, py] = q.pop(); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const k = (px + dx) + ',' + (py + dy); if (isW(px + dx, py + dy) && !seen.has(k)){ seen.add(k); q.push([px + dx, py + dy]); } } }
+      water.push({X: x0 * 10 + .4, Y: y0 * 10 + .4, W: (x1 - x0 + 1) * 10 - .8, H: (y1 - y0 + 1) * 10 - .8});
+    }
+  }));
+  trees.sort((p, q) => p.y - q.y);
+  return {g, trees, water, deco};
+}
+// 花、石頭、牌子、小窩後門、木頭橋、落葉、蘑菇、樹洞小屋、出口
+function awDeco(d, P){
+  const {c, X, Y, h} = d;
+  if (c === 'f') return [[X + 3, Y + 3.6], [X + 6.8, Y + 6.6]].map(([x, y], i) => {
+    const col = P.fl[(h >>> (i * 3)) % P.fl.length];   // >>>：h 很大時 >> 會變負數，拿不到顏色，花會變黑
+    return `<ellipse cx="${awF(x - 1)}" cy="${awF(y + 1.3)}" rx="1.1" ry=".5" fill="${P.g[1]}" transform="rotate(-25 ${awF(x - 1)} ${awF(y + 1.3)})"/>` +
+      [0, 72, 144, 216, 288].map(t => `<circle cx="${awF(x + Math.cos((t - 90) * Math.PI / 180) * .95)}" cy="${awF(y + Math.sin((t - 90) * Math.PI / 180) * .95)}" r=".8" fill="${col}"/>`).join('') + `<circle cx="${x}" cy="${y}" r=".55" fill="${P.fc}"/>`;
+  }).join('');
+  if (c === 'r') return `<path d="M${X + 1.6} ${Y + 8.6}q-.5 -4.4 3.4 -5.2q4.6 -.4 3.9 5.2z" fill="${P.rock[0]}"/><path d="M${X + 5} ${Y + 3.42}q4 .1 3.9 5.18h-3.9z" fill="${P.rock[1]}"/>`;
+  if (c === 'S') return `<rect x="${X + 4.4}" y="${Y + 5}" width="1.2" height="4.4" fill="${P.wood[1]}"/><rect x="${X + 1.4}" y="${Y + 1.6}" width="7.2" height="4.4" rx=".8" fill="${P.wood[0]}"/><path class="aw-x" d="M${X + 2.8} ${Y + 3.2}h4.4M${X + 2.8} ${Y + 4.5}h3" stroke="${P.wood[1]}" stroke-width=".55" stroke-linecap="round"/>`;
+  if (c === 'H') return `<g transform="translate(${X} ${Y})"><rect x=".7" y="1" width="8.6" height="8.9" rx=".6" fill="${P.wall}"/><path d="M-.7 2.6L5 -2.6V2.6Z" fill="${P.roof[0]}"/><path d="M5 -2.6L10.7 2.6H5Z" fill="${P.roof[1]}"/>
+    <rect x="3.2" y="4.6" width="3.6" height="5.3" rx="1.6" fill="${P.wood[1]}"/><circle class="aw-x" cx="6" cy="7.4" r=".35" fill="${P.fc}"/><rect x="1.5" y="3.8" width="1.3" height="1.6" rx=".3" fill="${P.w[2]}"/><rect x="7.2" y="3.8" width="1.3" height="1.6" rx=".3" fill="${P.w[2]}"/></g>`;
+  if (c === 'L') return `<rect x="${X - .4}" y="${Y + 1.8}" width="10.8" height="6.4" rx=".6" fill="${P.wood[0]}"/>${[1.9, 3.8, 5.7, 7.6, 9.5].map(v => `<path class="aw-x" d="M${awF(X - .4 + v)} ${Y + 1.8}v6.4" stroke="${P.wood[1]}" stroke-width=".35"/>`).join('')}<rect x="${X - .4}" y="${Y + 1.1}" width="10.8" height="1.1" rx=".4" fill="${P.wood[1]}"/><rect x="${X - .4}" y="${Y + 7.8}" width="10.8" height="1.1" rx=".4" fill="${P.wood[1]}"/>`;
+  if (c === 'k') return [0, 1, 2, 3, 4, 5].map(i => { const lx = X + 2 + (h >> (i * 3)) % 6, ly = Y + 2.4 + (h >> (i * 3 + 1)) % 6, a = (h >> (i * 2)) % 180;
+    return `<ellipse cx="${lx}" cy="${ly}" rx="1.5" ry=".8" fill="${P.leaf[i % 3]}" transform="rotate(${a} ${lx} ${ly})"/>`; }).join('');
+  if (c === 'm') return [[X + 3, Y + 6.6, 1], [X + 6.9, Y + 4.6, .8]].map(([x, y, s]) =>
+    `<rect x="${awF(x - .55 * s)}" y="${awF(y - .3)}" width="${awF(1.1 * s)}" height="${awF(2.2 * s)}" rx=".4" fill="${P.night ? '#c9c4e0' : '#f6efe0'}"/><path d="M${awF(x - 2 * s)} ${y}q${awF(2 * s)} ${awF(-3 * s)} ${awF(4 * s)} 0z" fill="${P.cap}"/><circle class="aw-x" cx="${awF(x - .7 * s)}" cy="${awF(y - 1 * s)}" r="${awF(.4 * s)}" fill="#fff"/><circle class="aw-x" cx="${awF(x + .8 * s)}" cy="${awF(y - .7 * s)}" r="${awF(.3 * s)}" fill="#fff"/>`).join('');
+  if (c === 'O') return `<circle cx="${X + 5.4}" cy="${Y - .4}" r="6" fill="${P.t[0][1]}"/><circle cx="${X + 4.4}" cy="${Y - 1.2}" r="5" fill="${P.t[0][0]}"/><rect x="${X + 1}" y="${Y + 1.4}" width="8" height="8.4" rx="2.2" fill="${P.bark}"/>
+    <path d="M${X + 3.4} ${Y + 9.8}v-3a1.6 1.6 0 0 1 3.2 0v3z" fill="${P.ink}" opacity=".75"/><circle cx="${X + 7}" cy="${Y + 4}" r=".9" fill="#ffd98a"/>`;
+  if (c === 'E') return `<path d="M${X + 3} ${Y + 2.4}l2 2l2 -2M${X + 3} ${Y + 5.4}l2 2l2 -2" fill="none" stroke="${P.ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
+  return '';
+}
+// 不會動的那一張：底色、水彩暈染、水、草叢、小東西、樹、紙的顆粒
+function awSvg(M, P, xm){
+  const G = awGeo(M), gd = G.g.map(([x, y]) => awPatch(M, x, y)).join('');
+  const ink = (d, w = .3) => `<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w}" stroke-linecap="round" opacity="${P.night ? .4 : .55}" filter="url(#aw-pen)"/>`;
+  const tufts = G.g.map(([x, y, h]) => { let o = '';
+    for (let k = 0; k < 2; k++){ const tx = x * 10 + 1.6 + ((h >> (k * 4)) % 5) * .9 + k * 3.4, ty = y * 10 + 4.4 + ((h >> (k * 4 + 2)) % 4) * 1.2 + k * 1.4;
+      o += `M${awF(tx)} ${awF(ty)}l.9 -3.4l.9 3.4ZM${awF(tx + 1.3)} ${awF(ty)}l1.1 -4.4l1.1 4.4ZM${awF(tx + 2.9)} ${awF(ty)}l.8 -2.9l.8 2.9Z`; }
+    return o; }).join('');
+  const pebbles = M.map((row, y) => [...row].map((c, x) => { const h = awH(x, y);
+    return c === '.' && h % 6 === 0 ? `<ellipse cx="${x * 10 + 2 + (h >> 4) % 6}" cy="${y * 10 + 3 + (h >> 7) % 5}" rx=".8" ry=".5" fill="${P.pb}"/>` : ''; }).join('')).join('');
+  const wash = [[20, 30, 22], [80, 60, 26], [40, 110, 28], [90, 140, 20], [15, 150, 18]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${P.wash[i]}" opacity=".7"/>`).join('');
+  const water = G.water.map(w => `<rect x="${w.X}" y="${w.Y}" width="${w.W}" height="${w.H}" rx="3.6" fill="${P.w[1]}" filter="url(#aw-wc)"/>
+    <path d="M${w.X + 2.4} ${awF(w.Y + w.H * .38)}q1.7 -1.1 3.4 0M${w.X + w.W - 8} ${awF(w.Y + w.H * .7)}q1.7 -1.1 3.4 0t3.4 0" fill="none" stroke="${P.w[2]}" stroke-width=".8" stroke-linecap="round" opacity=".85"/>${ink(advRR(w.X, w.Y, w.W, w.H, [3.6, 3.6, 3.6, 3.6]), .28)}`).join('');
+  const tree = t => { const x = t.x, y = t.y - .6, [L, D] = P.t[t.h % 3], r = t.r, k = (t.h >> 2) % 3 * .3;
+    const cap = xm ? `<path d="M${awF(x - r * .92)} ${awF(y - r * .3)}A${awF(r)} ${awF(r)} 0 0 1 ${awF(x + r * .92)} ${awF(y - r * .3)}Q${awF(x + r * .5)} ${awF(y - r * .05 + k)} ${awF(x + r * .2)} ${awF(y - r * .28)}Q${awF(x - r * .1)} ${awF(y + r * .02)} ${awF(x - r * .42)} ${awF(y - r * .24 - k)}Q${awF(x - r * .7)} ${awF(y - r * .1)} ${awF(x - r * .92)} ${awF(y - r * .3)}Z" fill="${P.snow}"/>` : '';
+    return `<g filter="url(#aw-wc)"><rect x="${awF(x - .7)}" y="${awF(y + 2.4)}" width="1.4" height="3.6" fill="${P.trunk}"/><circle cx="${awF(x)}" cy="${awF(y)}" r="${awF(r)}" fill="${D}"/><circle cx="${awF(x - r * .25)}" cy="${awF(y - r * .25)}" r="${awF(r * .66)}" fill="${L}"/>${cap}</g>
+      ${ink(`M${awF(x - r * .95)} ${awF(y + r * .1)}A${awF(r)} ${awF(r)} 0 0 1 ${awF(x + r * .7)} ${awF(y - r * .7)}`)}`; };
+  const snow = xm ? G.g.map(([x, y, h]) => `<ellipse cx="${awF(x * 10 + 2.4 + (h >> 3) % 5)}" cy="${awF(y * 10 + 2 + (h >> 6) % 3)}" rx="1.9" ry=".9" fill="${P.snow}"/>` +
+    (h % 3 ? `<ellipse cx="${awF(x * 10 + 5.4 + (h >> 9) % 3)}" cy="${awF(y * 10 + 7.4 + (h >> 11) % 2)}" rx="1.3" ry=".7" fill="${P.snow}"/>` : '')).join('') : '';
+  // 晚上蘑菇會發光
+  const glow = P.night ? G.deco.filter(d => d.c === 'm').map(d => `<circle cx="${d.X + 5}" cy="${d.Y + 5}" r="5" fill="#b7a6ff" opacity=".35"/>`).join('') : '';
+  const deco = G.deco.map(d => awDeco(d, P)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 160" width="110" height="160" preserveAspectRatio="none"><defs>
+    <filter id="aw-wc" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="3" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".25" result="b"/><feMorphology in="b" operator="erode" radius=".5" result="e"/><feComposite in="b" in2="e" operator="out" result="edge"/>
+      <feColorMatrix in="edge" values=".7 0 0 0 0  0 .7 0 0 0  0 0 .72 0 0  0 0 0 .85 0" result="ed"/><feComponentTransfer in="b" result="bf"><feFuncA type="linear" slope=".8"/></feComponentTransfer>
+      <feMerge><feMergeNode in="bf"/><feMergeNode in="ed"/></feMerge></filter>
+    <filter id="aw-pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter>
+    <filter id="aw-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="aw-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="aw-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="12"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  .5 0 0 0 -.18"/></filter>
+    <style>.aw-ink *{fill:none;stroke:${P.ink};stroke-width:.26;opacity:${P.night ? .45 : .6}}.aw-ink .aw-x{display:none}</style></defs>
+    <rect width="110" height="160" fill="${P.bg}"/><g filter="url(#aw-blur)">${wash}</g>${pebbles}${water}
+    <path d="${gd}" fill="${P.g[0]}" filter="url(#aw-wc)"/>${ink(awEdge(M, .6), .28)}<path d="${tufts}" fill="${P.g[1]}" opacity=".8"/>${snow}
+    <g filter="url(#aw-glow)">${glow}</g><g filter="url(#aw-wc)">${deco}</g><g class="aw-ink" filter="url(#aw-pen)">${deco}</g>${G.trees.map(tree).join('')}
+    <rect width="110" height="160" filter="url(#aw-grain)" opacity="${P.night ? .35 : .55}"/></svg>`;
+}
+// 上面那一層：會變的東西
+function awTop(a, A){
+  const M = A.map, bx = M[0].indexOf('B');
+  let o = '';
+  // 大隻的：還沒打贏是牠本人；小路打贏以後是往森林的牌子；森林打贏以後寫「還沒開」
+  const won = A.k === 'forest' ? a.fb : a.boss;
+  const sign = (t, arrow) => `<g transform="translate(${bx * 10} 0)"><rect x="4.4" y="7" width="1.2" height="3" fill="#8e6648"/><rect x="1" y="3.4" width="${t.length > 3 ? 8.4 : 7.6}" height="4.4" rx=".8" fill="#d2aa7c"/><text class="am-tx" x="${t.length > 3 ? 5.2 : 4.8}" y="6.6" font-size="2.6" text-anchor="middle">${arrow || ''}${t}</text></g>`;
+  if (!won) o += `<g transform="translate(${bx * 10 - 4} -3) scale(.18)">${ADV_ART[A.boss]()}</g>`;
+  else o += A.k === 'path' ? sign('森林', '↑') : sign('還沒開');
+  // 森林的出口
+  const ex = (M[M.length - 1] || '').indexOf('E');
+  if (ex >= 0) o += `<text class="am-tx" x="${ex * 10 + 5}" y="158.6" font-size="2.6" text-anchor="middle">回小路</text>`;
+  // 小路：鴨比還沒加入，在池塘裡探出頭
+  if (A.k === 'path' && !a.platy && typeof SPR !== 'undefined' && SPR.platy){
+    const w = awGeo(M).water[0];
+    if (w){ const cx = w.X + w.W / 2, cy = w.Y + w.H / 2 + 1, cid = 'advpc' + (++advUid);
+      o += `<clipPath id="${cid}"><rect x="${cx - 9}" y="${cy - 13}" width="18" height="14.6"/></clipPath>
         <image href="${SPR.platy}" x="${cx - 7.5}" y="${cy - 11.5}" width="15" height="15" preserveAspectRatio="xMidYMax meet" clip-path="url(#${cid})"/>
         <ellipse class="am-wv" cx="${cx}" cy="${cy + 1.6}" rx="7" ry="1.4"/>
-        <g class="am-bb"><circle cx="${cx + 6.4}" cy="${cy - 6}" r=".9"/><circle cx="${cx + 7.6}" cy="${cy - 8.6}" r=".6"/><circle cx="${cx + 6.8}" cy="${cy - 10.6}" r=".4"/></g>`;
-    }
-  }));
-  // 樹：上面的先畫，下面的疊在前面；每一叢下面一塊影子、左上一塊亮的
-  trees.sort((p, q) => p.y - q.y);
-  const xm = advXm();
-  // 聖誕市集期間：樹頂蓋一層雪（上半圓的雪帽，邊緣一高一低）
-  const cap = t => { const r = t.r, x = t.x, y = t.y, k = (t.h >> 2) % 3 * .3;
-    return `<path class="am-sn" d="M${(x - r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}A${r} ${r} 0 0 1 ${(x + r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}Q${(x + r * .55).toFixed(2)} ${(y - r * .05 + k).toFixed(2)} ${(x + r * .22).toFixed(2)} ${(y - r * .28).toFixed(2)}Q${(x - r * .1).toFixed(2)} ${(y + r * .02).toFixed(2)} ${(x - r * .42).toFixed(2)} ${(y - r * .24 - k).toFixed(2)}Q${(x - r * .7).toFixed(2)} ${(y - r * .1).toFixed(2)} ${(x - r * .92).toFixed(2)} ${(y - r * .3).toFixed(2)}Z"/>`; };
-  const tr = trees.map(t => `<circle class="am-trs" cx="${t.x + .3}" cy="${t.y + 1.5}" r="${t.r}"/><circle class="am-tr${t.h % 3 ? '' : ' b'}" cx="${t.x}" cy="${t.y}" r="${t.r}"/>${xm ? cap(t) : `<circle class="am-trl" cx="${t.x - t.r * .32}" cy="${t.y - t.r * .34}" r="${t.r * .42}"/>`}`).join('');
-  // 草叢上的雪：每格一兩小片
-  let snow = '';
-  if (xm && !HERE.inside) ROWS.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c !== 'g') return; const h = advHash(x, y), X = x * 10, Y = y * 10;
-    snow += `<ellipse class="am-sn" cx="${(X + 2.4 + (h >> 3) % 5).toFixed(1)}" cy="${(Y + 2 + (h >> 6) % 3).toFixed(1)}" rx="1.9" ry=".9"/>`;
-    if (h % 3) snow += `<ellipse class="am-sn" cx="${(X + 5.4 + (h >> 9) % 3).toFixed(1)}" cy="${(Y + 7.4 + (h >> 11) % 2).toFixed(1)}" rx="1.3" ry=".7"/>`;
-  }));
-  // 枕頭山怪：打贏以後那一格變成往上的路（棉被鎮）
-  const by = ROWS.findIndex(r => r.includes('B')), bx = by >= 0 ? ROWS[by].indexOf('B') : -1;
-  const boss = bx < 0 ? '' : a.boss ? `<g transform="translate(${bx * 10} ${by * 10})"><rect class="am-pa" x="2" y="0" width="6" height="10"/><path class="am-tx" d="M5 2.4l2.4 3h-1.5v3h-1.8v-3h-1.5z" opacity=".55"/></g>`
-    : `<g transform="translate(${bx * 10 - 4} ${by * 10 - 3}) scale(.18)">${ADV_ART.pillow()}</g>`;
-  // 地上的東西：小包包
-  const items = (HERE.items || []).filter(it => !a.pick[it.k]).map(it => `<g transform="translate(${it.x * 10} ${it.y * 10})"><ellipse class="am-sh" cx="5" cy="8.4" rx="3.2" ry="1.1"/><path class="am-it" d="M2.4 4.6Q2.4 3.4 3.6 3.4H6.4Q7.6 3.4 7.6 4.6L7.9 7.6Q7.9 8.6 6.9 8.6H3.1Q2.1 8.6 2.1 7.6Z"/><path class="am-itb" d="M3.8 3.4Q3.8 1.6 5 1.6Q6.2 1.6 6.2 3.4" fill="none" stroke-width=".7"/><circle class="am-fc" cx="5" cy="5.6" r=".7"/></g>`).join('');
-  bg.innerHTML = `<svg viewBox="0 0 ${MW * 10} ${MH * 10}" preserveAspectRatio="none" aria-hidden="true">
-    <rect class="${HERE.inside ? 'am-in' : 'am-gr'}" width="${MW * 10}" height="${MH * 10}"/>${inside}${water}<g class="am-gps">${gpS}</g><g class="am-gp">${gp}</g><g class="am-ts">${tuftS}</g><g class="am-t">${tuft}</g>${snow}${deco}${tr}${boss}${items}</svg>`;
-  advDrawNpc();
+        <g class="am-bb"><circle cx="${cx + 6.4}" cy="${cy - 6}" r=".9"/><circle cx="${cx + 7.6}" cy="${cy - 8.6}" r=".6"/><circle cx="${cx + 6.8}" cy="${cy - 10.6}" r=".4"/></g>`; }
+  }
+  // 森林：薯餅還沒加入，掛在樹上
+  if (A.k === 'forest' && !a.sloth && typeof SPR !== 'undefined' && SPR.sloth){
+    const [x, y] = FOREST_SLOTH;
+    o += `<g transform="translate(${x * 10 + 5} ${y * 10 + 6})"><ellipse cy="5" rx="3.4" ry="1" fill="#000" opacity=".15"/><image href="${SPR.sloth}" x="-5.5" y="-6" width="11" height="11"/>
+      <g class="am-hi" transform="translate(4 -6)"><circle r="2.3" fill="#fff"/><text y="1.1" font-size="3.4" font-weight="900" text-anchor="middle" fill="#d9735a">!</text></g></g>`;
+  }
+  // 森林的晚上：螢火蟲一閃一閃
+  if (A.k === 'forest' && advDark()) o += [[16, 52], [92, 44], [30, 98], [84, 104], [60, 74], [22, 134], [88, 128]].map(([x, y], i) =>
+    `<circle class="am-ff" cx="${x}" cy="${y}" r=".7" style="animation-delay:${(i * .7).toFixed(1)}s"/>`).join('');
+  return o;
+}
+let awKey = '', awSrc = '';
+function advDraw(){
+  const a = advData(), A = advArea(), bg = advQ('.adv-bg'), e = document.getElementById('adv');
+  const night = advDark(), xm = advXm(), key = [A.k, night, xm].join();
+  if (e){ e.classList.toggle('forest', A.k === 'forest'); const t = e.querySelector('.adv-ttl span'); if (t) t.textContent = A.n; }
+  if (key !== awKey){ const P0 = AW_PAL[A.k] || AW_PAL.path; awKey = key; awSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(awSvg(A.map, night ? awNight(P0) : P0, xm)); }
+  bg.innerHTML = `<img class="am-img" src="${awSrc}" alt="" draggable="false"><svg viewBox="0 0 110 160" preserveAspectRatio="none" aria-hidden="true">${awTop(a, A)}</svg>`;
   advMe(true);
+}
+// 換地圖：小路最上面（打贏枕頭山怪以後）走進森林，森林最下面的出口回小路
+function advGoArea(k){
+  const a = advData();
+  advPath = null; clearInterval(advHold); advHold = null;
+  a.at = k; a.pos = k === 'forest' ? FOREST_START.slice() : [ADV_MAP[0].indexOf('B'), 1];
+  const first = k === 'forest' && !a.fv; if (first) a.fv = Date.now();
+  save(); advDraw();
+  advTip(k === 'forest' ? (first ? '走進了花園外面的森林。過了木頭橋小怪比較強，左下的樹洞小屋可以休息。' : '走進了花園外面的森林。') : '回到小窩後面的小路。', first ? 3600 : 1800);
 }
 function advMe(instant){
   const a = advData(), me = advQ('.adv-me'), lead = a.p.find(m => m.h > 0) || a.p[0];
   if (!me) return;
   if (instant) me.style.transition = 'none';
-  me.style.left = (a.pos[0] / advW() * 100) + '%'; me.style.top = (a.pos[1] / advH() * 100) + '%';
-  me.style.width = (100 / advW()) + '%'; me.style.height = (100 / advH()) + '%';
-  // 洞窟、晚上：光跟著帶頭的走
-  const mp = advQ('.adv-map'); if (mp){ mp.style.setProperty('--mx', ((a.pos[0] + .5) / advW() * 100).toFixed(1) + '%'); mp.style.setProperty('--my', ((a.pos[1] + .5) / advH() * 100).toFixed(1) + '%'); }
+  me.style.left = (a.pos[0] / 11 * 100) + '%'; me.style.top = (a.pos[1] / 16 * 100) + '%';
+  const mp = advQ('.adv-map'); mp.style.setProperty('--mx', ((a.pos[0] + .5) / 11 * 100).toFixed(1) + '%'); mp.style.setProperty('--my', ((a.pos[1] + .5) / 16 * 100).toFixed(1) + '%');
   const key = lead ? lead.s + (lead.sh ? '*' : '') : '';
   if (me.dataset.s !== key){ me.dataset.s = key; me.innerHTML = lead ? `<span class="adv-mep">${advPicM(lead)}</span>` : ''; }
   me.classList.toggle('flip', advFace < 0);
@@ -527,236 +711,40 @@ function advTip(t, ms = 2200){
   advTip.t = setTimeout(() => { p.hidden = true; }, ms);
 }
 let advStepT = 0;
-const advBump = () => { advMe(); const me = advQ('.adv-me'); me.classList.remove('bump'); me.offsetWidth; me.classList.add('bump'); };
 function advStep(dx, dy){
   const a = advData();
   if (advBusy || advBt || !a.p.length || !advQ('.adv-sheet').hidden) return false;
   const now = Date.now(); if (now - advStepT < 150) return false; advStepT = now;
   if (dx) advFace = dx;
-  const H = advHere(), nx = a.pos[0] + dx, ny = a.pos[1] + dy, c = advTile(nx, ny);
-  const stop = () => { advPath = null; clearInterval(advHold); advHold = null; };
-  // 出口（走到邊上、門）
-  const g = (H.go || []).find(o => o.x === nx && o.y === ny);
-  if (g){
-    stop();
-    if (g.need && !g.need(a)){ if (g.boss) advBossAsk(); else if (g.no) advTip(g.no, 2600); else advBump(); return false; }
-    advWarp(g.to, g.at); return true;
-  }
-  if (c === 'H'){ stop(); advRest(); return false; }
-  if (c === 'C'){ stop(); advCenter(); return false; }
-  if (c === 'M'){ stop(); advShop(() => advSheetClose()); return false; }
-  if (c === 'S'){ stop(); advTip((H.sign || {})[nx + ',' + ny] || '牌子上的字看不清楚。', 3400); return false; }
-  if (c === 'B'){ stop(); advBossAsk(); return false; }
-  const n = advNpcAt(nx, ny); if (n){ stop(); advTalk(n); return false; }
-  const it = advItemAt(nx, ny); if (it){ stop(); advPickItem(it); return false; }
-  if (c === 'w' && a.map === 'r1' && !a.platy){ stop(); advPlaty(); return false; }
-  if (!advWalk(nx, ny)){ advBump(); return false; }
-  a.pos = [nx, ny]; advMe(); save();
-  if (a.spray > 0 && !--a.spray) advTip('香包的味道散掉了。', 2200);
+  const nx = a.pos[0] + dx, ny = a.pos[1] + dy, c = advTile(nx, ny);
+  const A = advArea(), stop = () => { advPath = null; clearInterval(advHold); advHold = null; };
+  if (c === 'H' || c === 'O' || c === 'Q'){ stop(); advRest(); return false; }   // Q 河邊的小船屋（泥巴地）
+  if (c === 'S'){ stop(); advTip(A.sign, 3200); return false; }
+  if (c === 'E'){ stop(); advGoArea('path'); return false; }
+  if (c === 'B'){ stop(); if (A.k === 'path' && a.boss) advGoArea('forest'); else advBossAsk(); return false; }
+  if (c === 'w' && A.k === 'path' && !a.platy){ stop(); advPlaty(); return false; }
+  if (A.k === 'forest' && !a.sloth && advAt(nx, ny, FOREST_SLOTH)){ stop(); advSloth(); return false; }
+  if (!advWalk(nx, ny)){ advMe(); const me = advQ('.adv-me'); me.classList.remove('bump'); me.offsetWidth; me.classList.add('bump'); return false; }
+  a.pos = [nx, ny]; advSprayStep(a); advMe(); save();
   // 第一次走到池塘邊：鴨比冒出來（1203-112）
-  if (a.map === 'r1' && !a.platy && !a.pm && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => advTile(nx + ex, ny + ey) === 'w')){
-    stop(); advBusy = true; setTimeout(() => { advBusy = false; advPlaty(); }, 200); return true;
+  if (A.k === 'path' && !a.platy && !a.pm && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => advTile(nx + ex, ny + ey) === 'w')){
+    advPath = null; clearInterval(advHold); advHold = null; advBusy = true; setTimeout(() => { advBusy = false; advPlaty(); }, 200); return true;
   }
-  // 訓練家看到你：頭上冒「！」，走過來
-  const seer = advSeen(); if (seer){ stop(); advBusy = true; setTimeout(() => advSpotted(seer), 150); return true; }
-  if ((c === 'g' || (H.cave && c === ',')) && Math.random() < (c === 'g' ? 1 / 9 : 1 / 14) && !advSprayOk(ny)){ stop(); advBusy = true; setTimeout(() => { advBusy = false; advWild(ny); }, 200); }
+  // 第一次走到薯餅那棵樹旁邊：薯餅打招呼（1203-124）
+  if (A.k === 'forest' && !a.sloth && !a.sm && advNear(nx, ny, FOREST_SLOTH)){
+    advPath = null; clearInterval(advHold); advHold = null; advBusy = true; setTimeout(() => { advBusy = false; advSloth(); }, 200); return true;
+  }
+  if (c === 'g' && Math.random() < 1 / 9 && !advSprayOk(ny)){ advPath = null; clearInterval(advHold); advHold = null; advBusy = true; setTimeout(() => { advBusy = false; advWild(ny); }, 200); }
   return true;
-}
-// 香包：帶頭那隻比這一段草叢最強的還高級，就不會遇到
-function advSprayOk(row){
-  const a = advData(); if (!(a.spray > 0)) return false;
-  const z = (advHere().zones || []).find(z => row >= z.rows[0] && row <= z.rows[1]), lead = a.p.find(m => m.h > 0);
-  return !!(z && lead && lead.l > z.lv[1]);
-}
-// 換地圖：畫面淡出淡入
-function advWarp(to, at){
-  const a = advData(); a.map = to; a.pos = at.slice(); save();
-  const m = advQ('.adv-map'); if (m){ m.classList.remove('warp'); m.offsetWidth; m.classList.add('warp'); }
-  advFit(); advDraw();
-  const H = advHere(), ev = H.enter && H.enter(a);
-  if (ev){ advBusy = true; setTimeout(() => { advBusy = false; advEvent(ev); }, 450); }
-}
-// 站著的：畫在地圖上（訓練家臉朝哪邊，打過的就不再看你）
-function advDrawNpc(){
-  const map = advQ('.adv-map'); if (!map) return;
-  let ly = map.querySelector('.adv-npcs');
-  if (!ly){ ly = document.createElement('div'); ly.className = 'adv-npcs'; map.insertBefore(ly, map.querySelector('.adv-me')); }
-  const a = advData(), w = advW(), h = advH();
-  ly.innerHTML = advNpcs().map(n => `<div class="adv-npc f-${n.face || 'd'}${n.tr && !a.tr[n.id] ? ' tr' : ''}${n.leader ? ' ld' : ''}" data-id="${n.id}" style="left:${n.x / w * 100}%;top:${n.y / h * 100}%;width:${100 / w}%;height:${100 / h}%"><span class="adv-mep">${advPic(advSOf(n))}</span></div>`).join('');
-}
-const ADV_FACE = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]};
-// 有沒有還沒打過的訓練家看到你
-function advSeen(){
-  const a = advData();
-  for (const n of advNpcs()){
-    if (!n.tr || !n.see || a.tr[n.id] || n.leader) continue;
-    const [fx, fy] = ADV_FACE[n.face || 'd'];
-    for (let i = 1; i <= n.see; i++){
-      const x = n.x + fx * i, y = n.y + fy * i;
-      if (x === a.pos[0] && y === a.pos[1]) return n;
-      if (!advWalkT(x, y) || advNpcAt(x, y)) break;
-    }
-  }
-  return null;
-}
-async function advSpotted(n){
-  const a = advData(), el = advQ(`.adv-npc[data-id="${n.id}"]`);
-  if (el){ el.classList.add('alert'); }
-  await advWait(650);
-  // 走到你旁邊
-  if (el){
-    const [fx, fy] = ADV_FACE[n.face || 'd'], d = Math.abs(a.pos[0] - n.x) + Math.abs(a.pos[1] - n.y) - 1;
-    for (let i = 1; i <= d; i++){ el.style.left = ((n.x + fx * i) / advW() * 100) + '%'; el.style.top = ((n.y + fy * i) / advH() * 100) + '%'; await advWait(190); }
-    el.classList.remove('alert');
-  }
-  advBusy = false;
-  advTrainer(n);
-}
-// 說話：一張小卡，左邊是誰，右邊是說的話
-function advSayCard(pic, name, lines, lock){
-  return advPick(`<div class="adv-talk"><span class="adv-tp">${pic}</span><div><b>${name}</b><p class="adv-say">${lines.join('<br>')}</p></div></div>
-    <button type="button" class="btn" data-pick="ok">好</button>`, lock);
-}
-async function advTalk(n){
-  const a = advData(), s = advSOf(n), name = n.tr ? n.tr.n : ADV_SP[s].n;
-  if (n.rival){ advEvent('rival' + n.rival); return; }
-  if (n.third){
-    await advSayCard(advPic(s), name, ADV_THIRD_TALK[s] || ['我也想一起去。']);
-    if ([...a.p, ...a.box].some(m => m.s === s)) return;
-    const m = advNew(s, 35); m.t = todayStr(); const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[s] = 2; save(); advDraw();
-    await advPick(`<h3>${advName(m)}加入了</h3><div class="adv-big">${advPic(s)}</div><p class="adv-say">九隻娃娃都到齊了。</p>
-      <p class="adv-note">${advName(m)} 35 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
-    return;
-  }
-  if (n.tr && !a.tr[n.id]){
-    if (n.leader){ await advSayCard(advPic(s), name, [n.tr.hi || '來比賽吧。']); }
-    advTrainer(n); return;
-  }
-  // 冠軍打完以後還可以再比（沒有幣）
-  if (n.champ){
-    const k = await advPick(`<div class="adv-talk"><span class="adv-tp">${advPic(s)}</span><div><b>${name}</b><p class="adv-say">${a.p.some(m => m.s === 'sloth') ? '（薯餅在你的隊伍裡打了一個哈欠。）<br>這張床好像還有別人在等你……' : '要再比一次嗎？慢慢比。'}</p></div></div>
-      <div class="adv-btns"><button type="button" class="btn" data-pick="no">先不要</button><button type="button" class="btn y" data-pick="go">再比一次</button></div>`);
-    if (k === 'go') advTrainer(n);
-    return;
-  }
-  await advSayCard(advPic(s), name, n.tr ? (n.after || [n.tr.lose || '']) : n.say || ['……']);
-}
-// 訓練家的隊伍：館主、對手的資質固定比較好（每項 20），其他隨機
-function advTeam(list, good){
-  return list.map(([s, l, o]) => advNew(s, l, Object.assign(good ? {iv: [20, 20, 20, 20, 20, 20]} : {}, o || {})));
-}
-function advTrainer(n){
-  const t = n.tr, team = advTeam(t.team, n.leader || n.rival);
-  advBattle(team[0], {tr: {id: n.id, n: t.n, pic: advSOf(n), team, ai: t.ai || 1, heal: t.heal || 0, prize: t.prize || 0, hi: n.leader ? '' : t.hi, lose: t.lose, win: t.win,
-    done: async win => {
-      advDraw();
-      if (!win) return;
-      if (t.badge) await advLeaderWin(n);
-      else if (n.champ) await advChampWin(n);
-      else if (n.after) await advSayCard(advPic(advSOf(n)), t.n, n.after);
-    }}});
-}
-const ADV_BADGES = {soft: '棉被徽章', water: '泡泡徽章', sweet: '點心徽章', wild: '元氣徽章'};
-// 館主輸了：徽章、送的東西、館主加入隊伍
-async function advLeaderWin(n){
-  const a = advData(), t = n.tr, first = !a.badge[t.badge];
-  if (!first) return;
-  a.badge[t.badge] = Date.now();
-  if (t.gift) a.bag[t.gift] = (a.bag[t.gift] || 0) + 1;
-  save();
-  await advPick(`<h3>拿到${ADV_BADGES[t.badge]}了！</h3><div class="adv-big adv-badge b-${t.badge}">${advBadgeSvg(t.badge)}</div>
-    <p class="adv-say">${t.n}給你${ADV_BADGES[t.badge]}${t.gift ? `，還有一個${ADV_ITEMS[t.gift].n}` : ''}。</p>
-    <p class="adv-note">${t.gift ? ADV_ITEMS[t.gift].d + '<br>' : ''}小店會賣更多東西了。</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
-  if (t.join && ![...a.p, ...a.box].some(m => m.s === t.join)){
-    const ace = t.team[t.team.length - 1], m = advNew(t.join, ace[1]); m.t = todayStr();
-    const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[t.join] = 2; save(); advDraw();
-    await advPick(`<h3>${advName(m)}加入了</h3><div class="adv-big">${advPic(t.join)}</div>
-      <p class="adv-say">${ADV_JOIN_TALK[t.join] || `${advName(m)}說要跟你一起走。`}</p>
-      <p class="adv-note">${advName(m)} ${m.l} 級，${ADV_SP[t.join].t.map(x => ADV_TYPES[x].n).join('・')}。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p>
-      <button type="button" class="btn" data-pick="ok">好</button>`, true);
-  }
-}
-const ADV_JOIN_TALK = {
-  egg: '「躺哪裡都一樣……我跟你走好了。比賽的時候叫我，沒叫我就讓我睡。」',
-  moodeng: '「不准你贏的！！……算了，我跟你走，下次換我贏！！」',
-  nyanko: '「本大爺就勉強陪你走一段。點心要分本大爺。」',
-  dino: '「嘿嘿，躲貓貓我輸了。那我跟你走，路上繼續玩！」',
-  sloth: '「你回來啦……那我們一起走吧。慢慢走。」',
-};
-// 徽章的圖
-const advBadgeSvg = k => { const c = ADV_TYPES[k] ? ADV_TYPES[k].c : '#ffd36e';
-  return `<svg class="adv-svg" viewBox="0 0 100 100"><circle cx="50" cy="54" r="32" fill="#23264a" opacity=".2"/><circle cx="50" cy="50" r="32" fill="${c}"/><circle cx="50" cy="50" r="24" fill="#fffdf8" opacity=".55"/><path d="${advStar(50, 50, 18, 8)}" fill="${c}"/><ellipse cx="38" cy="34" rx="9" ry="5" fill="#fff" opacity=".5" transform="rotate(-30 38 34)"/></svg>`; };
-// 劇情
-async function advEvent(k){
-  const a = advData();
-  // 對手：rival1、rival2……（js/advworld.js 的 ADV_RIVAL_TEAMS、ADV_RIVAL_TALK）
-  const rm = /^rival(\d)$/.exec(k);
-  if (rm){
-    if (a.ev[k]) return;
-    const i = rm[1], s = advRivalS(), T = ADV_RIVAL_TALK[s], n = advNpcs().find(x => x.rival == i), el = n && advQ(`.adv-npc[data-id="${n.id}"]`);
-    if (el) el.classList.add('alert');
-    await advWait(500);
-    await advSayCard(advPic(s), ADV_SP[s].n, [i === '1' ? '咦，是你！' : '又見面了！', T['hi' + i]]);
-    const team = advTeam(ADV_RIVAL_TEAMS[k](s), true);
-    advBattle(team[0], {tr: {id: k, n: ADV_SP[s].n, pic: s, team, ai: +i >= 3 ? 3 : 2, heal: +i - 1, prize: 10 * +i, lose: T['lose' + i], win: T['win' + i],
-      done: async win => { if (!win){ advDraw(); return; } a.ev[k] = Date.now(); save(); await advSayCard(advPic(s), ADV_SP[s].n, [T['after' + i]]); advDraw(); if (T['join' + i]) await advRivalJoin(s); }}});
-  }
-}
-// 冠軍：第一次打贏拍進「薯餅的相簿」，薯餅加入
-async function advChampWin(n){
-  const a = advData(), t = n.tr;
-  if (!a.ev.champ){
-    a.ev.champ = Date.now();
-    a.hof = Array.isArray(a.hof) ? a.hof : [];
-    a.hof.push({t: Date.now(), team: a.p.map(m => [m.s, m.l, m.sh ? 1 : 0])});
-    if (t.gift) a.bag[t.gift] = (a.bag[t.gift] || 0) + 1;
-    save();
-    await advPick(`<h3>冠軍！</h3><div class="adv-hof">${a.p.map(m => `<span>${advPicM(m)}<small>${advName(m)} ${m.l} 級</small></span>`).join('')}</div>
-      <p class="adv-say">薯餅慢慢地拿出一本相簿，把你們拍了進去。<br>「這是今年最厲害的一隊。……我會記得的。」</p>
-      <p class="adv-note">打進薯餅的相簿了（圖鑑最下面可以看）。</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
-    if (t.join && ![...a.p, ...a.box].some(m => m.s === t.join)){
-      const m = advNew(t.join, 40); m.t = todayStr(); const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[t.join] = 2; save(); advDraw();
-      await advPick(`<h3>薯餅加入了</h3><div class="adv-big">${advPic('sloth')}</div><p class="adv-say">${ADV_JOIN_TALK.sloth}</p>
-        <p class="adv-note">薯餅 40 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
-    }
-    await advPick(`<h3>謝謝你陪薯餅的小窩出門冒險</h3><p class="adv-say">九隻娃娃都在你身邊了。<br>草叢裡還有沒見過的小怪，花園裡的朋友也在等你。<br>想再比一次的話，冠軍一直都在這張床上。</p>
-      <p class="adv-note">之後還會有新的地方和傳說的小怪。</p><button type="button" class="btn y" data-pick="ok">繼續冒險</button>`, true);
-  } else {
-    a.hof = Array.isArray(a.hof) ? a.hof : []; a.hof.push({t: Date.now(), team: a.p.map(m => [m.s, m.l, m.sh ? 1 : 0])}); if (a.hof.length > 20) a.hof.splice(0, a.hof.length - 20); save();
-    await advSayCard(advPic('sloth'), t.n, ['又贏了……你們真的很厲害。', '我再拍一張。']);
-  }
-}
-// 對手最後一次打完：跟你走
-async function advRivalJoin(s){
-  const a = advData(); if ([...a.p, ...a.box].some(m => m.s === s)) return;
-  const lv = Math.max(5, ...a.p.map(m => m.l)) - 2, m = advNew(s, lv); m.t = todayStr();
-  const full = a.p.length >= 6; (full ? a.box : a.p).push(m); a.dex[s] = 2; save(); advDraw();
-  await advPick(`<h3>${advName(m)}加入了</h3><div class="adv-big">${advPic(s)}</div>
-    <p class="adv-say">${advName(m)}說要跟你一起走。以後一起練習。</p>
-    <p class="adv-note">${advName(m)} ${m.l} 級。${full ? '隊伍滿了，先去花園。' : '跟在隊伍最後面。'}</p><button type="button" class="btn" data-pick="ok">好</button>`, true);
-}
-// 休息站：回滿、花園
-async function advCenter(){
-  advHealAll(); advSetLast(); save();
-  const k = await advPick(`<h3>${advHere().rest || '休息站'}</h3><p class="adv-say">大家在休息站睡了一下，體力和招式次數都回滿了。</p>
-    <p class="adv-note">累倒了會回到最後休息的地方。</p>
-    <div class="adv-btns"><button type="button" class="btn" data-pick="box">隊伍和花園</button><button type="button" class="btn y" data-pick="go">繼續冒險</button></div>`);
-  if (k === 'box') advParty(true);
-}
-// 撿地上的東西
-function advPickItem(it){
-  const a = advData(), n = it.n || 1;
-  a.pick[it.k] = Date.now(); a.bag[it.id] = (a.bag[it.id] || 0) + n; save(); advDraw();
-  advTip(`撿到了${ADV_ITEMS[it.id].n}${n > 1 ? ` × ${n}` : ''}！`, 2400);
 }
 function advMapTap(ev){
   const a = advData(); if (advBusy || advBt || !a.p.length) return;
   const r = advQ('.adv-map').getBoundingClientRect();
-  const tx = Math.floor((ev.clientX - r.left) / r.width * advW()), ty = Math.floor((ev.clientY - r.top) / r.height * advH());
+  const tx = Math.floor((ev.clientX - r.left) / r.width * 11), ty = Math.floor((ev.clientY - r.top) / r.height * 16);
   const special = advSpecial(tx, ty);
   if (!special && !advWalk(tx, ty)) return;
   // 找路（BFS）；點的是門、牌子、枕頭山怪就走到旁邊再碰一下
-  const key = (x, y) => y * 100 + x, prev = new Map([[key(...a.pos), null]]), q = [a.pos.slice()];
+  const key = (x, y) => y * 11 + x, prev = new Map([[key(...a.pos), null]]), q = [a.pos.slice()];
   let end = null;
   while (q.length){
     const [x, y] = q.shift();
@@ -823,7 +811,7 @@ async function advStarter(){
   const m = advNew(s, 5);
   a.p = [m]; a.t0 = a.t0 || Date.now(); a.st = s;
   a.bag.cookie += 5; a.bag.cocoa += 3; a.bag.mint += 1;
-  a.pos = ADV_START.slice();
+  a.at = 'path'; a.pos = ADV_START.slice();
   save(); advDraw();
   await advPick(`<h3>${advName(m)}跟你一起出發</h3><div class="adv-big">${advPic(s)}</div>
     <p class="adv-say">薯餅塞了 5 個小餅乾、3 杯熱可可、1 顆薄荷糖在背包裡。<br>走進草叢就會遇到小怪。累了就回小窩後門休息。</p>
@@ -832,28 +820,27 @@ async function advStarter(){
 
 /* ---------- 小窩後門：休息、小店、花園 ---------- */
 async function advRest(){
-  advHealAll(); advSetLast(); save();
-  const k = await advPick(`<h3>小窩後門</h3><p class="adv-say">大家在門口休息了一下，體力和招式次數都回滿了。</p>
+  advHealAll(); save();
+  const A = advArea();
+  const k = await advPick(`<h3>${A.rest}</h3><p class="adv-say">${A.restSay}，體力和招式次數都回滿了。</p>
     <div class="adv-btns"><button type="button" class="btn" data-pick="shop">小店</button><button type="button" class="btn" data-pick="box">隊伍和花園</button>
     <button type="button" class="btn" data-pick="home">回小窩</button><button type="button" class="btn y" data-pick="go">繼續冒險</button></div>`);
   if (k === 'shop') advShop();
   else if (k === 'box') advParty(true);
   else if (k === 'home') advClose();
 }
-// 道具的小圖：沒有畫的照種類給一個
-const ADV_ITEM_C = {ball: '#ffc2dc', heal: '#a8d8f5', cure: '#bff0dc', revive: '#d6ccff', pp: '#ffe3a3', hold: '#f6d7b0', evo: '#e4dcff', spray: '#d8f0c8', key: '#eee'};
-const advItemIcon = id => { if (advItemSvg[id]) return advItemSvg[id]; const it = ADV_ITEMS[id] || {}, c = it.boost ? ADV_TYPES[it.boost].c : ADV_ITEM_C[it.k] || '#eee';
-  return `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" fill="${c}" stroke="${ADV_INK}" stroke-opacity=".5" stroke-width="1.4"/><text x="12" y="16" font-size="9" text-anchor="middle" fill="${ADV_INK}">${(it.n || '?')[0]}</text></svg>`; };
-// 這一間小店賣到第幾級（小窩後門 0；新的鎮在 js/advworld.js 設）
-const advShopLv = () => { try { return typeof advHere === 'function' ? (advHere().shop || 0) : 0; } catch (e) { return 0; } };
+const advItemIcon = id => advItemSvg[id] || ADV_ITEM_SVG2[id] || '';
+// 小店賣到第幾級：拿到一個徽章，每一間小店都多賣一級（js/advworld.js 的徽章）
+const advShopLv = () => Object.keys(advData().badge).length;
 // back：按「回去」回到哪裡（小窩後門那一頁，或從背包來的就回背包）
 function advShop(back = advRest){
-  const a = advData(), lv = Math.max(advShopLv(), ...Object.keys(a.badge).map(k => ADV_BADGE_SHOP[k] || 0));
-  const list = ADV_ITEM_ORDER.filter(id => ADV_ITEMS[id].shop != null && ADV_ITEMS[id].shop <= lv && ADV_ITEMS[id].p > 0);
-  const html = () => `<h3>小店</h3><p class="adv-note">用小窩的幣買。你有 <span class="adv-ci">${COIN}</span><b>${S.coins}</b> 枚。${lv ? '' : '拿到徽章以後，會賣更多東西。'}</p>
-    <div class="adv-list">${list.map(id => { const it = ADV_ITEMS[id];
-      return `<div class="adv-row"><span class="adv-ic">${advItemIcon(id)}</span><span class="adv-rn"><b>${it.n}</b> <small>有 ${a.bag[id] || 0} 個</small><br><small>${it.d}</small></span>
-        <button type="button" class="btn sm" data-buy="${id}" ${S.coins < it.p ? 'disabled' : ''}>${it.p} 枚</button></div>`; }).join('')}</div>
+  const a = advData(), lv = advShopLv(), list = ADV_ITEM_ORDER.filter(id => ADV_ITEMS[id].shop <= lv);
+  const more = ADV_ITEM_ORDER.some(id => ADV_ITEMS[id].shop > lv);
+  const html = () => `<h3>小店</h3><p class="adv-note">用小窩的幣買。你有 <span class="adv-ci">${COIN}</span><b>${S.coins}</b> 枚。</p>
+    <div class="adv-list">${list.map(id => { const it = ADV_ITEMS[id], own = it.k === 'tm' && a.bag[id] > 0;
+      return `<div class="adv-row"><span class="adv-ic">${advItemIcon(id)}</span><span class="adv-rn"><b>${it.n}</b> <small>${own ? '已經有了' : `有 ${a.bag[id] || 0} 個`}</small><br><small>${it.d}</small></span>
+        <button type="button" class="btn sm" data-buy="${id}" ${S.coins < it.p || own ? 'disabled' : ''}>${it.p} 枚</button></div>`; }).join('')}</div>
+    ${more ? '<p class="adv-note">拿到館的徽章以後，小店會賣更多東西。</p>' : ''}
     <button type="button" class="btn" data-back="1">回去</button>`;
   const s = advSheet(html());
   s.onclick = ev => {
@@ -861,35 +848,29 @@ function advShop(back = advRest){
     const b = ev.target.closest('[data-buy]'); if (!b || b.disabled) return;
     const it = ADV_ITEMS[b.dataset.buy]; if (S.coins < it.p) return;
     S.coins -= it.p; a.bag[b.dataset.buy] = (a.bag[b.dataset.buy] || 0) + 1; save(); advCoins();
-    s.querySelector('.adv-card').innerHTML = '<button type="button" class="adv-x" aria-label="關掉">×</button>' + html();
+    const card = s.querySelector('.adv-card'), y = card.scrollTop;
+    card.innerHTML = '<button type="button" class="adv-x" aria-label="關掉">×</button>' + html(); card.scrollTop = y;
     s.querySelector('.adv-x').onclick = () => advSheetClose();
   };
 }
-// 徽章讓每一間小店多賣一級（拿到棉被徽章，小窩後門也開始賣棉被鎮的東西）
-const ADV_BADGE_SHOP = {soft: 1, water: 2, sweet: 3, wild: 4};
 
 /* ---------- 隊伍、花園、看一隻 ---------- */
 function advParty(box){
   const a = advData();
-  const itm = m => m.it ? `<small class="adv-hold">${advItemIcon(m.it)}${ADV_ITEMS[m.it].n}</small>` : '';
+  const held = m => m.it ? `<small class="adv-hold">${advItemIcon(m.it)}${ADV_ITEMS[m.it].n}</small>` : '';
   const paint = () => {
-    const P = a.p.map((m, i) => advRow(m, `<span class="adv-rb">${itm(m)}<button type="button" class="btn sm" data-see="${m.u}">看看</button><button type="button" class="btn sm" data-hold="${m.u}">${m.it ? '拿下' : '帶東西'}</button>${i ? `<button type="button" class="btn sm" data-lead="${m.u}">排第一</button>` : ''}${box && a.p.length > 1 ? `<button type="button" class="btn sm" data-tobox="${m.u}">去花園</button>` : ''}</span>`)).join('');
-    const B = a.box.map(m => advRow(m, `<span class="adv-rb">${itm(m)}<button type="button" class="btn sm" data-see="${m.u}">看看</button>${box ? `<button type="button" class="btn sm" data-take="${m.u}" ${a.p.length >= 6 ? 'disabled' : ''}>帶上</button>` : ''}</span>`)).join('');
+    const P = a.p.map((m, i) => advRow(m, `<span class="adv-rb">${held(m)}<button type="button" class="btn sm" data-see="${m.u}">看看</button>${i ? `<button type="button" class="btn sm" data-lead="${m.u}">排第一</button>` : ''}${box && a.p.length > 1 ? `<button type="button" class="btn sm" data-tobox="${m.u}">去花園</button>` : ''}</span>`)).join('');
+    const B = a.box.map(m => advRow(m, `<span class="adv-rb">${held(m)}<button type="button" class="btn sm" data-see="${m.u}">看看</button>${box ? `<button type="button" class="btn sm" data-take="${m.u}" ${a.p.length >= 6 ? 'disabled' : ''}>帶上</button>` : ''}</span>`)).join('');
     return `<h3>隊伍 <small>${a.p.length} / 6</small></h3><div class="adv-list">${P}</div>
       <h3>花園 <small>${a.box.length} 隻</small></h3>${a.box.length ? `<div class="adv-list">${B}</div>` : '<p class="adv-note">交到朋友的小怪，隊伍滿了就會來花園玩。</p>'}
-      ${box ? '' : '<p class="adv-note">要帶花園的朋友出門，回休息的地方換。</p>'}`;
+      ${box ? '' : '<p class="adv-note">要帶花園的朋友出門，回可以休息的地方換（小窩後門、樹洞小屋、河邊的小船屋、鎮上的休息站）。</p>'}`;
   };
   const s = advSheet(paint());
-  s.onclick = async ev => {
+  s.onclick = ev => {
     const b = ev.target.closest('button'); if (!b || b.disabled) return;
     const find = u => a.p.find(m => m.u == u) || a.box.find(m => m.u == u);
     if (b.dataset.see){ advSummary(find(b.dataset.see), () => advParty(box)); return; }
-    if (b.dataset.hold){
-      const m = find(b.dataset.hold);
-      if (m.it){ a.bag[m.it] = (a.bag[m.it] || 0) + 1; m.it = ''; }
-      else { const id = await advBagPick(false, 'hold', `${advName(m)}要帶什麼？`); if (id){ a.bag[id]--; m.it = id; } save(); advParty(box); return; }
-    }
-    else if (b.dataset.lead){ const i = a.p.findIndex(m => m.u == b.dataset.lead); a.p.unshift(a.p.splice(i, 1)[0]); }
+    if (b.dataset.lead){ const i = a.p.findIndex(m => m.u == b.dataset.lead); a.p.unshift(a.p.splice(i, 1)[0]); }
     else if (b.dataset.tobox){ const i = a.p.findIndex(m => m.u == b.dataset.tobox); a.box.push(a.p.splice(i, 1)[0]); }
     else if (b.dataset.take){ const i = a.box.findIndex(m => m.u == b.dataset.take); if (a.p.length < 6) a.p.push(a.box.splice(i, 1)[0]); }
     else return;
@@ -899,65 +880,102 @@ function advParty(box){
   };
 }
 const advMoveLine = (id, pp) => { const v = ADV_MOVES[id];
-  return `<div class="adv-mv">${advChip(v.t)}<b>${v.n}</b><small>${{p: '力氣招', s: '心思招', x: '變化招'}[v.c]}${v.pw ? (v.fix ? '・固定傷害' : `・威力 ${v.pw}${v.hits ? ` × ${Array.isArray(v.hits) ? v.hits.join('～') : v.hits}` : ''}`) : ''}・命中 ${v.ac || '一定中'}・次數 ${pp != null ? pp + ' / ' : ''}${v.pp}</small><small class="adv-mvd">${v.d}</small></div>`; };
+  const pw = !v.pw ? '' : v.fix ? '・固定傷害' : `・威力 ${v.pw}${v.hits ? ` × ${Array.isArray(v.hits) ? v.hits.join('～') : v.hits}` : ''}`;
+  return `<div class="adv-mv">${advChip(v.t)}<b>${v.n}</b><small>${{p: '力氣招', s: '心思招', x: '變化招'}[v.c]}${pw}・命中 ${v.ac || '一定中'}・次數 ${pp != null ? pp + ' / ' : ''}${v.pp}</small><small class="adv-mvd">${v.d}</small></div>`; };
+// 六角形能力值（1203-124，使用者給了一張六角形的截圖，說「比較好看易懂」）：上面體力，順時針力氣、耐打、速度、定力、心思。
+// 形狀照底子畫（一眼看出擅長什麼），顏色跟第一個屬性；今天吃飽飽升高的那一項（js/food.js 的 fedOf）字變橘色加「↑」
+// 大改版：裡面一圈虛線是練習點數（打倒小怪拿到的，每項最多 252）
+const ADV_AX = [['hp', -90], ['atk', -30], ['def', 30], ['spe', 90], ['spd', 150], ['spa', 210]];
+function advRadar(m){
+  const st = advStats(m), sp = ADV_SP[m.s], bi = {hp: 0, atk: 1, def: 2, spa: 3, spd: 4, spe: 5};
+  const fed = sp.doll && typeof fedOf === 'function' ? fedOf(m.s) : null;
+  const cx = 150, cy = 118, R = 74, pt = (a, r) => [cx + Math.cos(a * Math.PI / 180) * r, cy + Math.sin(a * Math.PI / 180) * r];
+  const poly = f => ADV_AX.map(([k, a]) => pt(a, f(k)).map(v => v.toFixed(1)).join(',')).join(' ');
+  const col = ADV_TYPES[sp.t[0]].c, val = k => k === 'hp' ? `${Math.max(0, m.h)} / ${st.hp}` : st[k];
+  const lab = ADV_AX.map(([k, a]) => { const [x, y] = pt(a, R + 30), up = fed && fed.stat === k;
+    return `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" class="adv-rk${up ? ' up' : ''}">${ADV_STAT[k]}${up ? (fed.n > 1 ? '↑↑' : '↑') : ''}</text><text x="${x.toFixed(1)}" y="${(y + 13).toFixed(1)}" class="adv-rv">${val(k)}</text>`; }).join('');
+  const ep = m.ep.some(v => v >= 4) ? `<polygon points="${poly(k => Math.min(1, m.ep[bi[k]] / 252) * R)}" class="adv-rep"/>` : '';
+  return `<svg class="adv-radar" viewBox="0 0 300 240" role="img" aria-label="${ADV_AX.map(([k]) => ADV_STAT[k] + ' ' + val(k)).join('，')}">
+    <polygon points="${poly(() => R)}" class="adv-rbg"/><polygon points="${poly(() => R * .66)}" class="adv-rin"/><polygon points="${poly(() => R * .33)}" class="adv-rin"/>
+    ${ADV_AX.map(([, a]) => { const [x, y] = pt(a, R); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="adv-rln"/>`; }).join('')}
+    <polygon points="${poly(k => Math.max(.16, Math.min(1, sp.b[bi[k]] / 130)) * R)}" fill="${col}" fill-opacity=".72" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>${ep}${lab}</svg>`;
+}
+// 怎麼長大（長大以後的樣子沒見過就不說名字）
+const advEvoText = s => { const a = advData(); return (ADV_SP[s].evo || []).map(e => `${e.lv ? `${e.lv} 級` : `用${ADV_ITEMS[e.it].n}`}會長大${a.dex[e.to] ? `成${ADV_SP[e.to].n}` : ''}`).join('、'); };
 function advSummary(m, back){
-  const st = advStats(m), sp = ADV_SP[m.s], nx = sp.ls.find(x => x[0] > m.l);
-  const need = m.l < ADV_MAX_LV ? advLvExp(m.l + 1) - m.x : 0;
-  const [up, dn] = advNt(m.nt), ab = ADV_ABIL[m.ab] || {n: '—', d: ''};
-  // 天生資質最高的那一項（一樣高的時候照原版：從體力那邊數過來第一個）
-  const best = ADV_SK[m.iv.indexOf(Math.max(...m.iv))];
-  const evo = sp.evo ? sp.evo.map(e => `${e.lv ? `${e.lv} 級${e.night ? '（晚上）' : ''}` : `用${ADV_ITEMS[e.it].n}`}會長大成${ADV_SP[e.to].n}`).join('；') : '';
-  const s = advSheet(`<div class="adv-sum"><span class="adv-big">${advPicM(m)}</span><div><h3>${advName(m)}${m.sh ? ' <i class="adv-shn">✧ 閃亮亮</i>' : ''} <small>${m.l} 級</small></h3>${sp.t.map(advChip).join('')} ${advStChip(m)}
+  const a = advData(), sp = ADV_SP[m.s], nx = sp.ls.find(x => x[0] > m.l), need = m.l < ADV_MAX_LV ? advLvExp(m.l + 1) - m.x : 0;
+  const fed = sp.doll && typeof fedOf === 'function' ? fedOf(m.s) : null, ab = ADV_ABIL[m.ab], [up, dn] = advNt(m.nt), ep = m.ep.reduce((x, y) => x + y, 0);
+  const rows = [
+    sp.doll && typeof DOLL_TRAIT !== 'undefined' && DOLL_TRAIT[m.s] ? ['個性', DOLL_TRAIT[m.s].join('、')] : null,
+    ['脾氣', `${ADV_NATURES[m.nt]}${up !== dn ? `（${ADV_STAT[ADV_SK[up]]}高一點、${ADV_STAT[ADV_SK[dn]]}低一點）` : ''}`],
+    ['天生', ADV_BEST[ADV_SK[m.iv.indexOf(Math.max(...m.iv))]]],
+    ['特性', `<b>${ab.n}</b>：${ab.d}`],
+    ['帶著', `${m.it ? `<b>${ADV_ITEMS[m.it].n}</b>：${ADV_ITEMS[m.it].d}` : '沒有帶東西'}${advBt ? '' : ` <button type="button" class="btn sm adv-hb" data-hold="1">${m.it ? '換一個' : '帶東西'}</button>${m.it ? '<button type="button" class="btn sm adv-hb" data-off="1">拿下來</button>' : ''}`}`],
+    fed && fed.stat ? ['吃飽飽', `${typeof fedName === 'function' ? fedName(fed.key) : ''}：${ADV_STAT[fed.stat]}${fed.n > 1 ? '升兩階' : '升一階'}（今天）`] : null,
+    ep ? ['練習', `${ep} / 510 點（六角形裡的虛線）`] : null,
+    ['經驗', m.l < ADV_MAX_LV ? `再 ${need} 點升到 ${m.l + 1} 級` : `已經 ${ADV_MAX_LV} 級了`],
+    nx ? ['下一招', `${nx[0]} 級學「${ADV_MOVES[nx[1]].n}」`] : null,
+    sp.evo ? ['長大', advEvoText(m.s)] : null,
+  ].filter(Boolean);
+  const s = advSheet(`<div class="adv-sum"><span class="adv-big">${advPicM(m)}</span><div><h3>${advName(m)} <small>${m.l} 級</small></h3>${sp.t.map(advChip).join('')} ${advStChip(m)}${m.sh ? ' <i class="adv-got">閃亮亮</i>' : ''}
       <p class="adv-note">${sp.d}</p></div></div>
-    <div class="adv-tags"><span><small>個性</small><b>${ADV_NATURES[m.nt]}</b>${up !== dn ? `<small>${ADV_STAT[ADV_SK[up]]}↑ ${ADV_STAT[ADV_SK[dn]]}↓</small>` : '<small>沒有變化</small>'}</span>
-      <span><small>特性</small><b>${ab.n}</b><small>${ab.d}</small></span>
-      <span><small>帶著</small><b>${m.it ? ADV_ITEMS[m.it].n : '沒有'}</b>${m.it ? `<small>${ADV_ITEMS[m.it].d.replace(/^帶著：/, '')}</small>` : ''}</span></div>
-    <p class="adv-note">天生${ADV_BEST[best]}。</p>
-    <div class="adv-stats">${ADV_SK.map((k, i) => `<span class="${i === up && up !== dn ? 'up' : i === dn && up !== dn ? 'dn' : ''}"><small>${ADV_STAT[k]}</small><b>${k === 'hp' ? `${Math.max(0, m.h)} / ${st.hp}` : st[k]}</b><i style="width:${Math.min(100, sp.b[i] / 1.3).toFixed(0)}%"></i><em style="width:${(m.ep[i] / 252 * 100).toFixed(0)}%"></em></span>`).join('')}</div>
-    <p class="adv-note">${m.l < ADV_MAX_LV ? `再 ${need} 點經驗升到 ${m.l + 1} 級。` : `已經 ${ADV_MAX_LV} 級了。`}${nx ? `${nx[0]} 級會學「${ADV_MOVES[nx[1]].n}」。` : ''}${evo ? '<br>' + evo + '。' : ''}<br><small>粗的是底子，下面細的是練習點數（打倒小怪拿到的）。</small></p>
+    ${advRadar(m)}
+    <table class="adv-tb">${rows.map(([x, y]) => `<tr><th>${x}</th><td>${y}</td></tr>`).join('')}</table>
     <div class="adv-mvs">${m.m.map((id, i) => advMoveLine(id, m.p[i])).join('')}</div>
     ${back ? '<button type="button" class="btn" data-back="1">回去</button>' : ''}`);
-  s.onclick = ev => { if (ev.target.closest('[data-back]')){ s.onclick = null; back(); } };
+  s.onclick = async ev => {
+    if (ev.target.closest('[data-back]')){ s.onclick = null; back(); return; }
+    if (ev.target.closest('[data-off]')){ a.bag[m.it] = (a.bag[m.it] || 0) + 1; delete m.it; save(); advSummary(m, back); return; }
+    if (ev.target.closest('[data-hold]')){
+      const id = await advBagPick('hold', `${advName(m)}要帶什麼？`);
+      if (id) advGiveHold(m, id);
+      advSummary(m, back);
+    }
+  };
+}
+// 帶東西：原本帶著的放回背包
+function advGiveHold(m, id){
+  const a = advData(); if (!(a.bag[id] > 0)) return;
+  if (m.it) a.bag[m.it] = (a.bag[m.it] || 0) + 1;
+  a.bag[id]--; m.it = id; save();
 }
 
-/* ---------- 背包 ---------- */
-// 分類列出來；inBt 對戰中（不能去小店），only 只列某一種（例如 'hold' 帶東西）
-function advBagHtml(inBt, only, pick){
-  const a = advData();
-  return ADV_ITEM_KINDS.map(([name, ks]) => {
-    const ids = ADV_ITEM_ORDER.filter(id => ks.includes(ADV_ITEMS[id].k) && (!only || ADV_ITEMS[id].k === only) && (a.bag[id] > 0 || (!only && ['cookie', 'cocoa', 'mint'].includes(id))));
+/* ---------- 背包：照種類分 ---------- */
+// mode：'map' 地圖上、'bt' 對戰中、'hold' 選一個帶在身上
+function advBagPick(mode, title){
+  const a = advData(), bt = ['ball', 'heal', 'cure', 'revive', 'pp'], lab = {hold: '給誰帶', tm: '教誰', ball: ''};
+  const list = ADV_ITEM_KINDS.map(([name, ks]) => {
+    const ids = ADV_ITEM_ORDER.filter(id => { const k = ADV_ITEMS[id].k; return ks.includes(k) && (mode !== 'hold' || k === 'hold') && (mode !== 'bt' || bt.includes(k)) && (a.bag[id] > 0 || (mode !== 'hold' && ADV_ITEM_BASE.includes(id))); });
     if (!ids.length) return '';
-    return `<h4 class="adv-bagh">${name}</h4><div class="adv-list">${ids.map(id => { const it = ADV_ITEMS[id];
-      const can = a.bag[id] > 0 && pick(it, id);
-      return `<div class="adv-row"><span class="adv-ic">${advItemIcon(id)}</span><span class="adv-rn"><b>${it.n}</b> <small>× ${a.bag[id] || 0}</small><br><small>${it.d}</small></span>${can ? `<button type="button" class="btn sm" data-pick="${id}">${can === true ? '用' : can}</button>` : ''}</div>`; }).join('')}</div>`;
-  }).join('') || '<p class="adv-note">背包是空的。</p>';
+    return `<h4 class="adv-bagh">${name}</h4><div class="adv-list">${ids.map(id => { const it = ADV_ITEMS[id], n = a.bag[id] || 0;
+      const t = mode === 'hold' ? '選這個' : mode === 'bt' ? '用' : it.k in lab ? lab[it.k] : '用';
+      return `<div class="adv-row"><span class="adv-ic">${advItemIcon(id)}</span><span class="adv-rn"><b>${it.n}</b> <small>${it.k === 'tm' ? '' : `× ${n}`}</small><br><small>${it.d}</small></span>${t && (n > 0 || mode === 'bt') ? `<button type="button" class="btn sm" data-pick="${id}" ${n > 0 ? '' : 'disabled'}>${t}</button>` : ''}</div>`; }).join('')}</div>`;
+  }).join('');
+  const foot = mode === 'bt' ? '<p class="adv-note">比完以後，地圖上的「背包」可以去小店買。</p>' : mode === 'hold' ? '' : `<p class="adv-note">點心在比賽的時候送給小怪。</p>
+    <button type="button" class="btn y adv-shopb" data-pick="shop">${ADV_UI.shop}去小店買</button>`;
+  return advPick(`<h3>${title || '背包'}</h3>${list || '<p class="adv-note">還沒有可以帶的東西。館主會送，路上的小包包裡也有。</p>'}${foot}`);
 }
-function advBagPick(inBt, only, title){
-  const B = advBt;
-  const pick = (it, id) => only ? (it.k === only ? '選這個' : false)
-    : inBt ? (['ball', 'heal', 'cure', 'revive', 'pp'].includes(it.k) ? true : false)
-    : (['heal', 'cure', 'revive', 'pp', 'evo', 'spray'].includes(it.k) ? true : it.k === 'hold' ? '給誰帶' : false);
-  return advPick(`<h3>${title || '背包'}</h3>${advBagHtml(inBt, only, pick)}
-    ${inBt ? '<p class="adv-note">比完以後，地圖上的「背包」可以去小店買。</p>' : only ? '' : '<p class="adv-note">點心在比賽的時候送給小怪。</p><button type="button" class="btn y adv-shopb" data-pick="shop">' + ADV_UI.shop + '去小店買</button>'}`);
-}
+const advOk = t => advPick(`<p class="adv-say">${t}</p><button type="button" class="btn" data-pick="ok">好</button>`);
 async function advBag(){
-  const a = advData();
-  const k = await advBagPick(false);
+  const a = advData(), k = await advBagPick('map');
   if (!k) return;
   // 12/8 使用者找不到哪裡買：背包直接開小店（以前只能走到小窩後門）；回去回到背包，休息還是要回後門
   if (k === 'shop'){ advShop(advBag); return; }
   const it = ADV_ITEMS[k];
-  if (it.k === 'spray'){ a.spray = it.steps; a.bag[k]--; save(); await advPick(`<p class="adv-say">把${it.n}掛在背包上。${it.steps} 步之內，比帶頭那隻弱的小怪不會跑出來。</p><button type="button" class="btn" data-pick="ok">好</button>`); advBag(); return; }
-  if (it.k === 'hold'){
-    const m = await advChooseFor(k, true);
-    if (m){ if (m.it) a.bag[m.it] = (a.bag[m.it] || 0) + 1; m.it = k; a.bag[k]--; save(); await advPick(`<p class="adv-say">${advName(m)}帶著${it.n}了。</p><button type="button" class="btn" data-pick="ok">好</button>`); }
-    advBag(); return;
+  if (it.k === 'spray'){
+    if (a.spray > 0) await advOk(`背包上還掛著一個香包，再走 ${a.spray} 步才會散掉。`);
+    else { a.spray = it.steps; a.bag[k]--; save(); await advOk(`把香包掛在背包上了。${it.steps} 步之內，比帶頭那隻弱很多的小怪不會跑出來。`); }
+    return advBag();
   }
   const m = await advChooseFor(k);
-  if (!m){ advBag(); return; }
-  if (it.k === 'evo'){ const to = advEvoTo(m, k); if (to){ a.bag[k]--; save(); await advEvolve(m, to); } advBag(); return; }
-  const t = advUseItem(k, m); save(); await advPick(`<p class="adv-say">${t}</p><button type="button" class="btn" data-pick="ok">好</button>`); advBag();
+  if (!m) return advBag();
+  if (it.k === 'hold'){ advGiveHold(m, k); await advOk(`${advName(m)}帶著${it.n}了。`); }
+  else if (it.k === 'tm') await advLearn(m, it.mv);
+  else if (it.k === 'evo'){ const to = advEvoTo(m, k); if (to && await advEvolve(m, to)){ a.bag[k]--; save(); } }
+  else { const t = advUseItem(k, m); save(); await advOk(t); }
+  save(); advBag();
 }
+const advTmOk = (it, m) => !m.m.includes(it.mv) && (it.any || ADV_SP[m.s].t.includes(ADV_MOVES[it.mv].t));
 function advItemOk(id, m){
   const it = ADV_ITEMS[id];
   if (it.k === 'heal') return m.h > 0 && m.h < advMax(m);
@@ -965,25 +983,31 @@ function advItemOk(id, m){
   if (it.k === 'revive') return m.h <= 0;
   if (it.k === 'pp') return m.p.some((p, i) => p < ADV_MOVES[m.m[i]].pp);
   if (it.k === 'evo') return !!advEvoTo(m, id);
-  if (it.k === 'hold') return true;
-  return false;
+  if (it.k === 'tm') return advTmOk(it, m);
+  return it.k === 'hold';
 }
-async function advChooseFor(id, hold){
-  const a = advData(), it = ADV_ITEMS[id];
-  const k = await advPick(`<h3>${it.n}要給誰${hold ? '帶' : ''}？</h3><div class="adv-list">${a.p.map(m => advRow(m, `<button type="button" class="btn sm" data-pick="${m.u}" ${advItemOk(id, m) ? '' : 'disabled'}>${it.k === 'evo' && !advEvoTo(m, id) ? '沒有用' : '給牠'}</button>`)).join('')}</div>`);
+async function advChooseFor(id){
+  const a = advData(), it = ADV_ITEMS[id], no = m => it.k === 'tm' ? (m.m.includes(it.mv) ? '已經會了' : '學不來') : it.k === 'evo' ? '沒有用' : '給牠';
+  const k = await advPick(`<h3>${it.k === 'tm' ? `誰要學「${ADV_MOVES[it.mv].n}」？` : `${it.n}要給誰？`}</h3><div class="adv-list">${a.p.map(m => { const ok = advItemOk(id, m);
+    return advRow(m, `<button type="button" class="btn sm" data-pick="${m.u}" ${ok ? '' : 'disabled'}>${ok ? (it.k === 'tm' ? '教牠' : '給牠') : no(m)}</button>`); }).join('')}</div>`);
   return k ? a.p.find(m => m.u == k) : null;
 }
 function advUseItem(id, m){
   const a = advData(), it = ADV_ITEMS[id], M = advMax(m);
   a.bag[id]--;
   if (it.k === 'heal'){ const n = Math.min(it.hp, M - m.h); m.h += n; return `${advName(m)}喝了${it.n}，回了 ${n} 體力。`; }
-  if (it.k === 'cure'){ m.st = ''; m.sl = 0; if (advBt){ const s = advBt.me.m === m ? advBt.me : null; if (s) s.tx = 0; } return `${advName(m)}吃了${it.n}，精神都回來了。`; }
+  if (it.k === 'cure'){ m.st = ''; m.sl = 0; return `${advName(m)}吃了薄荷糖，精神都回來了。`; }
   if (it.k === 'revive'){ m.h = Math.floor(M / 2); return `${advName(m)}靠著小枕頭休息，又站起來了。`; }
-  if (it.k === 'pp'){ m.p = m.m.map(x => ADV_MOVES[x].pp); return `${advName(m)}吃了${it.n}，招式次數都回滿了。`; }
+  if (it.k === 'pp'){ m.p = m.m.map(x => ADV_MOVES[x].pp); return `${advName(m)}吃了能量棒，招式次數都回滿了。`; }
   return '';
 }
 
 /* ---------- 圖鑑 ---------- */
+// 草叢裡遇不到的：誰長大變成的
+const advDexFrom = id => { if (Object.values(ADV_AREAS).some(A => A.zones.some(z => z.mons[id] || (z.night || {})[id] || (z.xmas || {})[id]))) return '';
+  const a = advData(), from = Object.keys(ADV_SP).filter(k => (ADV_SP[k].evo || []).some(e => e.to === id)); return from.map(k => (a.dex[k] ? ADV_SP[k].n : '某一種小怪') + '長大以後').join('、'); };
+// 圖鑑最下面多的東西：徽章、相簿（js/advworld.js 包一層）
+function advDexMore(){ return ''; }
 function advDex(){
   const a = advData();
   const seen = ADV_DEX.filter(s => a.dex[s]).length, got = ADV_DEX.filter(s => a.dex[s] === 2).length;
@@ -991,17 +1015,13 @@ function advDex(){
     return `<button type="button" class="adv-dx ${k ? '' : 'un'}${sp.winter ? ' w' : ''}" data-dx="${s}" ${k ? '' : 'disabled'}><small>${String(sp.no).padStart(3, '0')}</small>${advSvg(s, k ? '' : 'sil')}<b>${k ? sp.n : sp.winter ? '冬天才會出現' : '？？？'}</b>${k === 2 ? '<i class="adv-got">朋友</i>' : ''}</button>`; };
   const chart = Object.keys(ADV_TYPES).map(t => `<div class="adv-chr">${advChip(t)}<span>打 ${Object.keys(ADV_CHART[t]).filter(d => ADV_CHART[t][d] === 2).map(d => `${advChip(d)}<small>${ADV_WHY[t + '>' + d]}</small>`).join('')}</span></div>`).join('');
   const s = advSheet(`<h3>小怪圖鑑 <small>見過 ${seen}・朋友 ${got} / ${ADV_DEX.length}</small></h3><div class="adv-dexg">${ADV_DEX.map(cell).join('')}</div>
-    <h3>屬性相剋 <small>很有效 ×2</small></h3><div class="adv-chart">${chart}</div>
-    ${Array.isArray(a.hof) && a.hof.length ? `<h3>薯餅的相簿 <small>${a.hof.length} 張</small></h3>${a.hof.slice().reverse().map(h => `<div class="adv-hofr"><small>${new Date(h.t).toLocaleDateString('zh-TW')}</small><div class="adv-hof">${h.team.map(([sp, l, sh]) => ADV_SP[sp] ? `<span>${advPic(sp, sh ? 'adv-shiny' : '')}<small>${ADV_SP[sp].n} ${l}</small></span>` : '').join('')}</div></div>`).join('')}` : ''}`);
+    <h3>屬性相剋 <small>很有效 ×2</small></h3><div class="adv-chart">${chart}</div>${advDexMore()}`);
   s.onclick = ev => {
     const b = ev.target.closest('[data-dx]'); if (!b) return;
     const sp = ADV_SP[b.dataset.dx], k = a.dex[b.dataset.dx];
-    // 1219：每一張地圖的草叢都算（小路分三段，其他的寫地圖名字）
-    const k0 = b.dataset.dx, places = [];
-    for (const [mk, W] of Object.entries(ADV_WORLD)) (W.zones || []).forEach((z, i) => { if (z.mons[k0] || (z.night || {})[k0] || (z.xmas || {})[k0]) places.push(mk === 'r1' ? ['小路下面的草叢', '小路中間的草叢', '小路上面的草叢'][i] || W.n : W.n); });
-    const pre = Object.entries(ADV_SP).filter(([, x]) => (x.evo || []).some(e => e.to === k0)).map(([, x]) => x.n);
-    const where = sp.boss ? '小路最上面' : ([...new Set(places)].join('、') || (pre.length ? `${pre.join('、')}長大以後` : '還不知道')) + (sp.rare ? '（只有晚上）' : sp.winter ? '（只有冬天，聖誕市集的時候）' : k0 === 'drop' ? '（下雨天很多）' : '');
-    const s2 = advSheet(`<div class="adv-sum"><span class="adv-big">${advSvg(b.dataset.dx)}</span><div><h3>${sp.n}</h3>${sp.t.map(advChip).join('')}${k === 2 ? ' <i class="adv-got">朋友</i>' : ''}<p class="adv-note">在哪裡：${where}</p></div></div>
+    const id = b.dataset.dx, has = z => z.mons[id] || (z.night || {})[id] || (z.xmas || {})[id];
+    const where = sp.boss ? (Object.values(ADV_AREAS).find(A => A.boss === id) || ADV_AREAS.path).n + '最上面' : Object.values(ADV_AREAS).flatMap(A => A.zones.map((z, i) => has(z) ? A.zn[i] : '')).filter(Boolean).join('、') + advDexFrom(id) + (sp.rare ? '（只有晚上）' : sp.winter ? '（只有冬天，聖誕市集的時候）' : b.dataset.dx === 'drop' ? '（下雨天很多）' : '');
+    const s2 = advSheet(`<div class="adv-sum"><span class="adv-big">${advSvg(b.dataset.dx)}</span><div><h3>${sp.n}</h3>${sp.t.map(advChip).join('')}${k === 2 ? ' <i class="adv-got">朋友</i>' : ''}<p class="adv-note">在哪裡：${where}</p>${sp.evo ? `<p class="adv-note">長大：${advEvoText(id)}</p>` : ''}</div></div>
       <p class="adv-say">${sp.d}</p><button type="button" class="btn" data-back="1">回圖鑑</button>`);
     s2.onclick = e2 => { if (e2.target.closest('[data-back]')){ s2.onclick = null; advDex(); } };
   };
@@ -1009,7 +1029,7 @@ function advDex(){
 
 /* ---------- 遇到小怪 ---------- */
 function advWild(row){
-  const z = (advHere().zones || []).find(z => row >= z.rows[0] && row <= z.rows[1]); if (!z) return;
+  const z = advArea().zones.find(z => row >= z.rows[0] && row <= z.rows[1]); if (!z) return;
   const t = Object.assign({}, z.mons, advNight() ? z.night || {} : {}, advXm() ? z.xmas || {} : {});
   if (advRain() && t.drop) t.drop *= 3;
   let r = Math.random() * Object.values(t).reduce((x, y) => x + y, 0), s = Object.keys(t)[0];
@@ -1017,13 +1037,17 @@ function advWild(row){
   const lv = ADV_SP[s].rare ? z.lv[1] : advR(z.lv[0], z.lv[1]);
   advBattle(advNew(s, lv), {});
 }
+const ADV_BOSS_SAY = {
+  pillow: '枕頭山怪打了一個大哈欠：「要比賽嗎？比贏的話……我就跟你們一起走。」',
+  stump: '樹墩爺爺慢慢睜開眼睛：「好久沒有人走到這裡了……比一場吧。比贏的話，我這把老骨頭也跟你們走。」',
+};
 async function advBossAsk(){
-  const a = advData();
-  if (a.boss){ advWarp('town1', [5, 11]); return; }
-  const k = await advPick(`<div class="adv-big">${advSvg('pillow')}</div><p class="adv-say">枕頭山怪打了一個大哈欠：「要比賽嗎？比贏的話……我就跟你們一起走。」</p>
-    <p class="adv-note">枕頭山怪 ${ADV_BOSS_LV} 級，${ADV_SP.pillow.t.map(t => ADV_TYPES[t].n).join('・')}。這一場不能逃跑，輸了也什麼都不會少。</p>
+  const a = advData(), A = advArea(), sp = ADV_SP[A.boss];
+  if (A.k === 'forest' && a.fb){ advGoArea('mud'); return; }
+  const k = await advPick(`<div class="adv-big">${advSvg(A.boss)}</div><p class="adv-say">${ADV_BOSS_SAY[A.boss]}</p>
+    <p class="adv-note">${sp.n} ${A.blv} 級，${sp.t.map(t => ADV_TYPES[t].n).join('・')}。這一場不能逃跑，輸了也什麼都不會少。</p>
     <div class="adv-btns"><button type="button" class="btn" data-pick="no">再等一下</button><button type="button" class="btn y" data-pick="go">比賽</button></div>`);
-  if (k === 'go') advBattle(advNew('pillow', ADV_BOSS_LV), {boss: 1});
+  if (k === 'go') advBattle(advNew(A.boss, A.blv), {boss: 1});
 }
 
 /* ---------- 鴨比（1203-112）：冒險初版做的時候還沒有鴨比。三選一不動，走到池塘邊會遇到牠，加入隊伍 ---------- */
@@ -1048,24 +1072,49 @@ async function advPlaty(){
     <button type="button" class="btn" data-pick="ok">好</button>`, true);
 }
 
+/* ---------- 薯餅（1203-124）：一張地圖遇到一隻娃娃。森林的樹上倒掛著薯餅，碰一下或第一次走到旁邊就會說話，加入隊伍 ---------- */
+// 等級：隊伍最高的減 2，最少 12、最多 18（森林下面的小怪 11～14 級）
+const advSlothLv = () => { const a = advData(); return Math.max(12, Math.min(18, Math.max(0, ...[...a.p, ...a.box].map(m => m.l)) - 2)); };
+async function advSloth(){
+  const a = advData(); if (a.sloth || advBt) return;
+  a.sm = 1; save();
+  const lv = advSlothLv(), full = a.p.length >= 6;
+  const k = await advPick(`<div class="adv-big">${advPic('sloth')}</div>
+    <p class="adv-say">樹枝上倒掛著一團咖啡色的……是薯餅！<br>「我想說慢慢走，走著走著就到森林了。走了三天喔。」<br>「這裡的樹很好掛。可是我比較想跟你們一起走。」</p>
+    <p class="adv-note">薯餅 ${lv} 級，${ADV_TYPES.soft.n}屬性。很能撐，定力最高。${full ? '隊伍已經 6 隻了，薯餅會先去花園。' : ''}</p>
+    <div class="adv-btns"><button type="button" class="btn" data-pick="no">再等一下</button><button type="button" class="btn y" data-pick="go">一起走</button></div>`);
+  if (k !== 'go'){ advTip('薯餅又掛回樹上了。想帶牠走，再到那棵樹旁邊碰一下。', 2600); return; }
+  if (a.sloth) return;
+  const m = advNew('sloth', lv);
+  (full ? a.box : a.p).push(m); a.sloth = 1;
+  save(); advDraw();
+  await advPick(`<h3>薯餅加入了</h3><div class="adv-big">${advPic('sloth')}</div>
+    <p class="adv-say">薯餅慢慢爬下樹，${full ? '先去花園等你。要帶牠出門，回小窩後門、樹洞小屋或河邊的小船屋換。' : '跟在隊伍最後面。'}</p>
+    ${full ? '' : '<p class="adv-note">想讓薯餅先上場，打開「隊伍」按「排第一」。</p>'}
+    <button type="button" class="btn" data-pick="ok">好</button>`, true);
+}
+
 /* ---------- 對戰 ----------
-   1219 大改版：特性、帶著的東西、燙燙／凍凍／超黏、天氣、新招式效果、擊中要害等級、訓練家（對方好幾隻、會換人、AI 分級）、長大。
-   js/advfx.js 包住 advBattle、advDmg、advAnim、advPaint、advSay、advLvPop：名字和參數不要改。 */
+   大改版（企劃 docs/出門冒險企劃_1219.md）：特性、帶著的東西、燙燙／凍凍／超黏、天氣、新的招式效果、
+   打得特別準分四級、訓練家（對方好幾隻、會換人、會喝鮮奶）、長大。資料在 js/advdata2.js。
+   js/advfx.js、js/advmud.js 會把 advBattle、advDmg、advAnim、advPaint、advSay、advLvPop、advBossWin、advEnd 包一層：名字和參數不要改。 */
 const advStg = () => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0});
 // 一邊場上的樣子：cf 分心、fl 嚇一跳、chg 兩回合招、inv 鑽地／飛天、hit 這回合被打過、pr 守住、prc 連續守住、
-// bd 被纏住、sd 被黏上、fe 聚氣、yw 打哈欠、lz 懶散、tx 超黏第幾回合、utp 打完要換
-const advSide = m => ({m, stg: advStg(), cf: 0, fl: 0, chg: null, inv: '', hit: 0, pr: 0, prc: 0, bd: 0, sd: 0, fe: 0, yw: 0, lz: 0, tx: 0, utp: 0});
+// bd 被纏住、sd 被黏上、fe 聚氣、yw 打哈欠、tx 超黏第幾回合、utp 打完要換、hc 這一場回過幾次血（AI 用）
+const advSide = m => ({m, stg: advStg(), cf: 0, fl: 0, chg: null, inv: '', hit: 0, pr: 0, prc: 0, bd: 0, sd: 0, fe: 0, yw: 0, tx: 0, utp: 0, hc: 0});
 /* o：{boss 不能逃跑、不能送點心（枕頭山怪那種）,
-       tr 訓練家：{id, n 名字, pic 頭像（ADV_SP 的 key）, team [小怪], ai 1～3, prize 幣, hi 開場那句, lose 輸給你說的, win 贏你說的, done(贏了沒)}} */
+       tr 訓練家：{id, n 名字, self 自己是哪一種（館主、對手會自己上場）, team [小怪], ai 1～3, heal 有幾瓶鮮奶, prize 幣,
+                  hi 開場那句, lose 輸給你說的, win 贏你說的, done(贏了沒)}}
+   part 這一隻對手打到現在誰上過場（分經驗）、seen 整場誰上過場（娃娃的小心願） */
 function advBattle(foe, o){
   const a = advData();
   const tr = o.tr || null, first = !a.dex[foe.s];
-  for (const m of tr ? tr.team : [foe]) a.dex[m.s] = Math.max(a.dex[m.s] || 0, 1);
+  a.dex[foe.s] = Math.max(a.dex[foe.s] || 0, 1);
   save();
   const lead = a.p.findIndex(m => m.h > 0);
-  advBt = {foe: advSide(foe), me: advSide(a.p[lead]), boss: !!o.boss, tr, runs: 0, part: new Set([a.p[lead].u]), end: false, wx: null, turn: 0, evq: []};
-  // 小窩那邊在下雨，草叢裡的比賽一開始就是下雨天（一直下）
-  if (advRain()) advBt.wx = {k: 'rain', n: 0};
+  advBt = {foe: advSide(foe), me: advSide(a.p[lead]), boss: !!o.boss, tr, runs: 0, part: new Set([a.p[lead].u]), seen: new Set([a.p[lead].u]), end: false, wx: null, turn: 0, evq: []};
+  // 小窩那邊在下雨，外面的比賽一開始就是下雨天（一直下）。館裡、山洞裡不會；大隻的不算，照原本調好的難度
+  if (advRain() && !o.boss && !advArea().inside) advBt.wx = {k: 'rain', n: 0};
   const el = advQ('.adv-bt');
   // 場景（12/8）：紙剪的天空、遠山、近山、草地，前面一排草；顏色跟著小窩的天色
   el.innerHTML = `<div class="adv-field ${advDark() ? 'night' : ''}">
@@ -1084,9 +1133,8 @@ function advBattle(foe, o){
   advRun(async () => {
     if (tr){
       if (tr.hi) await advSay(`${tr.n}：「${tr.hi}」`);
-      await advSay(`${tr.n}想要比賽！`);
-      await advSay(advSendOut(tr, foe));
-    } else await advSay(o.boss ? `${advName(foe)}站起來了！` : ADV_SP[foe.s].rare ? `是很少見的${advName(foe)}！` : foe.sh ? `野生的${advName(foe)}……閃閃發亮！` : `野生的${advName(foe)}跳出來了！`);
+      await advSay(`${tr.n}想要比賽！\n${advSendOut(tr, foe)}`);
+    } else await advSay(o.boss ? (foe.s === 'stump' ? '樹墩爺爺的樹根動起來了！' : `${advName(foe)}站起來了！`) : foe.sh ? `野生的${advName(foe)}跳出來了……咦，牠閃閃發亮！` : ADV_SP[foe.s].rare ? `是很少見的${advName(foe)}！` : `野生的${advName(foe)}跳出來了！`);
     await advSay(`去吧，${advName(advBt.me.m)}！`);
     if (first && ADV_SP[foe.s].winter && ADV_SNOW_HI[advBt.me.m.s]) await advSay(`${advName(advBt.me.m)}：「${ADV_SNOW_HI[advBt.me.m.s]}」`);
     if (advBt.wx) await advSay(`外面在${ADV_WX[advBt.wx.k].n}。`);
@@ -1099,7 +1147,7 @@ function advBox(side, me){
   const exp = me ? (() => { const lo = advLvExp(m.l), hi = advLvExp(m.l + 1); return m.l >= ADV_MAX_LV ? 1 : (m.x - lo) / (hi - lo); })() : 0;
   // 訓練家的比賽：對方還有幾隻（小圓點）
   const balls = !me && B && B.tr ? `<span class="adv-balls">${B.tr.team.map(x => `<i class="${x.h > 0 ? '' : 'ko'}"></i>`).join('')}</span>` : '';
-  return `${balls}<b>${sp.n}</b>${m.sh ? '<i class="adv-shn" title="閃亮亮">✧</i>' : ''} <small>${m.l} 級</small> ${sp.t.map(advChip).join('')} ${advStChip(m)}${advHpBar(m)}${me ? `<small class="adv-hpn">${Math.max(0, m.h)} / ${advMax(m)}</small><span class="adv-exp"><i style="width:${(exp * 100).toFixed(1)}%"></i></span>` : ''}`;
+  return `${balls}<b>${sp.n}</b>${m.sh ? '<i class="adv-shn">閃</i>' : ''} <small>${m.l} 級</small> ${sp.t.map(advChip).join('')} ${advStChip(m)}${advHpBar(m)}${me ? `<small class="adv-hpn">${Math.max(0, m.h)} / ${advMax(m)}</small><span class="adv-exp"><i style="width:${(exp * 100).toFixed(1)}%"></i></span>` : ''}`;
 }
 function advPaint(pics){
   const B = advBt; if (!B) return;
@@ -1130,9 +1178,8 @@ function advWxPaint(){
 async function advWeather(k, n, pre){
   const B = advBt; if (!B) return;
   if (B.wx && B.wx.k === k){ if (!pre) await advSay('沒有用。'); return; }
-  if (pre) await advSay(pre);
   B.wx = {k, n}; advWxPaint();
-  await advSay(ADV_WX[k].on);
+  await advSay((pre ? pre + '\n' : '') + ADV_WX[k].on);
 }
 let advSayRes = null, advSayT = 0;
 function advSay(t, ms){
@@ -1161,7 +1208,7 @@ function advMenu(){
   const B = advBt, m = B.me.m, c = advQ('.adv-cmd');
   if (B.me.chg){ advRun(() => advTurn({k: 'move', id: B.me.chg, forced: 1})); return; }
   const fx = id => { const v = ADV_MOVES[id]; if (!v.pw) return ''; const e = advEffOn(v, B.me, B.foe);
-    return e === 0 ? '<em class="bad">沒有效果</em>' : e > 1 ? '<em class="good">很有效</em>' : e < 1 ? '<em class="bad">不太有效</em>' : ''; };
+    return v.fix && e ? '' : e === 0 ? '<em class="bad">沒有效果</em>' : e > 1 ? '<em class="good">很有效</em>' : e < 1 ? '<em class="bad">不太有效</em>' : ''; };
   const out = m.p.every(p => p <= 0);
   c.innerHTML = `<div class="adv-mvg">${m.m.map((id, i) => { const v = ADV_MOVES[id];
       return `<button type="button" class="adv-mb" data-mv="${i}" style="--c:${ADV_TYPES[v.t].c}" ${m.p[i] > 0 ? '' : 'disabled'}><b>${v.n}</b><small><i class="adv-mbt">${ADV_TYPES[v.t].n}</i>${v.pw ? (v.fix ? '固定' : '威力 ' + v.pw) : '變化'}<span class="adv-mbp">${m.p[i]}/${v.pp}</span></small>${fx(id)}</button>`; }).join('')}
@@ -1175,12 +1222,12 @@ function advMenu(){
     const k = b.dataset.cmd;
     if (k === 'run'){ advRun(() => advTurn({k: 'run'})); return; }
     if (k === 'party'){
-      if (B.me.bd){ advRun(() => advSay(`${advName(m)}被纏住了，換不下來！`)); return; }
+      if (B.me.bd){ advRun(() => advSay(`${advName(m)}被纏住了，換不下來！`)); return; }   // 不算一回合
       const u = await advSwitchPick(false); if (u) advRun(() => advTurn({k: 'switch', u}));
       return;
     }
     if (k === 'bag'){
-      const id = await advBagPick(true);
+      const id = await advBagPick('bt');
       if (!id) return;
       if (ADV_ITEMS[id].k === 'ball'){
         if (B.tr){ advRun(() => advSay(`這是${B.tr.n}的小怪，不能送點心。`)); return; }
@@ -1217,10 +1264,12 @@ function advEffOn(v, u, t){
 // 這一邊還能上場的（自己的隊伍或訓練家的隊伍）
 const advTeamOf = s => s === advBt.me ? advData().p : advBt.tr ? advBt.tr.team : [s.m];
 const advBench = s => advTeamOf(s).filter(m => m.h > 0 && m !== s.m);
+// 自己這邊換一隻上場
+function advComeIn(m){ const B = advBt; B.me = advSide(m); B.part.add(m.u); B.seen.add(m.u); }
 async function advTurn(act){
   const B = advBt;
   B.turn++;
-  B.me.hit = 0; B.foe.hit = 0; B.me.pr = 0; B.foe.pr = 0;
+  for (const s of [B.me, B.foe]){ s.hit = 0; s.pr = 0; s.fl = 0; s.utp = 0; }
   const foeAct = B.foe.chg ? {k: 'move', id: B.foe.chg, forced: 1} : advFoeAct();
   // 先做不是招式的事（自己的先，再來對方的）
   if (act.k === 'run'){
@@ -1235,13 +1284,13 @@ async function advTurn(act){
     await advSay(`${advName(B.me.m)}，回來！`);
     await advSwitchOut(B.me);
     await advAnim('me', 'away', 300);
-    B.me = advSide(act.u); B.part.add(act.u.u);
+    advComeIn(act.u);
     await advEnter('me', B.me.m);
     await advSay(`去吧，${advName(B.me.m)}！`);
     if (typeof fedAdv === 'function') await fedAdv(B.me);
     await advOnEnter(B.me);
   } else if (act.k === 'item'){
-    const t = advUseItem(act.id, act.m); save(); advPaint(false);
+    const t = advUseItem(act.id, act.m); if (act.m === B.me.m) B.me.tx = 0; save(); advPaint(false);
     await advSay(t);
   } else if (act.k === 'ball'){
     const r = await advTryFriend(act.id); if (r) return;
@@ -1287,7 +1336,6 @@ async function advEndTurn(){
     }
   }
   for (const s of [B.me, B.foe]){
-    s.fl = 0;
     if (B.end || s.m.h <= 0) continue;
     const M = advMax(s.m), who = advWho(s);
     const hurt = async (n, t) => { s.m.h = Math.max(0, s.m.h - Math.max(1, Math.floor(n))); advPaint(false); await advAnim(s === B.me ? 'me' : 'foe', 'hit', 300); await advSay(who + t); return advFaintCheck(); };
@@ -1303,7 +1351,7 @@ async function advEndTurn(){
     if (s.m.h <= 0) continue;
     if (s.m.it === 'crumbs' && s.m.h < M){ s.m.h = Math.min(M, s.m.h + Math.max(1, Math.floor(M / 16))); advPaint(false); await advSay(`${who}吃了一口剩下的餅乾，回了一點體力。`); }
     if (s.yw){ s.yw--; if (!s.yw && !s.m.st && s.m.ab !== 'awake'){ s.m.st = 'slp'; s.m.sl = advR(2, 4); advStop(s); advPaint(false); await advSay(`${who}睡著了！`); } }
-    if (s.m.ab === 'speedup' && s.stg.spe < 6 && B.turn > 0){ await advSay(`${who}的「越跑越快」！`); await advStages(s, {spe: 1}); }
+    if (s.m.ab === 'speedup' && s.stg.spe < 6){ s.stg.spe++; await advSay(`${who}越跑越快，速度升高了！`); }
     await advBerry(s);
   }
   save();
@@ -1328,33 +1376,41 @@ function advFoeAct(){
 function advAI(){
   const B = advBt, m = B.foe.m, ok = m.m.map((id, i) => i).filter(i => m.p[i] > 0);
   if (!ok.length) return 'flail';
-  const pick = i => { m.p[i]--; return m.m[i]; };
-  const smart = B.boss || (B.tr && B.tr.ai >= 1);
-  if (!smart) return pick(ok[Math.floor(Math.random() * ok.length)]);
-  // 會選的：打得痛的招分數高；對方已經有狀態就不給狀態；體力少的時候會回血；天氣已經是那個就不換
-  const tgt = B.me.m, M = advMax(m), score = i => { const v = ADV_MOVES[m.m[i]];
-    if (v.heal || v.rest) return m.h * 2 < M ? 160 : 5;
-    if (v.pt) return B.foe.prc ? 0 : 25;
+  const pick = i => { m.p[i]--; const v = ADV_MOVES[m.m[i]]; if (v.heal || v.rest) B.foe.hc++; return m.m[i]; };
+  if (!B.boss && !B.tr) return pick(ok[Math.floor(Math.random() * ok.length)]);
+  const tgt = B.me.m, mine = advTypes(m.s);
+  // 大隻的（枕頭山怪那些）：照原本調好的選法
+  const boss = v => v.st ? (tgt.st ? 0 : 70) : !v.pw ? Math.max(0, 50 - 25 * Math.max(B.foe.stg.def, B.foe.stg.spd))
+    : v.pw * advEff(v.t, advTypes(tgt.s)) * (mine.includes(v.t) ? 1.5 : 1);
+  // 訓練家：打得痛的分數高；對方已經有狀態、天氣已經是那個就不用；體力少才回血，一隻最多回兩次
+  const train = v => {
+    if (v.heal || v.rest) return m.h * 2 < advMax(m) && B.foe.hc < 2 ? 120 : 0;
+    if (v.pt) return B.foe.prc ? 0 : 20;
     if (v.wx) return B.wx && B.wx.k === v.wx ? 0 : 45;
-    if (v.st && !v.pw) return tgt.st || (ADV_ST_IMMUNE[v.st[0]] || []).some(t => advTypes(tgt.s).includes(t)) ? 0 : 75;
-    if (v.yawn) return tgt.st || B.me.yw ? 0 : 60;
-    if (v.sd) return B.me.sd ? 0 : 55; if (v.bd && !v.pw) return B.me.bd ? 0 : 40;
-    if (!v.pw) return Math.max(0, 50 - 25 * Math.max(B.foe.stg.atk, B.foe.stg.def, B.foe.stg.spa, B.foe.stg.spd));
-    const pw = v.fix ? (v.fix === 'lv' ? m.l : v.fix) * 1.6 : v.pw * (v.hits ? (Array.isArray(v.hits) ? 3 : v.hits) : 1);
-    return pw * advEffOn(v, B.foe, B.me) * (advTypes(m.s).includes(v.t) ? 1.5 : 1); };
-  const w = ok.map(i => Math.pow(score(i) + 1, 2)); let r = Math.random() * w.reduce((x, y) => x + y, 0);
+    if (v.st && !v.pw) return tgt.st || (ADV_ST_IMMUNE[v.st[0]] || []).some(t => advTypes(tgt.s).includes(t)) ? 0 : 65;
+    if (v.yawn) return tgt.st || B.me.yw ? 0 : 55;
+    if (v.sd) return B.me.sd || advTypes(tgt.s).includes('sweet') ? 0 : 50;
+    if (v.fe) return B.foe.fe ? 0 : 25;
+    if (v.haze) return Object.values(B.me.stg).some(n => n > 1) ? 60 : 0;
+    if (v.cf && !v.pw) return B.me.cf ? 0 : 45;
+    if (!v.pw) return Math.max(0, 45 - 25 * Math.max(0, ...Object.keys(v.ss || {}).map(k => B.foe.stg[k]), ...Object.keys(v.fs || {}).map(k => -B.me.stg[k])));
+    const e = advEffOn(v, B.foe, B.me); if (!e) return 0;
+    if (v.fix) return (v.fix === 'lv' ? m.l : v.fix) * 1.5;
+    return v.pw * (Array.isArray(v.hits) ? 3 : v.hits || 1) * e * (mine.includes(v.t) ? 1.5 : 1) * (v.bd && !B.me.bd ? 2 : 1); };
+  const w = ok.map(i => { const v = ADV_MOVES[m.m[i]]; return Math.pow((B.tr ? train(v) : boss(v)) + 1, 2); });
+  let r = Math.random() * w.reduce((x, y) => x + y, 0);
   for (let j = 0; j < ok.length; j++){ if ((r -= w[j]) < 0) return pick(ok[j]); }
   return pick(ok[0]);
 }
-// 訓練家派出自己（館主、對手是娃娃）的時候，只叫名字
-const advSelf = (tr, m) => tr && tr.pic === m.s && ADV_SP[m.s].doll;
+// 館主、對手自己上場的時候，只叫名字
+const advSelf = (tr, m) => !!tr && tr.self === m.s;
 const advWho = s => (s === advBt.foe ? (advBt.tr ? (advSelf(advBt.tr, s.m) ? '' : advBt.tr.n + '的') : advBt.boss ? '' : '野生的') : '') + advName(s.m);
 const advSendOut = (tr, m) => advSelf(tr, m) ? `${advName(m)}自己上場了！` : `${tr.n}派出了${advName(m)}！`;
 // 上場的時候發動的特性
 async function advOnEnter(s){
   const B = advBt; if (!B || B.end || s.m.h <= 0) return;
   const o = s === B.me ? B.foe : B.me, ab = s.m.ab, who = advWho(s);
-  if (ab === 'scary' && o.m.h > 0){ await advSay(`${who}的「兇巴巴」！`); await advStages(o, {atk: -1}); }
+  if (ab === 'scary' && o.m.h > 0 && o.stg.atk > -6){ o.stg.atk--; await advSay(`${who}的「兇巴巴」！\n${advWho(o)}的力氣降低了！`); }
   else if (ab === 'drizzle') await advWeather('rain', 0, `${who}的「招雨」！`);
   else if (ab === 'sunny') await advWeather('sun', 0, `${who}的「招太陽」！`);
   else if (ab === 'peek' && o.m.it && ADV_ITEMS[o.m.it]) await advSay(`${who}的「看穿」：${advWho(o)}帶著${ADV_ITEMS[o.m.it].n}。`);
@@ -1391,7 +1447,7 @@ async function advUturn(u){
     if (!advBench(u).length) return;
     const n = await advSwitchPick(true, `${advName(u.m)}回來了，換誰上場？`);
     await advSwitchOut(B.me); await advAnim('me', 'away', 300);
-    B.me = advSide(n); B.part.add(n.u);
+    advComeIn(n);
     await advEnter('me', B.me.m); await advSay(`去吧，${advName(B.me.m)}！`);
     await advOnEnter(B.me);
   } else if (B.tr && advBench(u).length){
@@ -1400,24 +1456,23 @@ async function advUturn(u){
 }
 // 給狀態：屬性不會得的、特性擋住的、已經有狀態的都失敗（回傳 false）
 const ADV_ST_ON = {slp: '睡著了！', wet: '變得濕答答！', stk: '被糖黏住了！', brn: '燙到了！', frz: '凍住了！', tox: '被黏得緊緊的！'};
-async function advSetSt(t, st, loud){
+async function advSetSt(t, st, loud, pre = ''){
   const m = t.m;
   if (m.h <= 0 || m.st || (st === 'slp' && m.ab === 'awake') || (ADV_ST_IMMUNE[st] || []).some(x => advTypes(m.s).includes(x))){
     if (loud) await advSay(st === 'slp' && m.ab === 'awake' ? `${advWho(t)}的「睡不著」！一點都不想睡。` : '沒有用。');
     return false;
   }
   m.st = st; t.tx = 0;
-  if (st === 'slp'){ m.sl = advR(2, 4); advStop(t); }
+  if (st === 'slp') m.sl = advR(2, 4);
+  if (st === 'slp' || st === 'frz') advStop(t);
   advPaint(false);
-  await advSay(`${advWho(t)}${ADV_ST_ON[st]}`);
+  await advSay(`${pre}${advWho(t)}${ADV_ST_ON[st]}`);
   await advBerry(t);
   return true;
 }
 async function advUse(u, t, x){
   const B = advBt, v = ADV_MOVES[x.id] || ADV_MOVES.flail, m = u.m, who = advWho(u), k = u === B.me ? 'me' : 'foe', tk = k === 'me' ? 'foe' : 'me';
   const luck = m.ab === 'luck' ? 2 : 1;
-  // 懶散：動一回合、休息一回合
-  if (m.ab === 'lazy'){ u.lz = !u.lz; if (!u.lz){ await advSay(`${who}在發懶……`); advStop(u); return; } }
   // 動不了的情況
   if (m.st === 'frz'){
     if (Math.random() < .2){ m.st = ''; advPaint(false); await advSay(`${who}解凍了！`); }
@@ -1464,12 +1519,12 @@ async function advUse(u, t, x){
   const onFoe = v.pw || v.fs || v.st || v.cf || v.yawn || v.bd || v.sd;
   if (onFoe && t.pr){ await advSay(`${advWho(t)}躲起來了，打不到！`); return; }
   // 命中
-  if (onFoe && v.ac){
+  if (onFoe && (t.inv || v.ac)){
     const p = t.inv ? 0 : v.ac / 100 * advMulA(Math.max(-6, Math.min(6, u.stg.acc - t.stg.eva)));
     if (Math.random() >= p){ await advSay(t.inv ? `${advWho(t)}不在那裡，沒打中！` : '沒打中！'); return; }
   }
   if (v.pw){
-    const e = advEffOn(v, u, t);
+    const e0 = advEffOn(v, u, t), e = v.fix && e0 ? 1 : e0;   // 固定傷害不看相剋（打不到的還是打不到）
     if (e === 0){
       if (t.m.ab === 'absorb'){ const h = Math.min(advMax(t.m) - t.m.h, Math.floor(advMax(t.m) / 4)); t.m.h += h; advPaint(false); await advSay(`${advWho(t)}的「吸水」！${h > 0 ? '回了一點體力。' : '一點都不痛。'}`); }
       else await advSay(t.m.ab === 'float' ? `${advWho(t)}的「飄飄的」！打不到。` : '好像完全沒有效果……');
@@ -1486,19 +1541,19 @@ async function advUse(u, t, x){
       await advAnim(tk, 'hit', 380); advPaint(false);
     }
     if (crit) await advSay('打得特別準！');
-    if (!v.fix){ if (e >= 4) await advSay('超級有效！！'); else if (e > 1) await advSay('很有效！'); else if (e < 1) await advSay('好像沒什麼用……'); }
+    if (e >= 4) await advSay('超級有效！！'); else if (e > 1) await advSay('很有效！'); else if (e < 1) await advSay('好像沒什麼用……');
     if (hits > 1) await advSay(`打了 ${n} 下！`);
     if (held) await advSay(`${advWho(t)}的「很硬」！撐住了！`);
     if (v.dr && total > 0 && m.h > 0){ const h = Math.min(advMax(m) - m.h, Math.max(1, Math.floor(total * v.dr))); if (h > 0){ m.h += h; advPaint(false); await advSay(`${who}吸回了一點體力。`); } }
     if (v.rc && total > 0 && m.h > 0){ m.h = Math.max(0, m.h - Math.max(1, Math.floor(total * v.rc))); await advAnim(k, 'hit', 300); advPaint(false); await advSay(`${who}也撞得好痛！`); }
     // 黏手、濕身體：被力氣招打到
     if (v.c === 'p' && m.h > 0 && !m.st && Math.random() < .3){
-      if (t.m.ab === 'sticky'){ await advSay(`${advWho(t)}的「黏手」！`); await advSetSt(u, 'stk'); }
-      else if (t.m.ab === 'wetbody'){ await advSay(`${advWho(t)}的「濕身體」！`); await advSetSt(u, 'wet'); }
+      if (t.m.ab === 'sticky') await advSetSt(u, 'stk', 0, `${advWho(t)}的「黏手」！\n`);
+      else if (t.m.ab === 'wetbody') await advSetSt(u, 'wet', 0, `${advWho(t)}的「濕身體」！\n`);
     }
     if (t.m.h > 0) await advBerry(t);
     if (m.h > 0) await advBerry(u);
-    if (t.m.h <= 0) { if (v.ss) await advStages(u, v.ss); if (v.ut && m.h > 0) u.utp = 1; return; }
+    if (t.m.h <= 0){ if (v.ss && (!v.ssc || Math.random() * 100 < v.ssc * luck)) await advStages(u, v.ss); return; }
   }
   // 效果（好運氣：機率兩倍）
   if (v.st && (!v.pw || Math.random() * 100 < v.st[1] * luck)) await advSetSt(t, v.st[0], !v.pw);
@@ -1518,6 +1573,7 @@ async function advUse(u, t, x){
   if (v.wx) await advWeather(v.wx, 5);
   if (v.rest){
     if (m.h >= advMax(m)) await advSay('體力已經是滿的了。');
+    else if (m.ab === 'awake') await advSay(`${who}的「睡不著」！一點都不想睡。`);
     else { m.h = advMax(m); m.st = 'slp'; m.sl = 3; u.tx = 0; advPaint(false); await advSay(`${who}睡著了，體力回滿了！`); }
   }
   if (v.heal){
@@ -1571,6 +1627,8 @@ async function advStages(s, ch){
     await advSay(`${advWho(s)}的${ADV_STAT[k]}${n > 0 ? (n > 1 ? '升高了很多！' : '升高了！') : (n < -1 ? '降低了很多！' : '降低了！')}`);
   }
 }
+// 贏了，可是自己這邊也全部累倒（撞得太用力那種）
+async function advAllDown(){ if (!advData().p.some(m => m.h > 0)) await advSay(`打贏了……可是大家也都累倒了。\n一起回${advBackTo().n}休息。`, 2200); }
 // 有人累倒了嗎？回傳 true = 這一場結束了，或換人之後這一回合不用再做
 async function advFaintCheck(){
   const B = advBt, a = advData();
@@ -1582,13 +1640,14 @@ async function advFaintCheck(){
     if (B.tr){
       const left = B.tr.team.filter(m => m.h > 0);
       await advExp(B.foe.m, '');
-      if (!left.length){ await advTrWin(); advEnd('win'); return true; }
+      B.part = new Set(B.me.m.h > 0 ? [B.me.m.u] : []);   // 下一隻對手重新算誰上過場
+      if (!left.length){ await advTrWin(); await advAllDown(); advEnd('win'); return true; }
       if (B.me.m.h > 0) await advFoeSwitch(advFoeNext(), true);
       r = true;
     } else {
-      if (B.boss){ await advExp(B.foe.m, `拿到 ${ADV_BOSS_COINS} 枚幣！`); await advBossWin(); }
+      if (B.boss){ await advExp(B.foe.m, `拿到 ${advArea().bc} 枚幣！`); await advBossWin(); }
       else { await advExp(B.foe.m, advCoinWin()); await advPickup(); }
-      advEnd('win'); return true;
+      await advAllDown(); advEnd('win'); return true;
     }
   }
   if (B.me.m.h <= 0){
@@ -1598,11 +1657,11 @@ async function advFaintCheck(){
     if (!a.p.some(m => m.h > 0)){
       if (B.tr && B.tr.win) await advSay(`${B.tr.n}：「${B.tr.win}」`);
       await advSay('大家都累倒了……');
-      await advSay(`一起回${advRestName()}休息。東西都還在，什麼都沒有少。`);
+      await advSay(`一起回${advBackTo().n}休息。東西都還在，什麼都沒有少。`);
       advEnd('lose'); return true;
     }
     const n = await advSwitchPick(true);
-    B.me = advSide(n); B.part.add(n.u);
+    advComeIn(n);
     await advEnter('me', B.me.m);
     await advSay(`去吧，${advName(B.me.m)}！`);
     if (typeof fedAdv === 'function') await fedAdv(B.me);
@@ -1675,8 +1734,7 @@ async function advPickup(){
 // 訓練家輸了：說一句、第一次打贏給幣
 async function advTrWin(){
   const B = advBt, tr = B.tr, a = advData();
-  await advSay(`打贏${tr.n}了！`);
-  if (tr.lose) await advSay(`${tr.n}：「${tr.lose}」`);
+  await advSay(`打贏${tr.n}了！${tr.lose ? `\n${tr.n}：「${tr.lose}」` : ''}`, 2200);
   if (!a.tr[tr.id]){
     a.tr[tr.id] = Date.now();
     const n = (tr.prize || 0) * (a.p.some(m => m.it === 'lucky') ? 2 : 1);
@@ -1690,21 +1748,35 @@ function advLvPop(me){
   e.insertAdjacentHTML('beforeend', '<i class="adv-lv">升級！</i>'); setTimeout(() => { const x = e.querySelector('.adv-lv'); if (x) x.remove(); }, 1400);
 }
 async function advBossWin(){
-  const a = advData(), B = advBt;
-  a.boss = Date.now(); a.dex.pillow = 2;
-  S.coins += ADV_BOSS_COINS; advCoins();
-  const m = advNew('pillow', B.foe.m.l); m.t = todayStr();
+  const a = advData(), B = advBt, A = advArea(), id = B.foe.m.s;
+  if (id === 'stump') a.fb = Date.now(); else a.boss = Date.now();
+  a.dex[id] = 2;
+  S.coins += A.bc; advCoins();
+  const m = advNew(id, B.foe.m.l); m.t = todayStr();
   if (a.p.length < 6) a.p.push(m); else a.box.push(m);
+  // 樹墩爺爺送冒險限定的家具「樹墩小桌」（js/advfurn.js；小店、扭蛋都沒有）
+  let gift = false;
+  if (id === 'stump' && typeof FURN !== 'undefined' && FURN.stumptable && typeof FURN_OWN !== 'undefined' && !FURN_OWN.stumptable){
+    FURN_OWN.stumptable = 1; a.ft = 1; gift = true;
+    if (typeof newFurnAdd === 'function') try { newFurnAdd('stumptable'); } catch (e) {}
+    if (typeof renderTray === 'function') try { renderTray(); } catch (e) {}   // 回家打開收納架就看得到（12/20 除錯）
+  }
   save();
+  if (id === 'stump'){
+    await advSay('樹墩爺爺伸了伸樹根：「好久沒有這麼有精神了……我也跟你們走。」');
+    await advSay(`樹墩爺爺變成朋友了！${a.p.includes(m) ? '牠加入隊伍。' : '隊伍滿了，牠先去花園。'}`);
+    if (gift) await advSay('樹墩爺爺從頭上拿下一塊木頭：「拿回去當桌子吧。」\n拿到家具「樹墩小桌」，在小窩的收納架裡。', 2600);
+    return;
+  }
   await advSay('枕頭山怪伸了一個懶腰：「好好玩……我跟你們走。」');
   await advSay(`枕頭山怪變成朋友了！${a.p.includes(m) ? '牠加入隊伍。' : '隊伍滿了，牠先去花園。'}`);
 }
 async function advTryFriend(id){
   const B = advBt, a = advData(), it = ADV_ITEMS[id], f = B.foe.m;
-  if (B.boss || B.tr){ await advSay('現在不能送點心。'); return false; }
+  if (B.boss || B.tr){ await advSay(`${advName(B.foe.m)}搖搖頭：「先比完再說。」`); return false; }
   a.bag[id]--; save();
   await advSay(`送出了${it.n}！`);
-  const fx = advQ('.adv-field'); fx.insertAdjacentHTML('beforeend', `<span class="adv-throw">${advItemSvg[id] || advItemSvg.cake}</span>`);
+  const fx = advQ('.adv-field'); fx.insertAdjacentHTML('beforeend', `<span class="adv-throw">${advItemIcon(id)}</span>`);
   await advWait(600);
   const M = advMax(f), stb = f.st === 'slp' || f.st === 'frz' ? 2 : f.st ? 1.5 : 1;
   const A = (3 * M - 2 * f.h) * ADV_SP[f.s].rate * it.bonus / (3 * M) * stb;
@@ -1721,40 +1793,42 @@ async function advTryFriend(id){
   await advExp(f, advCoinWin());
   save(); advEnd('friend'); return true;
 }
+// 輸了回哪裡：這張地圖的起點。鎮、館、山洞這些新地圖是最後休息的地方（js/advworld.js 包一層）
+function advBackTo(){ const A = advArea(); return {at: A.k, pos: A.start.slice(), n: A.rest}; }
 function advEnd(k){
   const B = advBt; if (!B) return;
   B.end = true;
   const a = advData();
-  // 比完：超黏變回普通的黏黏那種計算（下一場重新數）；沒有別的要清
-  if (k === 'lose'){ advHealAll(); advRespawn(); }
+  if (typeof hopeHit === 'function') hopeHit('adv', [...a.p, ...a.box].filter(m => m && B.seen.has(m.u)).map(m => m.s));   // 娃娃的小心願（js/hope.js）：上過場的，輸贏、跑走都算
+  if (k === 'lose' || !a.p.some(m => m.h > 0)){ const t = advBackTo(); advHealAll(); a.at = t.at; a.pos = t.pos; }
   save();
   setTimeout(async () => {
     advBt = null; const el = advQ('.adv-bt'); el.hidden = true; el.innerHTML = '';
     advDraw(); advCoins();
-    if (k === 'win' && B.boss) advTip('枕頭山怪讓開了。往上走就是棉被鎮。', 3200);
-    // 長大（比完才長，跟原版一樣）
+    if (k === 'win' && B.boss) advTip(B.foe.m.s === 'stump' ? '樹墩爺爺後面的路通到溪邊的泥巴地了。往最上面走就會到。' : '枕頭山怪後面的路通到森林了。往最上面走就會到。', 3200);
+    // 升級到了的，比完才長大
     for (const q of B.evq) if (advEvoTo(q.m) === q.to) await advEvolve(q.m, q.to);
-    if (B.tr && typeof B.tr.done === 'function') B.tr.done(k === 'win');
+    if (B.tr && B.tr.done) B.tr.done(k === 'win');
   }, 250);
 }
 
 /* ---------- 長大（進化） ----------
-   ADV_SP[種類].evo：[{lv 等級, to 長成什麼}, {it 用什麼東西, to}, {lv, night 晚上才會, to}]
-   帶著不長大石的不會長；長的時候可以按「先不要」 */
+   ADV_SP[種類].evo：[{lv 等級, to 長成什麼}] 或 [{it 用什麼東西, to}]（js/advmons.js）
+   帶著不長大石的不會長；長的時候可以按「先不要」，下次升級再問 */
 function advEvoTo(m, item){
   const sp = ADV_SP[m.s]; if (!sp || !sp.evo || m.it === 'ever') return null;
   for (const e of sp.evo){
     if (item){ if (e.it === item) return e.to; continue; }
-    if (e.lv && m.l >= e.lv && (!e.night || advNight())) return e.to;
+    if (e.lv && m.l >= e.lv) return e.to;
   }
   return null;
 }
 async function advEvolve(m, to){
-  const from = m.s, a = advData();
+  const a = advData();
   const k = await advPick(`<h3>咦？${advName(m)}的樣子……</h3><div class="adv-big adv-evo">${advPicM(m)}<span class="adv-evo2">${advPic(to, m.sh ? 'adv-shiny' : '')}</span></div>
     <p class="adv-say">${advName(m)}好像要長大了！</p>
     <div class="adv-btns"><button type="button" class="btn" data-pick="no">先不要</button><button type="button" class="btn y" data-pick="go">讓牠長大</button></div>`, true);
-  if (k !== 'go'){ await advPick(`<p class="adv-say">${advName(m)}沒有長大。</p><button type="button" class="btn" data-pick="ok">好</button>`, true); return false; }
+  if (k !== 'go') return false;
   const s0 = advStats(m), name0 = advName(m);
   m.s = to; const s1 = advStats(m);
   m.h = Math.max(1, Math.min(s1.hp, m.h + s1.hp - s0.hp));

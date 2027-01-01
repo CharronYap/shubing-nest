@@ -98,7 +98,7 @@ function memoOpen(uid){
     const pic = (e.k === 'picOut' || e.k === 'picIn') && /^\d+_[\w-]{1,64}$/.test(e.c || '') && typeof picOpen === 'function';
     const ym = String(e.t || '').slice(0, 7), hd = ym !== mo && /^\d{4}-\d{2}$/.test(ym) ? `<div class="al-sec mm-mo">${+ym.slice(0, 4)} 年 ${+ym.slice(5)} 月</div>` : '';
     mo = ym;
-    const tap = card ? `data-mmc="${e.c}" role="button" tabindex="0"` : pic ? `data-mmp="${e.c}" data-mmk="${e.k}" data-mmpu="${e.u}" role="button" tabindex="0"` : '';
+    const tap = card ? `data-mmc="${sId(e.c)}" role="button" tabindex="0"` : pic ? `data-mmp="${e.c}" data-mmk="${e.k}" data-mmpu="${e.u}" role="button" tabindex="0"` : '';
     return hd + `<div class="mm-it ${card || pic ? 'tap' : ''}" ${tap}><small>${memoWhen(e)}</small><span class="ic">${MEMO_ICON[e.k] || ''}</span><p>${memoText(e)}${card || pic ? '<i>點開看</i>' : ''}</p></div>`;
   }).join('');
   openSheet(`<div class="hd">${ALB_ICON}<span>${me ? `和${txSlot(me.n)}的紀念冊` : '紀念冊'}</span></div>

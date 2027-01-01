@@ -151,14 +151,22 @@ room.addEventListener('click', e => {
 /* 睡覺：每隻從 SLEEP_FROM 的時間睡到早上 7 點。點一下跳一張夢卡，不叫醒、不扣東西
    S.album.night = {date:'那一晚的日期', d:{娃娃:第幾個夢}}：同一晚再點，看到的是同一個夢
    S.album.dreams = {娃娃:位元}：看過的夢，相簿那隻的頁面會列出來 */
-const asleep = d => { const h = new Date().getHours(), f = SLEEP_FROM[d]; return f !== undefined && (h >= f || h < WAKE_AT); };
+const asleep = d => { const h = new Date().getHours(), f = SLEEP_FROM[d]; return f !== undefined && !nyeUp() && (h >= f || h < WAKE_AT); };
+// 跨年那晚全部都不睡（2026-12-22 使用者：「讓全部娃娃那天不要那麼早睡」）：一起倒數完，過了 12 點半才去睡
+const nyeLate = (n = new Date()) => n.getMonth() === 0 && n.getDate() === 1 && n.getHours() === 0 && n.getMinutes() < 30;
+function nyeUp(n = new Date()){ return n.getMonth() === 11 && n.getDate() === 31 && n.getHours() >= WAKE_AT || nyeLate(n); }
 // 那一晚算哪一天：過了半夜、早上 7 點前，還算前一天晚上
 function nightKey(){ const t = new Date(); if (t.getHours() < WAKE_AT) t.setDate(t.getDate() - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+// 剛被抱起來吵醒、還沒走回去睡（js/wake.js）
+const awayWoke = it => typeof RS !== 'undefined' && !!RS[it.uid] && !!RS[it.uid].woke;
+// 早上還在床上、還沒輪到牠起來（js/sleepy.js）
+const awayMorn = it => typeof RS !== 'undefined' && !!RS[it.uid] && !!RS[it.uid].morn;
 function paintSleep(){
   room.querySelectorAll('.doll').forEach(el => {
     const it = items.find(i => String(i.uid) === el.dataset.u);
     const gd = !it && el.classList.contains('st-guest') ? el.dataset.pd : '';   // 來過夜的客人（js/stay.js）晚上也睡
-    el.classList.toggle('sleep', it ? asleep(it.id) : !!gd && asleep(gd));
+    const nap = !it && el.dataset.rv && typeof RV !== 'undefined' && RV[el.dataset.rv] && RV[el.dataset.rv].nap;   // 別間來睡的（js/bunk.js）
+    el.classList.toggle('sleep', it ? (asleep(it.id) && !awayWoke(it)) || awayMorn(it) : nap ? el.classList.contains('sleep') : !!gd && asleep(gd));
   });
 }
 function dreamOf(d){
@@ -189,7 +197,7 @@ function dreamCard(d, text){
 }
 // main.js 點娃娃時先問這裡：睡著的就看夢，回傳 true
 function awayWake(it){
-  if (!DREAMS[it.id] || !asleep(it.id)) return false;
+  if (!DREAMS[it.id] || !asleep(it.id) || awayWoke(it)) return false;
   dreamCard(it.id, dreamOf(it.id));
   return true;
 }

@@ -21,7 +21,7 @@ const fightOf = (a, b) => { const f = fightNow(); return !!f && f.k === palKey(a
 function roamMeet(it, st){
   const others = roamDolls().filter(o => o !== it && !(RS[o.uid] && (RS[o.uid].busy || Date.now() < RS[o.uid].rest || roamOwnStay(o, RS[o.uid]))) && !(typeof asleep === 'function' && asleep(o.id)));   // 剛坐上專屬家具的不去打擾
   if (!others.length) return false;
-  const o = others[Math.floor(Math.random() * others.length)], os = roamSt(o), [ox, oy] = roamPos(o);
+  const o = typeof palPick === 'function' ? palPick(it, others) : others[Math.floor(Math.random() * others.length)], os = roamSt(o), [ox, oy] = roamPos(o);   // 看交情挑（js/pallife.js）
   st.trips++;
   os.next = Math.max(os.next, Date.now() + 9000);   // 對方先別走開
   roamHopTo(it, Math.max(10, Math.min(90, ox + (ox > 50 ? -10 : 10))), Math.max(58, Math.min(94, oy + 1)), () => roamTogether(it, o));
@@ -209,10 +209,10 @@ function rvPaws(){
       el = document.createElement('button'); el.className = 'rvp'; el.dataset.door = door; el.innerHTML = RV_PAW;
       const x = door === 'l' ? 5.5 : door === 'r' ? 94.5 : rvDoor(door)[0];   // 門口正下方的地板上
       el.setAttribute('style', `position:absolute;left:${x}%;top:${roomY(52.6)}%;width:12%;padding:1.5%;transform:translateX(-50%);background:none;border:0;cursor:pointer;z-index:300;-webkit-tap-highlight-color:transparent`);
-      el.addEventListener('click', e => { e.stopPropagation(); const L = Object.values(RV).filter(v => v.from === roomId && v.out === el.dataset.door); if (L.length) toast(L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}玩了`).join('，')); });
+      el.addEventListener('click', e => { e.stopPropagation(); const L = Object.values(RV).filter(v => v.from === roomId && v.out === el.dataset.door); if (L.length) toast(L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}${v.nap ? '睡' : '玩'}了`).join('，')); });
       room.appendChild(el);
     }
-    el.setAttribute('aria-label', L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}玩了`).join('，'));
+    el.setAttribute('aria-label', L.map(v => `${DOLL_NAME[v.id]}去${ROOM_SHORT[v.to] || ROOM_LABEL[v.to]}${v.nap ? '睡' : '玩'}了`).join('，'));
   });
 }
 // 來串門子的娃娃：畫成另外的元素（不是這間的東西，不進存檔）
@@ -224,17 +224,26 @@ function rvEl(uid, v){
   el.style.cssText = dollFitCss(v.id);
   el.innerHTML = `<span class="body">${dollPic(v.id)}</span>`;
   el.addEventListener('click', () => {
+    if (v.nap && asleep(v.id)){ dreamCard(v.id, dreamOf(v.id)); return; }   // 來睡覺的（js/bunk.js）：看牠的夢
     const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]);
     const b = el.querySelector('.body'); b.classList.remove('r-heart'); void b.offsetWidth; b.classList.add('r-heart');
   });
   const [dx, dy] = rvDoor(v.side);
   el.style.left = dx + '%'; el.style.top = roomY(dy) + '%';
   room.appendChild(el);
+  if (v.nap && (v.still || REDUCE || Date.now() - v.t0 > 4000)){ v.still = true; rvPlace(el, v); return el; }   // 已經睡在那裡了
   // 從門口跳進來
-  setTimeout(() => { if (!el.isConnected) return; el.style.transition = 'left .9s linear, top .9s linear'; rvPlace(el, v); const b = el.querySelector('.body'); b.style.setProperty('--hopt', '.45s'); b.classList.add('roam-hop'); setTimeout(() => { b.classList.remove('roam-hop'); el.style.transition = ''; }, 950); }, 40);
+  setTimeout(() => { if (!el.isConnected) return; el.style.transition = 'left .9s linear, top .9s linear'; rvPlace(el, v); const b = el.querySelector('.body'); b.style.setProperty('--hopt', '.45s'); b.classList.add('roam-hop'); setTimeout(() => { b.classList.remove('roam-hop'); el.style.transition = ''; if (v.nap){ v.still = true; rvPlace(el, v); } }, 950); }, 40);
   return el;
 }
 function rvPlace(el, v){
+  const f = v.nap && items.find(o => o.kind === 'furn' && String(o.uid) === String(v.nap.f));
+  if (f && FURN[f.id].seats && FURN[f.id].seats[v.nap.k]){   // 來睡覺的：躺在那件家具上
+    const [x, y] = seatPos(f, v.nap.k); v.x = x; v.y = y + .5;
+    el.style.left = v.x + '%'; el.style.top = roomY(v.y) + '%'; el.style.width = sizeOf({kind: 'doll', id: v.id, x, y: v.y, sit: f.uid})[0] + '%'; el.style.zIndex = zOf(f) + 1 + v.nap.k;
+    el.classList.toggle('sleep', !!v.still); el.classList.add('sit'); el.classList.remove('breathe');
+    return;
+  }
   const it = {kind: 'doll', id: v.id, x: v.x, y: v.y};
   el.style.left = v.x + '%'; el.style.top = roomY(v.y) + '%'; el.style.width = sizeOf(it)[0] + '%'; el.style.zIndex = 20 + Math.round(v.y * 3) + 1;
 }
@@ -278,7 +287,7 @@ function rvTick(){
   // 別間的娃娃偶爾自己過來坐一下
   if (Math.random() < 1 / 90 && rvBring(roomId)) rvPaint();
   // 客人偶爾自己說一句
-  Object.values(RV).filter(v => v.to === roomId).forEach(v => { if (Math.random() < 1 / 18){ const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]); } });
+  Object.values(RV).filter(v => v.to === roomId && !v.nap && !asleep(v.id)).forEach(v => { if (Math.random() < 1 / 18){ const L = ROAM_LINES[v.id]; say({kind: 'doll', id: v.id, x: v.x, y: v.y}, L[Math.floor(Math.random() * L.length)]); } });
 }
 // 小屋地圖：現在誰在這一間（出門的不算、來作客的算）
 function roamIn(r, rm){
@@ -308,3 +317,27 @@ setInterval(() => {
   const f = S.album && S.album.fight;
   if (f && f.k && Date.now() - f.t >= FIGHT_MS) fightEnd(false);
 }, 1000);
+
+/* 來串門子的娃娃正式搬進這一間（2026-12-24 使用者錄影回報：蛋黃哥在廚房作客，爐台說「這一間沒有娃娃」；從收納架點牠會變成兩隻）。
+   作客只記在 RV，房間的擺設裡牠還在原本那一間。要牠在這一間做事（煮東西、吃東西），或玩家從收納架點牠的時候，就把牠從原本那間拿掉、
+   放進這一間，位置留在牠現在站的地方，畫面上從頭到尾只有一隻。回傳這一間的那一筆；牠不在這一間作客就回 null。
+   睡著來擠床的（v.nap）不搬，照原本的規則。 */
+function rvSettle(id){
+  if (VISIT || typeof RV === 'undefined') return null;
+  const e = Object.entries(RV).find(([, v]) => v.to === roomId && v.id === id && !v.nap); if (!e) return null;
+  const [u, v] = e, L = home[v.from] && home[v.from].items, src = L && L.find(i => String(i.uid) === String(u));
+  delete RV[u];
+  room.querySelectorAll('.rv').forEach(el => { if (el.dataset.rv === String(u)) el.remove(); });
+  if (!src) return null;
+  removeItem(src.uid, L);
+  const it = {uid: uid++, kind: 'doll', id, x: Math.max(6, Math.min(94, Math.round(v.x))), y: Math.max(60, Math.min(96, Math.round(v.y))), sit: null, seat: 0};
+  items.push(it); render(); save();
+  return it;
+}
+// 從收納架動到一隻娃娃之前：牠如果正在別間作客，先把作客那一筆收掉（不然那一間會留一隻沒有主人的）
+function rvDrop(id){
+  if (typeof RV === 'undefined') return;
+  let hit = false;
+  Object.entries(RV).forEach(([u, v]) => { if (v.id === id){ delete RV[u]; hit = true; room.querySelectorAll('.rv').forEach(el => { if (el.dataset.rv === String(u)) el.remove(); }); } });
+  if (hit && typeof rvPaws === 'function') try { rvPaws(); } catch (e) {}
+}

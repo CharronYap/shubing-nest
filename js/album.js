@@ -28,6 +28,7 @@ const md = s => { const [, m, d] = s.split('-'); return `${+m}月${+d}日`; };
 let alOpen = false, alCur = 'sloth';
 function albumPage(d){
   if (d === 'yd' && typeof ydPicAlbum === 'function') return ydPicAlbum();   // 花園小客人來訪照那一頁（js/ydpic.js）
+  if (d === 'dw') return typeof dwAlbum === 'function' ? dwAlbum() : '';   // 和朋友一起畫的那一頁（js/draw.js）
   const a = S.album;
   if (!a.met[d]) return `<div class="al-no"><img src="${SPR[d]}" alt=""><p>娃娃機夾得到</p>${typeof wantBtn === 'function' ? wantBtn(d) : ''}</div>`;
   const lines = LINES[d], bits = a.heard[d] || 0;
@@ -35,7 +36,7 @@ function albumPage(d){
   const evs = EVENTS.filter(e => e.d.includes(d) && (!e.when || a.cards[e.id]));   // 節日的小事做過才算
   const done = evs.filter(e => a.cards[e.id]).sort((x, y) => a.cards[x.id] < a.cards[y.id] ? -1 : 1);
   return `<div class="al-top"><span class="al-ph" data-spin="${d}">${dollPic(d)}</span>
-      <div><b class="al-nm">${DOLL_NAME[d]}</b>${typeof fedChip === 'function' ? fedChip(d) : ''}<div class="al-tr">${DOLL_TRAIT[d].map(t => `<span>${t}</span>`).join('')}</div><small>${md(a.met[d])}來到小窩</small>${typeof wantOkLine === 'function' ? wantOkLine(d) : ''}<button class="btn al-dress" data-wd="${d}">換衣服</button></div></div>
+      <div><b class="al-nm">${DOLL_NAME[d]}</b>${typeof fedChip === 'function' ? fedChip(d) : ''}<div class="al-tr">${DOLL_TRAIT[d].map(t => `<span>${t}</span>`).join('')}</div><small>${md(a.met[d])}來到小窩</small>${typeof wantOkLine === 'function' ? wantOkLine(d) : ''}${typeof hopeAlbumLine === 'function' ? hopeAlbumLine(d) : ''}<button class="btn al-dress" data-wd="${d}">換衣服</button></div></div>
     <div class="al-sec">說過的話</div>
     <ul class="al-ln">${lines.map((l, i) => bits & (1 << i) ? `<li>${l}</li>` : '<li class="no" aria-label="還沒聽過">……</li>').join('')}</ul>
     <div class="al-sec">回憶</div>
@@ -62,7 +63,7 @@ function openAlbum(d){
     return `<button class="${x === alCur ? 'on' : ''} ${m ? '' : 'no'}" data-al="${x}" aria-label="${m ? DOLL_NAME[x] : '還沒來的娃娃'}" aria-pressed="${x === alCur}"><img src="${SPR[x]}" alt=""></button>`;
   }).join('');
   openSheet(`<div class="hd">${ALB_ICON}<span>${met} / ${DOLLS.length}</span></div>
-    <div class="al-tabs">${tabs}</div>${typeof ydPicTab === 'function' ? ydPicTab(alCur === 'yd') : ''}<div class="al-pg">${albumPage(alCur)}</div>`);
+    <div class="al-tabs">${tabs}</div>${typeof ydPicTab === 'function' ? ydPicTab(alCur === 'yd') : ''}${typeof dwAlbumTab === 'function' ? dwAlbumTab(alCur === 'dw') : ''}<div class="al-pg">${albumPage(alCur)}</div>`);
   evOpen = false; alOpen = true;
 }
 $('#albBtn').addEventListener('click', () => {
@@ -81,7 +82,7 @@ $('#sheet').addEventListener('pointerup', e => {
   if (alX === null) return;
   const dx = e.clientX - alX; alX = null;
   if (Math.abs(dx) < 50) return;
-  if (alCur === 'yd') return;   // 小客人那一頁不滑
+  if (alCur === 'yd' || alCur === 'dw') return;   // 小客人、一起畫的那兩頁不滑
   const i = DOLLS.indexOf(alCur), n = DOLLS.length;
   openAlbum(DOLLS[(i + (dx < 0 ? 1 : n - 1)) % n]);
 });

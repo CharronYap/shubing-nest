@@ -95,7 +95,7 @@ function xskDoorBang(sc){
   const d = xskDoorEl(); if (!d){ if (b) b.remove(); return; }
   if (!b){
     b = document.createElement('button'); b.type = 'button'; b.className = 'xsk-door';
-    b.innerHTML = '<i class="skit-bang xsk-bang">！</i>'; b.setAttribute('aria-label', '有小劇場：' + sc.title);
+    b.innerHTML = '<i class="skit-bang xsk-bang">！</i>'; b.setAttribute('aria-label', '有事情發生：' + sc.title);
     b.addEventListener('click', e => { e.stopPropagation(); xskDoorGo(); });
     room.appendChild(b);
   }
@@ -121,7 +121,7 @@ room.addEventListener('click', e => {
     room.querySelectorAll('.it.doll').forEach(el => {
       const it = items.find(i => String(i.uid) === el.dataset.u), on = !!host && it === host;
       const x = el.querySelector('.xsk-bang'), o = el.querySelector('.skit-bang:not(.xsk-bang)');
-      if (on){ if (o) o.remove(); if (!x){ const b = document.createElement('i'); b.className = 'skit-bang xsk-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有小劇場'); el.appendChild(b); } }
+      if (on){ if (o) o.remove(); if (!x){ const b = document.createElement('i'); b.className = 'skit-bang xsk-bang'; b.textContent = '！'; b.setAttribute('aria-label', '有事情發生'); el.appendChild(b); } }
       else if (x) x.remove();
     });
     xskDoorBang(sc && !host && page === 'room' ? sc : null);

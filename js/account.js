@@ -166,8 +166,8 @@ const say = t => { try { toast(t); } catch (e) {} };
 /* ---------- 封面左上角的帳號按鈕 ---------- */
 function paintBtn() {
   if (!btn) return;
-  const name = me ? me.name : '登入';
-  btn.innerHTML = `${USER_ICON}<span>${esc(name)}</span>${me ? `<i class="st ${state}"></i>` : ''}`;
+  // 2026-12-22 使用者：「登入跟備份文字刪掉只留icon」。登入後的名字在點開的面板裡看，這裡只留同步狀態的小圓點
+  btn.innerHTML = `${USER_ICON}${me ? `<i class="st ${state}"></i>` : ''}`;
   btn.setAttribute('aria-label', me ? `雲端帳號：${me.name}${state === 'failed' ? '，雲端存檔沒有成功' : ''}` : '登入雲端帳號');
   // 遊戲裡看不到封面那顆鈕：存檔連續失敗時，「回封面」的鈕上也亮一個點
   const hb = document.getElementById('homeBtn');
@@ -187,6 +187,7 @@ const STATE_TEXT = {
    這裡能修的先修（數字變整數、不認得的最上層欄位先不傳、小禮物的舊形狀），修不了的印出是哪個路徑。回傳問題清單 */
 const NEST_KEYS = ['v', 't', 'coins', 'misses', 'wins', 'opened', 'lastDaily', 'seed', 'dollN', 'furnOwn', 'wallOwn', 'floorOwn', 'wish',
   'clawStyle', 'day', 'home', 'uid', 'album', 'away', 'look', 'closet', 'season', 'mail', 'yard', 'earn'];
+const NEST_MAX = k => (k === 'furnOwn' ? 400 : 200);   // 跟 firestore.rules 的 okNestFurn、okNestCount 一樣
 function checkSave(d) {
   const bad = [];
   // 規則的白名單和型別（firestore.rules 的 okNest）
@@ -197,7 +198,7 @@ function checkSave(d) {
   if ('opened' in d && typeof d.opened !== 'boolean') { bad.push('opened 不是布林'); d.opened = !!d.opened; }
   ['lastDaily', 'clawStyle'].forEach(k => { if (k in d && typeof d[k] !== 'string') { bad.push(`${k} 不是文字`); d[k] = String(d[k] ?? ''); } });
   const size = x => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : -1);
-  ['dollN', 'furnOwn', 'wallOwn', 'floorOwn'].forEach(k => { if (size(d[k]) < 0 || Array.isArray(d[k])) bad.push(`${k} 不是物件`); else if (size(d[k]) > 200) bad.push(`${k} 超過 200 項`); });
+  ['dollN', 'furnOwn', 'wallOwn', 'floorOwn'].forEach(k => { if (size(d[k]) < 0 || Array.isArray(d[k])) bad.push(`${k} 不是物件`); else if (size(d[k]) > NEST_MAX(k)) bad.push(`${k} 超過 ${NEST_MAX(k)} 項`); });
   ['album', 'away', 'look', 'closet', 'season', 'mail', 'yard', 'earn', 'wish'].forEach(k => { if (k in d && (size(d[k]) < 0 || size(d[k]) > 200)) bad.push(`${k} 不是物件或超過 200 項（${size(d[k])}）`); });
   if ('day' in d && (size(d.day) < 0 || Array.isArray(d.day) || size(d.day) > 10)) bad.push(`day 超過 10 項（${size(d.day)}）`);
   if (!d.home || typeof d.home !== 'object') bad.push('少了 home');
@@ -249,15 +250,37 @@ function flushSaved() {
 }
 // 用另一份存檔（雲端的、合併好的），或換到另一個帳號：寫好、重新整理
 // base：這份存檔是從雲端哪一版來的。不給就當它等於自己（完全同步）；合併過、還要再傳上去的給雲端那一版的時間
+// 回 false：這台寫不進去（空間滿了）。這時不換帳號、也不重新整理（以前照樣重新整理，讀到的還是舊的，又換一次，會一直重整），原本的存檔不動
+// 12/31：寫的時候沒報錯、重新整理後卻不見，也會一直重整。新的那份另外帶在分頁的暫存（js/save.js 的 handPut），
+// 而且 30 秒內為了換存檔重新整理過 3 次就停下來，當成這台寫不進去（次數記在 window.name，暫存壞掉時也還在）
+let reStop = false, reTold = false;
+function reOk() {
+  const m = /^nestRe:(\d+):(\d+)$/.exec(window.name || ''), now = Date.now(), n = m && now - m[2] < 30000 ? +m[1] : 0;
+  if (reStop || n >= 3) { reStop = true; window.name = ''; return false; }
+  window.name = `nestRe:${n + 1}:${n ? m[2] : now}`;
+  return true;
+}
 function useSave(data, acct, msg, base) {
   lockSave();
-  try {
-    if (acct) localStorage.setItem(ACCT_KEY, acct); else localStorage.removeItem(ACCT_KEY);
-    if (data) { data.base = base === undefined ? data.t : base; localStorage.setItem(saveKeyFor(acct), JSON.stringify(data)); }
-    if (msg) sessionStorage.setItem(MSG_KEY, msg);
-  } catch (e) {}
+  let ok = reOk();
+  if (!ok && !reTold && typeof saveCard === 'function') { reTold = true; saveCard('雲端的進度換不過來', '試了幾次都沒有成功，雲端那份還在。現在玩的進度可能留不住，先空出一些空間，再把小窩關掉重開。'); }   // 一頁只說一次，不然每次存檔都跳
+  if (ok && data && acct && base === undefined) ledBase(acct, data);
+  if (ok && data) { data.base = base === undefined ? data.t : base; ok = saveSet(saveKeyFor(acct), JSON.stringify(data)); }
+  if (ok) try { if (acct) localStorage.setItem(ACCT_KEY, acct); else localStorage.removeItem(ACCT_KEY); } catch (e) { ok = false; }
+  if (!ok) {
+    saveLock = false; packSave.bad = []; failN = Math.max(failN, 2);
+    failWhy = NO_ROOM; setState('failed');
+    if (!failTold) { failTold = true; say(NO_ROOM); }
+    return false;
+  }
+  try { if (msg) sessionStorage.setItem(MSG_KEY, msg); } catch (e) {}
+  if (data && acct) handPut(acct, data);
   location.reload();
+  return true;
 }
+const NO_ROOM = '這台裝置的空間不夠，存不下來';
+// 剛登入、但這台放不下帳號的存檔：退回訪客，原本的進度都還在
+async function noRoom() { await cloud.signOut().catch(() => {}); me = null; failN = 0; failWhy = ''; failTold = false; setState('guest'); return NO_ROOM; }
 function setState(s) { state = s; paintBtn(); if (!box.hidden && me) paintStatus(); }
 // 寫不上去：真的沒網路才說離線；其他都算「存檔沒成功」，要讓玩家看得到，過一陣子自己再試
 function failState(e) {
@@ -277,10 +300,18 @@ function okState() { failN = 0; failWhy = ''; failTold = false; clearTimeout(ret
 /* 這台有還沒傳上去的進度，雲端那份又不是從這台寫的（別台裝置改過）：不能整份換掉。
    以前是直接拿雲端的蓋過來，這台剛領到的明信片、娃娃、過夜的信就不見了，而那幾筆在雲端已經被刪掉，找不回來。
    現在以雲端那份為底，把這台有的東西併進去（mergeSave），再傳上去 */
-function mergeBack(remote, local) {
-  const m = mergeSave(remote, local);
-  m.t = Date.now();
-  return m;
+function mergeBack(remote, local, acct) {
+  const f = ledFind(acct, remote, local);   // 這台上次跟雲端對上的是哪一版（js/ledger.js），幣和領取紀錄從那裡算起
+  ledBase(acct, remote);
+  return mergeSave(remote, local, f);   // m.t 在 mergeSave 裡設，一定比雲端那份晚
+}
+// 雲端那份就是這台自己傳的，只是那時候沒收到回應：對上就好，不用合併
+function ownBack(remote, local, acct) {
+  if (!local.base && !(local.t > 0) || !ledFind(acct, remote, local).own) return false;
+  local.base = remote.t; local.t = Math.max(local.t || 0, remote.t + 1);   // 沒收到回應之後可能又改過，而時鐘慢時 t 會一樣：一律當成還有要傳的
+  local.earn = local.earn || {}; local.earn.vc = { ...((remote.earn && remote.earn.vc) || {}) };
+  ledBase(acct, remote);
+  return true;
 }
 // 換到某個帳號之前：這台如果留著那個帳號「還沒傳上去」的進度，用它（或跟雲端的合併），不要被雲端那份舊的蓋掉
 function withLocal(remote, acct) {
@@ -288,27 +319,37 @@ function withLocal(remote, acct) {
   try { L = JSON.parse(localStorage.getItem(saveKeyFor(acct)) || 'null'); } catch (e) {}
   if (!L || L.v !== 1 || !L.home || !(L.t > (L.base || 0))) return { data: remote, base: undefined };
   if (!remote || L.base === remote.t) return { data: L, base: L.base || 0 };       // 雲端還是這台上次同步的那一版：這台的比較新，直接用
-  return { data: mergeBack(remote, L), base: remote.t };
+  if (ownBack(remote, L, acct)) return L.t > L.base ? { data: L, base: L.base } : { data: remote, base: undefined };
+  return { data: mergeBack(remote, L, acct), base: remote.t };
 }
 
 // 寫上雲端。寫之前先看一下雲端那份：別台裝置後來改過，就換成那份（不拿舊的蓋掉新的）
 async function push() {
-  if (!me || pushing) return pushing;
+  if (!me || pushing || (typeof nestAway !== 'undefined' && nestAway)) return pushing;   // 別的分頁打開了：這一頁不傳（js/save.js nestTabAway）
   clearTimeout(pushT); pushT = 0;
   const who = me.uid;
+  if (acctUid() !== who) return;   // 剛登入、還在問要不要帶進去：這台現在這份是訪客的，不能寫進帳號
   pushing = (async () => {
     setState('syncing');
     try {
-      const remote = await cloud.load();
-      if (remote && S.base && remote.t !== S.base) {
+      // 讀版本和寫入是同一次交易（js/cloud.js save）：雲端不是這台上次看到的那一版就沒有寫，回來的是雲端那份
+      // 先跟錢包對帳再上傳（S14 甲案）：雲端那份就不會留著「還沒放進錢包」的幣，另一台接手時不會再放一次。
+      // 錢包離線、被擋或太慢都不擋存檔；切到背景時來不及，直接傳
+      if (walletOn && !document.hidden && S.earn && S.coins !== S.earn.wb) { await Promise.race([wBusy || walletSync(), new Promise(r => setTimeout(r, 2500))]); if (!me || me.uid !== who || saveLock) return; }
+      let d, remote;
+      for (let i = 0; i < 2; i++) {
+        d = packSave(); ledTry(who, d); writeLocal();   // 這台先寫好再傳：這台的一定不會比傳上去的舊
+        remote = await cloud.save(d, who, S.base || 0);
+        if (!remote || !ownBack(remote, S, who)) break;   // 雲端是這台上次傳的那一份：對上了，再傳一次
+      }
+      // 這份沒有同步過的時間（存檔讀不出來重新開始、那時又連不上雲端）：雲端有東西就不能直接蓋過去
+      if (remote) {
         // 別台裝置改過。這台也有還沒傳的進度：合併（以雲端為底，這台領到的東西留著），重新整理後再傳
-        if (S.t > S.base) { writeLocal(); useSave(mergeBack(remote, JSON.parse(JSON.stringify(S))), who, '另一台裝置也改過，兩邊的進度合在一起了', remote.t); }
+        if (S.base ? S.t > S.base : guestPlayed(S)) { writeLocal(); useSave(mergeBack(remote, JSON.parse(JSON.stringify(S)), who), who, '另一台裝置也改過，兩邊的進度合在一起了', remote.t); }
         else useSave(remote, who, '另一台裝置改過，換成最新的進度');
         return;
       }
-      const d = packSave();
-      await cloud.save(d, who);
-      S.base = d.t; writeLocal();
+      S.base = d.t; S.earn = S.earn || {}; S.earn.vc = d.earn.vc; ledDone(who, d); writeLocal();
       okState();
       flushSaved();
       pushRoom();
@@ -343,6 +384,9 @@ async function pushRoom() {
   // 1203-97 聖誕市集：大聖誕樹上掛了什麼（js/xftree.js），朋友來家裡可以看。市集外不寫。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
   const xm = typeof xmPublic === 'function' ? xmPublic() : null;
   if (xm) data.xm = xm;
+  // 年貨大街：燈籠架上掛了什麼（js/lnfriend.js），朋友來家裡可以看。大街外不寫。規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
+  const ln = typeof lnPublic === 'function' ? lnPublic() : null;
+  if (ln) data.ln = ln;
   // 1203-116 逛街：哪幾隻娃娃出門在外、去哪間店（js/stw2.js），朋友的街上看得到。沒出門也寫一份空的，朋友那邊就知道這是真的紀錄。
   // 規則還沒收這一欄時 cloud.saveRoom 會拿掉再寫
   const st = typeof s2StPublic === 'function' ? s2StPublic() : null;
@@ -350,29 +394,34 @@ async function pushRoom() {
   const key = JSON.stringify(data);
   if (key === roomSent) return;
   try { await cloud.saveRoom({ ...data, t: Date.now() }); roomSent = key; }
-  catch (e) { roomSent = key; console.info('[account] 公開房間沒寫上去（規則可能還沒發布）', e && e.code); }
+  // 規則不收才記成寫過（不然每次存檔都會再被擋一次）；斷線之類的，下次存檔再試
+  catch (e) { if (/permission-denied|invalid-argument/.test((e && e.code) || '')) roomSent = key; console.info('[account] 公開房間沒寫上去（規則可能還沒發布）', e && e.code); }
 }
-function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 1500); }
+// 正在看短片（js/x25.js）：等關掉再傳。別台改過的時候會合併、重新整理，看到一半會被切掉；切到背景還是會馬上傳
+function schedulePush() { clearTimeout(pushT); pushT = setTimeout(() => { if (!document.hidden && typeof X25 !== 'undefined' && X25 && X25.on) schedulePush(); else push(); }, 1500); }
 
 // 打開遊戲、已經登入：雲端那份比較新就換過來，這台比較新就傳上去
 async function syncStart() {
   setState('syncing');
   let remote;
   try { remote = await cloud.load(); } catch (e) { failState(e); window.onNestSave = onSaved; return; }
-  if (remote && remote.t !== S.base) {
+  if (remote && remote.t !== S.base && !ownBack(remote, S, me.uid)) {
     // 雲端那份不是這台上次同步的那一版。這台如果有還沒傳上去的進度，合併，不要整份換掉
-    if (S.base && S.t > S.base) useSave(mergeBack(remote, JSON.parse(JSON.stringify(S))), me.uid, '另一台裝置也改過，兩邊的進度合在一起了', remote.t);
+    if (S.base ? S.t > S.base : guestPlayed(S)) useSave(mergeBack(remote, JSON.parse(JSON.stringify(S)), me.uid), me.uid, '另一台裝置也改過，兩邊的進度合在一起了', remote.t);
     else useSave(remote, me.uid);
+    window.onNestSave = onSaved;   // 走得到這裡有兩種：正要重新整理（已經鎖住，不會存），或這台放不下（之後空出來了再試）
     return;
   }
   window.onNestSave = onSaved;
+  if (remote && remote.t === S.base) ledBase(me.uid, remote);   // 雲端還是這台上次看到的那一版：記下來當起點（js/ledger.js）
   if (!remote || S.t > (S.base || 0)) push(); else setState('synced');
 }
 
 // 這台之前沒登入時有沒有玩過（夾過娃娃機、做過小事）
 const guestPlayed = g => (g.wins || 0) > 0 || (g.misses || 0) > 0 || (g.day && g.day.done && g.day.done.length > 0);
 // 帶進帳號：房間擺設用帳號裡的，娃娃、家具、壁紙、道具、幣取兩邊比較多的
-function mergeSave(remote, guest) {
+// f：同一個帳號的兩台才有（js/ledger.js 的 ledFind）；訪客的進度第一次帶進帳號沒有
+function mergeSave(remote, guest, f) {
   const m = JSON.parse(JSON.stringify(remote));
   // 房間擺設用帳號裡的；但這台有、帳號裡還沒有的房間（剛買的廚房、閣樓，還沒傳上去）要留著，不能被雲端那份蓋掉
   // （2026-11-27：使用者買了閣樓，另一台裝置剛好也改過存檔，合併後閣樓不見、看起來像買不到）
@@ -437,7 +486,12 @@ function mergeSave(remote, guest) {
   }
   // 吃飽飽（js/food.js 的 S.album.fed）：新的那一天為準，同一天兩邊都留
   if (typeof fedMerge === 'function') fedMerge(ma, ga);
+  // 娃娃的小心願（js/hope.js 的 S.album.hope）：次數取大的，新的那一天為準，同一天有一邊完成就是完成
+  if (typeof hopeMerge === 'function') hopeMerge(ma, ga);
   if (typeof xgMerge === 'function') xgMerge(ma, ga);   // 薯餅的蓋章本、找到小薑餅人幾次（js/xgame.js）
+  if (typeof lifeMerge === 'function') lifeMerge(ma, ga);   // 喜愛的家具、小窩故事的進度（js/life.js）
+  if (typeof x5Merge === 'function') x5Merge(ma, ga);   // 聖誕彩蛋是哪一天看到的（js/x25in.js）
+  if (typeof ny26Merge === 'function') ny26Merge(ma, ga);   // 跨年短片是哪一天看完的（js/ny26in.js）
   // 出門冒險（js/adv.js 的 S.album.adv）：兩邊都玩過的話，留進度多的那一份（隊伍和花園的等級加起來，再加圖鑑見過幾種）
   if (ga.adv && typeof ga.adv === 'object' && !Array.isArray(ga.adv)) {
     const sc = x => x && typeof x === 'object' && !Array.isArray(x) ? [].concat(Array.isArray(x.p) ? x.p : [], Array.isArray(x.box) ? x.box : []).reduce((n, o) => n + ((o && o.l) || 0), 0) + Object.keys(x.dex || {}).length : -1;
@@ -512,6 +566,7 @@ function mergeSave(remote, guest) {
     }
   }
   if (ga.skit && ga.skit.s) { ma.skit = ma.skit || {}; ma.skit.s = Object.assign({}, ga.skit.s, ma.skit.s || {}); }
+  if (ga.skit && ga.skit.s2) { ma.skit = ma.skit || {}; ma.skit.s2 = Object.assign({}, ga.skit.s2, ma.skit.s2 || {}); }   // 小劇場第二輪看過的（1203-125）
   if (Array.isArray(ga.hideGot)) ma.hideGot = [...new Set([...(ma.hideGot || []), ...ga.hideGot])].slice(-30);
   if (ga.tour && !ma.tour) ma.tour = ga.tour;
   // 旅行：行李、明信片、土產、在外面的旅程（js/travel.js 的 tvMerge；同一隻在兩台各出門一趟，留比較早出門的那一趟）
@@ -522,14 +577,15 @@ function mergeSave(remote, guest) {
     else if (typeof yardMerge === 'function' && m.yard.v === 2 && guest.yard.v === 2) { try { yardMerge(m.yard, guest.yard); } catch (e) { console.info('[account] 花園的進度合不起來，先用雲端那份', e); } }
     else if (m.yard.v !== 2 && guest.yard.seeds) { const ms = m.yard.seeds = m.yard.seeds || {}; for (const [k, n] of Object.entries(guest.yard.seeds || {})) ms[k] = Math.max(ms[k] || 0, n || 0); }   // 舊版的花園才有種子
   }
-  // 幣取比較多的。拿的是這台的，跟錢包對帳用的 base（earn.wb）也要用這台的，不然這段差額會重複算進蛋蛋島的錢包
-  if ((guest.coins || 0) > (m.coins || 0) && guest.earn && Number.isInteger(guest.earn.wb) && m.earn) { m.earn.wb = guest.earn.wb; m.earn.wu = guest.earn.wu; }
+  // 訪客帶進帳號：幣取比較多的。同一個帳號的兩台在下面用 ledMerge 算。拿的是這台的，跟錢包對帳用的 base（earn.wb）也要用這台的，不然這段差額會重複算進蛋蛋島的錢包
+  if (!f && (guest.coins || 0) > (m.coins || 0) && guest.earn && Number.isInteger(guest.earn.wb) && m.earn) { m.earn.wb = guest.earn.wb; m.earn.wu = guest.earn.wu; }
   // 娃娃機每天換新（js/claw.js 的 clawDaily）：換過的日子取比較新的，另一台今天換過，這台今天就不再換一次
   { const gc = guest.earn && guest.earn.claw, mc = m.earn && m.earn.claw;
     if (gc && mc && typeof gc.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(gc.day) && !(typeof mc.day === 'string' && mc.day >= gc.day)) mc.day = gc.day; }
-  m.coins = Math.max(m.coins || 0, guest.coins || 0);
+  if (f) ledMerge(m, remote, guest, f); else m.coins = Math.max(m.coins || 0, guest.coins || 0);
   m.wins = Math.max(m.wins || 0, guest.wins || 0);
-  m.t = Date.now();
+  if (typeof keepMergeAlbum === 'function') keepMergeAlbum(m, guest);   // 照片紀錄、碎片、洗過幾次……（js/keep.js）
+  m.t = Math.max(Date.now(), (remote.t || 0) + 1);
   return m;
 }
 
@@ -545,24 +601,33 @@ async function afterLogin(u) {
   }
   // 這台如果留著這個帳號「還沒傳上去」的進度（之前存檔一直失敗、後來登出或登入過期）：用它，不要被雲端那份舊的蓋掉
   const kept = withLocal(remote, u.uid);
-  if (kept.base !== undefined) { useSave(kept.data, u.uid, `歡迎回來，${u.name}。這台還沒存上雲端的進度都還在`, kept.base); return; }
-  if (acctUid()) { useSave(remote, u.uid); return; }          // 原本就是另一個帳號：直接換過去
+  if (kept.base !== undefined) return useSave(kept.data, u.uid, `歡迎回來，${u.name}。這台還沒存上雲端的進度都還在`, kept.base) ? undefined : noRoom();
+  if (acctUid()) return useSave(remote, u.uid) ? undefined : noRoom();          // 原本就是另一個帳號：直接換過去
   if (!remote) {
     // 帳號裡還沒有小窩：這台的進度直接搬上去
-    const d = packSave(); d.t = Date.now();
-    try { await cloud.save(d, u.uid); }
+    const d = packSave(); d.t = Date.now(); ledTry(u.uid, d);
+    let now;
+    try { now = await cloud.save(d, u.uid, 0); }
     catch (e) {
       await cloud.signOut().catch(() => {});
       me = null; paintBtn();
       return e && e.code === 'permission-denied' ? '帳號登入了，但雲端存檔還沒開好（管理員還沒發布規則），先用訪客玩' : '連不上雲端，晚點再試';
     }
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    if (typeof keepAdopt === 'function') keepAdopt(u.uid);   // 訪客那一包舊紀錄（js/keep.js）跟著進這個帳號
-    useSave(d, u.uid, '這台的進度已經存進帳號');
-    return;
+    if (!now) {
+      if (!useSave(d, u.uid, '這台的進度已經存進帳號')) return noRoom();
+      adoptGuest(u.uid);
+      return;
+    }
+    remote = now;   // 剛剛那一下另一台先存了一份：照「帳號裡已經有小窩」走
   }
-  if (!guestPlayed(S)) { useSave(remote, u.uid, `歡迎回來，${u.name}`); return; }
+  if (!guestPlayed(S)) return useSave(remote, u.uid, `歡迎回來，${u.name}`) ? undefined : noRoom();
   askMerge(remote, u);
+}
+// 訪客的進度已經寫進帳號那一份了：訪客那份收掉，舊紀錄（js/keep.js）、回憶牆的照片（js/recap.js）改掛到帳號名下
+function adoptGuest(u) {
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + BAK); } catch (e) {}
+  if (typeof keepAdopt === 'function') keepAdopt(u);
+  if (typeof rcPhAdopt === 'function') rcPhAdopt(u);
 }
 function askMerge(remote, u) {
   open(`<div class="ac-hd">${USER_ICON}<b>${esc(u.name)}</b></div>
@@ -572,23 +637,29 @@ function askMerge(remote, u) {
   box.onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return;
     box.querySelectorAll('button').forEach(b => b.disabled = true);
-    if (a.dataset.a === 'skip') { useSave(remote, u.uid, `歡迎回來，${u.name}`); return; }
-    const m = mergeSave(remote, S);
-    try { await cloud.save(m, u.uid); } catch (err) { failState(err); }
-    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
-    if (typeof keepAdopt === 'function') keepAdopt(u.uid);
-    useSave(m, u.uid, '這台的進度已經帶進帳號');
+    if (a.dataset.a === 'skip') { if (!useSave(remote, u.uid, `歡迎回來，${u.name}`)) openLogin('in', await noRoom()); return; }
+    let m = mergeSave(remote, S);
+    // 剛好斷線沒寫上去：這台先用合好的那份，記成「從雲端那一版來的、還沒傳」，連上再傳（以前記成已經同步，重新整理就被雲端舊的蓋掉）
+    let up = true;
+    try {
+      // 想的時候另一台又存了：換用新的那份重新合一次。連三次都被搶先就先用合好的，之後再傳
+      for (let i = 0; i < 3; i++) { ledTry(u.uid, m); const now = await cloud.save(m, u.uid, remote.t); up = !now; if (up) break; remote = now; m = mergeSave(remote, S); }
+    } catch (err) { up = false; console.warn('[account] 帶進帳號時沒寫上雲端，等一下再傳', err); }
+    if (!up) ledBase(u.uid, remote);
+    if (useSave(m, u.uid, '這台的進度已經帶進帳號', up ? undefined : remote.t)) adoptGuest(u.uid);
+    else openLogin('in', await noRoom());
   };
 }
 
 async function signOut() {
   box.querySelectorAll('button').forEach(b => b.disabled = true);
-  if (pushT || S.t > (S.base || 0)) await Promise.race([push(), new Promise(r => setTimeout(r, 4000))]);
+  if (pushT || S.t > (S.base || 0)) await Promise.race([push(), new Promise(r => setTimeout(r, 6500))]);   // 錢包最多等 2.5 秒，再留 4 秒給存檔
   // 還是沒存上去：這個帳號的進度留在這台裝置（不會刪），下次在這台登入同一個帳號會接回來
   const left = S.t > (S.base || 0);
   if (left) writeLocal();
   await cloud.signOut().catch(() => {});
   if (wallet) await wallet.signOut();
+  reStop = false; window.name = '';   // 自己按的登出：不受重新整理次數的限制
   useSave(null, '', left ? '登出了。剛剛的進度還沒存上雲端，留在這台裝置，下次在這台登入會接回來' : '登出了，現在用這台裝置的訪客存檔');
 }
 
@@ -880,6 +951,7 @@ window.nestNet = {
   'stayGo', 'stayMine', 'stayGuests', 'staySet', 'stayEnd', 'cardSend', 'cardsTo', 'cardDel', 'letterSend', 'lettersTo', 'letterDel',
   'chatSend', 'chatRecent', 'chatOlder', 'chatSince', 'chatMeta', 'chatMetas', 'chatSeen', 'chatDel',   // 朋友聊天（js/chat.js）
   'keepGet', 'keepMerge', 'keepDel', 'keepCardPut', 'keepCardGet', 'keepCardDel', 'keepCards',   // 全部都留（js/keep.js）
+  'drawGet', 'drawEnter', 'drawSet', 'drawMine', 'drawPartGet', 'drawPartPut', 'drawSubmit', 'drawKeepPut', 'drawKeepList', 'drawKeepDel',   // 一起畫畫（js/draw.js）
   'picAdd', 'picMine', 'pics', 'pic']   // 最後一排：去朋友家拍合照（js/pic.js）
   .forEach(k => { window.nestNet[k] = (...a) => cloud[k](...a); });
 

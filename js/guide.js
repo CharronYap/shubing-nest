@@ -8,7 +8,7 @@
    第一次進遊戲：薯餅帶三步（拖娃娃、夾一次、看信）。可以跳過，之後在指南最上面可以重看。
    看過沒有記在 S.album.tour（放在 album 裡面，不用改雲端規則）。 */
 const GUIDE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 9.2a3.6 3.6 0 1 1 5.6 3c-1.1.7-2 1.4-2 2.8"/><circle cx="12" cy="18.8" r="1.3" fill="currentColor" stroke="none"/></svg>';
-const GUIDE_CAT = [['room', '房間和佈置'], ['doll', '娃娃'], ['coin', '賺幣和買東西'], ['pal', '朋友']];
+const GUIDE_CAT = [['room', '房間和佈置'], ['doll', '娃娃'], ['out', '出門'], ['coin', '賺幣和買東西'], ['pal', '朋友']];   // 1203-130 加「出門」：街上的店、冒險、市集
 const gdIn = () => !!(window.nestNet && window.nestNet.me);
 const gdShut = () => { $('#sheet').hidden = true; };
 // 回房間那一頁；有指定房間、而且那一間有開，就走過去
@@ -19,6 +19,7 @@ const gdNeedLogin = () => gdIn() ? '' : '登入之後才有。帳號在封面左
 const gdKey = r => () => home[r] ? '' : `還沒開。${ROOM_KEY[r].price} 枚幣可以打開。`;
 const gdAsk = r => () => roomAsk(r, guideOpen);   // 直接問要不要打開（js/rooms.js）
 const gdShop = () => { if (typeof shopOpen === 'function') shopOpen(); };
+const gdStw = (sh, t) => () => { gdShut(); setPage('room'); if (typeof streetOpen === 'function') streetOpen(sh, {jump: 1, enter: 1}); };   // 1203-130：直接走到那間店門口、進去
 const gdTab = t => { gdRoom(roomId === 'yard' ? 'living' : null); tab = t; if (typeof setTray === 'function') setTray(false); renderTray(); if (typeof layout === 'function') layout(); };
 
 const GUIDE = [
@@ -28,12 +29,19 @@ const GUIDE = [
   {c: 'room', ic: ICON.living, t: '家具收藏', s: '每一件家具的等級、來源、怎麼拿、哪一天拿到的，還有每個系列差幾件，湊齊了會送東西。收納架家具那一頁最上面按「看全部」也進得去。', go: () => { if (typeof seriesOpen === 'function') seriesOpen(); }},
   {c: 'room', ic: '<span class="sw w-dots"></span>', t: '壁紙和地板', s: '收納架第三個分頁，點一下就換。', go: () => gdTab('deco')},
   {c: 'room', ic: gdDoll('sloth'), t: '開燈和關燈', s: '牆上的開關。關了燈，房間暗下來，燈會亮。', go: () => gdRoom(roomId === 'yard' ? 'living' : null)},
-  {c: 'room', ic: ICON.yard, t: '咕嚕嚕秘密花園', s: '客廳的門走出去。可以帶娃娃去、擺家具；種花、搖樹、招待小客人，都是點一下。', go: () => gdRoom('yard')},
-  {c: 'room', ic: ICON.kitchen, t: '廚房', s: '多一間可以佈置的房間。', go: () => gdRoom('kitchen'), lock: gdKey('kitchen'), lockGo: gdAsk('kitchen'), lockBtn: '打開'},
+  {c: 'room', ic: ICON.yard, t: '咕嚕嚕秘密花園', s: '客廳的門走出去。可以帶娃娃去、擺家具；種花、搖樹、招待小客人、挖挖土，都是點一下。', go: () => gdRoom('yard')},
+  {c: 'room', ic: ICON.kitchen, t: '廚房', s: '多一間可以佈置的房間。擺了爐台，娃娃會煮東西放進冰箱；有冰箱的話，街上店裡吃的也能外帶回家。', go: () => gdRoom('kitchen'), lock: gdKey('kitchen'), lockGo: gdAsk('kitchen'), lockBtn: '打開'},
   {c: 'room', ic: ICON.attic, t: '閣樓', s: '晚上從天窗看得到流星。', go: () => gdRoom('attic'), lock: gdKey('attic'), lockGo: gdAsk('attic'), lockBtn: '打開'},
   {c: 'room', ic: ICON.balcony, t: '陽台', s: '晚上看星星，下雨天看雨。可以擺盆栽。薯餅和貓咪老師很喜歡待在這裡。', go: () => gdRoom('balcony'), lock: gdKey('balcony'), lockGo: gdAsk('balcony'), lockBtn: '打開'},
   {c: 'room', ic: ICON.study, t: '書房', s: '史努比在這裡寫小說，待在書房的日子每天多寫一句，牆上的稿紙點了看得到。蛋黃哥喜歡在這裡睡。', go: () => gdRoom('study'), lock: gdKey('study'), lockGo: gdAsk('study'), lockBtn: '打開'},
   {c: 'room', ic: CAM_ICON, t: '拍照', s: '右上角的相機。把現在的房間拍下來，可以存到手機。', go: () => { gdRoom(roomId === 'yard' ? 'living' : null); toast('右上角的相機，按一下就拍'); }},
+  {c: 'room', ic: gdDoll('platy'), t: '陪伴', s: '左上角第二顆按鈕。挑看書、畫畫、午睡或喝茶，再選 25 分、50 分或不計時，娃娃會跟你一起做。選「隨意」，牠們就過自己的日子。', go: () => { gdRoom(roomId === 'yard' ? 'living' : null); if (typeof lifePopOpen === 'function') setTimeout(lifePopOpen, 60); }},
+  {c: 'room', ic: ICON.living, t: '找家具、排順序、復原', s: '收納架上面可以打名字找，旁邊那顆換順序：照名字、新拿到的、同系列。擺錯了，右下角的「復原」15 秒內按一下就回到上一步。', go: () => gdTab('furn')},
+  // 1203-130 補上後來加的
+  {c: 'room', ic: typeof CAL_ICON !== 'undefined' ? CAL_ICON : ICON.living, t: '月曆', s: '客廳牆上的小月曆。節日、娃娃的生日、哪天做了什麼都記在上面，左右翻。', go: () => { gdShut(); if (typeof calOpen === 'function') calOpen(); }, btn: '打開'},
+  {c: 'room', ic: ICON.living, t: '存幾套擺法', s: '每一間可以存幾套擺法，例如「聖誕節」「下午茶」，之後一鍵換回來。收納架家具那一頁的「存、換布置」。', go: () => { if (typeof layOpen === 'function'){ gdRoom(roomId === 'yard' ? 'living' : null); layOpen(); } }, btn: '打開'},
+  {c: 'room', ic: gdDoll('nyanko'), t: '放大鏡', s: '火腿和貓咪老師很小，點一下牠，旁邊會跳出放大鏡，慢慢轉一圈給你看。'},
+  {c: 'room', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M8 4.5v4.5h7V4.5"/><rect x="8" y="13" width="8" height="5.5" rx="1"/></svg>', t: '存檔備份', s: '封面右上角的磁片圖示。把進度存成一個檔案，換手機或清瀏覽器之前先存一份；沒登入的人特別需要。', go: () => { gdShut(); const b = $('#coverBackup'); if (b) b.click(); }, btn: '打開'},
   {c: 'room', ic: gdDoll('moodeng'), t: '窗外和季節', s: '窗外跟著時間、天氣、月份變。過節那幾天，收納架的紀念那一頁會多出節日的東西。'},
   // ---- 娃娃
   {c: 'doll', ic: CLAW_ICON, t: '娃娃機', s: '夾娃娃、家具和扭蛋。每天第一次不用幣，不喜歡這一批可以換。', go: () => { gdShut(); setPage('claw'); }},
@@ -42,11 +50,23 @@ const GUIDE = [
   {c: 'doll', ic: gdDoll('egg'), t: '衣櫃', s: '幫娃娃換帽子和衣服。點房間裡的衣櫃，或相簿裡的「換衣服」。', go: () => { setPage('room'); openWardrobe(); }},
   {c: 'doll', ic: MAIL_ICON, t: '信箱', s: '娃娃和薯餅寫給你的信、朋友寄來的明信片都在這裡，上面可以分類看。有附件的記得收，不會過期。', go: () => { setPage('room'); openMail(); }},
   {c: 'doll', ic: gdDoll('dino'), t: '娃娃自己玩', s: '牠們會自己走動、聊天、去隔壁串門子。不想要的話，小屋地圖最下面可以關。', go: () => mapOpen()},
-  {c: 'doll', ic: gdDoll('snoopy'), t: '小劇場', s: '娃娃頭上出現驚嘆號，點一下就開演。演過的在相簿可以重看。', go: () => { setPage('room'); openAlbum(); }, btn: '去相簿'},
+  {c: 'doll', ic: gdDoll('snoopy'), t: '娃娃的日常', s: '娃娃頭上出現驚嘆號，點一下看牠們在做什麼。看過的在相簿可以再看一次。', go: () => { setPage('room'); openAlbum(); }, btn: '去相簿'},
   {c: 'doll', ic: STAY_MOON, t: '娃娃的夢', s: '晚上娃娃會睡覺。點睡著的娃娃，看牠夢到什麼。'},
   {c: 'doll', ic: gdDoll('dog'), t: '你不在的時候', s: '隔一陣子回來，地上會有牠們留下的小東西，撿起來有幣。'},
   {c: 'doll', ic: typeof TV_BAG_ICON !== 'undefined' ? TV_BAG_ICON : ICON.living, t: '旅行', s: '客廳門邊的背包放點心、護身符、道具，放好就不用管。誰想出門會自己背走，路上寄明信片，回家帶土產。', go: () => { gdRoom('living'); if (typeof tvBagOpen === 'function') setTimeout(tvBagOpen, 300); }},
   {c: 'doll', ic: gdDoll('snoopy'), t: '旅行相簿', s: '主畫面相簿旁邊那一疊書，點「旅行」。上面點一隻娃娃，看牠在每個地方收到的 3 張明信片；最後一格是合照。', go: () => { if (typeof tvAlbumOpen === 'function') tvAlbumOpen(); }},
+  // ---- 出門（1203-130）
+  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門地圖', s: '左邊那排的地圖鈕。小窩、冒險小路、街上每一間店都在上面，點一個就過去。', go: () => { gdShut(); setPage('room'); if (typeof omOpen === 'function') omOpen(); }, btn: '打開'},
+  {c: 'out', ic: typeof STW_ICON !== 'undefined' ? STW_ICON : MAP_ICON, t: '出門逛街', s: '客廳左邊的大門走出去就是街。點娃娃選「帶牠出門」可以一起去；娃娃也會自己去喜歡的店，過一陣子回來。店裡有街上的鄰居顧店，也會遇到來吃東西的客人。', go: gdStw('cafe')},
+  {c: 'out', ic: gdDoll('sloth'), t: '咖啡店和麵包店', s: '飲料 1～2 枚，每天一杯今日推薦。菠蘿麵包放進背包出門帶著吃，小餐包放花園的點心盤，會來新的小客人。', go: gdStw('cafe')},
+  {c: 'out', ic: gdDoll('snoopy'), t: '書店、花店、冰淇淋店', s: '書買了擺到書房的書架，點書架就能讀。花店賣花園還沒有的種子。冰淇淋每天有一種口味效果兩倍。', go: gdStw('book')},
+  {c: 'out', ic: gdDoll('platy'), t: '車站', s: '售票窗口賣機票和船票，放進背包下一趟就出國或去蛋蛋島。也看得到現在誰在旅行。', go: gdStw('station')},
+  {c: 'out', ic: gdDoll('piggy'), t: '夜市', s: '晚上 6 點到 11 點才開：雞蛋糕、糖葫蘆、烤玉米。', go: gdStw('night')},
+  {c: 'out', ic: WANT_STAR, t: '常客卡', s: '街上每一間店，那天買東西就蓋一個章，一天一個。蓋滿 6 格送那間店的招牌家具，擺不擺自己決定。'},
+  {c: 'out', ic: gdDoll('egg'), t: '吃飽飽和外帶', s: '帶娃娃去店裡吃，牠那天就「吃飽飽」，比較想出門旅行，冒險時能力也會升一點。家裡廚房有冰箱，可以外帶回家晚點再給。', go: () => { gdShut(); if (typeof flFedSheet === 'function') flFedSheet(); }, btn: '今天誰吃了'},
+  {c: 'out', ic: typeof ADV_ICON !== 'undefined' ? ADV_ICON : MAP_ICON, t: '出門冒險', s: '出門地圖的「冒險小路」。在草叢遇到小怪，送點心交朋友；打贏最上面大隻的，就能去下一區，路上還會遇到新的娃娃。小怪朋友平常會去街上的店裡吃東西，家裡只住娃娃。', go: () => { gdShut(); if (typeof advGo === 'function') advGo(); }, btn: '出發'},
+  ...(typeof xmOn === 'function' && xmOn() ? [{c: 'out', ic: gdDoll('dino'), t: '聖誕市集', s: '12/11～1/1 車站後面開市：吊飾、薑餅、熱飲、冬衣、卡片，還有拍照區和聖誕小遊戲。', go: gdStw('xtree')}] : []),
+  ...(typeof lnOn === 'function' && lnOn() ? [{c: 'out', ic: gdDoll('piggy'), t: '年貨大街', s: `${lnMD(lnOpenDay(lnYear()))}～${lnMD(lnLastDay(lnYear()))} 車站後面開市：小吃、燈籠架、賀年卡，還有過年小遊戲。`, go: gdStw('lnrack')}] : []),
   // ---- 賺幣和買東西
   {c: 'coin', ic: COIN, t: '現在可以賺幣的事', s: '點上面的幣就會列出來，點了直接過去。', go: () => earnOpen(false)},
   ...(typeof DAILY_COINS !== 'undefined' && DAILY_COINS > 0 ? [{c: 'coin', ic: COIN, t: '每天的幣', s: `每天第一次打開送 ${DAILY_COINS} 枚，沒來也不會被扣。`}] : []),   // 1203-101 每天的幣取消了：這一條不列
@@ -57,6 +77,7 @@ const GUIDE = [
   {c: 'coin', ic: WANT_STAR, t: '里程碑', s: '第一次做到某些事會有幣，補發不會漏。', go: () => earnMsOpen()},
   // ---- 朋友（都要登入）
   {c: 'pal', ic: FR_ICON, t: '朋友', s: '上面第三排右邊那顆。去朋友家、寄明信片、送娃娃、去過夜都從這裡；朋友那邊來的東西也都收在這裡。', go: () => { setPage('room'); frOpen(); }, lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
+  {c: 'pal', ic: typeof DW_ICON !== 'undefined' ? DW_ICON : FR_ICON, t: '一起畫畫', s: '朋友面板的「一起畫畫」。兩個人各畫同一張圖的左半和右半，畫的時候看不到對方，每人 5 分鐘。兩邊都畫好才揭曉，都覺得有畫出題目就各拿 3 枚（一天 3 局）。有 20 個顏色，可以填色、用橡皮擦。畫過的會自己收進娃娃相簿的「一起畫的」。', go: () => { setPage('room'); if (typeof frOpen === 'function') frOpen(); }},
   {c: 'pal', ic: gdDoll('sloth'), t: '帳號和好友', s: '登入之後進度存在雲端，換手機也在。用好友碼加朋友。', go: gdAcct, btn: '開帳號'},
   {c: 'pal', ic: ICON.living, t: '去朋友家', s: '朋友面板最上面的「去他家」。可以看他的每一間。', go: () => { setPage('room'); frOpen(); }, btn: '開朋友', lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
   {c: 'pal', ic: HEART(), t: '愛心', s: '在朋友家點娃娃，留一顆愛心。你收到的愛心可以換幣。', go: () => { setPage('room'); frOpen(); }, btn: '開朋友', lock: gdNeedLogin, lockGo: gdAcct, lockBtn: '去登入'},
@@ -96,16 +117,18 @@ function guideOpen(){
 const GUIDE_MUSIC = [
   ['Apple Cider', '平常的背景音樂', 'Zane Little Music', 'CC0（公眾領域）', 'https://opengameart.org/content/apple-cider'],
   ['Frost Waltz', '聖誕市集的音樂', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
-  // 1203-118：出門冒險的音效（js/advfx.js、audio/sfx/）
-  ['RPG Audio、Impact Sounds、Interface Sounds', '出門冒險的音效', 'Kenney（kenney.nl）', 'CC0（公眾領域）', 'https://kenney.nl/assets/rpg-audio'],
+  ['Investigations', '跨年短片連拍照片的那一段，有剪接並略微放慢', 'Kevin MacLeod（incompetech.com）', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'nye'],   // nye：12/31 才列（js/ny26in.js 的 ny26Time），免得先說出去
+  // 1203-118：出門冒險的音效（js/advfx.js、audio/sfx/）；2026-12-21 家裡的音效也是這三包（js/homefx.js、audio/sfx/h_*）
+  ['RPG Audio、Impact Sounds、Interface Sounds', '出門冒險和家裡的音效', 'Kenney（kenney.nl）', 'CC0（公眾領域）', 'https://kenney.nl/assets/rpg-audio'],
 ];
 // 1203-97：留聲機的十首是使用者自己做的音樂盒錄音，沒有外部授權，列在同一頁最下面一行（1203-99 留聲機改成旋轉音樂盒）
 const GUIDE_MUSIC_OWN = '旋轉音樂盒的十首聖誕歌是小窩自己做的音樂盒錄音：〈白色聖誕節〉、〈鈴兒響叮噹〉、〈紅鼻子馴鹿〉、〈冬季仙境〉、〈普世歡騰〉、〈祝你有個快樂的聖誕節〉、〈聖誕時光到了〉、〈聖誕樹〉、〈聖誕老人進城來〉、〈天使歌唱在高天〉。';
+const GUIDE_MUSIC_NYE = '跨年短片的其他十四首配樂也是小窩自己寫的，用GarageBand的樂器演奏。', gdNye = () => typeof ny26Time === 'function' && ny26Time();
 function guideMusic(){
   openSheet(`<div class="hd">${GUIDE_ICON}<span>音樂來源</span></div>
     <div class="er-box gd-box gd-mu">
-      ${GUIDE_MUSIC.map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
-      <div class="gd-mr"><small>${GUIDE_MUSIC_OWN}</small></div>
+      ${GUIDE_MUSIC.filter(m => m[5] !== 'nye' || gdNye()).map(([t, use, by, lc, u]) => `<div class="gd-mr"><b>〈${t}〉</b><small>${use}</small><span>${by}，<a href="${u}" target="_blank" rel="noopener">${lc}</a></span></div>`).join('')}
+      <div class="gd-mr"><small>${GUIDE_MUSIC_OWN}${gdNye() ? GUIDE_MUSIC_NYE : ''}</small></div>
       <button class="btn sm" data-gdopen="1">回到小窩指南</button>
     </div>`);
 }

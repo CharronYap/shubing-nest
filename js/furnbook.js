@@ -23,7 +23,7 @@ const fbStars = g => (GRADE[g] ? '★'.repeat(GRADE[g].star) : '');
 // 沒有系列的分組
 function fbGroups(){
   const inS = new Set(seriesAll().flatMap(s => s.ids));
-  const rest = Object.keys(FURN).filter(id => !inS.has(id));
+  const rest = Object.keys(FURN).filter(id => !inS.has(id) && furnShown(id));   // 冒險送的，拿到才列（js/room.js 的 furnShown）
   const L = seriesAll().map(s => ({name: s.name, ids: s.ids, gift: s.gift, had: s.had, ser: true}));
   [['單品', id => !furnSrc(id)], ['陪伴送的', id => furnSrc(id) === '陪伴'], ['蛋蛋島聯名', id => furnSrc(id) === '蛋蛋島聯名'], ['聯名', id => furnSrc(id) === '聯名'], ['湊齊系列送的', id => furnSrc(id) === '集齊'], ['節日的', id => furnSrc(id) === '節日'], ['旅行帶回來的', id => furnSrc(id) === '旅行']]
     .forEach(([name, is]) => { const ids = rest.filter(is); if (ids.length) L.push({name, ids}); });
@@ -47,7 +47,7 @@ function fbInfo(id){
     ${s ? row('系列', `${s.name} ${s.ids.filter(x => FURN_OWN[x]).length} / ${s.ids.length}`) : ''}${typeof furnCvRow === 'function' ? furnCvRow(id) : ''}</div></div>`;
 }
 function furnBookOpen(){
-  const all = Object.keys(FURN), own = all.filter(id => FURN_OWN[id]);
+  const all = Object.keys(FURN).filter(furnShown), own = all.filter(id => FURN_OWN[id]);
   const cnt = is => `${own.filter(is).length} / ${all.filter(is).length}`;
   const chip = (k, t) => `<button type="button" class="ng-chip ${fbFilter === k ? 'on' : ''}" data-fbf="${k}" aria-pressed="${fbFilter === k}">${t}</button>`;
   const grades = ['n', 's', 'r'].map(g => chip(g, `${GRADE[g].name} ${cnt(id => furnGrade(id) === g)}`)).join('');

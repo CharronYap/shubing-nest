@@ -65,7 +65,8 @@ function frUnread(){
     if (e.k === 'letterIn' && e.c && typeof letterById === 'function'){ const o = letterById(e.c); return !!(o && o.r); }   // 朋友寫的信（js/letter.js）
   } catch (err) {} return false; };
   return frMemo().filter(e => FR_IN.includes(e.k) && e.k !== 'giftIn' && (e.ts || 0) > t && !seen(e)).length + (typeof ngWaiting === 'function' ? ngWaiting() : 0)
-    + (typeof chatUnreadAll === 'function' ? chatUnreadAll() : 0);   // 聊天傳來還沒看的（js/chat.js）
+    + (typeof chatUnreadAll === 'function' ? chatUnreadAll() : 0)   // 聊天傳來還沒看的（js/chat.js）
+    + (typeof drawUnreadAll === 'function' ? drawUnreadAll() : 0);   // 找你畫畫、畫好了來看（js/draw.js）
 }
 function frBadge(){
   const b = $('#palBtn'); if (!b) return;
@@ -111,6 +112,7 @@ async function frOpen(tab){
   if (typeof cardRefresh === 'function') jobs.push(cardRefresh(false));
   if (typeof letterRefresh === 'function') jobs.push(letterRefresh(false));
   if (net.book) jobs.push(net.book(net.me.uid).catch(e => sQuiet('fr', e)));
+  if (typeof dwCheck === 'function') jobs.push(dwCheck());   // 一起畫畫：有沒有人找你畫、有沒有畫好了還沒看的（js/draw.js）
   if (net.heartsToday) jobs.push(net.heartsToday().then(n => { frHearts = n | 0; }).catch(e => sQuiet('fr', e)));
   jobs.push(frHeartsLoad().catch(e => sQuiet('fr', e)));
   await Promise.all(jobs.map(j => Promise.resolve(j).catch(() => {})));
@@ -145,7 +147,7 @@ function frPaint(){
     rows += memo.filter(e => FR_IN.includes(e.k)).map(e => {
       const card = e.k === 'cardIn' && e.c && ((S.mail.pc || []).some(c => c.id === e.c) || (typeof keepCardMaybe === 'function' && keepCardMaybe(e.c)));
       const letter = (e.k === 'stayBack' && frLetter('trip', e.d, e.n)) || (e.k === 'giftIn' && frLetter('gift', e.d, e.n)) || (e.k === 'letterIn' && typeof letterById === 'function' && letterById(e.c));
-      const tap = card ? `data-frcard="${e.c}"` : letter && e.k === 'letterIn' ? `data-frlt="${e.c}"` : letter ? `data-frletter="${e.k === 'stayBack' ? 'trip' : 'gift'}.${e.d}" data-frw="${e.u}"` : e.k === 'bookIn' ? 'data-fr="book"' : '';
+      const tap = card ? `data-frcard="${sId(e.c)}"` : letter && e.k === 'letterIn' ? `data-frlt="${sId(e.c)}"` : letter ? `data-frletter="${e.k === 'stayBack' ? 'trip' : 'gift'}.${e.d}" data-frw="${e.u}"` : e.k === 'bookIn' ? 'data-fr="book"' : '';
       // 過夜帶回來的紙條：直接寫在這一行（這一版以前記的沒有 m，從那封日記讀）
       let ee = e;
       // 時間（FIX-03）：紀念冊那一筆記下的時間，同一天才接幾點幾分（js/memo.js 的 memoWhen）
@@ -155,7 +157,7 @@ function frPaint(){
     // 信箱裡還有、紀念冊卻沒記到的明信片（這一版之前收到的）：照寄的人的名字列在這裡
     const known = new Set(frMemo().filter(e => e.k === 'cardIn').map(e => e.c));
     rows += ((S.mail && S.mail.pc) || []).filter(c => !known.has(c.id) && (frList.length === 1 || c.w === nm)).map(c =>
-      `<div class="fr-it tap" data-frcard="${c.id}" role="button" tabindex="0"><small>${cardWhenOf(c)}</small><span class="ic">${CARD_ICON}</span><p>收到${txSlot(c.w)}寄來的明信片${c.r ? '' : '<i class="fr-new"></i>'}<u>看明信片</u></p></div>`).join('');
+      `<div class="fr-it tap" data-frcard="${sId(c.id)}" role="button" tabindex="0"><small>${cardWhenOf(c)}</small><span class="ic">${CARD_ICON}</span><p>收到${txSlot(c.w)}寄來的明信片${c.r ? '' : '<i class="fr-new"></i>'}<u>看明信片</u></p></div>`).join('');
     if (rows && S.album && Array.isArray(S.album.memoM) && S.album.memoM.length) rows += '<p class="bk-note fr-old">更早的在紀念冊。</p>';   // 這裡只列主存檔裡最近的（js/keep.js）
     if (!rows) rows = `<p class="al-em">${txSlot(nm)}那邊還沒有東西來。他寄的明信片、送的娃娃、在你家訪客簿留的話，都會收在這裡。</p>`;
   } else {
@@ -167,15 +169,17 @@ function frPaint(){
     if (!rows) rows = `<p class="al-em">還沒有寄東西給${txSlot(nm)}。</p>`;
   }
   const chN = uid => (typeof chatUnreadOf === 'function' ? chatUnreadOf(uid) : 0), chatN = chN(f.uid);
+  const dwK = uid => (typeof drawMarkOf === 'function' ? drawMarkOf(uid) : ''), dwT = typeof drawMarkText === 'function' ? drawMarkText(dwK(f.uid)) : '';   // 一起畫畫的標記（js/draw.js）
   const inNew = frMemo().filter(e => e.u === f.uid && FR_IN.includes(e.k) && e.k !== 'giftIn' && (e.ts || 0) > frNewSince).length;
   openSheet(`${head}<div class="fr-box">
-      ${frList.length > 1 ? `<div class="ng-chips">${frList.map(p => `<button class="ng-chip ${p.uid === frWho ? 'on' : ''}" data-frwho="${p.uid}" aria-pressed="${p.uid === frWho}">${txSlot(sText(p.name, 12))}${chN(p.uid) ? '<i class="fr-new" aria-label="有新訊息"></i>' : ''}</button>`).join('')}</div>` : ''}
-      <div class="fr-top"><span class="fr-av" aria-hidden="true">${txSlot([...nm][0] || '友')}</span><b>${txSlot(nm)}</b>${typeof chatOpen === 'function' ? `<button class="btn fr-chat" data-fr="chat" aria-label="${chatN ? `聊天，${chatN} 則沒看` : '聊天'}">${CHAT_ICON}<span>聊天</span>${chatN ? `<i>${chatN}</i>` : ''}</button>` : ''}<button class="btn y" data-fr="visit">${typeof HOUSE !== 'undefined' ? HOUSE : ''}<span>去他家</span></button></div>
+      ${frList.length > 1 ? `<div class="ng-chips">${frList.map(p => `<button class="ng-chip ${p.uid === frWho ? 'on' : ''}" data-frwho="${p.uid}" aria-pressed="${p.uid === frWho}">${txSlot(sText(p.name, 12))}${chN(p.uid) ? '<i class="fr-new" aria-label="有新訊息"></i>' : dwK(p.uid) ? `<i class="fr-new" aria-label="${drawMarkText(dwK(p.uid))}"></i>` : ''}</button>`).join('')}</div>` : ''}
+      <div class="fr-top"><span class="fr-av" aria-hidden="true">${txSlot([...nm][0] || '友')}</span><b>${txSlot(nm)}${dwT ? `<button class="fr-dwt" data-fr="draw">${dwT}</button>` : ''}</b>${typeof chatOpen === 'function' ? `<button class="btn fr-chat" data-fr="chat" aria-label="${chatN ? `聊天，${chatN} 則沒看` : '聊天'}">${CHAT_ICON}<span>聊天</span>${chatN ? `<i>${chatN}</i>` : ''}</button>` : ''}<button class="btn y" data-fr="visit">${typeof HOUSE !== 'undefined' ? HOUSE : ''}<span>去他家</span></button></div>
       ${f.hasMe === false ? '<small class="bk-note">他還沒把你加進好友。等他加你之後，才能寄明信片和在訪客簿寫字給他。</small>' : ''}
-      <div class="fr-acts">
+      <div class="fr-acts ${typeof drawOpen === 'function' ? 'n5' : ''}">
         <button class="fr-a" data-fr="card">${CARD_ICON}<span>寄明信片</span></button>
         <button class="fr-a" data-fr="gift">${MAIL_ICON}<span>送娃娃</span></button>
         <button class="fr-a" data-fr="stay">${STAY_MOON}<span>去過夜</span></button>
+        ${typeof drawOpen === 'function' ? `<button class="fr-a" data-fr="draw" ${dwT ? `aria-label="一起畫畫，${dwT}"` : ''}>${DW_ICON}<span>一起畫畫</span>${dwT ? '<i class="fr-new"></i>' : ''}</button>` : ''}
         <button class="fr-a" data-fr="book">${BOOK_ICON}<span>我的訪客簿</span></button>
       </div>
       <div class="fr-tabs" role="tablist"><button class="${frTab === 'in' ? 'on' : ''}" data-frtab="in" role="tab" aria-selected="${frTab === 'in'}">他那邊來的${inNew ? `<i>${inNew}</i>` : ''}</button><button class="${frTab === 'out' ? 'on' : ''}" data-frtab="out" role="tab" aria-selected="${frTab === 'out'}">寄出去的</button></div>
@@ -214,6 +218,7 @@ $('#sheet').addEventListener('click', async e => {
   }
   else if (a === 'chat'){ if (typeof chatOpen === 'function') chatOpen(f, () => frPaint()); }
   else if (a === 'gift'){ ngPick = {doll: null, to: f.uid, m: null, msg: ''}; ngOpenPick(); }
+  else if (a === 'draw'){ if (typeof drawOpen === 'function') drawOpen(f); }   // 一起畫畫（js/draw.js）
   else if (a === 'stay'){ stPick = {uid: f.uid, name: f.name, d: null}; stayPickPaint(); }
 });
 

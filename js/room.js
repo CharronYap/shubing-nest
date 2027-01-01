@@ -110,7 +110,7 @@ function elFor(it){
   let el=room.querySelector(`.it[data-u="${it.uid}"]`);
   if(!el){
     el=document.createElement('div');el.className='it';el.dataset.u=it.uid;
-    if(it.kind==='doll'){el.classList.add('doll');el.style.cssText=dollFitCss(it.id);el.innerHTML=`<span class="body">${dollPic(it.id,it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined)}</span>`;}
+    if(it.kind==='doll'){const lk=it.look&&typeof stayLook==='function'?stayLook(it.look):VISIT?(VISIT.look[it.id]||{}):undefined;el.classList.add('doll');el.style.cssText=dollFitCss(it.id,lk);el.innerHTML=`<span class="body">${dollPic(it.id,lk)}</span>`;}
     else el.innerHTML=furnSVG(it.id,VISIT?(it.cv||''):undefined);   // 朋友家照那件存的配色（FUR-04）
     el.addEventListener('pointerdown',e=>{if(VISIT)visitTap(it);else startDrag(e,it.uid);});
     room.appendChild(el);
@@ -341,6 +341,8 @@ function furnDedupe(){
 }
 const TRAY_SEASON={lny:'過年',spring:'春天',summer:'夏天',moon:'中秋',hallo:'萬聖節',winter:'冬天',anniv:'週年'};
 // 還沒有的東西怎麼拿：格子裡的短字、點了的提示
+// 冒險送的家具（adv）：拿到以後才列出來，不然剪影和名字會先說出最上面是誰（使用者 12/21）
+const furnShown=id=>!(FURN[id]&&FURN[id].adv)||!!FURN_OWN[id];
 function trayHow(kind,id){
   if(kind==='doll')return ['娃娃機','娃娃機夾得到'];
   if(kind==='wall'){const g=typeof GIFT_WALL!=='undefined'&&GIFT_WALL[id];return g?['湊齊系列',g]:['娃娃機・小店','娃娃機夾得到，小店也買得到'];}
@@ -350,6 +352,7 @@ function trayHow(kind,id){
   if(f.souv){const sv=typeof TV_SOUV!=='undefined'&&TV_SOUV[id.replace(/^tvs_/,'')],pl=sv&&typeof TV_PLACES!=='undefined'&&TV_PLACES[sv.from];const n=pl?(pl.short||pl.name.replace('山上的','')):'旅行';return [n,`娃娃去${pl?(pl.abroad?pl.country:pl.name):'旅行'}會帶回來`];}
   if(f.buddy&&typeof buddyHow==='function'){const h=buddyHow(id);if(h)return h;}   // 陪伴解鎖（js/buddy.js，1203-114）
   if(f.season){const n=TRAY_SEASON[f.season]||'節日';return [n,`${n}的時候會出現在這裡`];}
+  if(f.adv)return ['出門冒險',f.adv];   // 冒險限定（js/advfurn.js，1203-124）
   if(f.gift){const sr=typeof FURN_SERIES!=='undefined'?Object.values(FURN_SERIES).find(x=>x.gift&&x.gift.kind==='furn'&&x.gift.id===id):null;return ['湊齊系列',sr?`湊齊${sr.name}送你`:'湊齊一個系列送你'];}
   return ['娃娃機・小店','娃娃機夾得到，小店也買得到'];
 }
@@ -433,7 +436,7 @@ function renderTray(){
       const l=order(own.filter(is));if(!l.length)return;const shut=!!trayShut[k];
       h+=`<button class="grp grp-b ${shut?'shut':''}" data-traygrp="${k}" aria-expanded="${!shut}">${name}<small>${l.length} 件</small><i></i></button>`+(shut?'':l.map(tile).join(''));});
     if(!own.length)h+='<p class="al-em tray-em">還沒有家具。娃娃機夾得到，火腿的小店也有賣。</p>';
-    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
+    h+=trayLocked(ids.filter(id=>!FURN_OWN[id]&&furnShown(id)),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${furnName(id)}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else if(tab==='keep'){
     // 紀念品：旅行的土產、節日的東西。有了才列在上面；每一間都能擺
     const all=Object.keys(FURN).filter(id=>(FURN[id].souv||FURN[id].season)&&furnFits(id)),own=all.filter(id=>FURN_OWN[id]);
@@ -445,7 +448,7 @@ function renderTray(){
     if(sv.length)h+=trayGrp('旅行帶回來的')+sv.map(tile).join('');
     if(se.length)h+=trayGrp('節日的')+se.map(tile).join('');
     if(!own.length)h+='<p class="al-em tray-em">還沒有紀念品。娃娃去旅行會帶土產回來，過節的時候這裡會多出節日的東西。每一間都能擺。</p>';
-    h+=trayLocked(all.filter(id=>!FURN_OWN[id]),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
+    h+=trayLocked(all.filter(id=>!FURN_OWN[id]&&furnShown(id)),id=>`<button class="tile nm lock" data-furn="${id}" aria-label="${FURN[id].name}，還沒有，${trayHow('furn',id)[1]}">${furnSVG(id)}<small class="how">${trayHow('furn',id)[0]}</small>${tileNm(furnName(id))}</button>`);
   } else {
     const wt=id=>`<button class="tile nm ${cur().wall===id?'cur':''}" data-wall="${id}" aria-label="${decoName('wall',id)}壁紙${cur().wall===id?'，現在用的':''}"><span class="sw w-${id}"></span>${tileNm(decoName('wall',id))}</button>`;
     const ft=id=>`<button class="tile nm ${cur().floor===id?'cur':''}" data-floor="${id}" aria-label="${decoName('floor',id)}地板${cur().floor===id?'，現在用的':''}"><span class="sw f-${id}"></span>${tileNm(decoName('floor',id))}</button>`;
@@ -506,13 +509,16 @@ $('#items').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t)return;
   // 選了東西就收起來（擺進房間、收回、搬過來、換壁紙地板、點外出或旅行中的）；點還沒有的那格只跳提示，不收
   if(t.dataset.doll){const id=t.dataset.doll;if(!DOLL_N[id]){toast('還沒來，'+trayHow('doll',id)[1]);return;}
+    // 2026-12-24：牠正在這一間作客（js/roam2.js 的 RV）→ 直接算搬過來，留在原地，不會多一隻；在別間作客 → 先把作客那一筆收掉
+    if(!VISIT&&typeof rvSettle==='function'){const s=rvSettle(id);if(s){trayDone(s.uid);if(typeof kcRefresh==='function')kcRefresh();return;}rvDrop(id);}
     const w=whereDoll(id);
     if(w===roomId){removeItem(items.find(i=>i.kind==='doll'&&i.id===id).uid);trayDone();return;}
     if(w==='out'){trayDone();if(typeof stayTap==='function')stayTap();return;}
     if(w==='trip'){trayDone();if(typeof tvNoteTap==='function')tvNoteTap(id);return;}   // 去旅行了（js/travel.js）
     if(w==='street'){trayDone();const o=S.album.street.out[id];if(typeof streetOpen==='function')streetOpen(o.w?'':o.s,{enter:!o.w});return;}   // 出門逛街了（js/street.js）：走到那間店
     if(w){const o=home[w].items.find(i=>i.kind==='doll'&&i.id===id);removeItem(o.uid,home[w].items);}
-    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);}
+    const it={uid:uid++,kind:'doll',id,x:50,y:92,sit:null,seat:0};[it.x,it.y]=freeSpot(it);items.push(it);render();trayDone(it.uid);if(typeof kcRefresh==='function')kcRefresh();
+    if(typeof hopeHit==='function')hopeHit('move',id,roomId);}   // 娃娃的小心願（js/hope.js）：你把牠帶到這一間
   else if(t.dataset.furn){const id=t.dataset.furn;if(!FURN_OWN[id]){toast(trayHow('furn',id)[1]);return;}
     const f=FURN[id];
     // 雲端存檔一間最多 300 樣（firestore.rules、js/account.js 的 checkSave），超過就存不上去
@@ -602,7 +608,9 @@ addEventListener('load',()=>setTimeout(trayRefit,60));   // 上面那幾排按�
 const SET=CLOUD_SET;
 const X='<button class="x" aria-label="關閉"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>';
 function renderSet(){$('#setdots').innerHTML=SET.map(id=>`<i class="${FURN_OWN[id]?'on':''}"></i>`).join('');}
-function openSheet(html){const s=$('#sheet');if(typeof trayState!=='undefined'&&trayState==='f'&&!trayKeep)try{trayTo('c');}catch(e){}s.innerHTML=X+html;s.hidden=false;s.querySelector('.x').onclick=()=>s.hidden=true;return s;}
+function openSheet(html){const s=$('#sheet');if(typeof trayState!=='undefined'&&trayState==='f'&&!trayKeep)try{trayTo('c');}catch(e){}const was=s.hidden?null:sheetKey(s);s.innerHTML=X+html;s.hidden=false;if(was===null||was!==sheetKey(s))s.scrollTop=0;s.querySelector('.x').onclick=()=>s.hidden=true;return s;}
+// 換成另一個面板時從最上面開始看；同一個面板重畫（買了東西、換分頁）留在原本的位置。用標題認，數字和後面的小字會變所以不算
+function sheetKey(s){const h=s.querySelector('.hd');return h?[...h.childNodes].filter(n=>n.nodeName!=='SMALL').map(n=>n.textContent).join('').replace(/[\d\s\/]+/g,''):'';}
 $('#setb').addEventListener('click',()=>{
   openSheet(`<div class="hd"><span class="cl"></span>${SET.filter(i=>FURN_OWN[i]).length} / ${SET.length}</div>
   <div class="row">${SET.map(id=>`<div class="tile ${FURN_OWN[id]?'':'lock'}">${furnSVG(id)}${FURN_OWN[id]?'':LOCK}</div>`).join('')}</div>

@@ -149,7 +149,7 @@ const EARN_FLOWER = '<svg viewBox="0 0 40 40"><path d="M20 36V22" stroke="#4f9a3
 const EARN_FRUIT = '<svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="12" fill="#ff9aa8" stroke="#d95a70" stroke-width="2.4"/><path d="M20 12c0-4 2-6 5-7" fill="none" stroke="#8a5a3a" stroke-width="2.4" stroke-linecap="round"/><path d="M22 9c4-3 8-2 9 1-3 2-7 2-9-1z" fill="#8fd47a" stroke="#4f9a3c" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 20c1-3 3-4 5-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 const earnBagN = () => { const b = earnData().bag; return (b.flower || 0) + (b.fruit || 0); };
 function earnSellBag(){
-  const b = earnData().bag, n = earnBagN(); if (!n) return 0;
+  const n = earnBagN(), b = earnData().bag; if (!n) return 0;   // 先數再拿：earnBagN 裡會換一個新的 bag，反過來寫會清到舊的那個，花還在、可以一直換
   b.flower = 0; b.fruit = 0; S.coins += n; renderHud(); save();
   return n;
 }

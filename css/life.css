@@ -1,0 +1,376 @@
+/* 小窩的三種樣子、按鈕的說明、收納架的搜尋和喜愛（1224，js/life.js） */
+/* ----- 生活、拍照：收納架收掉，房間放大 ----- */
+.md-live #tray,.md-photo #tray,.md-live #traySpace,.md-photo #traySpace{display:none!important}
+.md-photo .top,.md-photo .hudwrap,.md-photo #lsw,.md-photo #vbar,.md-photo .rsign,.md-photo .bks-pop{display:none!important}
+.md-photo #area{margin-top:10px}
+@media (orientation:landscape) and (min-width:560px){
+  html.md-live{--room-max:1}
+  html.md-photo{--room-max:1;--rail:0px}
+  .md-live #area,.md-photo #area{margin-right:8px}
+}
+.pg-claw #modeBtn,.visiting #modeBtn{display:none}
+#modeBtn svg{width:22px;height:22px}
+.md-pop .bks-it.on{background:color-mix(in srgb,var(--p-sun,#ffd75e) 26%,transparent)}
+.md-pop{width:246px;z-index:460}
+.md-bar{position:absolute;left:50%;bottom:calc(14px + var(--sab,0px));transform:translateX(-50%);z-index:450;display:flex;gap:6px;padding:5px;border-radius:14px;background:var(--p-paper,#fff);box-shadow:0 3px 0 var(--p-edge,#ead9e2),0 8px 14px var(--p-shadow,rgba(60,40,60,.25));transition:opacity .6s}
+.md-bar.dim{opacity:.16}
+.md-bar button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);font:inherit;font-size:14.5px;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.md-bar button:first-child{background:var(--p-a1,#ff8fbf);color:#23264a}
+.md-bar button svg{width:19px;height:19px}
+.md-bar button:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.md-bar{transition:none}}
+/* ----- 房間的名字：紙雕風格原本藏起來，放得下的畫面放回來 ----- */
+@media (min-width:430px){.screen.ppon .mc-m .nm{display:block;font-family:var(--p-hand);font-size:15px;font-weight:700;max-width:9em}}
+/* ----- 按鈕的說明 ----- */
+.lf-tip{position:absolute;z-index:470;max-width:14em;padding:5px 10px;border-radius:9px;background:var(--p-ink,#5b3a4a);color:var(--p-paper,#fff);font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.lf-tip[hidden]{display:none}
+/* 左邊那一排按鈕下面的小字：橫的畫面、夠高才放（矮的畫面一排按鈕已經快放不下） */
+@media (orientation:landscape) and (min-width:560px) and (min-height:720px){
+  .hudwrap .hud-g [data-lb]{margin-bottom:15px;overflow:visible!important}
+  .hudwrap .hud-g [data-lb]::before{content:attr(data-lb);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:10.5px;font-weight:700;line-height:1;letter-spacing:0;white-space:nowrap;color:var(--p-ink,#5b3a4a);opacity:.82;pointer-events:none}
+  .hudwrap .hud-g [data-lb][hidden]::before{content:none}
+  .screen.night.ppon .hudwrap .hud-g [data-lb]::before{color:var(--p-paper,#fff)}
+}
+/* ----- 收納架：搜尋、只看喜愛的 ----- */
+.tray-find{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+#tray.min .tray-find{display:none}
+@media (orientation:landscape) and (min-width:560px){#tray.min .tray-find{display:flex}}
+.tf-in{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
+.tf-in svg{flex:none;width:16px;height:16px;opacity:.6}
+.tf-in input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;padding:0;-webkit-appearance:none;appearance:none}
+.tf-in input::placeholder{color:inherit;opacity:.5}
+.tf-in input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.35;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8'/%3E%3Cpath d='M5 5l6 6M11 5l-6 6' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8'/%3E%3C/svg%3E") center/contain no-repeat}
+.tf-in:focus-within{box-shadow:0 0 0 2px var(--p-a1,#ff8fbf)}
+.tf-fav{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:var(--p-paperd,#f6eef3);color:var(--p-ink,#5b3a4a);box-shadow:0 2px 0 var(--p-edge,#ead9e2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tf-fav[hidden]{display:none}
+.tf-fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.tf-fav.on{background:var(--p-a1,#ff8fbf);color:var(--p-paper,#fff);box-shadow:0 2px 0 var(--p-a1d,#ff6fb0)}
+.tf-fav.on svg{fill:currentColor}
+.tf-fav:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+/* 格子右上角的愛心：沒標的淡淡的，標了是實心 */
+.tile .tf-h{position:absolute;right:0;top:0;width:26px;height:26px;display:grid;place-items:center;color:var(--p-ink,#5b3a4a);opacity:.26;cursor:pointer;z-index:2}
+.tile .tf-h svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.tile .tf-h.on{opacity:1;color:var(--p-a1,#ff8fbf)}
+.tile .tf-h.on svg{fill:currentColor}
+@media (hover:hover){.tile .tf-h:not(.on){opacity:0}.tile:hover .tf-h:not(.on){opacity:.4}.tile .tf-h:hover{opacity:.85!important}}
+.tile[hidden],.grp[hidden],.tray-more[hidden],.tray-set[hidden],.tray-em[hidden]{display:none!important}
+/* ----- 陪伴 ----- */
+.md-fc{display:flex;flex-direction:column;gap:7px;margin-top:4px;padding:9px 8px 6px;border-top:1.5px dashed var(--p-edge,#ead9e2);color:var(--p-ink,#5b3a4a);font-family:var(--p-hand,inherit)}
+.md-fc .bks-tx{display:flex;flex-direction:column}
+.md-fcb{display:flex;gap:6px}
+.md-fcb button{flex:1;min-height:36px;padding:0 6px;border:0;border-radius:9px;background:var(--p-paperd,#f6eef3);color:inherit;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 var(--p-edge,#ead9e2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.md-fcb button:active{transform:translateY(2px);box-shadow:none}
+.md-fcb button:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (hover:hover){.md-fcb button:hover{background:color-mix(in srgb,var(--p-sun,#ffd75e) 30%,var(--p-paperd,#f6eef3))}}
+.md-bar.fc.dim{opacity:.5}
+.md-clock{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;color:var(--p-ink,#5b3a4a);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ----- 房間的光 ----- */
+.lf-beam{position:absolute;left:50%;top:var(--wh,52%);width:50%;height:30%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:linear-gradient(rgba(255,248,214,.34),rgba(255,248,214,0));clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.screen.ppon:not(.night):not(.rainy) .room:not(.off) .lf-beam{opacity:1}
+.screen.ppon.dusk:not(.rainy) .room:not(.off) .lf-beam{background:linear-gradient(rgba(255,196,140,.36),rgba(255,196,140,0))}
+.screen.ppon.night:not(.rainy) .room .lf-beam{opacity:.55;background:linear-gradient(rgba(190,206,255,.3),rgba(190,206,255,0))}
+.room[data-rid="balcony"] .lf-beam,.room[data-rid="attic"] .lf-beam{display:none}
+.lf-vig{position:absolute;inset:0;z-index:399;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 78% 70% at 50% 48%,rgba(18,16,48,0) 52%,rgba(18,16,48,.36) 100%)}
+.screen.ppon.night .room:not(.off) .lf-vig{opacity:1}
+/* 晚上開著燈：檯燈、夜燈自己那一圈淡淡亮著（原本關燈才亮） */
+.screen.ppon.night .room:not(.off) .glow{opacity:.5;width:42%}
+@media (prefers-reduced-motion:reduce){.lf-beam,.lf-vig{transition:none}}
+/* 音量面板的環境音那一排（js/ambient.js、js/setting.js）：三顆小鈕各自開關 */
+.set-k{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.set-kb{min-height:36px;padding:0 14px;border:0;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;background:var(--p-paperd,#eee);color:var(--p-ink,#333);box-shadow:0 2px 0 var(--p-edge,#ccc);opacity:.6}
+.set-kb.on{background:var(--p-a2,#7a9);color:var(--p-paper,#fff);opacity:1}
+.set-kb:focus-visible{outline:2px solid var(--p-ink,#333);outline-offset:2px}
+.set-row.off .set-k{opacity:.45}
+.set-n{margin:8px 0 0;font-size:13px;line-height:1.5;opacity:.7}
+/* 小發現（js/secret.js）：螢火蟲、蝸牛、紙條、夜空、衣櫃晃一下、上面那一句話 */
+.fx.sc-ff{width:34px;height:34px;margin:-17px 0 0;z-index:392;transition:left 1.3s ease-in-out,top 1.3s ease-in-out;animation:scDrift var(--d,8s) ease-in-out var(--o,0s) infinite alternate}
+.sc-ff i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6a8;box-shadow:0 0 6px 3px rgba(255,240,140,.75),0 0 16px 8px rgba(255,236,120,.28);animation:scGlow 2.6s ease-in-out var(--o,0s) infinite}
+.sc-ff.got i{width:10px;height:10px;margin:-5px;background:#fffbe0;animation-duration:.9s}
+.sc-ff.star{animation:none}
+@keyframes scDrift{0%{transform:translate(-50%,0)}35%{transform:translate(calc(-50% + 16px),-12px)}70%{transform:translate(calc(-50% - 12px),-20px)}100%{transform:translate(calc(-50% + 6px),8px)}}
+@keyframes scGlow{0%,100%{opacity:.35}50%{opacity:1}}
+.fx.sc-snail{z-index:8}
+.fx.sc-snail svg,.fx.sc-note svg{display:block;width:100%;height:auto}
+.fx.sc-snail{animation:scCrawl 9s ease-in-out infinite alternate}
+@keyframes scCrawl{from{transform:translateX(-50%)}to{transform:translateX(calc(-50% + 14px))}}
+.fx.sc-note{z-index:460;filter:brightness(1.15) drop-shadow(0 0 5px rgba(255,244,170,.95)) drop-shadow(0 0 14px rgba(255,240,150,.7));animation:scNote 3s ease-in-out infinite}
+@keyframes scNote{0%,100%{opacity:.72}50%{opacity:1}}
+.fx.sc-sky{z-index:4;cursor:default}
+.sc-tw{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;pointer-events:none;z-index:393;animation:scTw .9s ease-out forwards}
+@keyframes scTw{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.8)}}
+.sc-knock{animation:scKnock .5s ease-in-out 0s 6!important;transform-origin:50% 100%}
+@keyframes scKnock{0%,100%{rotate:0deg}25%{rotate:-2.5deg}75%{rotate:2.5deg}}
+.sc-msg{position:absolute;left:50%;top:calc(64px + var(--sat,0px));z-index:700;max-width:min(86%,420px);padding:10px 16px;border-radius:12px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 3px 0 var(--p-edge,#d8c8b0),0 8px 14px rgba(60,40,30,.18);font-size:15px;line-height:1.6;text-align:center;opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:opacity .35s,transform .35s}
+.sc-msg.on{opacity:1;transform:translate(-50%,0)}
+.sc-box .sc-top{margin:0 0 10px;font-size:14px;opacity:.75;line-height:1.6}
+.sc-row{padding:10px 12px;border-radius:12px;background:var(--p-paperd,#f1e9da);margin-bottom:8px;opacity:.8}
+.sc-row.ok{opacity:1;background:var(--p-paper,#fffaf0);box-shadow:0 2px 0 var(--p-edge,#d8c8b0)}
+.sc-row b{display:block;font-size:15px}
+.sc-row p{margin:4px 0 0;font-size:14px;line-height:1.6}
+.sc-row small{display:block;margin-top:4px;font-size:12px;opacity:.6}
+@media (prefers-reduced-motion:reduce){.fx.sc-ff,.sc-ff i,.fx.sc-snail,.fx.sc-note,.sc-knock{animation:none!important}}
+/* 花園裡看得到的小事（js/garden.js）：池塘、貓頭鷹、花圃上面飛的 */
+.fx.gd-pond{z-index:7;border-radius:50%;overflow:visible}
+.gd-rip{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:2.4;margin:-6% 0 0 -15%;border-radius:50%;border:2px solid rgba(255,255,255,.8);animation:gdRip 1.6s ease-out forwards;pointer-events:none}
+@keyframes gdRip{from{transform:scale(.3);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.gd-pop{position:absolute;left:50%;top:50%;width:34%;margin-left:-17%;pointer-events:none;animation:gdPop 2.4s ease-in-out forwards}
+.gd-pop svg{display:block;width:100%;height:auto}
+@keyframes gdPop{0%{transform:translateY(10%) scale(.6);opacity:0}25%{transform:translateY(-130%) scale(1);opacity:1}70%{transform:translateY(-110%) scale(1);opacity:1}100%{transform:translateY(0) scale(.7);opacity:0}}
+.gd-pop.gd-moon,.gd-pop.gd-leaf{animation-name:gdFloat}
+@keyframes gdFloat{0%{transform:translate(-40%,-40%);opacity:0}25%{opacity:1}50%{transform:translate(10%,-55%)}80%{opacity:1}100%{transform:translate(40%,-40%);opacity:0}}
+.gd-pop.gd-fly{animation-name:gdDart}
+@keyframes gdDart{0%{transform:translate(-120%,-220%);opacity:0}30%{transform:translate(0,-60%);opacity:1}45%{transform:translate(0,-30%)}60%{transform:translate(20%,-90%);opacity:1}100%{transform:translate(160%,-260%);opacity:0}}
+.fx.gd-owl{z-index:8;animation:gdBlink 5s steps(1) infinite}
+.fx.gd-owl svg,.gd-fl svg{display:block;width:100%;height:auto}
+@keyframes gdBlink{0%,92%{scale:1 1}94%,97%{scale:1 .15}}
+.fx.gd-fl{z-index:9;pointer-events:none;animation:gdFlit var(--d,4s) ease-in-out var(--o,0s) infinite alternate}
+@keyframes gdFlit{0%{transform:translate(-50%,0) rotate(-8deg)}33%{transform:translate(calc(-50% + 18px),-16px) rotate(6deg)}66%{transform:translate(calc(-50% - 14px),-28px) rotate(-4deg)}100%{transform:translate(calc(-50% + 8px),-8px) rotate(8deg)}}
+.fx.gd-f-full{animation-name:gdFall}
+@keyframes gdFall{0%{transform:translate(-50%,-46px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + 26px),10px) rotate(200deg);opacity:0}}
+.fx.gd-f-scent{animation-name:gdRise}
+@keyframes gdRise{0%{transform:translate(-50%,0) scale(.6);opacity:0}30%{opacity:.9}100%{transform:translate(calc(-50% + 10px),-44px) scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx.gd-owl,.fx.gd-fl,.gd-pop,.gd-rip{animation-duration:.01s!important;animation-iteration-count:1!important}.fx.gd-fl{opacity:1}}
+/* 回憶牆（js/wall.js）：整個畫面一面軟木板，小卡用圖釘釘著 */
+.fx.gd-pond{z-index:6}
+.wl{position:absolute;inset:0;z-index:640;display:flex;flex-direction:column;background:#c9a273;background-image:radial-gradient(rgba(90,58,38,.16) 1.2px,transparent 1.6px),radial-gradient(rgba(255,240,210,.18) 1px,transparent 1.4px);background-size:14px 14px,22px 22px;background-position:0 0,7px 11px;box-shadow:inset 0 0 0 8px #8a5a36,inset 0 0 0 11px #6e4526}
+.wl-hd{flex:none;display:flex;align-items:center;gap:8px;margin:calc(14px + var(--sat,0px)) 18px 0;padding:8px 10px 8px 14px;border-radius:14px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 3px 0 var(--p-edge,#d8c8b0)}
+.wl-hd>svg{flex:none;width:22px;height:22px}
+.wl-hd b{font-size:17px}
+.wl-cnt{flex:1;font-size:13px;opacity:.65;font-variant-numeric:tabular-nums}
+.wl-x{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:var(--p-paperd,#eee4d2);color:inherit;display:grid;place-items:center;cursor:pointer}
+.wl-x svg{width:14px;height:14px}
+.wl-bd{position:relative;flex:1;min-height:0;margin:10px 18px 18px;touch-action:none}
+.wl-em{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:80%;margin:0;padding:16px;border-radius:12px;background:rgba(255,250,240,.9);color:var(--p-ink,#4a3a30);text-align:center;font-size:15px;line-height:1.7}
+.wl-pick .wl-em{position:static;transform:none;width:auto;background:none}
+.wl-n{position:absolute;width:clamp(92px,27%,148px);padding:12px 7px 7px;border:0;border-radius:4px;font:inherit;color:#4a3a30;text-align:center;cursor:grab;transform:translate(-50%,-50%) rotate(var(--r,0deg));box-shadow:0 2px 0 rgba(60,40,30,.18),0 6px 10px rgba(60,40,30,.22);touch-action:none;-webkit-tap-highlight-color:transparent}
+.wl-n.c0{background:#fffaf0}.wl-n.c1{background:#fff3c4}.wl-n.c2{background:#e4f0e2}.wl-n.c3{background:#fde3dc}
+.wl-n.on{outline:3px solid #ff8a66;outline-offset:2px;z-index:3}
+.wl-n.drag{cursor:grabbing;z-index:4;box-shadow:0 10px 18px rgba(60,40,30,.32)}
+.wl-n:focus-visible{outline:3px solid #23264a;outline-offset:2px}
+.wl-pin{position:absolute;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e5484d;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18),0 2px 2px rgba(0,0,0,.25)}
+.wl-fa{display:flex;justify-content:center;gap:2px;height:30px;pointer-events:none}
+.wl-fa img{height:30px;width:auto;max-width:32px;object-fit:contain}
+.wl-ic{display:block;width:30px;height:30px;margin:0 auto;pointer-events:none}
+.wl-ic svg{display:block;width:100%;height:100%}
+.wl-n .wl-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px;font-size:12px;line-height:1.4;pointer-events:none}
+.wl-n small{display:block;margin-top:3px;font-size:12px;opacity:.6;pointer-events:none}
+.wl-act{position:absolute;left:50%;bottom:calc(22px + var(--sab,0px));transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:var(--p-paper,#fffaf0);box-shadow:0 3px 0 var(--p-edge,#d8c8b0),0 8px 14px rgba(60,40,30,.2);z-index:5}
+.wl-act[hidden],.wl-pick[hidden]{display:none}
+.wl-pick{position:absolute;left:14px;right:14px;top:calc(74px + var(--sat,0px));bottom:14px;z-index:6;display:flex;flex-direction:column;border-radius:16px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 4px 0 var(--p-edge,#d8c8b0),0 12px 22px rgba(60,40,30,.28)}
+.wl-ph{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+.wl-ph b{font-size:16px}
+.wl-pl{flex:1;min-height:0;overflow:auto;padding:0 12px 14px;-webkit-overflow-scrolling:touch}
+.wl-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;padding:8px 10px;border:0;border-radius:12px;background:var(--p-paperd,#f1e9da);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wl-row:hover:not(:disabled){background:color-mix(in srgb,var(--p-a2,#59b3b3) 18%,var(--p-paperd,#f1e9da))}
+.wl-row:disabled{opacity:.5;cursor:default}
+.wl-row .wl-fa,.wl-row .wl-ic{flex:none;margin:0;width:auto;min-width:34px}
+.wl-row .wl-t{flex:1;font-size:14px;line-height:1.5}
+.wl-row small{flex:none;font-size:12px;opacity:.6}
+
+/* ===== 1224 第四批：店裡的小互動、手作桌、每月回顧、回憶牆照片 ===== */
+/* 只給彈出視窗（js/shopplay.js、js/diy.js）：收納架裡也有一個叫 sp 的空格（index.html），少了 [role=dialog] 會整片蓋住收納架，點不到（1203-147～156） */
+.sp[role=dialog]{position:absolute;inset:0;z-index:650;display:grid;place-items:center;padding:calc(12px + var(--sat,0px)) 12px calc(12px + var(--sab,0px));background:rgba(35,38,74,.42)}
+.sp-card{display:flex;flex-direction:column;width:min(100%,420px);max-height:100%;padding:12px 14px 16px;border-radius:18px;background:var(--p-paper,#fffaf0);color:var(--p-ink,#4a3a30);box-shadow:0 4px 0 var(--p-edge,#d8c8b0),0 14px 26px rgba(35,38,74,.3);overflow:auto;-webkit-overflow-scrolling:touch}
+.sp-hd{flex:none;display:flex;align-items:center;gap:8px}
+.sp-hd>svg{flex:none;width:22px;height:22px}
+.sp-hd b{flex:1;font-size:17px}
+.sp-art{flex:none;display:grid;place-items:center;height:clamp(140px,30vh,210px);margin:8px 0 4px;border-radius:14px;background:var(--p-paperd,#f1e9da)}
+.sp-art[hidden]{display:none}
+.sp-art>svg{height:92%;width:auto;max-width:92%}
+.sp-msg{flex:none;min-height:3.2em;margin:6px 2px 10px;font-size:15px;line-height:1.6;text-align:center}
+.sp-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sp-ctl>.btn{min-height:44px}
+.sp-grp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+.sp-b{min-height:40px;padding:0 12px;border:0;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;background:var(--p-paperd,#f1e9da);color:inherit;box-shadow:0 2px 0 var(--p-edge,#d8c8b0)}
+.sp-b.on{background:var(--p-a2,#59b3b3);color:#fff}
+.sp-b:disabled{opacity:.45;cursor:default}
+.sp-b:hover:not(:disabled):not(.on){background:color-mix(in srgb,var(--p-a2,#59b3b3) 22%,var(--p-paperd,#f1e9da))}
+.sp-b:focus-visible,.dy-sw:focus-visible,.dy-d:focus-visible,.dy-tabs button:focus-visible{outline:2px solid var(--p-ink,#23264a);outline-offset:2px}
+.sp-hold{touch-action:none;user-select:none;-webkit-user-select:none}
+.sp-bar{width:100%;height:12px;border-radius:6px;background:var(--p-paperd,#f1e9da);overflow:hidden}
+.sp-bar i{display:block;height:100%;border-radius:6px;background:#e2a85a}
+.sp-go{position:absolute;left:10px;bottom:calc(10px + var(--sab,0px));z-index:6;min-height:44px;padding:0 16px;box-shadow:0 3px 0 var(--p-edge,#d8c8b0),0 6px 12px rgba(35,38,74,.18)}
+.stw-in.menu .sp-go{display:none}
+.dy-tabs{flex:none;display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--p-paperd,#f1e9da)}
+.dy-tabs button{flex:1;min-height:38px;padding:0 4px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.dy-tabs button.on{background:var(--p-paper,#fffaf0);box-shadow:0 2px 0 var(--p-edge,#d8c8b0)}
+.dy-tabs button:hover:not(.on){color:var(--p-a1,#e5604a)}
+.dy-sw{width:36px;height:36px;border:3px solid var(--p-paper,#fffaf0);border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px var(--p-edge,#d8c8b0)}
+.dy-sw.on{box-shadow:0 0 0 3px var(--p-ink,#23264a)}
+.dy-row{align-items:center}
+.dy-row>span{flex:none;width:3.6em;font-size:13px;opacity:.7}
+.dy-row .dy-sw{width:30px;height:30px}
+.dy-d{position:relative;width:46px;height:46px;padding:3px;border:0;border-radius:12px;background:var(--p-paperd,#f1e9da);cursor:pointer}
+.dy-d.on{background:var(--p-a2,#59b3b3)}
+.dy-d img{width:100%;height:100%;object-fit:contain}
+.dy-d i{position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#ff8a66;box-shadow:0 0 0 2px var(--p-paper,#fffaf0)}
+.dy-mark{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:88%;min-height:112px;padding:16px 6px 8px;border-radius:6px;box-shadow:0 2px 0 rgba(60,40,30,.16),0 5px 9px rgba(60,40,30,.18)}
+.dy-mark>i{position:absolute;left:50%;top:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--p-paperd,#e6dccb);box-shadow:inset 0 1px 0 rgba(60,40,30,.25)}
+.dy-mark>span{display:block;width:34px;height:34px}
+.dy-mark>span svg{width:100%;height:100%}
+.dy-give{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:92%}
+.dy-give>img,.dy-give>.dz{height:100%;width:auto}
+.dy-give>svg{height:46%;width:auto}
+.dy-list{width:100%}
+.dy-it{display:flex;align-items:center;gap:10px;min-height:56px;margin-bottom:6px;padding:6px 10px;border-radius:12px;background:var(--p-paperd,#f1e9da)}
+.dy-th{flex:none;display:grid;place-items:center;width:44px;height:44px}
+.dy-th svg{width:100%;height:100%}
+.dy-th .dy-mark{width:22px;height:42px;min-height:0;padding:6px 2px 2px;gap:0;box-shadow:0 1px 0 rgba(60,40,30,.2)}
+.dy-th .dy-mark>i{top:2px;width:4px;height:4px;margin-left:-2px}
+.dy-th .dy-mark>span{width:12px;height:12px}
+.dy-tx{flex:1;font-size:14px;line-height:1.5}
+.dy-al{align-items:center}
+.dy-hold{position:absolute;right:-18%;top:-6%;width:34%;pointer-events:none;animation:dyHold 6.5s ease-in-out both}
+.dy-hold svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(35,38,74,.25))}
+@keyframes dyHold{0%{opacity:0;transform:translateY(30%) scale(.6)}8%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20%) scale(.8)}}
+.wl-ic.dy-wi{display:grid;place-items:center;height:36px;width:auto}
+.wl-ic.dy-wi .dy-mark{width:18px;height:36px;min-height:0;padding:5px 1px 1px;gap:0;box-shadow:0 1px 0 rgba(60,40,30,.2)}
+.wl-ic.dy-wi .dy-mark>i{top:1px;width:4px;height:4px;margin-left:-2px}
+.wl-ic.dy-wi .dy-mark>span{width:10px;height:10px}
+.wl-ic.dy-wi>svg{height:30px;width:auto}
+.wl-pho{display:block;margin:0 auto;width:86%;pointer-events:none}
+.wl-pho img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,30,.12)}
+.wl-row .wl-pho{flex:none;width:40px;margin:0}
+.rc-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 8px}
+.rc-nav b{min-width:7.5em;text-align:center;font-size:16px}
+.rc-nav .btn{min-width:44px;min-height:40px;font-size:20px;line-height:1}
+.rc-sum{margin:0 0 4px;text-align:center;font-size:14px;opacity:.7}
+.rc-more{margin:2px 0 8px;font-size:13px;opacity:.6;text-align:right}
+.rc-dot{display:grid;place-items:center}
+.rc-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--p-a2,#59b3b3)}
+.hm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hm-two .gd-in{margin-top:0;min-height:44px;padding-left:6px;padding-right:6px}
+@media (prefers-reduced-motion:reduce){.dy-hold{animation:none}}
+
+/* 拉花：真的用手指做的版本 */
+.sp-freepg .sp-art{height:auto;padding:14px 0 10px;background:var(--p-paperd,#f1e9da)}
+.sp-cup{position:relative;width:min(78%,300px);aspect-ratio:1;border-radius:50%;background:#fffaf0;box-shadow:0 10px 0 rgba(60,40,30,.12),0 16px 22px rgba(60,40,30,.16);transition:transform .25s ease-out}
+.sp-cup canvas{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.sp-cup canvas:focus-visible{outline:3px solid var(--p-ink,#23264a);outline-offset:3px}
+.sp-handle{position:absolute;right:-13%;top:36%;width:22%;height:28%;border:10px solid #fffaf0;border-left:0;border-radius:0 50% 50% 0;box-shadow:4px 8px 0 rgba(60,40,30,.1)}
+.sp-milk{width:100%;height:10px;border-radius:5px;background:var(--p-paperd,#f1e9da);overflow:hidden}
+.sp-milk i{display:block;height:100%;width:100%;border-radius:5px;background:#e9d3ae;transition:width .15s linear}
+.sp-steam{position:absolute;left:50%;top:6%;width:40%;height:30%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .6s}
+.sp-done .sp-steam{opacity:1}
+.sp-steam i{position:absolute;bottom:0;width:10px;height:60%;border-radius:10px;background:linear-gradient(transparent,rgba(255,255,255,.75),transparent);animation:spSteam 2.6s ease-in-out infinite}
+.sp-steam i:nth-child(1){left:18%}.sp-steam i:nth-child(2){left:46%;animation-delay:.7s}.sp-steam i:nth-child(3){left:74%;animation-delay:1.3s}
+@keyframes spSteam{0%{transform:translateY(20%) scaleY(.7);opacity:0}40%{opacity:1}100%{transform:translateY(-90%) translateX(8px) scaleY(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sp-steam i{animation:none;opacity:.5}.sp-cup{transition:none}}
+
+/* 店裡小互動：用手做的版本共用的畫布 */
+.sp-stage{width:min(88%,330px);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--p-edge,#d8c8b0)}
+.sp-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sp-stage canvas:active{cursor:grabbing}
+.sp-stage canvas:focus-visible{outline:3px solid var(--p-ink,#23264a);outline-offset:-3px}
+@media (max-height:700px){.sp-stage{width:min(70%,260px)}.sp-cup{width:min(64%,240px)}}
+
+/* 拉花第三版：奶壺跟著壺嘴的位置 */
+.sp-jug{position:absolute;width:30%;aspect-ratio:80/110;margin:-30% 0 0 -3%;pointer-events:none;opacity:0;transform:rotate(8deg) translateY(-10px);transform-origin:10% 100%;transition:opacity .12s,transform .18s;filter:drop-shadow(0 6px 5px rgba(60,40,30,.22))}
+.sp-jug svg{display:block;width:100%;height:100%;overflow:visible}
+.sp-jug.on{opacity:1;transform:rotate(-14deg)}
+/* 連續動作、家具互動（js/lifechain.js） */
+.skfx-prop.hand.plate{width:36%;max-width:38px;min-width:18px;aspect-ratio:34/24}
+.skfx-prop.hand.cloth{width:30%;max-width:32px;min-width:16px;aspect-ratio:32/24;animation:skfxPop .35s cubic-bezier(.3,1.6,.5,1) both,lfWipe 1.1s ease-in-out .4s infinite alternate}
+.skfx-prop.hand.towel{width:26%;max-width:28px;min-width:15px;aspect-ratio:26/30}
+.skfx-prop.hand.crayon{width:28%;max-width:30px;min-width:16px;aspect-ratio:30/26;animation:skfxPop .35s cubic-bezier(.3,1.6,.5,1) both,lfWipe .5s ease-in-out .4s 10 alternate}
+.skfx-prop.head.crown{width:42%;max-width:40px;margin-left:-21%;top:-9%;aspect-ratio:34/24;rotate:-6deg}
+@keyframes lfWipe{from{translate:-3px 0}to{translate:4px -2px}}
+.lf-u-swing>svg,.lf-u-sway>svg,.lf-u-hop>svg,.lf-u-bob>svg{transform-origin:50% 100%}
+.lf-u-swing>svg{animation:lfSwing .7s ease-in-out infinite}
+.lf-u-sway>svg{transform-origin:50% 0;animation:lfSway 2.8s ease-in-out infinite}
+.lf-u-hop>svg{animation:lfHop 1.6s ease-in-out infinite}
+.lf-u-bob>svg{animation:lfBob 1.3s ease-in-out infinite}
+@keyframes lfSwing{0%,100%{rotate:0deg}25%{rotate:11deg}70%{rotate:-8deg}}
+@keyframes lfSway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+@keyframes lfHop{0%,55%,100%{scale:1 1}66%{scale:1.05 .94}80%{scale:.97 1.05}}
+@keyframes lfBob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -4px;rotate:4deg}}
+.cbbub{width:9px;aspect-ratio:1;left:26%;bottom:62%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 18%,rgba(214,240,252,.75) 40%,rgba(143,211,239,.55));box-shadow:0 0 0 1px rgba(255,255,255,.8);opacity:0;animation:lfBub 2.6s ease-out infinite}
+.cbbub.n1{left:44%;width:12px;animation-delay:.6s}.cbbub.n2{left:60%;width:7px;animation-delay:1.2s}.cbbub.n3{left:72%;width:10px;animation-delay:1.9s}
+@keyframes lfBub{0%{opacity:0;translate:0 6px;scale:.4}25%{opacity:1;scale:1}100%{opacity:0;translate:5px -30px;scale:1.1}}
+.cblamp{left:50%;top:24%;width:min(330%,190px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(255,206,120,.2) 55%,transparent);animation:lfLamp .8s ease-out both}
+@keyframes lfLamp{from{opacity:0;scale:.6}}
+.cbtoy{width:15px;aspect-ratio:1;left:26%;bottom:70%;animation:lfToy 1.5s cubic-bezier(.3,.7,.6,1) infinite}
+.cbtoy.n1{left:56%;animation-delay:.75s}
+@keyframes lfToy{0%,100%{translate:0 8px;rotate:0deg;opacity:0}20%{opacity:1}50%{translate:0 -20px;rotate:120deg}80%{opacity:1}}
+.cbdoo{left:24%;top:20%;width:52%;aspect-ratio:46/40}
+.cbdoo path{stroke-dasharray:100;stroke-dashoffset:100;animation:lfDoo 5s ease-in-out .4s both}
+@keyframes lfDoo{0%{stroke-dashoffset:100;opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+.cborb{left:50%;top:38%;width:0;height:0;animation:lfOrb 4.5s linear infinite}
+.cborb i{position:absolute;left:15px;top:-6px;width:14px;height:11px;rotate:62deg;filter:drop-shadow(0 1px 0 rgba(35,38,74,.35))}
+@keyframes lfOrb{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){[class*="lf-u-"]>svg,.skfx-prop.cloth,.skfx-prop.crayon{animation:none!important}}
+
+/* 互相找朋友（js/pallife.js） */
+.skfx-prop.hand.flower{width:26%;max-width:28px;min-width:15px;aspect-ratio:24/30}
+/* 早上、下午的光（js/sky.js 的 skyPart）：太陽在左邊，光斜斜照到右邊；下午換一邊、長一點、黃一點。中午照原本直直的 */
+.screen.ppon[data-lt="dawn"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="am"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="pm"]:not(.rainy) .room .lf-beam,.screen.ppon[data-lt="dusk"]:not(.rainy) .room:not(.off) .lf-beam{width:84%}
+.screen.ppon[data-lt="dawn"]:not(.rainy) .room .lf-beam{height:44%;clip-path:polygon(35% 0,65% 0,100% 100%,58% 100%);background:linear-gradient(rgba(255,214,190,.42),rgba(255,214,190,0))}
+.screen.ppon[data-lt="am"]:not(.rainy) .room .lf-beam{height:36%;clip-path:polygon(35% 0,65% 0,94% 100%,50% 100%);background:linear-gradient(rgba(255,251,226,.46),rgba(255,251,226,0))}
+.screen.ppon[data-lt="pm"]:not(.rainy) .room .lf-beam{height:40%;clip-path:polygon(35% 0,65% 0,50% 100%,4% 100%);background:linear-gradient(rgba(255,222,158,.5),rgba(255,222,158,0))}
+.screen.ppon[data-lt="dusk"]:not(.rainy) .room:not(.off) .lf-beam{height:46%;clip-path:polygon(35% 0,65% 0,42% 100%,0 100%);background:linear-gradient(rgba(255,190,130,.42),rgba(255,190,130,0))}
+.screen.ppon[data-lt="am"]:not(.rainy) .room:not(.off) .nightov{opacity:1;background:rgba(255,248,222,.2)}
+.screen.ppon[data-lt="pm"]:not(.rainy) .room:not(.off) .nightov{opacity:1;background:rgba(255,228,186,.16)}
+/* 窗簾從上面的桿子擺（js/atmos.js） */
+.w-cur{transform-box:view-box;transform-origin:1px 0}
+/* ----- 生活的小東西（js/trace.js）：杯子、書、濕腳印。不擋點擊，不動，只有出現和收掉時淡入淡出 ----- */
+.tr-i{position:absolute;display:block;transform:translate(-50%,-100%);pointer-events:none;font-style:normal;transition:opacity 1s linear;animation:trIn .6s ease-out;filter:drop-shadow(0 1.5px 0 rgba(35,38,74,.2))}
+.tr-i svg{display:block;width:100%;height:auto}
+.tr-i:is(.k-crumbs,.k-draw,.k-blanket,.k-drops){transform:translate(-50%,-50%)}
+.tr-i.k-steps{width:100%;height:calc(100% - var(--wh,52%));transform:none;filter:none}
+.k-steps b{position:absolute;width:7%;transform:translate(-50%,-50%)}
+.k-steps b:nth-child(even){margin-top:-1.4%}
+@keyframes trIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tr-i{animation:none;transition:none}}
+/* ----- 陪伴的情境（js/company.js）：小卡上五顆小按鈕挑一個，午睡時房間暗一點 ----- */
+.md-sc{display:flex;gap:4px}
+.md-sc button{flex:1 1 auto;min-height:40px;padding:0 5px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.md-sc button.on{background:color-mix(in srgb,var(--p-ink,#5b3a4a) 13%,transparent);font-weight:700}
+.md-sc button:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:1px}
+@media (hover:hover){.md-sc button:not(.on):hover{color:var(--p-a1d,#ff6fb0)}}
+.skfx-prop.hand.sketch{width:44%}
+.screen.ppon .room.co-nap .lf-vig{opacity:1}
+.screen.ppon .room.co-nap .lf-beam{opacity:.35!important}
+/* ----- 手機操作（js/handy.js，2026-12-25）：小屋地圖分組、指南搜尋、收納架排序、復原 ----- */
+.hm-sec{margin-top:16px}
+.hm-grp{display:grid;gap:8px;margin-top:0;justify-items:stretch}
+.hm-grp>*{margin-top:0!important}
+.gd-q{height:44px;margin:10px 0 2px}
+.gd-it[hidden],.gd-box .al-sec[hidden]{display:none}
+.tf-sort{position:relative}
+.tf-sort select{position:absolute;inset:-5px 0;width:100%;height:calc(100% + 10px);opacity:0;font-size:16px;cursor:pointer}
+.tf-sort:focus-within{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+.tf-sort.on svg{fill:none}
+.undo-b{position:absolute;right:10px;bottom:10px;z-index:420;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px 0 11px;border:0;border-radius:12px;background:var(--p-paper,#fff);color:var(--p-ink,#5b3a4a);font-family:var(--p-hand,inherit);font-size:16px;font-weight:700;box-shadow:0 3px 0 var(--p-edge,#ead9e2),0 6px 8px var(--p-shadow,rgba(35,38,74,.2));cursor:pointer;-webkit-tap-highlight-color:transparent;animation:trIn .25s ease-out}
+.undo-b[hidden],.md-photo .undo-b,.visiting .undo-b{display:none}
+.undo-b svg{width:20px;height:20px}
+.undo-b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p-edge,#ead9e2)}
+.undo-b:focus-visible{outline:3px solid var(--p-a1d,#ff6fb0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.undo-b{animation:none}}
+/* 可點的範圍（M5）：按鈕看起來一樣大，旁邊的空位也算它的。上排、左右兩排 42 左右，電燈和幣 44 */
+.screen.ppon :is(.top>.ib,.topr>.ib,.topr>.cam,.hudwrap .ib,.hudwrap .cam,.hudwrap .rbtn,.top .coin,.mc-a,.mc-m){position:relative}
+.screen.ppon :is(.top>.ib,.topr>.ib,.topr>.cam,.hudwrap .ib,.hudwrap .cam,.hudwrap .rbtn)::after{content:'';position:absolute;inset:-4px -3px}
+.screen.ppon .top .coin::after{content:'';position:absolute;inset:-6px -2px}
+.screen.ppon .mc-a::after,.screen.ppon .mc-m::after{content:'';position:absolute;inset:-7px -1px}
+.screen.ppon .mc-a:first-child::after{left:-13px}
+.screen.ppon .mc-a:last-child::after{right:-13px}
+.screen.ppon #albBtn.alb-pic{overflow:visible}
+.screen.ppon .lsw::after{inset:-6px -16px -6px -3px}
+.screen.ppon .room[data-rid="study"] .lsw::after{bottom:-8%}
+.al-ydb small{font-size:12px}
+/* 雨天的熱飲、旅行的照片（js/gather.js） */
+.fx.ga{position:absolute;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;animation:trIn .5s ease-out}
+.fx.ga::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%)}
+.fx.ga>svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1.5px 0 rgba(35,38,74,.25))}
+.ga-st path{animation:gaSteam 2.4s ease-in-out infinite}
+.ga-st path+path{animation-delay:-1.2s}
+@keyframes gaSteam{0%{transform:translateY(5px);opacity:0}45%{opacity:.95}100%{transform:translateY(-5px);opacity:0}}
+.fx.ga-pic{border:3px solid var(--p-paper,#fbf6ea);border-radius:4px;box-shadow:0 2px 0 var(--p-edge,#d8c8b0),0 5px 8px rgba(35,38,74,.25);overflow:visible;rotate:-4deg}
+.fx.ga-pic .tvpc{pointer-events:none;width:100%;margin:0;border-radius:2px;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.fx.ga,.ga-st path{animation:none}}
+/* 時間軸、那年今天（js/timeline.js） */
+.tl-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px}
+.tl-go svg,.tl-alb .yd-phg svg{width:22px;height:22px}
+.tl-mem{padding:2px 10px 6px;margin-bottom:8px;border-radius:12px;background:var(--p-paperd,#f1e9da)}
+button.tl-cd{width:100%;min-height:46px;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rc-allb,.tl-more{display:block;min-height:40px;margin:2px auto 10px}

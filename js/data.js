@@ -21,8 +21,8 @@ const dollK = d => (DOLL_FIT[d] && DOLL_FIT[d].k) || 1;
 // 1203-106 街上、店裡、市集、拍照區的娃娃（使用者：「街上和市集也照比例改」）：那些地方的框照原本的大小不動（櫥窗、座位、拍照的排法都照框排好了），
 // 框加 class dfit、帶這一串：裡面的圖照 k 放大縮小、貼著框的底、左右置中，腳底的空白一樣往下挪（css 的 .dfit；.dk 是街上晚上用的，別撞名）
 const dollKCss = d => { const f = DOLL_FIT[d]; return f ? `--k:${f.k};--dg:${(f.g * 100).toFixed(1)}%` : ''; };
-// 房間裡娃娃的元素（.doll）要帶的：--dg 往下挪多少、--dh 小事泡泡的底在哪（頭頂再往上 7%，以前大娃娃的泡泡就在那裡）
-const dollFitCss = d => { const f = DOLL_FIT[d]; if (!f) return ''; return `--dg:${(f.g * 100).toFixed(1)}%;--dh:${((1 - f.t - f.g + .07) * 100).toFixed(1)}%`; };
+// 房間裡娃娃的元素（.doll）要帶的：--dg 往下挪多少、--dh 小事泡泡的底在哪（頭頂再往上 7%，以前大娃娃的泡泡就在那裡）、--hh 戴了帽子再往上讓多少（js/wardrobe.js 的 hatUp）
+const dollFitCss = (d, look) => { const f = DOLL_FIT[d]; if (!f) return ''; return `--dg:${(f.g * 100).toFixed(1)}%;--dh:${((1 - f.t - f.g + .07) * 100).toFixed(1)}%;--hh:${typeof hatUp === 'function' ? hatUp(d, look) : 0}%`; };
 // 名字和個性：房間裡不顯示，相簿（js/album.js）每頁會寫
 const DOLL_NAME = {sloth:'薯餅',egg:'蛋黃哥',dog:'皮蛋',moodeng:'彈跳豬',nyanko:'貓咪老師',dino:'龍龍',snoopy:'史努比',piggy:'火腿',platy:'鴨比'};
 // 剛加入、旅行和信的台詞還沒寫的：不去旅行、不去朋友家過夜、不寄信（js/travel.js、js/stay.js、js/mail.js）。

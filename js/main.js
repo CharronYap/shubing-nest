@@ -133,7 +133,7 @@ function evRefresh(){
 }
 // 房間重畫（js/room.js 的 load）會把 #sheet 關掉：出門、回家要重畫房間時，先記下清單開著沒，畫完再打開，evRefresh 才接得上（2026-11-28）
 function evKeep(fn){
-  const sh = $('#sheet'), on = evOpen && !sh.hidden, y = sh.scrollTop;
+  const sh = $('#sheet'), on = (evOpen || $('#sheet .wd-pg')) && !sh.hidden, y = sh.scrollTop;   // .wd-pg：衣櫃（js/wardrobe.js），換衣服換到一半不要自己關掉
   fn();
   if (on){ sh.hidden = false; sh.scrollTop = y; }
 }
