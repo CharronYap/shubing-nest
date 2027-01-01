@@ -315,8 +315,9 @@ M.pic = (no, back, sh) => {
   const k = no + (back ? 'b' : 'f') + (sh ? 's' : ''); if (url[k]) return url[k];
   return url[k] = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg(no, back, sh));
 };
-// 閃亮的正式圖：轉色相（SVG 的暫代圖畫的時候就轉好了）
-const hueDeg = no => 40 + no * 37 % 60 * 3.6;
+// 閃亮的正式圖：轉色相（SVG 的暫代圖畫的時候就轉好了）。HUE＝看過圖以後挑的角度，沒挑的自動給一個
+const HUE = {30: 312};
+const hueDeg = no => HUE[no] || 40 + no * 37 % 60 * 3.6;
 M.shCss = (no, sh) => sh && M.PICS[no] ? `filter:hue-rotate(${hueDeg(no)}deg) saturate(1.15)` : '';
 function tint(i, no){
   try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data, a = hueDeg(no) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);

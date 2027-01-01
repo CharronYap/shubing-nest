@@ -125,7 +125,20 @@ def matte(im):
         ex = np.maximum(0, np.minimum(r, b) - g) * .85
         out[..., 0] = np.where(near, r - ex, r)
         out[..., 2] = np.where(near, b - ex, b)
+    out = soak(np.clip(out, 0, 255), alpha, key, e)
     return np.dstack([np.clip(out, 0, 255), alpha * 255]).astype(np.uint8), kind, s
+
+
+def soak(out, alpha, key, e):
+    """JPEG 存的顏色比亮暗糊，背景色會滲進怪獸邊緣那兩三個像素。亮暗不動，只拿掉「往背景色偏」的那一份：
+    跟旁邊身體裡面的顏色比，多出來的才拿。深色的輪廓線本來就沒什麼顏色，不照身體的算；離背景越遠能拿的越少，細細的鬍鬚、天線才不會變色"""
+    lum = np.array([.299, .587, .114], np.float32); y = (out * lum).sum(-1)
+    kv = key - (key * lum).sum(); pk = max(float(np.sqrt((kv ** 2).sum())), 1); kv = kv / pk
+    pj = ((out - y[..., None]) * kv).sum(-1)                 # 有多偏向背景色
+    inn = erode(alpha > .99, e + 1); m = inn.astype(np.float32); w = blur(m, e * 4); q = w > .02; w = np.maximum(w, .02)
+    want = blur(pj * m, e * 4) / w * np.clip(y * w / np.maximum(blur(y * m, e * 4), .2), 0, 1) ** 2
+    p = np.clip(pj - want - 4, 0, 1.3 * blur(1 - alpha, e + 1) * (pk - want))
+    return out - np.where(q & (alpha > 0) & ~inn, p, 0)[..., None] * kv
 
 
 def clean(rgba, s):
