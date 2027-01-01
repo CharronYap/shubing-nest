@@ -315,14 +315,19 @@ M.pic = (no, back, sh) => {
   const k = no + (back ? 'b' : 'f') + (sh ? 's' : ''); if (url[k]) return url[k];
   return url[k] = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg(no, back, sh));
 };
-// 閃亮的正式圖：轉色相（SVG 的暫代圖畫的時候就轉好了）。HUE＝看過圖以後挑的角度，沒挑的自動給一個
-const HUE = {14: 240, 27: 155, 30: 312, 41: 275};
-const hueDeg = no => HUE[no] || 40 + no * 37 % 60 * 3.6;
-M.shCss = (no, sh) => sh && M.PICS[no] ? `filter:hue-rotate(${hueDeg(no)}deg) saturate(1.15)` : '';
+// 閃亮的正式圖：轉色相（SVG 的暫代圖畫的時候就轉好了）。HUE＝看過圖以後挑的角度，同一家挑同一個色系；本來就灰灰的光轉看不出來，寫成 [角度, 加濃幾倍]。沒挑的自動給一個
+const HUE = {1: 210, 2: 210, 3: 210, 4: 200, 5: 200, 6: 200, 7: 90, 8: 90, 9: 90, 10: 190, 11: 190, 12: 190, 13: 240, 14: 240, 15: 270, 16: 270, 17: 270, 18: 120, 19: 120, 20: 270, 21: 270, 22: 220, 23: 220, 24: 150, 25: 150, 26: 300, 27: 300,
+  28: [175, 4], 29: 135, 30: 312, 31: 312, 32: 180, 33: 180, 34: [175, 4], 35: [175, 3], 36: 210, 37: 210, 38: 285, 39: 285, 40: [275, 2], 41: [275, 1.6]};
+const hueOf = no => { const h = HUE[no] || 40 + no * 37 % 60 * 3.6; return Array.isArray(h) ? h : [h, 1.15]; };
+// 正式圖裡飛著、游著、飄著的：對戰時浮在地上。其他站著的就乖乖站好（暫代圖看屬性，飛行和幽靈的會飄）
+const AIR = [8, 9, 12, 17, 29, 38, 39, 40];
+M.air = no => M.PICS[no] ? AIR.includes(no) : M.DEX[no].t.some(t => t === 'fl' || t === 'gh') || [38, 39].includes(no);
+M.shCss = (no, sh) => sh && M.PICS[no] ? `filter:hue-rotate(${hueOf(no)[0]}deg) saturate(${hueOf(no)[1]})` : '';
 function tint(i, no){
-  try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data, a = hueDeg(no) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data, [deg, st] = hueOf(no), a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
     const m = [.213 + cs * .787 - sn * .213, .715 - cs * .715 - sn * .715, .072 - cs * .072 + sn * .928, .213 - cs * .213 + sn * .143, .715 + cs * .285 + sn * .14, .072 - cs * .072 - sn * .283, .213 - cs * .213 - sn * .787, .715 - cs * .715 + sn * .715, .072 + cs * .928 + sn * .072];
-    for (let k = 0; k < p.length; k += 4){ if (!p[k + 3]) continue; const r = p[k], g = p[k + 1], b = p[k + 2]; p[k] = r * m[0] + g * m[1] + b * m[2]; p[k + 1] = r * m[3] + g * m[4] + b * m[5]; p[k + 2] = r * m[6] + g * m[7] + b * m[8]; }
+    for (let k = 0; k < p.length; k += 4){ if (!p[k + 3]) continue; const r = p[k], g = p[k + 1], b = p[k + 2]; p[k] = r * m[0] + g * m[1] + b * m[2]; p[k + 1] = r * m[3] + g * m[4] + b * m[5]; p[k + 2] = r * m[6] + g * m[7] + b * m[8];
+      const l = p[k] * .213 + p[k + 1] * .715 + p[k + 2] * .072; p[k] = l + (p[k] - l) * st; p[k + 1] = l + (p[k + 1] - l) * st; p[k + 2] = l + (p[k + 2] - l) * st; }   // 跟 css 的 filter 算法一樣，地圖、對戰和圖鑑才會同一個顏色
     x.putImageData(d, 0, 0); return c; } catch (e){ return i; }
 }
 /* 給畫布用：載好以前回 null，載好會叫 cb。c＝可以畫的圖，w、h＝大小，foot＝腳底下空白的比例 */
@@ -341,5 +346,5 @@ M.img = (no, back, sh, cb) => {
   o.t = ++seen; if (cb){ if (o.c) cb(o); else o.wait.push(cb); }
   return o.c ? o : null;
 };
-M.imgTag = (no, o = {}) => `<img class="mi ${o.c || ''}" src="${M.pic(no, o.b, o.sh).replace(/"/g, '&quot;')}" alt="" draggable="false" style="${M.shCss(no, o.sh)}">`;
+M.imgTag = (no, o = {}) => `<img class="mi ${o.c || ''}" src="${M.pic(no, o.b, o.sh).replace(/"/g, '&quot;')}" alt="" draggable="false"${o.lz ? ' loading="lazy"' : ''} style="${M.shCss(no, o.sh)}">`;
 })(globalThis.MON = globalThis.MON || {});
