@@ -120,7 +120,7 @@ ACT.nurse = async (g, e) => {
   await say('累了就回來。被窩都是暖的。');
 };
 // 托兒所裡面看得到寄放的夢獸
-const ST2 = M.careShow = g => { ['care0', 'care1'].forEach(id => { const e = M.g.E(id); if (e) M.g.rm(e); }); if (!W.map || W.map.id !== 'nurs') return; G().care.forEach((m, i) => { M.g.add(m.no, [2, 6][i], [5, 6][i], 'd', {id: 'care' + i, n: {id: 'care' + i, k: m.no, run: async q => { M.sfx('cry:' + m.no); await q.say(`${nm(m)}在被子裡滾來滾去。`); }}}); }); };
+const ST2 = M.careShow = g => { W.ents.filter(e => /^care\d$/.test(e.id)).forEach(e => M.g.rm(e)); if (!W.map || W.map.id !== 'nurs') return; G().care.forEach((m, i) => { M.g.add(m.no, [2, 6][i], [5, 6][i], 'd', {id: 'care' + i, n: {id: 'care' + i, k: m.no, run: async q => { M.sfx('cry:' + m.no); await q.say(`${nm(m)}在被子裡滾來滾去。`); }}}); }); };
 
 /* ================= 跟路人交換 ================= */
 M.trade = async (g, o) => {

@@ -120,7 +120,7 @@ ST.inn = async (g, e) => {
 const CAT = 'nyanko', SNP = 'snoopy';
 const CLUE = [['地上的碎屑', '碎屑從櫃子前面開始，繞了研究所一圈，又繞回來。\n……走的人，好像沒有在看路。'], ['一小灘水', '一滴、一滴、一滴。從櫃子旁邊，滴到門口。'], ['一片葉子', '正面是葉子。翻過來，背面也是葉子。'], ['一顆鈕扣', '很亮的鈕扣。有人常常擦。']];
 const snoop = async g => {                                // 研究所：看完四個線索
-  await g.say('……少了一塊。', 'sloth'); await g.say('地上好像有什麼。'); const seen = new Set(); while (seen.size < 4){ const i = await g.pick(seen.size ? '還要看哪裡？' : '先看哪裡？', CLUE.map((c, j) => ({t: c[0], s: seen.has(j) ? '看過了' : ''})), null, {cancel: false}); U.hideBox(); const j = i < 0 ? [0, 1, 2, 3].find(k => !seen.has(k)) : i; seen.add(j); await g.say(CLUE[j][1]); }
+  await g.say('……少了一塊。', 'sloth'); await g.say('地上好像有什麼。'); const seen = new Set(); while (seen.size < 4){ const i = await g.pick(seen.size ? '還要看哪裡？' : '先看哪裡？', CLUE.map((c, j) => ({t: c[0], s: seen.has(j) ? '看過了' : '', dis: seen.has(j)})), null, {cancel: false}); U.hideBox(); const j = i < 0 ? [0, 1, 2, 3].find(k => !seen.has(k)) : i; seen.add(j); await g.say(CLUE[j][1]); }
   await g.say('……好多線索。頭有點重。', 'sloth'); await g.say('查案的話，那隻愛寫小說的狗說牠會。牠說牠當過什麼偵探。……吹牛的吧。', CAT); await g.say('去問問看。本大爺在這裡守著剩下的兩塊。', CAT); g.set('case1'); M.save(1);
 };
 const dimOn = on => { const a = U.root && U.root.querySelector('.m-dim'); if (!on){ if (a) a.remove(); return; } if (a || !U.root) return; const d = document.createElement('div'); d.className = 'm-dim'; U.root.querySelector('.m-stage').before(d); };

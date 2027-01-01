@@ -26,7 +26,7 @@ npc(R.lab, 'prof').if = '!sl3|sl4'; { const n = npc(R.lab, 'aide'), t = n.t; n.t
 // 曬衣坡：被窩托兒所（原本是一塊樹）
 put(A.line, 'put', ['.', 26, 22, 6, 4]); put(A.line, 'obj', ['house', 27, 22, 2, {to: 'nurs'}], ['sign', 31, 25, 0, {t: '被窩托兒所\n「白天寄放，晚上擠在一起睡。」'}]);
 // 枕頭旅館的老闆、雲朵百貨的電梯、跟路人交換
-{ const n = npc(R.pilC, 'sheepf'); delete n.t; n.run = g => M.ST.inn(g); }
+{ const n = npc(R.pilC, 'sheepf'); delete n.t; n.run = (g, e) => M.ST.inn(g, e); }
 R.dept.obj.forEach(o => { if (o[0] === 'goods' && o[2] === 2 && o[1] >= 12) o[1]++; }); put(R.dept, 'obj', ['elev', 11, 2, 0, {run: g => M.ST.dlift(g, 1)}]);
 npc(R.dept, 'kidf').t = () => F('claw1') ? ['樓上有遊樂場！我昨天去了四次！', '夾到一顆糖果。花了十二次。很划算！'] : ['樓上有遊樂場喔！坐電梯就到了！', '媽媽說要等她買完。她三個小時前就這樣說了。'];
 put(A.port, 'npc', {k: 'catm', x: 24, y: 11, d: 'd', mv: 't', run: g => M.trade(g, {id: 'port', who: 'catm', n: '阿柚', want: 13, no: 30, nick: '小柚', it: 'bellh', hint: '聽說【1 號小路】很多。', hi: ['我的夢獸每天都在泡溫泉。手指都皺了，還不出來。', '我想要一隻毛毛的、臉頰鼓鼓的。冬天可以抱著睡。'], ok: ['臉頰！鼓鼓的！', '小柚就拜託你了。牠洗澡的時候喜歡聽人唱歌。'], bye: '頰頰鼠把我家的餅乾都藏在臉頰裡了。……好可愛。'})});

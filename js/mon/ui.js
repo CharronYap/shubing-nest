@@ -153,7 +153,7 @@ U.face = k => { if (typeof k === 'number' || /^\d+$/.test(k)) return M.imgTag(+k
 U.choose = (list, o = {}) => new Promise(ok => {
   choosing = true; const it = list.map(x => typeof x === 'string' ? {t: x} : x), can = o.cancel !== false; let p; const end = i => { choosing = false; U.pop(p); if (!o.keep) U.hideBox(); ok(i); };
   p = U.push(`<div class="m-hd">${o.title ? `<b>${esc(o.title)}</b>` : ''}</div><div class="m-ch m-sc ${o.cls || ''}">${it.map((x, i) => `<button type="button" data-f="c:${i}" ${x.dis ? 'disabled' : ''} ${i === (o.def || 0) ? 'data-1' : ''}>${x.ic || ''}<span>${esc(x.t)}</span>${x.s ? `<small>${x.s}</small>` : ''}</button>`).join('')}${can ? `<button type="button" class="bk" data-f="back">${U.ic('back')}<span>${o.no || '先不要'}</span></button>` : ''}</div>`, {cls: 'm-choose', back: can ? () => end(-1) : null, click: (t, k, v) => end(+v)});
-  if (M.FAST) setTimeout(() => end(M.pickAns ? M.pickAns(it, o) : 0), 0);
+  if (M.FAST) setTimeout(() => end(M.pickAns ? M.pickAns(it, o) : Math.max(0, it.findIndex(x => !x.dis))), 0);
 });
 U.ask = async (t, o = {}) => { await U.say(t, Object.assign({hold: 1}, o)); return (await U.choose([o.yes || '好', o.no || '不要'], {cancel: false, title: o.title})) === 0; };
 /* 數量：買賣用 */

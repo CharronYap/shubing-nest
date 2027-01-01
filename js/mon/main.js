@@ -47,12 +47,17 @@ let raf = 0, last = 0, acc = 0;
 M.mode = '';
 function loop(now){ raf = requestAnimationFrame(loop); if (!U.root) return; const dt = Math.min(50, now - last || 16); last = now; if (document.hidden) return; if (M.G && M.mode !== 'title') M.G.sec += dt / 1000; if (M.mode === 'field'){ M.W.tick(dt); if (!M.W.hideDraw) M.W.draw(); acc += dt; if (acc > 500){ acc = 0; refresh(); } } else if (M.mode === 'battle' && M.fightDraw) M.fightDraw(now, dt); else if (M.mode === 'title' && M.titleDraw) M.titleDraw(now, dt); }
 
+/* ---------- 小窩的提示 ----------
+   小窩自己的提示（皮蛋出門走走了、送你一個音樂盒……）不要蓋在冒險上面：先收著，回小窩再一則一則給，最多三則 */
+let held = null;
+const holdT = () => { const f = window.toast; if (held || typeof f !== 'function') return; held = {f, l: []}; window.toast = m => { if (!held.l.includes(m)) held.l.push(m); }; };
+const freeT = () => { if (!held) return; const {f, l} = held; held = null; window.toast = f; l.slice(-3).forEach((m, i) => setTimeout(() => window.toast(m), 900 + i * 1900)); };
 /* ---------- 打開 ---------- */
 M.open = async o => {
-  o = o || {}; if (U.root) return; U.mount(); if (typeof music !== 'undefined' && music.hush) try { music.hush(true); } catch (e) {} M.mode = ''; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (M.soundOn) M.soundOn();
+  o = o || {}; if (U.root) return; U.mount(); holdT(); if (typeof music !== 'undefined' && music.hush) try { music.hush(true); } catch (e) {} M.mode = ''; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (M.soundOn) M.soundOn();
   const s = M.store.get(); if (o.skip){ await M.start(s ? M.unpackG(s) : M.newG(), !s); return; } M.title(s);
 };
-M.close = () => { cancelAnimationFrame(raf); raf = 0; M.mode = ''; M.bgm(null); if (M.soundOff) M.soundOff(); U.unmount(); fieldP = null; M.W.map = null; M.W.p = null; M.W.busy = 0; if (typeof music !== 'undefined' && music.hush) try { music.hush(false); } catch (e) {} if (typeof renderHud === 'function') try { renderHud(); } catch (e) {} };
+M.close = () => { cancelAnimationFrame(raf); raf = 0; M.mode = ''; M.bgm(null); if (M.soundOff) M.soundOff(); U.unmount(); freeT(); fieldP = null; M.W.map = null; M.W.p = null; M.W.busy = 0; if (typeof music !== 'undefined' && music.hush) try { music.hush(false); } catch (e) {} if (typeof renderHud === 'function') try { renderHud(); } catch (e) {} };
 M.start = async (G, fresh) => {
   M.G = G; M.mode = 'field'; U.stage(null); while (U.panes.length) U.pop(U.panes[0]); M.W.map = null; M.W.p = null; M.W.busy = 0; U.fade(true, null, 0); M.showField();
   if (!M.mapOf(G.map) || M.solidAt(M.mapOf(G.map), G.x, G.y)){ const r = G.rest || {map: 'home1', x: 5, y: 5}; if (M.mapOf(r.map)){ G.map = r.map; G.x = r.x; G.y = r.y; } }
