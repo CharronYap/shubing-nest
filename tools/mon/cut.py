@@ -9,12 +9,12 @@
   python3 tools/mon/cut.py --preview 輸出.png …   （多存一張檢查圖：棋盤格底，看有沒有去乾淨）
   python3 tools/mon/cut.py --raw 001.png          （有輪廓線也照原樣，不轉剪紙）
 
-小窩的東西都是剪紙，沒有輪廓線：圖有輪廓線的會自動轉成剪紙（做法在 paper.py，需要 opencv 和 scipy：pip install opencv-python-headless scipy），
-本來就是剪紙的（030 柚子豚）照原樣。最後每一隻下面都墊一塊往右下錯開的淡影子，跟家具、街上的路人一樣。
+小窩的東西都是剪紙，沒有輪廓線：圖有輪廓線的會自動轉成剪紙（做法在 paper.py），
+本來就是剪紙的用 bare.py 去背，一次很多張沒關係，41 張大約 40 秒。最後每一隻下面都墊一塊往右下錯開的淡影子，跟家具、街上的路人一樣。
 
 背景色自己偵測（亮綠或洋紅），邊緣做半透明和去溢色。
 影子、四角比較暗、背景有一點漸層都會當成背景去掉；右下角 Gemini 的小星星沒有碰到怪獸的話也會去掉。
-輸出跟暫代圖同樣的框（480×466、腳踩在 95% 高的地方），遊戲裡不用改任何東西。需要 Pillow、numpy。"""
+輸出跟暫代圖同樣的框（480×466、腳踩在 95% 高的地方），遊戲裡不用改任何東西。需要：pip install pillow numpy opencv-python-headless scipy"""
 import sys, os, re, glob
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
