@@ -45,13 +45,13 @@ def find(a, kind, key):
     if kind == 'g':                                           # 綠底可以放寬：蕾絲的洞、爪子縫、角落都會沾到旁邊的顏色，怪獸身上不會有這種綠
         lab, _, cnt, out = parts(near | (r < 14 + .36 * t) & (t > .24 * key[D])); outer = out[lab]; B = (out | (cnt >= 4))[lab]
         lab, _, cnt, _ = parts((r < 14 + .6 * t) & (t > .24 * key[D]) & (pure > .45) & ~dilate(B, 1)); more = (cnt >= 4)[lab]; B |= more; near |= B      # 更小的洞，整個洞都沾到了
-    else:                                                     # 洋紅底不行：咖啡色的毛、紅色的手套、紅藍交界都算近。要真的偏洋紅才算，洞要看整塊的中位數
+    else:                                                     # 洋紅底不行：咖啡色的毛、紅色的手套、紅藍交界都算近。要真的偏洋紅才算，洞要看整塊的中位數；一兩格寬的暗縫是兩張紙中間的影子，不是洞
         lab, _, _, out = parts(near & (pure > np.where(t < .5 * key[D], .3, .45))); outer = out[lab]; B = outer.copy(); by = dilate(outer, 1)
         for m, size, least in ((near, 5, .46), (near & (pure > .45), 60, .7)):
             lab, n, cnt, _ = parts(m & ~outer); hit = np.bincount(lab.ravel(), by.ravel(), n)
             for i in np.nonzero((cnt >= size) & (hit == 0))[0]:
                 q = lab == i
-                if np.median(pure[q]) >= least:
+                if np.median(pure[q]) >= (least if cnt[i] >= 60 else .6) and np.median(t[q]) > .36 * key[D] and erode(q, 1).sum() >= max(3, .1 * cnt[i]):
                     B |= q
     return B, outer, near, r, D, at
 
@@ -87,10 +87,12 @@ def matte(im):
     x = np.where(x < .06, 0, np.where(x > .95, 1, x)); c = np.clip((A - (1 - x)[:, None] * K) / np.maximum(x, .3)[:, None], 0, 255)
     alpha = np.where(sure, 0., 1.); alpha[band] = x; out = a.copy(); out[band] = f + (c - f) * x[:, None] ** 2
     # 顏色存得比亮暗糊，邊緣幾格會染到背景色，蕾絲、別針、鬍鬚這種細細的東西整條都會染到：拿掉。
-    # 怪獸自己真的有的（玉米葉的綠、眼睛的紫）要留著：在裡面、夠濃、有一整塊，那附近就只拿掉比裡面多出來的
-    e = u(a); rich = (e > 14) & (a.min(-1) < a.max(-1) * (.55 if kind == 'g' else .65)) & ~d3 & ((e < 45) | (kind == 'm')); lab, _, cnt, _ = parts(rich); own = dilate((cnt >= (20 if kind == 'g' else 90))[lab], 4)
+    # 怪獸自己真的有的（玉米葉的綠、眼睛的紫）要留著：在裡面、夠濃、不像影子裡的背景、有一整塊厚厚的，那附近就只拿掉比裡面多出來的。
+    # 裡面一小塊一小塊的（流蘇的縫、下巴底下的暗處）也是透過來的背景，一樣拿掉，剩下暗暗的看起來就是影子
+    e = u(a); rich = (e > 14) & (a.min(-1) < a.max(-1) * (.55 if kind == 'g' else .65)) & ~d3 & ((e < 45) | (kind == 'm')) & (r > 24 + .15 * a[..., D]); lab, n, _, _ = parts(rich); own = dilate((np.bincount(lab.ravel(), erode(rich, 1).ravel(), n) >= 30)[lab] & rich, 4)
+    spot = (e > 12) & ~own & ~sure & ~band; lab, _, cnt, _ = parts(spot); spot = dilate((cnt < 400)[lab] & spot, 1) & ~own & ~sure
     m = np.where(sure, 0, np.where(d1, 1e-5, np.where(d2, .003, np.where(d3, .1, 1.)))).astype(np.float32); e = u(out); cap = blur((e * m).astype(np.float32), 2) / np.maximum(blur(m, 2), 1e-9); cap = np.where(own, cap, np.minimum(cap, 0)) + 2
-    out += np.where(band, np.maximum(e - cap, 0), 0)[..., None] / 2 * np.array([1, -1, 1] if kind == 'g' else [-1, 1, -1], np.float32)
+    out += np.where(band | spot, np.maximum(e - cap, 0), 0)[..., None] / 2 * np.array([1, -1, 1] if kind == 'g' else [-1, 1, -1], np.float32)
     # 透明的格子也換成旁邊怪獸的顏色，縮圖的時候背景色才不會跑出來
     have = alpha > .25; out = spread(np.clip(out, 0, 255), have, ~have, 4)[0]
     return np.dstack([out, alpha * 255]).astype(np.uint8), kind, np.clip(u(a) / max(float(u(key)), 24), 0, 2)
