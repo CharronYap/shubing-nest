@@ -67,7 +67,7 @@ ST.morning = async g => {
   await g.say('這個給你。不是謝禮，是投資。', p); await g.money(5000); await g.give('honeypot', 3); await g.say('……不用還啦。', p); await g.say('喔對，守【冠軍之路】的人也睡飽了，東邊的路開了。去啦去啦。', p); await ST.lead(g, p, '你要出去玩的話，也可以帶本博士去。我很會殺價。'); await U.fade(true, null, 260); g.rm(e); M.W.refresh(); await U.fade(false, null, 260); g.music(); M.save(1);
 };
 ST.bossLate = async g => {
-  const p = 'piggy'; if (F('hof') && await g.ask('不是我要講啦，冠軍了喔。再打一場？我出場費算你便宜。', p)){ await g.say('好，計分重新開始！', p); const r = await M.trainer('re_piggy', g.E('piggy'), {again: 1}); if (r === 'win') await g.say('……九十九分。一分是怕你驕傲。', p); return; }
+  const p = 'piggy'; if (ST.caseTalk && await ST.caseTalk(g, p)) return; if (F('hof') && await g.ask('不是我要講啦，冠軍了喔。再打一場？我出場費算你便宜。', p)){ await g.say('好，計分重新開始！', p); const r = await M.trainer('re_piggy', g.E('piggy'), {again: 1}); if (r === 'win') await g.say('……九十九分。一分是怕你驕傲。', p); return; }
   await g.say('不是我要講啦，你看看這棟樓。關燈以後，電費少一半。賺到了。', p); if (!F('hof')) await g.say('去【冠軍之路】了沒？那邊的草叢九十分，風景九十五分。', p); else await g.say('鈕扣他們還是有幫我顧。……我每天都有數。一顆都沒少。', p);
 };
 ST.nosleep = async (g, e) => {
@@ -94,7 +94,7 @@ ST.e4 = async (g, e, id) => {
 };
 /* ================= 冠軍：龍龍 ================= */
 ST.champ = async (g, e) => {
-  const p = 'dino'; if (F('t_dino')){ if (!F('hof')) return g.say('快去快去！名人堂在樓上！貓咪老師在等你！牠說牠沒有在等！', p); if (await g.ask('嘿嘿！又來了！要不要再打一場？我有新的計畫喔！', p)){ const r = await M.trainer('re_dino', e, {again: 1}); await g.say(r === 'win' ? '計畫三十八也失敗了！沒關係，我還有三十九！' : '嘿嘿嘿！計畫成功！再來再來！', p); } else await g.say('那我繼續想計畫。……窗戶真的不是我弄的。', p); return; }
+  const p = 'dino'; if (F('t_dino')){ if (ST.leafEnd && await ST.leafEnd(g, e)) return; if (!F('hof')) return g.say('快去快去！名人堂在樓上！貓咪老師在等你！牠說牠沒有在等！', p); if (await g.ask('嘿嘿！又來了！要不要再打一場？我有新的計畫喔！', p)){ const r = await M.trainer('re_dino', e, {again: 1}); await g.say(r === 'win' ? '計畫三十八也失敗了！沒關係，我還有三十九！' : '嘿嘿嘿！計畫成功！再來再來！', p); } else await g.say('那我繼續想計畫。……窗戶真的不是我弄的。', p); return; }
   if (!F('dino1')){ g.set('dino1'); await g.say('欸欸欸！有人來了！快快快，把紙箱藏起來！', p); await g.hop(e); await g.say('……來不及了！嘿嘿！', p); await g.say('歡迎歡迎！我就是冠軍，龍龍！', p); await g.say('……窗戶破了。', 'sloth'); await g.emote(e, '!'); await g.say('真的不是我！是球自己要出去的！', p); await g.say('我跟你說，我在這裡等了好久喔。大家都爬到一半，就回去睡覺了。', p); await g.say('四天王又叫我不要亂丟紙飛機。好無聊。', p); await g.say('所以！我有一個計畫！第三十七號！', p); await g.say('「打贏我的人，要當我的朋友。打輸的人，也要當我的朋友。」怎麼樣！', p); await g.say('……兩個都一樣。', 'sloth'); }
   await g.say('對啊！吼～～～開始囉！', p); await M.trainer('dino', e); if (!F('t_dino')) return; M.W.refresh();
   await g.say('我跟你說，我一點都不難過喔。', p); await g.emote(e, 'dots', 900); await g.say('……一點點。可是，更多的是開心。', p); await g.say('因為終於有人，陪我玩到最後了。', p); await g.say('後面的樓梯開了！去【名人堂】！你的夢獸要記在裡面！', p); await g.say('然後下來再跟我玩！約好了喔！吼～', p); M.save(1);
@@ -128,6 +128,7 @@ ST.profLate = async (g, e) => {
   if (F('hof') && !F('late1')){
     g.set('late1'); await g.say('來了。冠軍大人。哼。', N); await g.say('本大爺最近觀察到兩件怪事。……躺著觀察的。', N); await g.say('第一件。【泡泡海】東邊有一座【月光島】。半夜會自己發光。', N); await g.say('第二件。【星星塔】旁邊的【曉光峰】。山頂的石頭，一直是熱的。', N); await g.say('古書說，那裡一隻管睡覺，一隻管起床。本大爺想看。可是本大爺不碰水，也不爬山。', N); await g.give('moonbell'); await g.give('sunfan');
     await g.say('還有這兩顆。每天在窗邊排排坐，看你有沒有回來。看得本大爺都不能好好睡。', N); const st = (F('star') || 1) - 1; for (const i of [0, 1, 2]) if (i !== st){ const no = M.STARTERS[i], m = M.make(no, 5, {fr: 120}); m.ball = 'ball'; m.at = '研究所'; g.set('sball' + i); const r = M.catchMon(m); M.sfx('get'); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(no)}</div><b>${M.DEX[no].n}</b></div>`, 'pick'); await g.say(`【${M.DEX[no].n}】也變成夥伴了！${r.box ? '\n（先住到收納箱。）' : ''}`); U.stage(null); } M.W.refresh(); M.W.follow(); await g.say('去吧。……路上小心。不是擔心你，是擔心夢獸。', N); M.save(1); return; }
+  if (ST.caseTalk && await ST.caseTalk(g, N)) return; if (F('sailed') && !M.did('t_catd') && await g.ask('……那天吃太飽，不算。要不要再跟本大爺比一場。一天一場，不然會餓。', N)){ const r = await M.trainer('sail_cat', e, {again: 'catd'}); await g.say(r === 'win' ? '……哼。點心吃少了。明天再來。' : '知道厲害了吧。……好了，去吃點心。', N); return; }
   if (!await g.ask(`圖鑑，看過 ${s} 種，抓到 ${n} 種。要本大爺講評嗎？`, N)) return g.say('那就去走走啊。', N); for (const t of RATE.find(r => n >= r[0])[1]) await g.say(t, N);
   if (n >= 61 && !F('dexdone')){ g.set('dexdone'); await g.say('拿去。不准摺到。', N); M.sfx('get'); await g.say('拿到一張手寫的獎狀：\n「夢獸博士（實習）。貓咪老師 印」\n印章是肉球。'); await g.give('gold', 3); ST.coins(100); await g.say('……其實本大爺也沒有全部看過。第 60 號那隻，是看你的才知道的。', N); M.save(1); }
 };

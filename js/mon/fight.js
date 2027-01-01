@@ -104,7 +104,7 @@ async function unwipe(){ const d = wipe.el; wipe.el = null; if (M.calm()){ await
 /* 現在的地方 → 對戰背景 */
 M.battlePlace = o => {
   const a = M.areaNow() || {}, W = M.W, ph = M.sky(); if (o.place) return o.place; if (a.bp) return Object.assign({ph}, a.bp); if (o.where === 'w' || W.p && W.p.surf) return W.map && W.map.cave ? {k: 'cave', th: W.map.o.th || 'cave'} : {k: 'water', ph, th: 'beach'};
-  if (W.map && W.map.out) return {k: 'field', th: a.th || 'grass', ph: W.weather && W.weather() === 'rain' ? 'rain' : ph, grass: o.where === 'g'}; if (W.map && W.map.cave) return {k: 'cave', th: W.map.o.th || 'cave'}; const r = W.map && W.map.o || {}; return {k: 'room', fl: 'wood', wl: r.wl || '#fff0d8', deco: r.bdeco};
+  if (W.map && W.map.out) return {k: 'field', th: a.th || 'grass', ph: W.weather && W.weather() === 'rain' ? 'rain' : ph, grass: o.where === 'g'}; if (W.map && W.map.cave) return W.map.o.sea ? {k: 'field', th: W.map.o.th, ph, grass: o.where === 'g'} : {k: 'cave', th: W.map.o.th || 'cave'}; const r = W.map && W.map.o || {}; return {k: 'room', fl: 'wood', wl: r.wl || '#fff0d8', deco: r.bdeco};
 };
 
 /* ================= 打一場 ================= */
@@ -160,11 +160,33 @@ const hope = () => { if (typeof hopeHit === 'function') try { hopeHit('adv', [M.
 
 /* 野生 */
 M.wild = async (no, lv, o = {}) => { const x = await M.fight(Object.assign({wild: typeof no === 'object' ? no : [no, lv]}, o)); if (x.res === 'win') { coins(); if (!M.FAST) await M.wait(420); } hope(); await after(x); if (x.res === 'lose') await M.lost(); else { M.W.music(); M.W.follow(1); await U.fade(false, null, 240); } M.save(1); return x.res; };
-/* 訓練家：贏了給錢、立旗標 */
+/* 訓練家：贏了給錢、立旗標。o.again＝再比一次（extra.js），不動第一次的旗標，只記今天比過了 */
 M.trainer = async (id, e, o = {}) => {
-  const T = M.TR[id], G = M.G, g = M.g, n = M.isDoll(T.k) ? T.k : (M.TCLASS[T.k] || '') + T.n; if (T.pre) for (const s of [].concat(T.pre)) await g.say(s, n, {who: T.k}); U.hideBox(); const lost = M.F('x_' + id), x = await M.fight(Object.assign({tr: id, k: e && typeof e.k === 'string' ? e.k : T.k, help: lost > 1 ? Math.min(4, lost - 1) : 0}, o)); M.setF('x_' + id, x.res === 'win' ? 0 : x.res === 'lose' ? lost + 1 : lost);
-  if (x.res === 'win'){ const p = M.prize(x.T.m.map(q => ({lv: q[1]})), T.p) * (G.party.some(m => m.it === 'purse') ? 2 : 1); if (p){ G.money += p; M.sfx('coin'); U.keep(1); await U.say(`拿到 ${p.toLocaleString()} 顆鈕扣！`, {bt: 1}); U.keep(0); } M.setF('t_' + id); coins(); }
+  const T = M.TR[id], G = M.G, g = M.g, n = M.isDoll(T.k) ? T.k : (M.TCLASS[T.k] || '') + T.n; if (T.pre) for (const s of [].concat(T.pre)) await g.say(s, n, {who: T.k}); U.hideBox(); const ag = typeof o.again === 'string' ? o.again : '', lost = ag ? 0 : M.F('x_' + id), x = await M.fight(Object.assign({tr: id, k: e && typeof e.k === 'string' ? e.k : T.k, help: lost > 1 ? Math.min(4, lost - 1) : 0}, o)); if (!ag) M.setF('x_' + id, x.res === 'win' ? 0 : x.res === 'lose' ? lost + 1 : lost);
+  if (x.res === 'win'){ const p = M.prize(x.T.m.map(q => ({lv: q[1]})), T.p) * (G.party.some(m => m.it === 'purse') ? 2 : 1); if (p){ G.money += p; M.sfx('coin'); U.keep(1); await U.say(`拿到 ${p.toLocaleString()} 顆鈕扣！`, {bt: 1}); U.keep(0); } if (!ag) M.setF('t_' + id); M.done('t_' + (ag || id)); coins(); }
   hope(); await after(x); if (x.res === 'lose' && !o.noLose) await M.lost(); else { M.W.music(); M.W.follow(1); await U.fade(false, null, 240); } M.save(1); return x.res;
+};
+/* ================= 咕嚕嚕秘密花園：不對戰，丟花園球（地方在 map6.js） =================
+   fl.gb 還有幾顆球。丟點心：牠會多留一陣子，可是沒那麼好抓；輕輕靠近：比較好抓，可是容易嚇跑 */
+const shakes = a => { if (a >= 255) return 4; const b = Math.pow(a / 255, .1875); let n = 0; while (n < 4 && Math.random() < b) n++; return n; };
+const askSaf = () => new Promise(ok => {
+  show(`要怎麼做？（花園球還有 ${M.F('gb')} 顆）`); if (M.FAST){ setTimeout(() => ok(Math.random() < .3 ? 'near' : 'ball'), 0); return; }
+  const p = U.push(`<div class="m-fg saf"><button type="button" class="f1" data-f="ball" data-1>${M.icon('gball')}<b>丟花園球</b></button><div class="rw"><button type="button" class="f2" data-f="eat">${M.icon('candy')}<b>丟點心</b></button><button type="button" class="f3" data-f="near">${M.icon('shoes')}<b>靠近</b></button><button type="button" class="f4" data-f="run">${U.ic('flee')}<b>先走了</b></button></div></div>`, {cls: 'm-fgp', click: (t, k) => { U.pop(p); ok(k); }});
+});
+M.safari = async (no, lv, o = {}) => {
+  const G = M.G, m = M.make(no, lv, o.mk), D = M.DEX[no], N = D.n, was = M.mode; O = {wild: 1}; B = null; M.bgm('wild'); await wipe(0); M.mode = 'battle'; C.reset(); U.ov.innerHTML = ''; hb = [null, null]; vis = [null, null]; U.keep(1); await C.setBg(M.battlePlace({where: 'g'})); if (U.root) U.root.classList.add('bat');
+  const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'}), tm = C.trainer(0, G.lead); await unwipe(); if (!M.FAST) C.tw(tm, {ox: 0}, 420, 'out'); else tm.ox = 0; M.see(no); await C.wildIn(m); fillBox(1, m); await msg(`野生的${N}從草叢裡探出頭來！`);
+  let eat = 0, near = 0, res = '', n = 0;
+  while (!res && U.root && n++ < 80){
+    const k = await askSaf(); let scare = 0; if (k === 'run'){ res = 'run'; await msg('先走了。下次再來看牠。'); break; }
+    if (k === 'eat'){ M.sfx('eat'); eat = 3; near = Math.max(0, near - 1); show(`丟了一塊點心。${N}跑過來吃了。`); await C.sleep(700); }
+    else if (k === 'near'){ near = Math.min(3, near + 1); scare = .09; M.sfx('grass'); if (!M.FAST) await C.tw(tm, {ox: near * 14}, 260); show(['', '輕輕地靠近了一步。', '又靠近了一步。', '已經很近了。聽得到牠在呼吸。'][near]); await C.sleep(700); }
+    else { M.setF('gb', Math.max(0, M.F('gb') - 1)); const q = shakes(D.c * .5 * [1, 1.5, 2.1, 2.8][near] * (eat ? .75 : 1)); U.hideBox(); if (q === 4) hideBox(1); await C.capture('gball', Math.min(3, q), q === 4); if (q === 4){ res = 'catch'; m.ball = 'gball'; break; } await msg(['啊，馬上就跳出來了！', '差一點點！以為抓到了說。', '好可惜！剛剛明明很有感覺。', '啊～就只差那麼一下下！'][q]); if (!M.F('gb')){ await tell('花園球丟完了。'); res = 'run'; break; } }
+    if (Math.random() < (eat ? .02 : .07 + D.bs.spe / 1400) + near * .035 + scare){ res = 'flee'; M.sfx('dodge'); hideBox(1); if (C.m[1]) await C.tw(C.m[1], {ox: 200, al: 0}, 320, 'in'); await msg(`${N}躲回草叢裡去了。`); break; }
+    await msg(eat ? `${N}還在吃。` : near > 1 ? `${N}有點緊張，一直看著你。` : near ? `${N}偷偷看著你。` : [`${N}歪著頭。`, `${N}打了一個哈欠。`, `${N}在聞花。`][Math.random() * 3 | 0]); if (eat) eat--;
+  }
+  U.keep(0); const back = async () => { await U.fade(true, null, 240); M.mode = was || 'field'; C.reset(); U.ov.innerHTML = ''; hb = [null, null]; if (U.root) U.root.classList.remove('bat'); U.hideBox(); while (U.panes.includes(hold)) U.pop(hold); };
+  await after({res, cm: m, ups: [], back}); M.W.music(); M.W.follow(1); await U.fade(false, null, 240); M.save(1); return res;
 };
 /* 輸了：不扣東西，回最後的休息站睡一覺 */
 M.lost = async () => { const G = M.G, r = G.rest || {map: 'home1', x: 5, y: 6}; G.party.forEach(M.heal); U.hideBox(); await U.fade(true, null, 200); if (r.b){ const [x, y] = r.b.split(',').map(Number); G.back = {map: 'out', x, y}; } M.W.enter(r.map, r.x, r.y, 'u', {quiet: 1}); await Promise.race([M.W.wait, M.wait(1200)]); await U.fade(false, null, 300); await M.g.say(r.map.startsWith('home') ? '回到家，大家一起睡了一覺。' : '大家累壞了，回休息站睡了一覺。'); await M.g.say('睡飽了，全部都有精神了！東西也都還在。'); M.save(1); throw 'quit'; };

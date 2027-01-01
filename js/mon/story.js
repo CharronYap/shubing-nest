@@ -40,7 +40,7 @@ const COUSIN = ['我是可可！', '我是可可的表妹，也叫可可。', '�
 ACT.heal = async (g, e) => {
   const o = {who: 'cocoa'}, p = M.W.p, w = M.W.map; if (!F('met_' + w.id)){ g.set('met_' + w.id); await g.say(`歡迎來到休息站。${COUSIN[(w.o && w.o.cou || 0) % COUSIN.length]}`, '可可', o); }
   if (!G().party.length) return g.say('等你有夢獸了再帶牠們來睡喔。', '可可', o);
-  if (!await g.ask('要讓夢獸們睡一下嗎？', '可可', o)) return g.say('好的，累了隨時過來。', '可可', o); await g.say('那就先交給我囉。晚安～', '可可', o); G().rest = {map: w.id, x: p.x, y: p.y, b: G().back ? G().back.x + ',' + G().back.y : ''}; e && (e.d = 'u'); await ST.rest(g); if (e) e.d = 'd'; await g.say('睡飽了！大家都精神滿滿。路上小心喔。', '可可', o); M.save(1);
+  if (!await g.ask('要讓夢獸們睡一下嗎？', '可可', o)) return g.say('好的，累了隨時過來。', '可可', o); await g.say('那就先交給我囉。晚安～', '可可', o); G().rest = {map: w.id, x: p.x, y: p.y, b: G().back ? G().back.x + ',' + G().back.y : ''}; e && (e.d = 'u'); await ST.rest(g); if (e) e.d = 'd'; await g.say('睡飽了！大家都精神滿滿。路上小心喔。', '可可', o); if (ST.mailCocoa) await ST.mailCocoa(g, o); M.save(1);
 };
 ACT.pc = async g => { M.sfx('pc'); await M.menuBox(); };
 ACT.shop = async (g, e, n) => { await M.shop(n.stock, n.nm || '店員'); };

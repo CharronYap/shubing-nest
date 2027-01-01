@@ -35,7 +35,7 @@ const GYM = [
 ];
 ST.GYM = GYM;
 ST.gym = async (g, e, i) => {
-  const D = GYM[i], d = D.d, on = G().badge.includes(i);
+  const D = GYM[i], d = D.d, on = G().badge.includes(i); if (ST.caseTalk && await ST.caseTalk(g, d)) return;
   if (on){ if (F('hof') && await (async () => { for (const s of [D.re[0]]) await g.say(s, d); return g.ask(`要再跟${M.DOLL[M.swapDoll(d)].n}打一場嗎？`); })()){ await g.say(D.re[1], d); const w = await M.trainer('re_' + d, e, {again: 1}); if (w === 'win') await g.say(D.ra, d); return; } if (!F('hof')) for (const s of D.aft) await g.say(s, d); else await g.say(D.ra, d); return; }
   for (const s of D.pre) await g.say(s, d); await M.trainer(d, e); if (!F('t_' + d)) return;
   for (const s of D.win) await g.say(s, d); await ST.badge(g, i); await g.say(D.tmt, d); await g.give(D.tm);

@@ -193,7 +193,7 @@ class Battle {
     if (mv.id === 'toxic' && b.t.includes('po')) return true;
     let a = mv.ac; if (mv.sp && mv.sp.includes('rainacc') && this.wx === 'sun') a = 50;
     const n = M.clamp((d.ab === 'dull' ? 0 : b.sg.acc) - (b.ab === 'dull' ? 0 : d.sg.eva), -6, 6);
-    a *= SGA(n); if (b.ab === 'eyes') a *= 1.3;
+    a *= SGA(n); if (b.ab === 'eyes') a *= 1.3; if (this.item(d) === 'leaf') a *= .9;
     return M.R() * 100 < a;
   }
 

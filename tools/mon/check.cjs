@@ -3,10 +3,10 @@
 const path = require('path'), fs = require('fs'), dir = path.join(__dirname, '..', '..', 'js', 'mon');
 global.document = {}; global.addEventListener = () => {}; const warn = []; console.warn = (...a) => warn.push(a.join(' '));
 const M = require('./load.cjs')('pics', 'art', 'obj', 'icons', 'people', 'tiles'); M.ui = {};
-for (const f of ['world', 'map1', 'map2', 'map3', 'map4', 'map5', 'story', 'story2', 'story3']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
+for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'story', 'story2', 'story3', 'story4']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
 M.G = {fl: {}, badge: [], lead: 'sloth', opt: {}, party: [], bag: {}, been: {}, got: {}, seen: {}}; M.phase = 'day';
 const err = [], note = [], bad = s => err.push(s);
-const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const D = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]};
 const maps = ['out', ...Object.keys(M.ROOM)], get = id => M.mapOf(id); maps.forEach(get); M.applySw(get('out'));
 
@@ -34,6 +34,8 @@ const bgm = new Set([...src.matchAll(/bgm: '(\w+)'|bgm\('(\w+)'/g)].map(q => q[1
 function reach(start, st){                              // st: {fl:{}, badge:[], tub, cut}
   M.G.fl = Object.assign({}, st.fl); M.G.badge = st.badge || []; if (st.lamp) M.G.fl.lamp = 1; const seen = new Set(), at = {}, all = {}; const TG = id => { const m = get(id); return [...new Set(m.obj.concat(m.flat).filter(o => o.tg).map(o => o.tg))]; };
   const tgs = {}; maps.forEach(id => { tgs[id] = TG(id); }); const q = []; const key = (id, x, y, s, f) => id + '|' + x + '|' + y + '|' + s + '|' + f;
+  // 電梯、船：劇情裡搬過去的地方（map6.js 的 M.LINK）
+  const LK = {}; (M.LINK || []).forEach(([a, x, y, to, X, Y, c]) => { if (!M.cond(c)) return; const out = !!M.AREA[a], [p, q] = out ? M.loc(a, x, y) : [x, y]; (LK[(out ? 'out' : a) + ',' + p + ',' + q] = LK[(out ? 'out' : a) + ',' + p + ',' + q] || []).push([to, X, Y]); });
   const push = (id, x, y, s, f) => { const k = key(id, x, y, s, f); if (seen.has(k)) return; seen.add(k); q.push([id, x, y, s, f]); (all[id] = all[id] || new Set()).add(x + ',' + y); };
   push(start[0], start[1], start[2], 0, ''); let cur = null;
   const setup = (id, f) => { const k = id + '/' + f; if (cur === k) return; cur = k; tgs[id].forEach(t => { delete M.G.fl[t]; }); f.split('.').filter(Boolean).forEach(t => { M.G.fl[t] = 1; }); M.applySw(get(id)); };
@@ -41,7 +43,7 @@ function reach(start, st){                              // st: {fl:{}, badge:[],
   const solid = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (t && t.cut && st.cut && !(m.sol[m.ix(x, y)])) return false; return M.solidAt(m, x, y) && !m.item.some(q => !q.hid && q.x === x && q.y === y); };
   const can = (m, x, y, d, s) => { const [dx, dy] = D[d], X = x + dx, Y = y + dy, t = M.TER[m.get(X, Y)]; if (!t) return null; if (t.j){ if (t.j !== d) return null; const X2 = X + dx, Y2 = Y + dy, t2 = M.TER[m.get(X2, Y2)]; return t2 && !t2.w && !solid(m, X2, Y2) && !blocked(m, X2, Y2) ? [X2, Y2] : null; } if (solid(m, X, Y) || blocked(m, X, Y)) return null; if (t.w && !st.tub) return null; if (t.w && m.o && m.o.nowater) return null; return [X, Y]; };
   while (q.length){
-    const [id, x, y, s, f] = q.shift(); setup(id, f); const m = get(id);
+    const [id, x, y, s, f] = q.shift(); (LK[id + ',' + x + ',' + y] || []).forEach(l => push(l[0], l[1], l[2], 0, '')); setup(id, f); const m = get(id);
     // 開關
     for (const o of m.obj) if (o.tg && M.cond(o.if)){ const d = M.OBJ[o.id]; let nx = 0; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) if (Math.abs(o.x + i - x) + Math.abs(o.y + j - y) === 1) nx = 1; if (nx){ const a = new Set(f.split('.').filter(Boolean)); a.has(o.tg) ? a.delete(o.tg) : a.add(o.tg); push(id, x, y, s, [...a].sort().join('.')); setup(id, f); } }
     for (const d of 'udlr'){

@@ -408,6 +408,7 @@ fast|快快球|1000|ball #ffb347 #fff3c9|by:fast|一開始就丟最有用。
 slow|慢慢球|1000|ball #b9a58c #f4ead9|by:slow|拖得越久越好抓。薯餅最喜歡這種。
 heal|抱抱球|300|ball #ffd6e6 #ff8fae|rate:1 cure:1|抓到的夢獸會馬上全部回滿。
 sugar|甜夢球|0|ball #c79bf2 #ffe36b|rate:255|一定抓得到。只有一顆，想好再用。
+gball|花園球|0|ball #8fd08a #fff3c9|rate:1.5|秘密花園的球。離開的時候要還給爺爺。
 `);
 T('med', `
 candy|牛奶糖|200|candy #fff1d6 #e8b06a|hp:20|讓一隻夢獸回 20 點體力。
@@ -423,8 +424,11 @@ ring|起床鈴鐺|200|bell #f3c84f|cure:slp|叫醒睡著的夢獸。
 mint|薄荷糖|500|candy #d8f7e6 #57b88e|cure:all|涼涼的，什麼異常狀態都會好，混亂也會好。
 blanket|小毯子|1500|blanket #ffc6da|rev:50|蓋上小毯子，倒下的夢獸會醒來，體力回一半。
 quilt|大棉被|4000|blanket #9fc3f2|rev:100|蓋上大棉被，倒下的夢獸會醒來，體力全滿。
+pudding|布丁|0|pudding|hp:9999 cure:all sell:1|蓋子上寫著名字的布丁。體力全部回滿，異常狀態也會好。
 honey|蜂蜜水|1200|cup #f4bf4a|pp:10|讓一招的 PP 回 10。
 honeypot|蜂蜜罐|3000|jar #f4bf4a|pp:10 all:1|讓四招的 PP 都回 10。
+berry|小紅果|0|fruit #ff6f7f #7cc05a|hp:50 sell:60|果子樹上摘的，酸酸甜甜，回 50 點體力。
+peach|水蜜桃|0|fruit #ffc0ae #7cc05a|pp:10 sell:120|果子樹上摘的，讓一招的 PP 回 10。
 `);
 T('btl', `
 xatk|力氣貼紙|500|sticker #ef7a5a|x:atk|對戰時貼上，攻擊大幅提高。
@@ -470,6 +474,8 @@ vest|厚背心|3000|vest|h:vest|帶著，特防變高，可是只能用會打人
 smoke|溜走煙霧|1000|spray #d5d5de|h:smoke|帶著，遇到野生夢獸一定逃得掉。
 bellh|安心鈴鐺|2000|bell #ffb9d2|h:soothe|帶著，會比較快跟訓練家變要好。
 pencil|好學鉛筆|0|pencil|h:lucky|帶著，拿到的經驗值變多。
+leaf|龍龍的葉子|0|leaf|h:leaf|龍龍最好的一片葉子。帶著，對手的招式比較不容易打中。
+softpil|好夢枕頭|0|pillow #ffc6da|h:left|試睡員的枕頭。帶著，每回合回一點體力。
 purse|零錢包|0|purse|h:amulet|上過場的話，打贏拿到的鈕扣變兩倍。
 eternal|不想長大石|500|orb #b8b4c8|h:ever|帶著，不會進化。
 `);
@@ -484,7 +490,10 @@ lamp|小夜燈|0|lamp||很暗的山洞裡會自己亮起來。
 tub|泡澡桶|0|tub||可以坐在裡面，在水上走。
 rod|釣竿|0|rod||在水邊用，可以釣到水裡的夢獸。
 plane|紙飛機|0|plane||在外面用，可以飛到去過的鎮。
+trike|小三輪車|0|trike||栗子郵差以前騎的。在外面和山洞裡騎，比跑的還要快。
 badges|徽章盒|0|badgebox||放徽章的小盒子。
+bedbook|試睡手冊|0|book #ffc6da||枕頭旅館的手冊。躺過的床會蓋章，還要寫心得。
+novel|浴缸號出航|0|book #8fc6f5||史努比寫的小說。封面畫了一艘浴缸。
 clockbig|大枕頭鐘|0|bigclock||枕頭鎮的大鐘。失眠團偷走的。
 page|稿紙|0|page||史努比被風吹走的稿紙。
 card|員工證|0|card||失眠團大樓的員工證。有了就能搭電梯。

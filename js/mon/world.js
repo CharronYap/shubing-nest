@@ -60,7 +60,7 @@ M.out = () => {
 };
 M.room = id => {
   if (cache[id]) return cache[id]; const o = M.ROOM[id]; if (!o){ console.warn('[mon] 沒有這間', id); return null; } o.id = id; const g = grid(o), th = M.TH[o.th || 'cave'];
-  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => th, {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; addAll(m, o, 0, 0, id);
+  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => th, {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; if (o.sea){ const gt = m.get; m.get = (x, y) => m.ix(x, y) < 0 ? '~' : gt(x, y); } addAll(m, o, 0, 0, id);
   if (o.ex != null) (Array.isArray(o.ex) ? o.ex : [o.ex, o.ex + 1]).forEach(x => { const k = x + ',' + (o.h - 1); if (!m.warp[k]) m.warp[k] = o.to ? {to: o.to[0], x: o.to[1], y: o.to[2], d: o.to[3] || 'd'} : {back: 1}; }); return m;
 };
 M.mapOf = id => id === 'out' ? M.out() : M.room(id);
@@ -113,7 +113,7 @@ function can(e, d, o = {}){
   return {tx: x, ty: y, off: e.surf && !t.w};
 }
 function go(e, d, c, ms){ e.d = d; e.mv = {ox: e.x, oy: e.y, p: 0, ms, jump: c.jump}; e.x = c.tx; e.y = c.ty; }
-const stepMs = e => { const t = M.TER[W.map.get(e.x, e.y)] || {}; if (e.slide) return 95; if (e === W.p) return e.surf ? 150 : t.slow ? 330 : running() ? 128 : 225; return e.ms || 235; };
+const stepMs = e => { const t = M.TER[W.map.get(e.x, e.y)] || {}; if (e.slide) return 95; if (e === W.p) return e.surf ? 150 : W.riding() ? (t.slow ? 200 : 88) : t.slow ? 330 : running() ? 128 : 225; return e.ms || 235; };
 const running = () => M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b) || W.path && M.F('shoes');
 
 /* ---------- 換地圖 ---------- */
@@ -125,7 +125,7 @@ W.enter = (id, x, y, d, o = {}) => {
 const G2 = () => { W.wait = preload(); };
 W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(true, o.c, o.ms); W.enter(id, x, y, d, o); await Promise.race([W.wait, M.wait(1500)]); if (o.mid) await o.mid(); await U.fade(false, o.c, o.ms); W.busy--; };
 // 出現條件會變：重新看一次誰在、誰不在
-W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); }); };
+W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); if (n._e) n._e.re = n.tr && M.canRe ? M.canRe(n.tr) : false; }); };
 W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
 W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
@@ -136,7 +136,7 @@ function preload(){                                     // 附近會看到的圖
 const entImg = e => { if (M.isDoll(e.k)) return (doll(e.k, ANG[e.d]) || {}).p; if (typeof e.k === 'number') return new Promise(ok => M.img(e.k, false, e.sh, ok)); return M.LOOK[e.k] ? sheet(e.k).p : null; };
 let lastBgm = '';
 function areaCheck(quiet){ const a = M.areaNow(); if (!a || a === W.ar) return; W.ar = a; if (!quiet && a.n && !a.mute) U.banner(a.n, typeof a.sub === 'function' ? a.sub(M.G) : a.sub); M.G.been = M.G.been || {}; if (W.map.out && !M.G.been[a.id]) M.G.been[a.id] = 1; W.music(); if (M.onArea) M.onArea(a); }
-W.music = () => { const a = M.areaNow(); if (!a) return; const b = typeof a.bgm === 'function' ? a.bgm(M.G) : a.bgm; M.bgm(W.p.surf ? 'surf' : b || 'town'); };
+W.music = () => { const a = M.areaNow(); if (!a) return; const b = typeof a.bgm === 'function' ? a.bgm(M.G) : a.bgm; M.bgm(W.p.surf ? 'surf' : W.riding() && W.map.out && !a.town ? 'ride' : b || 'town'); };
 
 /* ---------- 每一格 ---------- */
 // 天色跟小窩一樣（js/sky.js）；沒有小窩的時候自己看時鐘
@@ -164,7 +164,7 @@ function control(over){
 let stepN = 0;
 function arrive(over){
   const p = W.p, m = W.map, G = M.G, t = M.TER[m.get(p.x, p.y)] || {}, a = M.areaNow(); G.map = m.id; G.x = p.x; G.y = p.y; G.d = p.d; G.steps = (G.steps || 0) + 1;
-  areaCheck(); const ch = m.get(p.x, p.y); stepN++; if (!p.surf && stepN % (running() ? 2 : 1) === 0) M.sfx(ch === '"' || ch === 'g' ? 'grass' : ch === 'm' ? 'mud' : m.room ? 'floor' : 'step'); if (ch === '"') W.fx.push({k: 'leaf', x: p.x + .5, y: p.y + .8, t: W.t});
+  areaCheck(); const ch = m.get(p.x, p.y); stepN++; const rd = W.riding(); if (!p.surf && stepN % (rd ? 3 : running() ? 2 : 1) === 0) M.sfx(ch === '"' || ch === 'g' ? 'grass' : ch === 'm' ? 'mud' : rd ? 'bike' : m.room ? 'floor' : 'step'); if (ch === '"') W.fx.push({k: 'leaf', x: p.x + .5, y: p.y + .8, t: W.t});
   if (G.steps % 128 === 0) G.party.forEach(q => { if (q.hp > 0) M.addFr(q, 1); }); if (G.spray > 0 && --G.spray === 0) W.spent = 1;
   const w = m.warp[p.x + ',' + p.y]; if (w){ if (warp(w)) return; }
   const pd = m.pad[p.x + ',' + p.y]; if (pd && !p.fly){ p.fly = 1; W.path = null; p.slide = 0; const f = W.fol; if (f) f.hide = 1; M.sfx('jump'); const n = Math.abs(pd[0] - p.x) + Math.abs(pd[1] - p.y); go(p, Math.abs(pd[0] - p.x) > Math.abs(pd[1] - p.y) ? (pd[0] > p.x ? 'r' : 'l') : pd[1] > p.y ? 'd' : 'u', {tx: pd[0], ty: pd[1], jump: Math.min(2.2, .8 + n * .16)}, 260 + n * 55); return; } if (p.fly){ p.fly = 0; M.sfx('step'); }
@@ -172,6 +172,7 @@ function arrive(over){
   if (sight()) return;
   if (t.ice || m.get(p.x, p.y) === 'i'){ const c = can(p, p.d); if (c){ p.slide = 1; go(p, p.d, c, 95); const f = W.fol; if (f) f.hide = 1; return; } } p.slide = 0;
   if (W.spent){ W.spent = 0; W.path = null; M.run(M.sprayAsk); return; }   // 噴霧散掉了：問要不要再噴一瓶
+  if (M.onStep && M.onStep()) return;                   // 托兒所、夢蛋（extra.js）
   if (t.e && encounter(t.e, a)) return;
   if (M.hold.d || W.path) control(over); else p.was = 0;
 }
@@ -187,7 +188,7 @@ function warp(w){
 }
 /* 遇到野生的 */
 const table = M.encTable = (a, k) => ((a && a.enc && a.enc[k]) || []).filter(r => !r[4] || (r[4] === 'n' ? night() : r[4] === 'd' ? !night() : cond(r[4])));
-function encounter(k, a){ const l = table(a, k); if (!l.length || !M.G.party.some(q => q.hp > 0)) return false; W.since = (W.since || 0) + 1; const rate = (k === 'c' ? .055 : k === 'w' ? .06 : .105) * (W.since < 4 ? .25 : W.since > 24 ? 1.8 : 1); if (M.noEnc || Math.random() > rate) return false; const r = M.rollEnc(l), hi = M.G.party.find(q => q.hp > 0); if (M.G.spray > 0 && r.lv < hi.lv) return false; W.since = 0; W.path = null; M.run(async () => { await M.wild(r.no, r.lv, {where: k}); }); return true; }
+function encounter(k, a){ const l = table(a, k); if (!l.length || !M.G.party.some(q => q.hp > 0) || a.safari && !M.F('gb')) return false; W.since = (W.since || 0) + 1; const rate = (k === 'c' ? .055 : k === 'w' ? .06 : .105) * (W.since < 4 ? .25 : W.since > 24 ? 1.8 : 1); if (M.noEnc || Math.random() > rate) return false; const r = M.swRoll && M.swRoll(k, a, l) || M.rollEnc(l), hi = M.G.party.find(q => q.hp > 0); if (M.G.spray > 0 && r.lv < hi.lv && !a.safari) return false; W.since = 0; W.path = null; M.run(async g => { if (a.safari) await M.safari(r.no, r.lv); else await M.wild(r.no, r.lv, {where: k, mk: r.mk}); }); return true; }
 M.rollEnc = l => { let s = 0; l.forEach(r => { s += r[3]; }); let q = Math.random() * s; const r = l.find(z => (q -= z[3]) < 0) || l[0]; return {no: r[0], lv: r[1] + Math.floor(Math.random() * (r[2] - r[1] + 1))}; };
 /* 訓練家看到了 */
 function sight(){
@@ -211,7 +212,7 @@ M.onA = async quiet => {
   if (e === W.fol) return M.run(g => M.ACT.pet(g));
 };
 async function talk(g, e){
-  const n = e.n; if (!n.stay) e.d = OP[W.p.d]; if (n.tr && !M.F('t_' + n.tr)) return M.trainer(n.tr, e); if (n.run) return n.run(g, e); if (n.act) return M.ACT[n.act](g, e, n);
+  const n = e.n; if (!n.stay) e.d = OP[W.p.d]; if (n.tr && !M.F('t_' + n.tr)) return M.trainer(n.tr, e); if (n.tr && M.canRe(n.tr) && M.G.party.some(q => q.hp > 0) && await M.rematch(g, e)) return; if (n.run) return n.run(g, e); if (n.act) return M.ACT[n.act](g, e, n);
   let t = n.t; if (n.tr){ const T = M.TR[n.tr]; t = T.aft || t; } if (typeof t === 'function') t = t(M.G); if (!t) return; for (const s of [].concat(t)) await g.say(s, n.nm || (M.isDoll(n.k) ? n.k : null), {who: n.k});
 }
 M.onB = () => {}; 
@@ -283,7 +284,7 @@ W.draw = () => {
   TK = performance.now() / 1000 | 0; sweep();
   const c = U.cv.getContext('2d'), w = U.cv.width, h = U.cv.height, m = W.map, p = W.p; if (!m || !p || !TD) return; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   const ox = Math.round(w / 2 - W.cam.x * TD), oy = Math.round(h / 2 - W.cam.y * TD), x0 = Math.floor(-ox / TD), y0 = Math.floor(-oy / TD), x1 = Math.ceil((w - ox) / TD), y1 = Math.ceil((h - oy) / TD); W.ox = ox; W.oy = oy;
-  if (!m.out){ c.fillStyle = m.cave ? M.TH[m.o.th || 'cave'].wall : (m.room && m.room.bg) || '#2b2440'; c.fillRect(0, 0, w, h); }
+  if (!m.out){ c.fillStyle = m.cave ? (m.o.sea && M.TH[m.o.th].wa || M.TH[m.o.th || 'cave'].wall) : (m.room && m.room.bg) || '#2b2440'; c.fillRect(0, 0, w, h); }
   // 地面
   const ca = Math.floor(x0 / CN), cb = Math.floor(y0 / CN), cc = Math.floor((x1 - 1) / CN), cd = Math.floor((y1 - 1) / CN); for (let cy = cb; cy <= cd; cy++) for (let cx = ca; cx <= cc; cx++) c.drawImage(chunk(cx, cy), ox + cx * CN * TD, oy + cy * CN * TD);
   if (!W.busy || p.mv) ahead(ca, cb, cc, cd);
@@ -297,12 +298,12 @@ W.draw = () => {
   for (let y = y0 - 1; y < y1 + 2; y++) for (let x = x0 - 1; x < x1 + 1; x++){ const q = tileSpr(m, x, y); if (q){ if (q[0] === 'flower') img(q[0], q[1], x, y); else add(y + .97, () => img(q[0], q[1], x, y)); } const ch = m.get(x, y); if (ch === '"' || ch === 'g'){ const th = m.th(x, y) || M.TH.grass, v = th.tu || 0, s = spr('tuft', v); if (s.c){ const on = p.x === x && p.y === y && p.mv ? Math.sin(t / 45) * TD * .05 : calm ? 0 : Math.sin(t / 700 + x * 1.3 + y) * TD * .018; const X = Math.round(ox + (x + .5) * TD - s.w / 2 + on), Y = oy + y * TD; add(y + .52, () => c.drawImage(s.c, X, Math.round(Y + TD * .52 - s.h))); add(y + 1.0, () => c.drawImage(s.c, X, Math.round(Y + TD * 1.02 - s.h))); } } }
   for (const o of m.obj){ const d = M.OBJ[o.id]; if (o.x > x1 + 1 || o.x + d.w < x0 - 1 || o.y > y1 + 4 || o.y + d.h < y0 - 1 || !cond(o.if)) continue; add(o.foot - .03, () => img(o.id, typeof o.v === 'function' ? o.v(M.G) : o.v, o.x, o.y)); }
   for (const q of m.item){ if (q.x < x0 - 1 || q.x > x1 || q.y < y0 - 1 || q.y > y1 || M.F(q.f)) continue; if (q.hid){ const k = (t / 1900 + hash(q.x, q.y)) % 1; if (k < .25 && !calm) add(q.y + 1, () => star(c, ox + (q.x + .5) * TD, oy + (q.y + .5) * TD, TD * .13 * Math.sin(k * 4 * Math.PI), '#fff8c8')); } else add(q.y + .9, () => img('ball', 0, q.x, q.y)); }
-  for (const e of W.ents){ if (e.hide || e.fx < x0 - 2 || e.fx > x1 + 1 || e.fy < y0 - 2 || e.fy > y1 + 2) continue; add(e.fy + .9 + (e === p ? .01 : 0), () => drawEnt(c, e, ox, oy)); }
+  for (const e of W.ents){ if (e.hide || e.fx < x0 - 2 || e.fx > x1 + 1 || e.fy < y0 - 2 || e.fy > y1 + 2) continue; add(e.fy + .9 + (e === p ? .01 : 0) + (e.z || 0), () => drawEnt(c, e, ox, oy)); }
   L.sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (const q of L) q[2]();
   // 小效果
   W.fx = W.fx.filter(f => t - f.t < 420); for (const f of W.fx) if (f.k === 'leaf'){ const k = (t - f.t) / 420; c.fillStyle = (m.th(f.x | 0, f.y | 0) || M.TH.grass).tg; for (let i = 0; i < 5; i++){ const a = i * 1.26 + .4; c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(ox + (f.x + Math.cos(a) * k * .7) * TD, oy + (f.y - .2 - Math.sin(k * Math.PI) * .35 + Math.sin(a) * .16) * TD, TD * .07, TD * .04, a + k * 4, 0, 7); c.fill(); } c.globalAlpha = 1; }
   if (W.mark && t - W.mark.t < 500){ const k = (t - W.mark.t) / 500; c.strokeStyle = `rgba(255,255,255,${(1 - k).toFixed(2)})`; c.lineWidth = TD * .07; c.beginPath(); c.ellipse(ox + (W.mark.x + .5) * TD, oy + (W.mark.y + .6) * TD, TD * (.2 + k * .35), TD * (.14 + k * .24), 0, 0, 7); c.stroke(); }
-  for (const e of W.ents) if (e.em) bubble(c, e, ox, oy);
+  for (const e of W.ents) if (e.em) bubble(c, e, ox, oy); else if (e.re && !e.hide && e.fx > x0 - 1 && e.fx < x1 && e.fy > y0 - 1 && e.fy < y1 + 1) again(c, e, ox, oy);
   sky(c, w, h, ox, oy, x0, y0, x1, y1);
 };
 function star(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
@@ -313,6 +314,7 @@ function drawEnt(c, e, ox, oy){
   if (M.isDoll(e.k)){
     const D = M.DOLL[e.k], s = doll(e.k, Math.round(e.ang) % 24); if (!s.c) return; const wk = mv && !mv.jump && !e.surf && !e.slide, ph = (e.st + k) * Math.PI, bob = wk ? Math.abs(Math.sin(ph)) * TD * .09 : 0, sq = wk ? 1 + Math.cos(ph * 2) * .03 : 1 + (M.calm() ? 0 : Math.sin(t / 620 + e.x) * .012), rot = wk ? Math.sin(ph) * .055 : 0;
     let y = Y; if (e.surf){ const b = spr('rideb', 0), f = spr('ridef', 0), wv = Math.sin(t / 420) * TD * .03; y = Y - TD * .2 + wv; if (b.c) c.drawImage(b.c, Math.round(X - b.w / 2), Math.round(Y0 + TD * .12 + wv - b.h)); c.save(); c.translate(X, y); c.drawImage(s.c, -s.w / 2, -s.foot); c.restore(); if (f.c) c.drawImage(f.c, Math.round(X - f.w / 2), Math.round(Y0 + TD * .12 + wv - f.h)); return; }
+    if (e === W.p && W.riding()){ const v = e.d === 'd' ? 0 : e.d === 'u' ? 1 : 2, b = spr('trikeb', v), f = spr('trikef', v), q = mv && !mv.jump ? Math.abs(Math.sin(t / 46)) * TD * .025 : 0, fl = e.d === 'l' ? -1 : 1, pt = s => { if (!s.c) return; c.save(); c.translate(X, Y + TD * .1); c.scale(fl, 1); c.drawImage(s.c, Math.round(-s.w / 2), Math.round(-s.h)); c.restore(); }; sh(.44); pt(b); c.save(); c.translate(X, Y - TD * .24 - q); if (D.src === 'one' && e.d === 'l') c.scale(-1, 1); c.drawImage(s.c, -s.w / 2, -s.foot); c.restore(); pt(f); return; }
     sh(.36); c.save(); c.translate(X, y - bob); c.rotate(rot); if (D.src === 'one' && (e.d === 'l')) c.scale(-1, 1); c.scale(2 - sq, sq); c.drawImage(s.c, -s.w / 2, -s.foot); c.restore(); return;
   }
   if (typeof e.k === 'number'){                         // 夢獸
@@ -322,6 +324,9 @@ function drawEnt(c, e, ox, oy){
 }
 function bubble(c, e, ox, oy){ const q = Math.min(1, (W.t - e.em.t) / 130), r = TD * .33 * (q < 1 ? q * 1.2 : 1), X = ox + (e.fx + .5) * TD, Y = oy + (e.fy - .72) * TD; c.save(); c.translate(X, Y); c.fillStyle = '#fff'; c.strokeStyle = '#4a3550'; c.lineWidth = TD * .055; c.beginPath(); c.ellipse(0, 0, r * 1.05, r, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-r * .3, r * .82); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .8); c.fill(); c.beginPath(); c.moveTo(-r * .3, r * .88); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .86); c.stroke(); const k = e.em.k; c.fillStyle = k === '!' ? '#e2405a' : k === 'heart' ? '#ff6a8a' : k === 'mad' ? '#e2405a' : '#5a7ad0';
   if (k === 'heart'){ const s = r * .62; c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.5, -s * .2, -s * .7, -s * 1.2, 0, -s * .35); c.bezierCurveTo(s * .7, -s * 1.2, s * 1.5, -s * .2, 0, s * .8); c.fill(); } else { c.font = `${Math.round(r * (k.length > 1 ? .8 : 1.35))}px "GenSenRounded","Huninn",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText({mad: '!!', dots: '⋯', note: '♪', zz: 'z', sweat: ';'}[k] || k, 0, r * .06); } c.restore(); }
+
+// 可以再比一次的訓練家：頭上有一顆小小的捕夢球
+function again(c, e, ox, oy){ const s = spr('ball', 0); if (!s.c) return; const k = .62, q = M.calm() ? 0 : Math.abs(Math.sin(W.t / 420 + e.x)) * TD * .09; c.drawImage(s.c, ox + (e.fx + .5) * TD - s.w * k / 2, oy + (e.fy - .46) * TD - q - s.h * k, s.w * k, s.h * k); }
 
 /* ---------- 天色、燈、天氣 ---------- */
 let lc = null; const drops = [];
