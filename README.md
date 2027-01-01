@@ -233,7 +233,7 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 
 ## 還沒做的
 
-- 夢獸的正式圖：030 柚子豚已經換好，其他 60 隻還是程式畫的暫代圖。照 `docs/夢獸生圖說明書_給Gemini_1226.md` 生好圖，用 `tools/mon/cut.py` 去背裁切放進 `img/mon/` 就會換上去
+- 夢獸的正式圖：014 倉倉鼠、027 澡堂鴨長、030 柚子豚、041 黑眼蝠爵已經換好，其他 57 隻還是程式畫的暫代圖。照 `docs/夢獸生圖說明書_給Gemini_1226.md` 生好圖，用 `tools/mon/cut.py` 去背裁切放進 `img/mon/` 就會換上去；圖有輪廓線的會自動轉成小窩的剪紙
 
 ## 音樂
 
