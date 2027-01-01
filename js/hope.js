@@ -172,7 +172,7 @@ function hopeTargets(o, homeDolls){
   if (o.k === 'photo') return [''];
   if (o.k === 'room') return RIDS.includes(o.to) && home[o.to] && hopeRoomOf(d) !== o.to ? [''] : [];
   if (o.k === 'cook'){ if (!hopeFurnAt('stove')) return []; const k = kcData(); return k.n < KC_DAY && k.f.length < KC_MAX ? [''] : []; }
-  if (o.k === 'adv'){ const a = S.album && S.album.adv; return a && Array.isArray(a.p) && a.p.some(m => m && m.s === d) ? [''] : []; }
+  if (o.k === 'adv'){ const a = S.album && S.album.mon; return a && Array.isArray(a.party) && a.party.length && (d === 'sloth' || a.lead === d || String(a.fl || '').split(',').includes('lead_' + d)) ? [''] : []; }   // 夢獸（js/mon/main.js）：已經有夢獸，而且牠可以當主角（贏過牠的道館才可以換）
   return [];
 }
 function hopePlan(){
@@ -246,7 +246,7 @@ function hopeHow(n){
   if (n.k === 'photo') return '到牠在的那一間，按右上角的相機，拍到牠就算完成。';
   if (n.k === 'room') return `到${hopeRoomName(n.to)}，打開下面的收納架，點${nm}，牠就會過來。`;
   if (n.k === 'cook') return '在爐台選牠來煮，煮哪一道都可以。';
-  return '讓牠在冒險小路上場一次，輸贏都算完成。';
+  return n.d === 'sloth' ? '去冒險小路，讓牠當主角對戰一場，輸贏都算完成。' : '去冒險小路，在「徽章」那一頁換牠當主角，再對戰一場。輸贏都算完成。';
 }
 // 雲裡的小圖
 function hopeIc(n){

@@ -2,11 +2,11 @@
    小窩的規矩：只加不扣。沒有肚子餓、沒有體力條、不吃也不會變差；效果過了當天就安靜消失，不提醒。
    - 一隻娃娃吃了菜、喝了飲料，就「吃飽飽」到當天結束：身邊一個冒熱氣的小碗，相簿名字旁邊寫「吃飽飽：布丁」。
      吃完一小時內走路比較輕快、偶爾講一句吃飽的話（FED_LINE，每隻 2 句，使用者 12/09 確認，照字放）。
-   - 出門冒險（js/adv.js）：吃飽飽的娃娃上場時，吃什麼升什麼（FED_FX）一階；最喜歡的菜、咖啡店今日推薦升兩階。
-     一天以最後吃的那一樣為準，不疊加。開場跳一句「火腿吃了布丁，心思升高了！」。
+   - 出門冒險（夢獸，js/mon/）：主角今天吃飽飽的話，跟人對戰的時候第一隻夢獸吃什麼升什麼（FED_FX）一階；最喜歡的菜、咖啡店今日推薦升兩階。
+     一天以最後吃的那一樣為準，不疊加。開場跳一句「薯餅吃了布丁，今天很有精神！」。遇到野生的不跳。
    - 旅行（js/travel.js）：吃飽飽的比較想出門，回家日記多一句「出門前吃了火腿煮的蛋炒飯。」。蛋黃哥照舊要便當。
    - 你自己吃（js/kitchen.js）：煮那道菜的娃娃也吃飽飽（被誇獎），在這一間的話跳一下問「好吃嗎？」。
-   - 咖啡店（js/street.js）：熱可可、檸檬氣泡水可以外帶 2 枚，放進出門冒險的背包（熱可可＝冒險的熱可可，檸檬氣泡水＝薄荷糖）。
+   - 咖啡店（js/street.js）：熱可可、檸檬氣泡水可以外帶 2 枚，放進出門冒險的包包（熱可可＝冒險的熱可可，檸檬氣泡水＝薄荷糖）。
    - 聖誕市集（js/xmas.js）：熱飲攤的熱可可、烤棉花糖，帶娃娃去薑餅攤就是牠當場吃薑餅人，都接這一套。
    - 鴨比貪吃：偶爾偷吃冰箱（一天最多一次、冰箱至少 2 份、最後一份不吃），冰箱留一張當天的紙條。偷吃也算吃飽飽。
    存檔：S.album.fed = {d: 今天, w: {娃娃: '來源.東西|誰煮的|升幾階|幾點吃的'}}，換日就當作沒有。都是字串，不用改雲端規則。
@@ -21,7 +21,7 @@ const FED_FX = {
   'x.xapple': 'spd', 'x.xgtea': 'def', 'x.gstar': 'spa', 'x.ghouse': 'atk',   // 1203-130 聖誕市集多的四樣（js/xmas.js 的 XM_HOT）
   'n.niangao': 'def', 'n.luobo': 'def', 'n.tanghulu': 'def', 'c.jujube': 'spd',   // 年貨大街（js/lnmkt.js）：小吃攤三樣跟熱可可一樣，桂圓紅棗茶跟薑餅拿鐵一樣
 };
-const FED_HP = 10;          // 草莓牛奶：開場多 10 體力
+const FED_HP = 10;          // 草莓牛奶：第一隻夢獸多 10 體力可以擋
 const FED_HOUR = 36e5;      // 吃完一小時內走路輕快、偶爾講吃飽的話
 const FED_LINE = {
   sloth: ['吃飽了，好想睡喔。', '肚子圓圓的，好舒服。'],
@@ -35,7 +35,7 @@ const FED_LINE = {
   platy: ['吃飽了，冰箱還有嗎？', '肚子圓圓的，像水球。'],
 };
 const FED_STEAL = ['只吃一口，一口就好。', '冰箱的燈亮了，不是我喔。', '這個沒有寫名字，對吧？', '我先幫大家試吃。'];
-const FED_TO = {cocoa: 'cocoa', lemon: 'mint'};   // 咖啡店外帶 → 出門冒險背包裡的道具
+const FED_TO = {cocoa: 'cocoa', lemon: 'mint'};   // 咖啡店外帶 → 出門冒險包包裡的道具（js/mon/data.js 的 M.ITEMS）
 const FED_TO_P = 2;
 
 function fedData(){
@@ -122,39 +122,27 @@ if (typeof roamLine === 'function'){
     return prev.apply(this, arguments);
   };
 }
-/* ---------- 出門冒險：上場時升一階（js/adv.js 在「去吧」之後叫） ---------- */
-async function fedAdv(side){
-  if (!side || !side.m || typeof ADV_SP === 'undefined' || !ADV_SP[side.m.s] || !ADV_SP[side.m.s].doll) return;
-  const m = side.m, f = fedOf(m.s); if (!f) return;
-  const verb = f.drink ? '喝了' : '吃了';
-  if (f.stat === 'hp'){
-    const B = advBt; B.fedHp = B.fedHp || {};
-    if (B.fedHp[m.u]) return;      // 換下來再上場不會再加一次
-    B.fedHp[m.u] = 1;
-    const n = Math.min(FED_HP, advMax(m) - m.h);
-    if (n <= 0) return;
-    m.h += n; advPaint(false);
-    await advSay(`${advName(m)}${verb}${f.name}，多了 ${n} 體力！`);
-    return;
-  }
-  const o = side.stg[f.stat], v = Math.min(6, o + f.n); if (v === o) return;
-  side.stg[f.stat] = v;
-  await advSay(`${advName(m)}${verb}${f.name}，${ADV_STAT[f.stat]}${f.n > 1 ? '升高了很多' : '升高了'}！`);
+/* ---------- 出門冒險（夢獸）：主角今天吃飽飽，跟人對戰時第一隻夢獸升一階（js/mon/fight.js 開打時來問） ---------- */
+function fedAdv(d){
+  const f = fedOf(d); return f ? {stat: f.stat, n: f.n, name: f.name, verb: f.drink ? '喝了' : '吃了', hp: FED_HP} : null;
 }
 
-/* ---------- 咖啡店「冒險包」（原本叫外帶，12/20 外帶改成帶回家放冰箱，這顆改名）：放進出門冒險的背包 ---------- */
+/* ---------- 咖啡店「冒險包」（原本叫外帶，12/20 外帶改成帶回家放冰箱，這顆改名）：放進出門冒險的包包 ----------
+   夢獸的存檔是 S.album.mon，包包是一串字「ball=5,cocoa,candy=3」（一個就只寫名字，js/mon/main.js）。還沒出門冒險過就先不賣，不扣幣。 */
 function fedTakeaway(id){
   const k = FED_TO[id], x = STW_DRINKS.find(z => z.id === id); if (!k || !x) return;
+  const a = S.album.mon;
+  if (!a || typeof a !== 'object' || Array.isArray(a)){ toast('先去一次冒險小路，拿到包包再來買'); return; }
   if (S.coins < FED_TO_P){ toast(`還差 ${FED_TO_P - S.coins} 枚幣`); return; }
-  S.coins -= FED_TO_P;
-  const a = S.album.adv = S.album.adv && typeof S.album.adv === 'object' && !Array.isArray(S.album.adv) ? S.album.adv : {};
-  const bag = a.bag = a.bag && typeof a.bag === 'object' && !Array.isArray(a.bag) ? a.bag : {};
-  bag[k] = (bag[k] >= 0 ? bag[k] : 0) + 1;
+  const bag = String(a.bag || '').split(',').filter(Boolean), i = bag.findIndex(t => t.split('=')[0] === k), n = i < 0 ? 0 : +(bag[i].split('=')[1] || 1);
+  if (n >= 999){ toast('包包放不下了'); return; }
+  if (i < 0) bag.push(k); else bag[i] = `${k}=${n + 1}`;
+  S.coins -= FED_TO_P; a.bag = bag.join(',');
   stwData().dk++;
   save(); stwAfterBuy();
-  toast(`一杯${x.name}放進出門冒險的背包了`);
+  toast(`一杯${x.name}放進冒險的包包了`);
 }
-const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="買一杯${label}放進出門冒險的背包，${FED_TO_P} 枚幣">冒險包${COIN}${FED_TO_P}</button>` : '';
+const fedToBtn = (id, label) => FED_TO[id] ? `<button type="button" class="btn sm stw-to" data-stwto="${id}" aria-label="買一杯${label}放進出門冒險的包包，${FED_TO_P} 枚幣">冒險包${COIN}${FED_TO_P}</button>` : '';
 
 /* ---------- 鴨比貪吃：偷吃冰箱 ---------- */
 const fedFridgeAt = () => (typeof RIDS !== 'undefined' ? RIDS : []).find(r => home[r] && home[r].items.some(i => i.kind === 'furn' && i.id === 'fridge')) || '';

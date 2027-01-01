@@ -3,12 +3,12 @@
    一、可以帶回家：店裡上面多一排「內用／外帶」（12/20 使用者改名，原本叫在這裡吃／帶回家）。選外帶，買的東西放進冰箱「買回來的」那一格（最多 FL_BAG_MAX 份，不會壞），
       之後點冰箱拿給想給的娃娃吃，效果跟在店裡吃一樣（今日推薦、今天的口味外帶也是升兩階）。家裡還沒有冰箱就不出現，只寫一句怎麼才能帶回家。
    二、吃過留下紀錄：相簿多一頁「吃過的東西」，每一樣第一次是誰、哪天吃的，吃過幾次；還沒吃過的灰灰的，寫在哪裡買得到、吃了有什麼用。
-   三、效果看得出來：吃完娃娃頭上冒一下「心思↑」；身邊的小碗可以點，打開「今天吃飽飽」：誰吃了什麼、出門冒險哪一項升高、到今天結束。
+   三、效果看得出來：吃完娃娃頭上冒一下「特攻↑」；身邊的小碗可以點，打開「今天吃飽飽」：誰吃了什麼、當冒險主角時夢獸哪一項升高、到今天結束。
    存檔（都在相簿裡，雲端規則不用改；不用清單包清單）：
    - S.album.kitchen.b = ['c.latte|2', …]：買回來的，「東西|升幾階」。
    - S.album.ate = {'c.latte': '誰|第一次的日期|吃過幾次'}：誰是娃娃的 key，你自己吃是 me。 */
 const FL_BAG_MAX = 6;
-const FL_STAT = {atk: '力氣', def: '耐打', spa: '心思', spd: '定力', spe: '速度', hp: '體力'};
+const FL_STAT = {atk: '攻擊', def: '防禦', spa: '特攻', spd: '特防', spe: '速度', hp: '體力'};   // 跟夢獸的六項能力同名（js/mon/data.js 的 M.STAT_N）
 const FL_WHERE = {k: '廚房', c: '咖啡店', i: '冰淇淋店', nm: '夜市', x: '聖誕市集', n: '年貨大街'};
 const FL_SHOP_KEY = {cafe: 'c', ice: 'i', night: 'nm', xhot: 'x', lnsnack: 'n'};   // 店 → 東西的開頭
 let flMode = 'eat', flPick = -1, flMe = false, flAteNow = false, flQuiet = false;
@@ -36,7 +36,7 @@ function flAll(){
 const FL_MALLOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21L15 8" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/><rect x="11" y="3" width="7" height="6" rx="2" fill="#fff8ef" stroke="#d9a878" stroke-width="1.1" transform="rotate(40 14.5 6)"/><rect x="7.6" y="7" width="7" height="6" rx="2" fill="#f4c58f" stroke="#c98f56" stroke-width="1.1" transform="rotate(40 11 10)"/></svg>';
 // 節日的東西只在那段時間、或吃過了才列（season：1 聖誕市集、'ln' 年貨大街）
 const flShow = m => { const xm = typeof xmOn === 'function' && xmOn(), ln = typeof lnOn === 'function' && lnOn(); return x => !x.season || (x.season === 'ln' ? ln : xm) || !!m[x.key]; };
-const flFxText = (key, n) => { const s = FED_FX[key]; return s === 'hp' ? `出門冒險一開場多 ${FED_HP} 體力` : `出門冒險時${FL_STAT[s]}${n > 1 ? '升兩階' : '升一階'}`; };
+const flFxText = (key, n) => { const s = FED_FX[key]; return s === 'hp' ? `當冒險主角時，第一隻夢獸多 ${FED_HP} 體力` : `當冒險主角時，第一隻夢獸${FL_STAT[s]}${n > 1 ? '升兩階' : '升一階'}`; };
 const flUp = (key, n) => { const s = FED_FX[key]; return s === 'hp' ? `體力+${FED_HP}` : FL_STAT[s] + (n > 1 ? '↑↑' : '↑'); };
 
 /* ---------- 二、吃過的紀錄 ---------- */
@@ -217,7 +217,7 @@ function flFedSheet(){
     return `<li><img src="${SPR[d]}" alt=""><span><b>${DOLL_NAME[d]}</b><small>${f.t ? hm(f.t) + ' ' : ''}${f.drink ? '喝' : '吃'}了${f.by && f.by !== d ? DOLL_NAME[f.by] + '煮的' : ''}${f.name}</small><em>${flFxText(f.key, f.n)}${f.n > 1 ? '（' + (f.key.startsWith('k.') ? '最喜歡的' : '今天的推薦') + '）' : ''}</em></span></li>`; }).join('');
   openSheet(`<div class="hd">${FED_BOWL}<span>今天吃飽飽</span></div>
     <div class="er-box">${rows ? `<ul class="fl-fed">${rows}</ul>` : '<p class="kc-none">今天還沒有娃娃吃東西。</p>'}
-    <p class="fl-note">吃飽飽到今天結束，一天以最後吃的那一樣為準。吃飽飽的娃娃也比較想出門旅行。</p>
+    <p class="fl-note">吃飽飽到今天結束，一天以最後吃的那一樣為準。冒險時跟人對戰才有用，遇到野生的夢獸不算。吃飽飽的娃娃也比較想出門旅行。</p>
     <button type="button" class="btn sm" data-flalbum>吃過的東西</button></div>`);
   evOpen = false; alOpen = false;
 }

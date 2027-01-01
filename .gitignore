@@ -7,3 +7,4 @@ node_modules/
 # Cloudflare Worker（worker/）：本機測試用的密碼檔和暫存
 .dev.vars
 .wrangler/
+__pycache__/
