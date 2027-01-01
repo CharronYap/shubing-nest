@@ -233,7 +233,7 @@ localStorage.removeItem('shubingNest.v1'); location.reload();
 
 ## 還沒做的
 
-- 夢獸的正式圖：030 柚子豚已經換好，其他 60 隻還是程式畫的暫代圖。照 `docs/夢獸生圖說明書_給Gemini_1226.md` 生好圖，用 `tools/mon/cut.py` 去背裁切放進 `img/mon/` 就會換上去
+- 夢獸的正式圖：001～041 已經換好，042～061 這 20 隻還是程式畫的暫代圖。照 `docs/夢獸生圖說明書_給Gemini_1226.md` 生好圖，用 `tools/mon/cut.py` 去背裁切放進 `img/mon/` 就會換上去（沒有輪廓線的剪紙用 `bare.py` 去背，有輪廓線的用 `paper.py` 自動轉成小窩的剪紙）
 
 ## 音樂
 

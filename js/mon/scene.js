@@ -113,11 +113,10 @@ const TN = {};
 function tinted(no, back, sh, col){ const k = no + (back ? 'b' : 'f') + (sh ? 's' : '') + col; if (TN[k]) return TN[k]; const o = M.img(no, back, sh); if (!o) return null; const c = document.createElement('canvas'); c.width = o.w; c.height = o.h; const x = c.getContext('2d'); x.drawImage(o.c, 0, 0, o.w, o.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, o.w, o.h); const ks = Object.keys(TN); if (ks.length > 14) delete TN[ks[0]]; return TN[k] = c; }
 C.mon = (s, m) => { C.m[s] = m ? {no: m.no, sh: m.sh, ox: 0, oy: 0, sc: 1, sx: 1, sy: 1, rot: 0, al: 1, fl: 0, fc: '#ffffff', sub: 0, t: C.now, tint: null} : null; if (m) M.img(m.no, !s, m.sh); return C.m[s]; };
 C.ready = m => m ? Promise.all([new Promise(ok => { const o = M.img(m.no, true, m.sh, ok); if (o) ok(); }), new Promise(ok => { const o = M.img(m.no, false, m.sh, ok); if (o) ok(); })]) : Promise.resolve();
-const hov = no => { const d = M.DEX[no]; return d.t.includes('fl') || d.t.includes('gh') || [38, 39].includes(no); };
 function drawMon(c, s){
   const m = C.m[s]; if (!m || m.al <= 0 || m.sc <= .01) return; const f = feet(s), t = C.now - m.t, x = f.x + m.ox * u, y = f.y + m.oy * u, calm = M.calm();
   if (m.sub){ const sp = M.spr('pilone', 0), h = S * .24; c.save(); c.globalAlpha = m.al; c.translate(x, y + sin(t / 380) * 2 * u); if (sp.c) c.drawImage(sp.c, -h * .62, -h, h * 1.24, h); c.restore(); return; }
-  const o = M.img(m.no, !s, m.sh); if (!o) return; const h = tall(m.no, s) * m.sc, w = h * o.w / o.h, hv = hov(m.no), bob = calm || m.still ? 0 : hv ? sin(t / 430) * 3.6 * u : 0, br = calm || m.still ? 0 : sin(t / 520 + s) * .013;
+  const o = M.img(m.no, !s, m.sh); if (!o) return; const hv = M.air(m.no), h = Math.min(tall(m.no, s), s ? (f.y - (hv ? 13 : 4) * u) / .955 : 1e9) * m.sc, w = h * o.w / o.h, bob = calm || m.still ? 0 : hv ? sin(t / 430) * 3.6 * u : 0, br = calm || m.still ? 0 : sin(t / 520 + s) * .013;
   if (m.oy > -120 && !m.nosh){ c.fillStyle = `rgba(42,31,58,${.2 * m.al})`; c.beginPath(); c.ellipse(x, f.y - 2 * u, w * .3 * m.sx, w * .075, 0, 0, TAU); c.fill(); }
   c.save(); c.globalAlpha = m.al; c.translate(x, y + bob - (hv ? 5 * u : 0)); if (m.rot) { c.translate(0, -h * .45); c.rotate(m.rot); c.translate(0, h * .45); } c.scale(m.sx * (1 - br * .6), m.sy * (1 + br)); c.drawImage(o.c, -w / 2, -h * .955, w, h);
   const tn = (col, a) => { const q = tinted(m.no, !s, m.sh, col); if (q){ c.globalAlpha = m.al * a; c.drawImage(q, -w / 2, -h * .955, w, h); } }; if (m.tint) tn(m.tint[0], m.tint[1]); if (m.fl > 0) tn(m.fc, Math.min(1, m.fl)); c.restore();
@@ -355,7 +354,8 @@ C.reset = () => { C.m = [null, null]; C.tr = [null, null]; C.fx = []; C.tws.forE
 /* ---------- 進化 ---------- */
 function drawBig(c){
   const B = C.big, T = C.now, g = c.createRadialGradient(W / 2, H * .42, 10, W / 2, H * .42, Math.max(W, H) * .7); g.addColorStop(0, '#8f86dc'); g.addColorStop(1, '#3a3570'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.save(); c.translate(W / 2, SH * .52); c.globalAlpha = .16 + .1 * (B.w || 0); c.rotate(T / 2600); for (let i = 0; i < 12; i++){ c.rotate(TAU / 12); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-S * .13, -S * 1.4); c.lineTo(S * .13, -S * 1.4); c.fill(); } c.restore();
-  const h0 = S * .56, sh = (no, k, w) => { const o = M.img(no, false, B.sh); if (!o || k <= .01) return; const h = h0 * ZZ(M.DEX[no].z) * k, wd = h * o.w / o.h; c.save(); c.translate(W / 2, SH * .52 + h0 * .5); c.drawImage(o.c, -wd / 2, -h, wd, h); if (w > 0){ const q = tinted(no, false, B.sh, '#ffffff'); if (q){ c.globalAlpha = w; c.drawImage(q, -wd / 2, -h, wd, h); } } c.restore(); }; sh(B.a, B.ka, B.w); sh(B.b, B.kb, B.w); for (const q of C.fx) if (T >= q.t){ c.save(); q.d(c, Math.min(1, (T - q.t) / q.ms), T - q.t); c.restore(); }
+  const h0 = S * .56, sh = (no, k, w) => { const o = M.img(no, false, B.sh); if (!o || k <= .01) return; const h = h0 * ZZ(M.DEX[no].z) * k, wd = h * o.w / o.h; c.save(); c.translate(W / 2, SH * .52 + h0 * .5); c.drawImage(o.c, -wd / 2, -h, wd, h); if (w > 0){ const q = tinted(no, false, B.sh, '#ffffff'); if (q){ c.globalAlpha = w; c.drawImage(q, -wd / 2, -h, wd, h); } } c.restore(); }; if (B.ka >= B.kb) sh(B.a, B.ka, B.w); else sh(B.b, B.kb, B.w);   // 只畫大的那隻，一樣大的時候換手：兩隻一起畫，小的會從大的下面露出碎碎的一塊
+  for (const q of C.fx) if (T >= q.t){ c.save(); q.d(c, Math.min(1, (T - q.t) / q.ms), T - q.t); c.restore(); }
 }
 /* 進化的畫面：回傳有沒有真的進化（按 B 可以停） */
 C.evolve = async (m, to, stop) => {
