@@ -481,6 +481,7 @@ apron|小小圍裙|0|apron|h:belt|口袋裡有味道的圍裙。帶著，效果�
 eggcap|蛋殼帽|0|eggcap|h:rocky|蛋黃哥以前住的殼。帶著，對手用身體撞過來，自己也會痛。
 balloon|跳跳氣球|0|balloon|h:balloon|帶著會飄起來，地面的招式打不到。被打到一次就破，打完會再吹好。
 bathslip|防滑拖鞋|0|bathslip|h:boots|澡堂的拖鞋。帶著，換上場的時候不會踩到積木。
+straw|粗吸管|0|straw|h:bigroot|珍珠專用的吸管。帶著，吸體力的招式會吸得比較多。
 tie|加班領帶|0|tie|h:cband|帶著，物理招式變很強。可是換下來以前，只能一直用同一招。
 otglass|加班眼鏡|0|otglass|h:cspec|帶著，特殊招式變很強。可是換下來以前，只能一直用同一招。
 otshoe|加班皮鞋|0|otshoe|h:cscarf|帶著，會變很快。可是換下來以前，只能一直用同一招。

@@ -332,7 +332,7 @@ class Battle {
       if (!M.alive(m) || P.split && i >= P.split) return;
       const on = foe.seen.has(i), me = this.on(0).find(b => b.i === i), act = !!me, p = me ? me.p : 0; if (m.lv < 100){
         let n = M.xpGain(foe.m, m.lv, !this.wild, !on); if (M.ITEMS[m.it] && M.ITEMS[m.it].h === 'lucky') n = Math.floor(n * 1.5);
-        const from = {lv: m.lv, xp: m.xp}, ups = M.gainXp(m, n); const [k, c] = M.DEX[foe.m.no].ev; M.addEv(m, k, c);
+        const [k, c] = M.DEX[foe.m.no].ev; if (M.addEv(m, k, c) && me) this.refresh(me); const from = {lv: m.lv, xp: m.xp}, ups = M.gainXp(m, n);
         this.e('xp', {i, n, on, from, lv: m.lv, xp: m.xp, act, p});
         for (const u of ups){ if (u.t === 'lv'){ this.up.add(i); this.e('lv', {i, lv: u.lv, old: u.old, now: u.now, act, p, hp: m.hp}); if (me) this.refresh(me); } else this.e('learn', {i, id: u.id}); }
       }
@@ -437,7 +437,7 @@ class Battle {
   *afterHit(b, o, mv, sum, subbed, sp){
     const N = this.N(b), it = this.item(b);
     // 吸血、反作用力
-    if (mv.drain && sum > 0 && b.m.hp > 0){ if (this.heal(b, sum * mv.drain / 100, 'drain')) this.msg(`吸走了${this.N(o)}的體力！`, 'quick'); }
+    if (mv.drain && sum > 0 && b.m.hp > 0){ if (this.heal(b, sum * mv.drain / 100 * (it === 'bigroot' ? 1.3 : 1), 'drain')) this.msg(`吸走了${this.N(o)}的體力！`, 'quick'); }
     if (it === 'shell' && sum > 0 && b.m.hp > 0) this.heal(b, sum / 8, 'heal');
     if (mv.recoil && sum > 0){ this.hurt(b, sum * mv.recoil / 100, 'recoil'); this.msg(`${N}自己也撞痛了！`, 'quick'); }
     if (mv.struggle){ this.hurt(b, b.base.hp / 4, 'recoil'); this.msg(`${N}自己也撞痛了！`, 'quick'); }
@@ -533,7 +533,7 @@ class Battle {
       if (b.ab === 'rainbody' && this.wx === 'rain' || b.ab === 'icebody' && this.wx === 'snow'){ if (this.heal(b, max / 16)){ this.abil(b); this.msg(`${N}覺得很舒服，回了一點體力！`, 'quick'); } }
       if (this.item(b) === 'left' && this.heal(b, max / 16)) this.msg(`${N}啃了一口餅乾。`, 'quick');
       if (v.aqua && this.heal(b, max / 16)) this.msg(`${N}泡著澡，回了一點體力。`, 'quick');
-      if (v.seed && o && o.m.hp > 0){ const n = this.hurt(b, max / 8, 'seed'); this.heal(o, n, 'drain'); this.msg(`種子吸走了${N}的體力！`, 'quick'); if (!ok()){ this.faint(b); continue; } }
+      if (v.seed && o && o.m.hp > 0){ const n = this.hurt(b, max / 8, 'seed'); this.heal(o, n * (this.item(o) === 'bigroot' ? 1.3 : 1), 'drain'); this.msg(`種子吸走了${N}的體力！`, 'quick'); if (!ok()){ this.faint(b); continue; } }
       if (b.m.st === 'psn'){ this.hurt(b, max / 8, 'psn'); this.msg(`${N}因為中毒很不舒服！`, 'quick'); }
       else if (b.m.st === 'tox'){ v.tox = Math.min(15, (v.tox || 0) + 1); this.hurt(b, max * v.tox / 16, 'psn'); this.msg(`${N}的毒越來越嚴重！`, 'quick'); }
       else if (b.m.st === 'brn'){ this.hurt(b, max / 16, 'brn'); this.msg(`${N}的燙傷好痛！`, 'quick'); }

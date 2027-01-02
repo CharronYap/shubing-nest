@@ -213,7 +213,7 @@ const home = async g => {
   U.stage(`<div class="m-let">${M.mkSvg(260, 190, () => TR('rotate(-5 130 96)', R(70, 44, 120, 100, 4, '#fffdf0', {s: 4}) + L('M70 94h120M130 44v100', '#e0d4b8', 3)) + TR('translate(140 104) rotate(8)', PT[4]()))}</div>`, 'let'); for (const s of ['「好香喔。這裡就聞到了。」', '「中間那塊，一直在我這裡。是圍裙剪下來的，口袋也一起給你。」', '「補好了，就蓋著睡一下。」', '「不用急著回來。回來的時候，也煮給我吃。」']) await g.say(s); U.stage(null);
   await g.emote('me', 'heart', 900); await g.say('一針，一針，慢慢縫。', 'sloth'); await patch(g, 'home'); g.set('pqdone'); await g.say('九個洞，都補好了。'); M.sfx('get'); await g.give('apron', 1, {t: '口袋裡有東西。……是一條【小小圍裙】！'});
   await g.say('……有點想睡。蓋著睡一下好了。', 'sloth'); U.hideBox(); M.bgm('dream'); await g.fade(true, '#2b2440', 700); U.stage(above(1), 'lie'); await g.fade(false, '#2b2440', 900); await g.wait(700); for (const s of ['棉被裡有布丁的味道。', '水餃的味道。湯的味道。……還有一點點泥巴。', '閉著眼睛，也好像聽得到大家在講話。']) await g.say(s); M.sfx('m:lull'); G().party.forEach(m => { M.heal(m); M.addFr(m, 5); }); U.hideBox(); await g.fade(true, '#2b2440', 1100); U.stage(null); await g.wait(900); W.music(); await g.fade(false, '#2b2440', 900);
-  await g.say('……睡得好飽。', 'sloth'); await g.say('（棉被補好了。以後一天可以煮五次，也比較容易煮得好吃。）'); return 1;
+  await g.say('……睡得好飽。', 'sloth'); await g.say('（棉被補好了。以後一天可以煮五次，也比較容易煮得好吃。）'); await M.ST.furn(g, 'picnicquilt', '補好的小棉被', ['補丁剪剩的布，還有好多。拼一拼，又縫出一條一樣的。', '一條帶著走，一條放在小窩。回家也可以一起躺。']); return 1;
 };
 
 /* ================= 聞到味道的野生夢獸（一天最多一隻） ================= */

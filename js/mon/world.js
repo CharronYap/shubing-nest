@@ -12,6 +12,7 @@ M.DV = DV; M.OP = OP; M.AREA = M.AREA || {}; M.ROOM = M.ROOM || {}; M.TR = M.TR 
 M.F = k => M.G.fl[k] || 0;
 M.setF = (k, v) => { if (v === 0) delete M.G.fl[k]; else M.G.fl[k] = v == null ? 1 : v; };
 // 條件：'a&!b'、'a|b'、'b3'（三個徽章以上）、函式
+const itOn = q => !q.off && !M.F(q.f) && cond(q.if);          // 地上的道具還在不在（off：劇情演到一半先收起來）
 const cond = M.cond = c => !c || (typeof c === 'function' ? !!c(M.G) : String(c).split('|').some(o => o.split('&').every(s => { const n = s[0] === '!', k = n ? s.slice(1) : s, m = /^b(\d)$/.exec(k), v = m ? M.G.badge.length >= +m[1] : k === 'night' ? night() : !!M.F(k); return n ? !v : v; })));
 
 /* ---------- 地圖資料 → 格子 ---------- */
@@ -37,7 +38,7 @@ function addAll(m, o, dx, dy, aid){                     // 東西、人、門、
     if (d.door != null && ob.to){ const X = ob.x + d.door, Y = ob.y + d.h - 1; m.block(X, Y, 0); m.warp[X + ',' + Y] = Object.assign({door: 1}, typeof ob.to === 'string' ? {to: ob.to} : ob.to, {ob}); } });
   (o.warp || []).forEach(a => { m.block(a[0] + dx, a[1] + dy, 0); m.warp[(a[0] + dx) + ',' + (a[1] + dy)] = typeof a[2] === 'object' ? a[2] : {to: a[2], x: a[3], y: a[4], d: a[5], if: a[6], no: a[7]}; });
   (o.npc || []).forEach((n, i) => { m.npc.push(Object.assign({}, n, {id: n.id || aid + '_n' + i, x: n.x + dx, y: n.y + dy, ar: aid})); });
-  (o.item || []).forEach(a => { m.item.push({i: a[0], x: a[1] + dx, y: a[2] + dy, n: a[3] || 1, hid: a[4] || 0, f: 'i_' + aid + '_' + a[1] + '_' + a[2], ar: aid}); });
+  (o.item || []).forEach(a => { m.item.push(Object.assign({i: a[0], x: a[1] + dx, y: a[2] + dy, n: a[3] || 1, hid: a[4] || 0, f: 'i_' + aid + '_' + a[1] + '_' + a[2], ar: aid}, a[5])); });
   (o.trg || []).forEach(t => m.trg.push(Object.assign({w: 1, h: 1}, t, {x: t.x + dx, y: t.y + dy, ar: aid})));
   (o.sw || []).forEach(a => m.sw.push([a[0], a[1] + dx, a[2] + dy, a[3], a[4], a[5], a[6]]));
   (o.pad || []).forEach(a => { m.pad[(a[0] + dx) + ',' + (a[1] + dy)] = [a[2] + dx, a[3] + dy]; m.flat.push({id: 'padj', x: a[0] + dx, y: a[1] + dy, v: a[4] || 0, ar: aid}); });
@@ -109,7 +110,7 @@ let eid = 0;
 function mkEnt(o){ const e = Object.assign({id: 'e' + (++eid), d: 'd', x: 0, y: 0, ph: 0, st: 0}, o); e.fx = e.x; e.fy = e.y; e.home = [e.x, e.y]; e.ang = ANG[e.d]; return e; }
 const entAt = (x, y, not) => W.ents.find(e => e !== not && !e.hide && !e.ghost && (e.x === x && e.y === y || e.mv && e.mv.ox === x && e.mv.oy === y && e.mv.p < .5));
 const pr = e => (e.mv ? e.mv.p : 1);
-M.solidAt = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (!t || t.s && !(t.cut && M.F('cut_' + m.id + x + '_' + y))) return true; const i = m.ix(x, y); if (m.ar && !m.ar[i]) return true; if (m.sol[i]) return true; if (m.dyn && m.dyn.some(d => d[0] === x && d[1] === y && d[2]())) return true; return m.item.some(q => !q.hid && q.x === x && q.y === y && !M.F(q.f)); };
+M.solidAt = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (!t || t.s && !(t.cut && M.F('cut_' + m.id + x + '_' + y))) return true; const i = m.ix(x, y); if (m.ar && !m.ar[i]) return true; if (m.sol[i]) return true; if (m.dyn && m.dyn.some(d => d[0] === x && d[1] === y && d[2]())) return true; return m.item.some(q => !q.hid && q.x === x && q.y === y && itOn(q)); };
 /* 一個人往某個方向走一步。回 null＝走不過去，不然是 {tx,ty,jump} */
 function can(e, d, o = {}){
   const m = W.map, [dx, dy] = DV[d], x = e.x + dx, y = e.y + dy, t = M.TER[m.get(x, y)]; if (!t) return null;
@@ -231,7 +232,7 @@ M.onA = async quiet => {
   let e = entAt(x, y, p); const acts = m.act[x + ',' + y]; if ((!e || e === W.fol) && acts && acts.some(o => /count|healer|desk/.test(o.id))){ const e2 = entAt(x + dx, y + dy, p) || (acts.some(o => o.id === 'healer') && entAt(x + dx * 1, y + dy * 2, p)); if (e2) e = e2; }
   if (e && e.ball && !quiet){ if (m.hole && !push(e, p.d)) return M.run(g => M.ST.stuck(g)); return; }
   if (e && e !== W.fol){ if (e.n) return M.run(g => talk(g, e)); return; }
-  const it = m.item.find(q => q.x === x && q.y === y && !M.F(q.f)) || m.item.find(q => q.hid && q.x === p.x && q.y === p.y && !M.F(q.f)); if (it) return M.run(async g => { M.setF(it.f); await g.give(it.i, it.n, {find: 1}); M.save(1); });
+  const it = m.item.find(q => q.x === x && q.y === y && itOn(q)) || m.item.find(q => q.hid && q.x === p.x && q.y === p.y && itOn(q)); if (it) return M.run(async g => { if (it.tr) return M.ST.pearl(g, it); M.setF(it.f); await g.give(it.i, it.n, {find: 1}); M.save(1); });
   const o = acts && acts.filter(q => cond(q.if)).sort((a, b) => (b.t || b.run || b.act || b.tg ? 1 : 0) - (a.t || a.run || a.act || a.tg ? 1 : 0))[0];
   if (o && (o.run || o.tg || o.t || o.act || M.OBJTX[o.id])) return M.run(async g => { if (o.tg) return toggle(g, o); if (o.run) return o.run(g, o); if (o.act) return M.ACT[o.act](g, o); const t = o.t || M.OBJTX[o.id]; for (const s of [].concat(typeof t === 'function' ? t(M.G, o) : t)) await g.say(s); });
   const c = m.get(x, y), T = M.TER[c]; if (T && T.cut && !M.F('cut_' + m.id + x + '_' + y)) return M.run(g => M.ACT.cut(g, x, y)); if (T && T.w && !p.surf) return M.run(g => M.ACT.water(g, x, y));
@@ -324,7 +325,7 @@ W.draw = () => {
   // 樹、草、柵欄
   for (let y = y0 - 1; y < y1 + 2; y++) for (let x = x0 - 1; x < x1 + 1; x++){ const q = tileSpr(m, x, y); if (q){ if (q[0] === 'flower') img(q[0], q[1], x, y); else add(y + .97, () => img(q[0], q[1], x, y)); } const ch = m.get(x, y); if (ch === '"' || ch === 'g'){ const th = m.th(x, y) || M.TH.grass, v = th.tu || 0, s = spr('tuft', v); if (s.c){ const on = p.x === x && p.y === y && p.mv ? Math.sin(t / 45) * TD * .05 : calm ? 0 : Math.sin(t / 700 + x * 1.3 + y) * TD * .018; const X = Math.round(ox + (x + .5) * TD - s.w / 2 + on), Y = oy + y * TD; add(y + .52, () => c.drawImage(s.c, X, Math.round(Y + TD * .52 - s.h))); add(y + 1.0, () => c.drawImage(s.c, X, Math.round(Y + TD * 1.02 - s.h))); } } }
   for (const o of m.obj){ const d = M.OBJ[o.id]; if (o.x > x1 + 1 || o.x + d.w < x0 - 1 || o.y > y1 + 4 || o.y + d.h < y0 - 1 || !cond(o.if)) continue; add(o.foot - .03, () => img(o.id, typeof o.v === 'function' ? o.v(M.G) : o.v, o.x, o.y)); }
-  for (const q of m.item){ if (q.x < x0 - 1 || q.x > x1 || q.y < y0 - 1 || q.y > y1 || M.F(q.f)) continue; if (q.hid){ const k = (t / 1900 + hash(q.x, q.y)) % 1; if (k < .25 && !calm) add(q.y + 1, () => star(c, ox + (q.x + .5) * TD, oy + (q.y + .5) * TD, TD * .13 * Math.sin(k * 4 * Math.PI), '#fff8c8')); } else add(q.y + .9, () => img('ball', 0, q.x, q.y)); }
+  for (const q of m.item){ if (q.x < x0 - 1 || q.x > x1 || q.y < y0 - 1 || q.y > y1 || !itOn(q)) continue; if (q.hid){ const k = (t / 1900 + hash(q.x, q.y)) % 1; if (k < .25 && !calm) add(q.y + 1, () => star(c, ox + (q.x + .5) * TD, oy + (q.y + .5) * TD, TD * .13 * Math.sin(k * 4 * Math.PI), '#fff8c8')); } else { const k = q.tr && !calm ? (t / 4300 + hash(q.x, q.y)) % 1 : 1, dx = k < .07 ? Math.sin(k / .07 * Math.PI * 4) * .05 : 0; add(q.y + .9, () => img('ball', 0, q.x + dx, q.y)); } }   // tr：假的球，偶爾偷偷動一下
   for (const e of W.ents){ if (e.hide || e.fx < x0 - 2 || e.fx > x1 + 1 || e.fy < y0 - 2 || e.fy > y1 + 2) continue; add(e.fy + .9 + (e === p ? .01 : 0) + (e.z || 0), () => drawEnt(c, e, ox, oy)); }
   L.sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (const q of L) q[2]();
   // 小效果

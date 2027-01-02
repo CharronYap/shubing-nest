@@ -67,7 +67,7 @@ ST.pins = async (g, e) => {
   const l = P0().filter(m => m.lv >= 100 && !M.hasPin(m, 'l')); if (l.length){ await say('一百級啊。奶奶再過幾年，也要一百了。'); n += await M.pinAll(g, 'l', {l}); }
   for (const [c, k, x] of LATE) if (!F('pg_' + c) && (typeof k === 'function' ? k() : F(k))){ await say(`聽說你們${x}？這一枚，是補給你們的。`); n += await M.pinAll(g, c, c === 'c' ? {l: hofL()} : {}); }
   const w = P0().filter(m => [0, 1, 2, 3, 4, 5, 6].every(q => M.hasPin(m, q)) && !M.hasPin(m, 'w'));
-  if (w.length){ await say('哎呀。七枚都齊了。'); await say('一整個禮拜，都有好好睡覺呢。'); n += await M.pinAll(g, 'w', {l: w}); if (!F('pinw')){ g.set('pinw'); if (ST.sewbox) await ST.sewbox(g, say); } }
+  if (w.length){ await say('哎呀。七枚都齊了。'); await say('一整個禮拜，都有好好睡覺呢。'); n += await M.pinAll(g, 'w', {l: w}); if (!F('pinw')){ g.set('pinw'); await say('這個盒子，也給你。奶奶還有很多個。'); await say('針線留在裡面了。娃娃的衣服破了，隨時可以補。'); await g.say('（打開來看。……還是沒有餅乾。）'); await ST.furn(g, 'sewtin', '兔子奶奶的餅乾盒', []); } }
   await say(n ? M.pick(['走路的時候會叮叮的。那是別針碰在一起的聲音。', '好了。轉一圈，奶奶看看。……很好看。', '針有點鈍了，奶奶別得慢。牠們都有乖乖站好呢。']) : '今天的都別過了。明天，會換一枚。'); M.save(1);
 };
 })(globalThis.MON = globalThis.MON || {});

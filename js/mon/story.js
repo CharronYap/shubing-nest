@@ -67,7 +67,7 @@ ST.stopNorth = async g => { await g.say('喂。', 'nyanko'); await g.emote('me',
 const SAY3 = ['松芽甲。草屬性。慢吞吞的，很穩。你們兩個應該合得來。', '炭仔熊。火屬性。尾巴會冒煙，晚上不用開燈。', '小星鯨。水屬性。會把牠看到的星星記在背上。'];
 ST.prof = async (g, e) => {
   const N = 'nyanko'; if (!F('mine')){ if (!F('prof1')){ g.set('prof1'); await g.say('哼。終於來了。', N); await g.say('皮蛋早就來了，在那邊繞了十七圈。本大爺頭都暈了。', N); } await g.say('桌上有三顆捕夢球。選一隻帶走。慢慢選，牠們也在看你。', N); return; }
-  await M.ST.bellTalk(g, e); if (M.ST.profLate) return M.ST.profLate(g, e); await g.say('看什麼看。去走走啊。', N);
+  if (M.ST.lastPearl && await M.ST.lastPearl(g, e)) return; await M.ST.bellTalk(g, e); if (M.ST.profLate) return M.ST.profLate(g, e); await g.say('看什麼看。去走走啊。', N);
 };
 ST.table = async (g, o) => {
   if (F('mine')) return g.say('剩下的捕夢球裡，有小小的打呼聲。'); if (!F('prof1')) return ST.prof(g); let i = o && o.id === 'kball' ? o.v : -1; if (i < 0){ i = await g.pick('要看哪一顆？', M.STARTERS.map(n => ({t: M.DEX[n].n, s: M.DEX[n].t.map(t => U.type(t, 1)).join('')}))); if (i < 0) return; }
