@@ -27,6 +27,7 @@ window.GP = (M => {
   const npcAt = (m, x, y) => m === W.map ? W.ents.some(e => e !== W.p && e !== W.fol && !e.hide && !e.ghost && (e.x === x && e.y === y || e.mv && e.mv.ox === x && e.mv.oy === y)) : m.npc.some(n => n.x === x && n.y === y && M.cond(n.if) && !(n.un && M.F(n.un)));
   const step = (m, x, y, d, s) => { const [dx, dy] = D[d], X = x + dx, Y = y + dy, t = terr(m, X, Y); if (!t) return null; if (t.j){ if (t.j !== d) return null; const X2 = X + dx, Y2 = Y + dy, t2 = terr(m, X2, Y2); return t2 && !t2.w && !M.solidAt(m, X2, Y2) && !npcAt(m, X2, Y2) ? [X2, Y2, 0] : null; } const cut = isCut(m, X, Y) && M.hasItem('scissors'); if (!cut && M.solidAt(m, X, Y) || npcAt(m, X, Y)) return null; if (t.w){ if (s) return [X, Y, 1]; const wa = m.out && m.area(X, Y); if (wa && wa.water) return null; if (!M.hasItem('tub') || P.noSea || m.o && m.o.nowater) return null; return [X, Y, 1, 'w']; } return [X, Y, 0, cut ? 'c' : '']; };
   P.route = (goal, o = {}) => {
+    if (W.map && !W.map.out) M.applySw(M.mapOf('out'));   // 在屋子裡設的旗標（路通了），外面的地圖要走出去才會換，先換好再找路
     const p = W.p, q = [[W.map.id, p.x, p.y, p.surf ? 1 : 0]], from = {}, K = a => a.slice(0, 4).join('|'), at = {}; from[K(q[0])] = null; if (M.G.back) at[W.map.id] = [M.G.back.x, M.G.back.y]; let n = 0;
     const trail = k => { const out = []; while (from[k]){ out.unshift(from[k][1]); k = from[k][0]; } return out; };
     if (goal(...q[0])) return []; while (q.length && n++ < 90000){
