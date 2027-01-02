@@ -1,10 +1,11 @@
 /* 夢獸劇情（六）：貓鈴鐺、蛋黃哥翻身、彈跳豬跳天花板、鴨比漂走了、鈕扣放在火腿那裡（2027-01-02）。
    每一隻做完都會送一樣對戰用得到的東西。平常跟館主說話的時候，會先走 ST.side（回 true＝這次講完了）。
-   旗標：bellk 貓咪老師聽到鈴鐺了；etr0 聽過要翻身、etr 翻好幾邊（4＝翻完）、etr5 翻完以後又來過；mhj 一起練過幾輪、mhok 碰到天花板了；pdr 找到漂走的鴨比幾次（3＝不漂了）、pdrs 道館的人講過；
+   旗標：bellk 貓咪老師聽到鈴鐺了；etr0 聽過要翻身、etr 翻好幾邊（4＝翻完）、etr5 翻完以後又來過；mhj 一起練過幾輪、mhok 碰到天花板了、mhg 氣球給過了；pdr 找到漂走的鴨比幾次（3＝不漂了）、pdrs 道館的人講過；
    bk0 聽過可以放、bk 放了幾顆、bkd 算到哪一天的利息、bkg 送過幾樣、bkn 存過幾次。一天一次的用 M.did：etr、pdr。 */
 (function(M){
 'use strict';
 const U = M.ui, F = k => M.F(k), G = () => M.G, W = M.W, ST = M.ST, K = M.K, {E, P, L, TR, mix, O} = K;
+const self = d => G().lead === d;                          // 主角就是牠的時候（位子上是薯餅代班），牠自己的小故事先不演
 const nm = m => m.nick || M.DEX[m.no].n, ri = n => Math.floor(Math.random() * n), CAT = 'nyanko', N0 = n => n.toLocaleString();
 
 /* ================= 貓鈴鐺：附近有藏起來的東西就會響 ================= */
@@ -29,7 +30,7 @@ ST.bellTalk = async (g, e) => {
 };
 
 /* ================= 蛋黃哥：今天的大事（翻身，一天翻一邊） ================= */
-M.eggD = () => 'druld'[F('etr') || 0];                    // 翻到哪一邊（map2.js 站的方向）
+M.eggD = () => self('egg') ? 'd' : 'druld'[F('etr') || 0];                    // 翻到哪一邊（map2.js 站的方向）
 const TURN = [
   {ask: ['第一邊，要靠輕的。重的會把我壓扁。', '十公斤以下就好。圖鑑裡有寫。我沒看過，聽說的。'], ok: d => d.kg <= 10, no: '……這個會把我壓扁。', none: '……沒有輕的。那明天再說。後天也可以。',
     go: ['（{n}輕輕地靠在旁邊。）', '……嘿。', '……咻。'], fin: ['（翻了四分之一圈。花了三分鐘。）', '收工。明天再翻下一邊。']},
@@ -39,7 +40,7 @@ const TURN = [
     go: ['（{n}坐下來。地板晃了一下。）', '……好穩。像床頭櫃。', '……嘿。……咻。'], fin: ['（差一點就滾下去了。還好有{n}擋著。）', '剩一邊。明天。……明天很重要。']},
 ];
 const roll = async (g, e, d) => { e.tms = M.calm() || M.FAST ? 14 : 230; e.d = d; M.sfx('roll'); await g.wait(1500); e.tms = 0; };   // 慢慢翻
-ST.side = async (g, e, d) => d === 'egg' ? eggTurn(g, e) : d === 'moodeng' ? moodJump(g, e) : false;
+ST.side = async (g, e, d) => self(d) ? false : d === 'egg' ? eggTurn(g, e) : d === 'moodeng' ? moodJump(g, e) : false;
 const eggTurn = async (g, e) => {
   const s = t => g.say(t, 'egg'), n = F('etr') || 0;
   if (n > 3){ if (!F('etr5') && !M.did('etr')){ g.set('etr5'); await s('……今天沒有大事。'); await s('下一次翻身，是三年後。你要來喔。'); } return false; }
@@ -54,8 +55,8 @@ const eggTurn = async (g, e) => {
   }
   await s('最後一邊。'); await s('……不用找了。'); await g.emote('me', '?'); await s('你。過來。'); await s('靠著就好，不用動。……這個你最會。'); if (!await g.ask('要過去靠著牠嗎？', null, {yes: '靠過去', no: '等一下'})){ await s('……喔。我等你。反正我不會跑。'); return true; }
   const f = W.fol, me = W.p, zz = on => { e.em = on ? {k: 'zz', t: W.t} : null; me.em = on ? {k: 'zz', t: W.t} : null; }; U.hideBox(); await U.fade(true, '#fff3c9', 350); if (f) f.hide = 1; g.put('me', e.x - 1, e.y, 'd'); await U.fade(false, '#fff3c9', 350);
-  await g.say('靠過去。軟軟的，暖暖的。'); await g.say('……靠著靠著，兩個都不動了。'); U.hideBox(); zz(1); await g.wait(1500); await U.fade(true, '#fff3c9', 900); zz(0); await g.wait(700); e.d = 'd'; e.ang = 0; G().party.forEach(M.heal); g.set('etr', 4); M.done('etr'); M.sfx('m:twinkle'); await U.fade(false, '#fff3c9', 900);
-  await g.say('不知道睡了多久。大家的體力都回滿了。'); await s('……翻完了。'); await g.emote(e, 'dots', 1200); await s('……等一下。'); await s('我翻了四天。……怎麼還是看前面。'); await g.say('（剛剛好，翻了一整圈。）'); await g.emote(e, 'sweat', 900); await s('……好累喔。'); await s('算了啦。回到原來的地方，也不錯。'); await s('這個給你。我以前住的殼。'); await g.give('eggcap'); await s('很硬。別人撞過來，會痛的是他。'); await s('我不用了。外面……還可以。'); G().party.forEach(m => M.addFr(m, 5)); if (f) f.hide = 0; M.save(1); return true;
+  await g.say('靠過去。軟軟的，暖暖的。'); await g.say('……靠著靠著，兩個都不動了。'); U.hideBox(); zz(1); await g.wait(1500); await U.fade(true, '#fff3c9', 900); zz(0); await g.wait(700); e.d = 'd'; e.ang = 0; G().party.forEach(M.heal); M.sfx('m:twinkle'); await U.fade(false, '#fff3c9', 900);
+  await g.say('不知道睡了多久。大家的體力都回滿了。'); await s('……翻完了。'); await g.emote(e, 'dots', 1200); await s('……等一下。'); await s('我翻了四天。……怎麼還是看前面。'); await g.say('（剛剛好，翻了一整圈。）'); await g.emote(e, 'sweat', 900); await s('……好累喔。'); await s('算了啦。回到原來的地方，也不錯。'); await s('這個給你。我以前住的殼。'); await g.give('eggcap'); g.set('etr', 4); M.done('etr'); await s('很硬。別人撞過來，會痛的是他。'); await s('我不用了。外面……還可以。'); G().party.forEach(m => M.addFr(m, 5)); if (f) f.hide = 0; M.save(1); return true;
 };
 
 /* ================= 彈跳豬：跳到天花板（跟著牠做，記順序，不限時間） ================= */
@@ -69,10 +70,11 @@ const follow = (q, on) => new Promise(ok => {
 });
 const JUMP = [['先暖身！！三下！！看好！！', 1.1, 560], ['這次四下！！會比較難喔！！', 1.7, 680], ['最後一次！！五下！！要很大力！！', 2.3, 820]];
 const moodJump = async (g, e) => {
-  const s = t => g.say(t, 'moodeng'); if (F('mhok')) return false;
+  const s = t => g.say(t, 'moodeng'); if (F('mhg')) return false; const f = W.fol; let up = 0;
+  if (!F('mhok')){
   if (!F('mhj0')){ g.set('mhj0'); await s('看我看我！！我今天要跳到天花板！！'); await s('上次差一點！！天花板太高了！！不公平！！'); await s('一個人數拍子，跳不高！！你來跟我一起跳！！'); } else await s('天花板！！今天一定要碰到！！');
   if (!await g.ask('要陪牠練習嗎？', null, {yes: '一起跳', no: '等一下再說'})){ await s('……才沒有很想要你陪咧！！……等一下是多久！！'); return false; }
-  const f = W.fol; if (f) f.hide = 1; await s('你站那邊！！我站後面一點！！不然會撞到你！！'); U.hideBox(); await g.walk(e, 'u'); e.d = 'd';
+  if (f) f.hide = 1; await s('你站那邊！！我站後面一點！！不然會撞到你！！'); U.hideBox(); await g.walk(e, 'u'); e.d = 'd'; up = 1;
   for (let r = F('mhj') || 0; r < 3; r++){
     const q = mkSeq(3 + r); await s(JUMP[r][0]);
     for (let t = 0;; t++){
@@ -82,13 +84,13 @@ const moodJump = async (g, e) => {
     await s(['很好！！那我要跳了喔！！', '好！！跳！！', '嘿————！！！'][r]); U.hideBox(); e.d = 'd'; await g.wait(200);
     if (r < 2){ await g.hop(e, JUMP[r][1], JUMP[r][2]); M.sfx('bump'); await s(r ? '……差一點點！！真的只差一點點！！你有看到對不對！！' : '碰到旗子了！！還不夠高！！再來！！'); } else { const h = g.hop(e, JUMP[2][1], JUMP[2][2]); await g.wait(JUMP[2][2] * .46); g.set('mhok'); W.refresh(); await Promise.all([g.shake(420), h]); await g.say('咚！！！'); await g.say('……灰塵慢慢地飄下來。'); }
     g.set('mhj', r + 1); M.save(1);
-  }
+  } }
   await s('碰到了！！！碰到了！！！'); await s('天花板上有我的腳印！！你看！！你看！！'); await g.emote('me', 'heart', 900);
-  await g.say('（彈跳豬的尾巴上，綁著一顆氣球。）'); await g.emote(e, 'sweat', 1000); await s('……這不是！！這是別人的！！'); await s('……只有用一點點！！最後那一下，是我自己跳的！！'); await s('送你啦！！我不需要了！！我本來就跳得到！！'); await g.give('balloon'); await s('下一次，要跳到屋頂！！你也要來喔！！……是你想來我才說的！！'); U.hideBox(); await g.walk(e, 'd'); if (f) f.hide = 0; M.save(1); return true;
+  await g.say('（彈跳豬的尾巴上，綁著一顆氣球。）'); await g.emote(e, 'sweat', 1000); await s('……這不是！！這是別人的！！'); await s('……只有用一點點！！最後那一下，是我自己跳的！！'); await s('送你啦！！我不需要了！！我本來就跳得到！！'); await g.give('balloon'); g.set('mhg'); await s('下一次，要跳到屋頂！！你也要來喔！！……是你想來我才說的！！'); U.hideBox(); if (up) await g.walk(e, 'd'); if (f) f.hide = 0; M.save(1); return true;
 };
 
 /* ================= 鴨比漂走了（拿到泡澡桶的隔天開始，三次） ================= */
-M.drift = () => G().badge.includes(1) && G().bag.tub && F('pdr') < 3 && !M.did('pdr') ? (F('pdr') || 0) + 1 : 0;   // 今天漂到第幾個地方（0＝在道館）
+M.drift = () => !self('platy') && G().badge.includes(1) && G().bag.tub && F('pdr') < 3 && !M.did('pdr') ? (F('pdr') || 0) + 1 : 0;   // 今天漂到第幾個地方（0＝在道館）
 ST.drift = async (g, e) => {
   const s = t => g.say(t, 'platy'), n = F('pdr') || 0;
   if (!n){ await s('……呼……呼……'); await g.emote(e, '!'); await s('咦。'); await s('這裡是哪裡。'); await s('鴨比在桶子裡泡澡。然後睡著了。然後……就在這裡了。'); }
@@ -98,7 +100,7 @@ ST.drift = async (g, e) => {
   if (i === 1){ await s('好的。那就再漂一下下。'); U.hideBox(); e.em = {k: 'zz', t: W.t}; W.p.em = {k: 'zz', t: W.t}; await g.wait(1600); e.em = W.p.em = null; await g.say('兩個桶子碰在一起，「叩」了一聲。'); await s('……太陽有動。差不多了。'); }
   if (n < 2){ await s(n ? '鴨比知道路了。左邊，左邊，直直走。……應該吧。' : '謝謝你來找鴨比。鴨比自己划回去就好了。'); await s(n ? '這個分你。浴巾裡面包著的。沒有很濕。' : '這個分你。放在桶子裡的。……有一點濕。還是可以吃。'); await g.give(n ? 'honeypot' : 'cake', 2); }
   else { await s('鴨比想過了。漂走也沒有關係。'); await s('每次醒來，都有人來找鴨比。'); await g.emote(e, 'heart', 1000); await s('這個給你。澡堂的拖鞋。地上有東西，也不會踩到。'); await g.give('bathslip'); await s('鴨比有很多隻。……可是都是左腳。'); }
-  g.set('pdr', n + 1); M.done('pdr'); await s(n < 2 ? '那，鴨比走了。掰掰。……那邊是左邊嗎？' : '今天一起回去吧。你在前面，鴨比跟著。'); U.hideBox(); await g.fade(1, null, 350); W.refresh(); M.sfx('splash'); await g.fade(0, null, 350); if (n < 2) await g.say('鴨比慢慢地划走了。……方向好像反了。'); else await g.say('兩個桶子，慢慢地划回去了。'); M.save(1);
+  g.set('pdr', n + 1); M.done('pdr'); await ST.caseTalk(g, 'platy'); await s(n < 2 ? '那，鴨比走了。掰掰。……那邊是左邊嗎？' : '今天一起回去吧。你在前面，鴨比跟著。'); U.hideBox(); await g.fade(1, null, 350); W.refresh(); M.sfx('splash'); await g.fade(0, null, 350); if (n < 2) await g.say('鴨比慢慢地划走了。……方向好像反了。'); else await g.say('兩個桶子，慢慢地划回去了。'); M.save(1);
 };
 ST.driftAsk = g => { M.setF('pdrs'); return F('pdr') ? ['館主又漂走了。對，又。', '這次牠說有綁繩子。……繩子也不見了。'] : ['館主漂走了。', '牠在桶子裡泡澡，泡到睡著，桶子就自己出門了。', '應該在海上。牠說不用擔心，會漂回來。……可是拖鞋還在這裡。']; };
 
@@ -114,16 +116,16 @@ const note5 = async (g, e) => {                           // 五萬：簿子旁�
   await s('不是我要講啦。……以前，我每天都在怕有人來拿。'); await s('你是第一個，拿來放的。'); await s('放著放著，我就忘記要怕了。現在晚上睡得比你還熟。'); await s('這個給你。不是利息。……是什麼你自己想。');
 };
 ST.bank = async g => {
-  const p = 'piggy', s = t => g.say(t, p), e = W.ents.find(q => q.k === M.swapDoll(p)), sh = () => `簿子上：${N0(F('bk') || 0)} 顆\n口袋裡：${N0(G().money)} 顆`;
-  if (!F('bk0')){ g.set('bk0'); await s('欸，你等一下。口袋叮叮噹噹的，我在樓下就聽到了。'); await s('我跟你講，鈕扣放口袋，走一走就掉了。我掉過，我知道。'); await s('放我這裡。我是撲滿，專業的。一天算你一分利，手續費……算了啦，不收。'); await s('想拿就來拿。買什麼我不會問。……我會看，但是不會問。'); }
+  const own = self('piggy'), p = own ? null : 'piggy', s = t => own ? null : g.say(t, p), e = W.ents.find(q => q.k === M.swapDoll('piggy')), sh = () => `簿子上：${N0(F('bk') || 0)} 顆\n口袋裡：${N0(G().money)} 顆`;
+  if (own) await g.say('翻開簿子。……自己記。'); else if (!F('bk0')){ g.set('bk0'); await s('欸，你等一下。口袋叮叮噹噹的，我在樓下就聽到了。'); await s('我跟你講，鈕扣放口袋，走一走就掉了。我掉過，我知道。'); await s('放我這裡。我是撲滿，專業的。一天算你一分利，手續費……算了啦，不收。'); await s('想拿就來拿。買什麼我不會問。……我會看，但是不會問。'); }
   const d = M.dayN(), b0 = F('bk') || 0, n = F('bkd') ? Math.min(30, d - F('bkd')) : 0;
   if (b0 && n > 0){ const k = n * Math.max(1, Math.min(200, Math.floor(b0 / 100))); g.set('bk', b0 + k); M.sfx('coin'); await s(n > 1 ? `你 ${n} 天沒來。利息一共 ${N0(k)} 顆，記上去了。……我沒有在數日子，是簿子上有寫。` : `利息 ${N0(k)} 顆，記上去了。我算過兩次，沒有錯。`); } g.set('bkd', d);
   for (;;){
     const bk = F('bk') || 0, i = await g.pick(sh(), [{t: '放鈕扣', dis: !G().money}, {t: '拿鈕扣', dis: !bk}], p, {no: '這樣就好'}); if (i < 0) break;
     const mx = i ? bk : G().money, l = [100, 1000, 5000, 10000].filter(v => v < mx).slice(-3), j = await g.pick(i ? '要拿多少？' : '要放多少？', [...l.map(v => ({t: N0(v) + ' 顆'})), {t: `全部（${N0(mx)} 顆）`}], p); if (j < 0) continue; const v = j < l.length ? l[j] : mx; U.hideBox();
     if (i){ g.set('bk', bk - v); G().money += v; M.sfx('coin'); await s(v === bk ? '全部喔。……好啦，本來就是你的。點一下。' : '拿去。點一下。……不用點啦，我點過三次了。'); }
-    else { g.set('bk', bk + v); G().money -= v; M.sfx('coin'); g.set('bkn', (F('bkn') || 0) + 1); await s(F('bkn') === 1 ? '收到。我記一下。' : ['收到。叮叮噹噹的，好聽。', '收到。今天的分數，九十三分。', '收到。一顆都不會少。'][F('bkn') % 3]); if (F('bkn') === 1) await g.say('火腿在數字旁邊，又寫了一行很小的字。太小了，看不到。'); }
-    M.save(1); for (let q; (q = BK[F('bkg') || 0]) && (F('bk') || 0) >= q[0];){ if (q[3]) for (const t of q[3]) await s(t); else await note5(g, e); await g.give(q[1], q[2]); g.set('bkg', (F('bkg') || 0) + 1); if (q[4]) for (const t of q[4]) await s(t); M.save(1); }
+    else { g.set('bk', bk + v); G().money -= v; M.sfx('coin'); g.set('bkn', (F('bkn') || 0) + 1); await s(F('bkn') === 1 ? '收到。我記一下。' : ['收到。叮叮噹噹的，好聽。', '收到。今天的分數，九十三分。', '收到。一顆都不會少。'][F('bkn') % 3]); if (F('bkn') === 1 && !own) await g.say('火腿在數字旁邊，又寫了一行很小的字。太小了，看不到。'); }
+    M.save(1); for (let q; !own && (q = BK[F('bkg') || 0]) && (F('bk') || 0) >= q[0];){ if (q[3]) for (const t of q[3]) await s(t); else await note5(g, e); await g.give(q[1], q[2]); g.set('bkg', (F('bkg') || 0) + 1); if (q[4]) for (const t of q[4]) await s(t); M.save(1); }
   }
   U.hideBox(); M.save(1);
 };

@@ -163,7 +163,7 @@ ST.caseTalk = async (g, d) => {
   if (d === SNP){
     if (!F('case1') || F('case3')) return false; if (!F('case2')){
       await g.say('失竊案？咳咳。讀者，你找對人了。', SNP); await g.say('本作家寫過推理小說。……好啦其實只畫了封面。封面上是我，拿放大鏡。很帥。', SNP); await g.say('一個好偵探，第一件事是喝茶。第二件事，是叫助手去問話。', SNP); await g.say('你就是助手。', SNP); await g.say('……喔。', 'sloth'); await g.say('水、鈕扣、碎屑。把可疑的都問一遍：鴨比、火腿、蛋黃哥、彈跳豬。', SNP); await g.say('葉子？葉子先不管。葉子到處都有。', SNP); g.set('case2'); await g.say('問完再回來。我負責最後那段，很帥的那段。', SNP); M.save(1); return true; }
-    const n = nOf('cq', 4); if (n < 4){ await g.say(n ? `問了 ${n} 個。還差 ${4 - n} 個。偵探在這裡喝茶等你。` : '鴨比、火腿、蛋黃哥、彈跳豬。都在牠們平常的地方。去吧，助手。', SNP); return false; }
+    const n = nOf('cq', 4); if (n < 4){ await g.say(n ? `問了 ${n} 個。還差 ${4 - n} 個。偵探在這裡喝茶等你。` : M.drift() && !F('cq1') ? '火腿、蛋黃哥、彈跳豬在牠們平常的地方。鴨比……聽說又漂走了。去海上找。去吧，助手。' : '鴨比、火腿、蛋黃哥、彈跳豬。都在牠們平常的地方。去吧，助手。', SNP); return false; }
     await g.say('都問完了？好。咳咳。', SNP); await g.say('燈光慢慢暗下來。所有人都不敢呼吸。', SNP); await g.say('……這裡只有我們兩個。', 'sloth'); const X = ['鴨比的話，牠會先把餅泡軟。現場沒有泡軟的餅。', '火腿的話，牠會留收據。現場沒有收據。', '三天的路程。等牠走到，餅早就過期了。', '牠進去的話，櫃子會倒。櫃子沒有倒。'], Q = [...['platy', 'piggy', 'egg', 'moodeng'].map(k => ({t: M.DOLL[M.swapDoll(k)].n})), {t: '一個胖胖的影子'}];
     for (;;){ const i = await g.pick('助手，你說。拿走紅豆餅的，是誰！', Q, SNP, {cancel: false}); U.hideBox(); if (i === 4 || i < 0) break; await g.say(X[i], SNP); await g.say('再想想。偵探不急，偵探在喝茶。', SNP); Q[i].dis = 1; }
     await g.say('胖胖的影子。眼睛閉著。走得很慢。', SNP); await g.say('……有道理。本偵探剛剛也想到了。', SNP); await g.say('可是沒有名字，這一章就不能結束。助手，今天晚上，你躲在點心櫃旁邊看。', SNP); await g.say('……你呢。', 'sloth'); await g.say('我要留在這裡，寫下一章。絕對不是怕黑。', SNP); g.set('case3'); M.save(1); return true;
