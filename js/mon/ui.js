@@ -171,9 +171,9 @@ U.input = o => new Promise(ok => {
 
 /* ---------- 地名、小提示、淡入淡出 ---------- */
 let bnT = 0, tsT = 0;
-U.banner = (n, s) => { const b = $q('.m-bn'); b.innerHTML = `<span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2400); };
+U.banner = (n, s) => { const b = $q('.m-bn'); b.innerHTML = `<span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); $q('.m-ts').classList.add('lo'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2400); };
 U.noBanner = () => { clearTimeout(bnT); if (U.root) $q('.m-bn').classList.remove('on'); };
-U.toast = (h, ms) => { if (!U.root) return; const b = $q('.m-ts'); b.innerHTML = `<span>${h}</span>`; b.classList.add('on'); clearTimeout(tsT); tsT = setTimeout(() => b.classList.remove('on'), ms || 1900); };
+U.toast = (h, ms) => { if (!U.root) return; const b = $q('.m-ts'); b.innerHTML = `<span>${h}</span>`; b.classList.toggle('lo', $q('.m-bn').classList.contains('on')); b.classList.add('on'); clearTimeout(tsT); tsT = setTimeout(() => b.classList.remove('on'), ms || 1900); };
 U.fade = async (on, c, ms) => { if (!U.root) return; const f = $q('.m-fade'); ms = ms == null ? 260 : ms; f.style.background = c || '#2b2440'; f.style.transition = `opacity ${M.FAST ? 0 : ms}ms linear`; void f.offsetWidth; f.classList.toggle('on', on); await M.wait(ms + 20); };
 U.flash = (c, ms) => { if (M.FAST) return; const e = document.createElement('i'); e.className = 'm-flash'; e.style.background = c || '#fff'; e.style.animationDuration = (ms || 260) + 'ms'; U.A.appendChild(e); setTimeout(() => e.remove(), ms || 260); };
 U.shake = () => { if (M.calm() || M.FAST) return; U.A.classList.remove('shk'); void U.A.offsetWidth; U.A.classList.add('shk'); setTimeout(() => U.A && U.A.classList.remove('shk'), 420); };

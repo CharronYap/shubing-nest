@@ -4,6 +4,7 @@
 (function(M){
 'use strict';
 const U = M.ui, TAU = Math.PI * 2, mix = M.K.mix, INK = '#4a3550';
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };   // 舊的 Safari（16 以前）沒有
 /* 雙打：一邊兩格。cur＝每一邊現在在演的那一格（2＝兩隻一起），C.m[邊]、C.tr[邊]、feet(邊) 都照它拿；單打永遠是第 0 格 */
 const cur = [0, 0], MM = [[null, null], [null, null]], TT = [[null, null], [null, null]];
 const pair = a => Object.defineProperties({}, {0: {get: () => a[0][cur[0]] || null, set: v => { a[0][cur[0]] = v; }}, 1: {get: () => a[1][cur[1]] || null, set: v => { a[1][cur[1]] = v; }}});

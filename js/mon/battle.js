@@ -23,6 +23,7 @@ class Battle {
   pal(b){ return b.side === 0 && !this.o.nofr ? b.m.fr >= 220 ? 2 : b.m.fr >= 160 ? 1 : 0 : 0; }   // 感情有多好：很好的會硬撐、會自己好起來
   e(t, x){ this.ev.push(Object.assign({t}, x)); }
   msg(s, k){ this.ev.push({t: 'msg', s, k}); }
+  to(b){ const n = this.N(b); return (n.startsWith('對手') ? '對於' : '對') + n; }   // 對手的…前面用「對於」，才不會變成「對對手的」
   N(b){ return b.side ? (this.wild ? '野生的' : '對手的') + M.nameOf(b.m) : M.nameOf(b.m); }
 
   /* ---------- 上場 ---------- */
@@ -129,7 +130,7 @@ class Battle {
   }
   give(b, st, by, loud){
     if (b.v.sub && by && by !== b && !(loud === 'snd')){ if (loud) this.msg('枕頭替身擋住了！'); return false; }
-    if (!this.canSt(b, st, by)){ if (loud) this.msg(b.m.st && st !== 'cnf' ? `${this.N(b)}已經有異常狀態了！` : st === 'slp' && b.ab === 'nosleep' ? `${this.N(b)}根本睡不著！` : `對${this.N(b)}沒有用！`); return false; }
+    if (!this.canSt(b, st, by)){ if (loud) this.msg(b.m.st && st !== 'cnf' ? `${this.N(b)}已經有異常狀態了！` : st === 'slp' && b.ab === 'nosleep' ? `${this.N(b)}根本睡不著！` : `${this.to(b)}沒有用！`); return false; }
     const N = this.N(b);
     if (st === 'cnf'){ b.v.cnf = 2 + M.ri(4); this.e('cnf', {side: b.side, p: b.p}); this.msg(`${N}混亂了！`); }
     else {
@@ -383,7 +384,7 @@ class Battle {
     if (!o || o.m.hp <= 0){ this.fail(); return; }
     if (sp.includes('sleepfoe') && o.m.st !== 'slp'){ this.fail(`${this.N(o)}沒有睡著，吃不到夢！`); return; }
     if (sp.includes('sucker')){ const pl = M.MOVES[o.pl]; if (o.mvd || !pl || pl.k === 'x'){ this.fail(); return; } }
-    if (sp.includes('counter')){ if (!v.took){ this.fail(); return; } this.e('anim', {side: b.side, p: b.p, id: mv.id}); if (!this.typeOf(mv, o)){ this.msg(`對${this.N(o)}沒有效果……`); return; } this.dealt(b, o, mv, v.took * 2, 1); return; }
+    if (sp.includes('counter')){ if (!v.took){ this.fail(); return; } this.e('anim', {side: b.side, p: b.p, id: mv.id}); if (!this.typeOf(mv, o)){ this.msg(`${this.to(o)}沒有效果……`); return; } this.dealt(b, o, mv, v.took * 2, 1); return; }
     if (sp.includes('delay')){ const S = this.S[o.side]; if (S.future){ this.fail(); return; } S.future = {n: 3, by: b, mv}; this.e('anim', {side: b.side, p: b.p, id: mv.id}); this.msg(`${this.N(b)}夢到了等一下會發生的事！`); return; }
     if (sp.includes('rampage') && !v.rampage) v.rampage = {id: mv.id, n: 2 + M.ri(2)};
     if (o.v.semi && !(o.v.semi === 'fly' && ['gust', 'twist', 'thunder', 'hurri'].includes(mv.id)) && !(o.v.semi === 'dig' && mv.id === 'quake')){ this.miss(b, o, mv); return; }
@@ -394,7 +395,7 @@ class Battle {
       if (o.ab === 'oven'){ o.v.hot = 1; this.msg(`${this.N(o)}暖起來了，火屬性變強！`); }
       else if (o.ab === 'veggie') this.boost(o, 'atk', 1); else if (!this.heal(o, o.base.hp / 4)) this.msg(`${this.N(o)}一點都不痛！`); else this.msg(`${this.N(o)}吸進去，回了體力！`);
       this.after(b, mv, false); return; }
-    if (!this.typeOf(mv, o)){ this.e('anim', {side: b.side, p: b.p, id: mv.id, miss: 1}); if (mv.t === 'gd' && o.ab === 'float') this.abil(o); this.msg(`對${this.N(o)}沒有效果……`); this.after(b, mv, false); return; }
+    if (!this.typeOf(mv, o)){ this.e('anim', {side: b.side, p: b.p, id: mv.id, miss: 1}); if (mv.t === 'gd' && o.ab === 'float') this.abil(o); this.msg(`${this.to(o)}沒有效果……`); this.after(b, mv, false); return; }
     if (!this.hits(b, o, mv)){ this.miss(b, o, mv); return; }
     if (sp.includes('brick')){ const S = this.S[o.side]; if (S.reflect || S.lscreen){ S.reflect = S.lscreen = 0; this.e('side', {side: o.side, p: o.p, k: 'break'}); this.msg('把牆劈開了！'); } }
     // 打幾下
@@ -479,9 +480,9 @@ class Battle {
       if (!o || o.m.hp <= 0){ this.fail(); return; }
       if (o.v.semi){ this.miss(b, o, mv); return; }
       if (o.v.prot && !sp.includes('roar')){ this.e('block', {side: o.side, p: o.p}); this.msg(`${this.N(o)}躲在被窩裡，沒有打到！`); return; }
-      if (b.ab === 'prank' && o.t.includes('da')){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
-      if (mv.fl.pow && o.t.includes('gr')){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
-      if (mv.id === 'twave' && !M.eff('el', o.t)){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
+      if (b.ab === 'prank' && o.t.includes('da')){ A(); this.msg(`${this.to(o)}沒有效果……`); return; }
+      if (mv.fl.pow && o.t.includes('gr')){ A(); this.msg(`${this.to(o)}沒有效果……`); return; }
+      if (mv.id === 'twave' && !M.eff('el', o.t)){ A(); this.msg(`${this.to(o)}沒有效果……`); return; }
       if (!this.hits(b, o, mv)){ this.miss(b, o, mv); return; }
     }
     if (mv.wx){ A(); if (!this.setWx(mv.wx)) this.fail(); return; }
@@ -507,7 +508,7 @@ class Battle {
       case 'splash': A(); this.msg('什麼事都沒有發生……'); return;
       case 'aqua': if (v.aqua){ this.fail(); return; } A(); v.aqua = 1; this.msg(`${N}泡在水裡，好舒服！`); return;
       case 'charge2': A(); v.chg2 = 1; this.msg(`${N}充飽電了！`); break;
-      case 'leech': if (o.t.includes('gr')){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; } if (o.v.seed || o.v.sub){ this.fail(); return; } A(); o.v.seed = 1 + b.p; this.msg(`種子種在${this.N(o)}身上了！`); return;
+      case 'leech': if (o.t.includes('gr')){ A(); this.msg(`${this.to(o)}沒有效果……`); return; } if (o.v.seed || o.v.sub){ this.fail(); return; } A(); o.v.seed = 1 + b.p; this.msg(`種子種在${this.N(o)}身上了！`); return;
       case 'rest': if (b.m.hp >= b.base.hp || b.ab === 'nosleep' || b.m.st === 'slp'){ this.fail(b.ab === 'nosleep' ? `${N}根本睡不著！` : ''); return; } A(); this.heal(b, b.base.hp); b.m.st = 'slp'; b.m.sl = 2; v.tox = 0; this.e('st', {side: b.side, p: b.p, st: 'slp'}); this.msg(`${N}睡了一個大覺，什麼都好了！`); this.checkBerry(b); return;
       case 'nightmare': if (o.m.st !== 'slp' || o.v.nmare){ this.fail(); return; } A(); o.v.nmare = 1; this.msg(`${this.N(o)}開始做惡夢！`); return;
       case 'bond': A(); v.bond = 1; this.msg(`${N}想拉著對手一起睡！`); return;

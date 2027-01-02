@@ -58,7 +58,7 @@
 .m-bn span{display:block;padding:6px 22px 8px 18px;background:var(--cr);border:3px solid var(--ink);border-left:0;border-radius:0 16px 16px 0;box-shadow:inset 0 0 0 3px #fff,inset 0 -3px 0 3px #f8d4dd}
 .m-bn b{font:400 20px/1.3 var(--f-head)}.m-bn small{display:block;font-size:13px;color:var(--sub);line-height:1.3}
 .m-ts{position:absolute;left:0;right:0;top:12px;z-index:28;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s}
-.m-ts.on{opacity:1;transform:none}
+.m-ts.on{opacity:1;transform:none}.m-ts.lo{top:84px}
 .m-ts span{max-width:86%;padding:7px 16px;border-radius:14px;background:rgba(74,53,80,.94);color:#fff;font-size:15px;line-height:1.45;text-align:center}
 
 /* B 螢幕的面板 */
@@ -224,6 +224,7 @@
 @container (max-height:350px){.m-sum{flex-direction:row}.m-sum .tp{flex:1.2}.m-hex{flex:1;height:auto;max-height:100%}.m-sum .if{font-size:13px}.m-sum .nm b{font-size:17px}}
 @container (min-width:700px) and (min-height:560px){.m-hex{flex-basis:380px;height:380px}.m-sum .if{font-size:19px}.m-sum .nm b{font-size:30px}}
 .m-info{border-radius:16px;background:var(--cr);border:3px solid var(--ink);padding:8px 14px}.m-info dl{margin:0;display:grid;grid-template-columns:3em 1fr;gap:5px 10px;font-size:16px;line-height:1.5}.m-info dt{color:var(--sub)}.m-info dd{margin:0}.m-info dd small{display:block;font-size:13.5px;color:var(--sub);line-height:1.4}
+.evs{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;padding:3px 0 2px}.evs span{display:flex;align-items:center;gap:6px;font-size:13.5px;line-height:1.4}.evs i{font-style:normal;flex:none;width:2.1em}.evs b{flex:1;height:8px;border-radius:5px;background:#e6dcf3;overflow:hidden}.evs u{display:block;height:100%;border-radius:5px;background:#ffa64d}
 :where(.mon) .fam{display:flex;align-items:center;gap:4px}:where(.mon) .fam span{display:flex;flex-direction:column;align-items:center;width:74px}:where(.mon) .fam img{width:62px}:where(.mon) .fam small{white-space:nowrap}:where(.mon) .fam i{font:400 22px/1 var(--f-head);color:var(--pk2);font-style:normal}:where(.mon) .fam .q b{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e9dff3;color:#a693bd;font:400 26px/1 var(--f-head)}:where(.mon) .wk{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .m-dxp .hexw{display:none}@media (min-height:760px){.m-dxp .hexw{display:block;flex:none;text-align:center}.m-dxp .m-hex{height:170px}}
 /* 圖鑑 */

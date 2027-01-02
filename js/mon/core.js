@@ -95,6 +95,22 @@ M.useOn = (id, m, mi) => {
   return no;
 };
 
+/* ---------- 一次補滿 ----------
+   只先算：P 這一隊用包包 bag 裡的東西補到最好，要用哪些（use）、補完的樣子（team，照隊伍順序）、還差幾隻（left）。布丁是娃娃給的，不拿來用 */
+const MED = () => Object.keys(M.ITEMS).filter(id => M.ITEMS[id].g === 'med' && id !== 'pudding');
+M.healPlan = (P, bag) => {
+  const B = Object.assign({}, bag), use = {}, team = P.map(m => M.unpack(M.pack(m))), L = MED(), hurt = m => m.hp < M.maxHp(m) || !!m.st, go = (id, m) => { B[id]--; use[id] = (use[id] || 0) + 1; M.useOn(id, m, 0); };
+  // 先叫醒倒下的，再治狀態，最後才補體力
+  for (const m of team) if (m.hp <= 0){ const id = L.find(q => M.ITEMS[q].rev && B[q] > 0); if (id) go(id, m); }
+  for (const m of team) if (m.st && m.hp > 0){ const id = L.find(q => B[q] > 0 && M.ITEMS[q].cure && !M.ITEMS[q].hp && (M.ITEMS[q].cure === m.st || M.ITEMS[q].cure === 'psn' && m.st === 'tox')) || L.find(q => B[q] > 0 && M.ITEMS[q].cure === 'all'); if (id) go(id, m); }
+  for (const m of team) for (let k = 0; k < 40 && m.hp > 0; k++){
+    const need = M.maxHp(m) - m.hp, l = L.filter(q => B[q] > 0 && M.ITEMS[q].hp); if (need <= 0 || !l.length) break;
+    const a = l.filter(q => !M.ITEMS[q].cure || l.length < 2).map(q => { const h = M.ITEMS[q].hp, n = Math.ceil(need / Math.min(h, need)); return {q, h, n, v: n * (M.ITEMS[q].p + 200)}; });   // 用幾個、多少錢，挑最划算的；都不夠就先用大的
+    go((a.filter(x => B[x.q] >= x.n).sort((x, y) => x.v - y.v)[0] || a.sort((x, y) => y.h - x.h)[0]).q, m);
+  }
+  return {use, team, left: team.filter(hurt).length};
+};
+
 /* ---------- 存檔用的短字串 ---------- */
 const enc = s => String(s == null ? '' : s).replace(/[|~,]/g, '');
 M.pack = m => [m.u, m.no, enc(m.nick), m.lv, m.xp, m.iv.map(v => v.toString(32)).join(''), m.ev.some(Boolean) ? m.ev.join('.') : '', m.na, m.ab, m.it || '', m.mv.map(q => `${q.id}.${q.pp}${q.up ? '.' + q.up : ''}`).join(','),

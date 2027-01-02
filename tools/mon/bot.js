@@ -11,10 +11,12 @@ window.GP = (M => {
   P.sig = () => `${M.mode}|${U.top() ? U.top().el.className : ''}|${U.box.hidden ? '' : U.box.querySelector('.m-tx').textContent}|${W.busy}|${W.p ? W.p.x + ',' + W.p.y : ''}`;
   const tick = () => {
     if (snapping) return; if (M.mode === 'field' && W.map && W.p) for (let i = 0; i < P.n; i++) W.tick(P.dt); if (M.FAST) return; if (M.scene) M.scene.rate = 14;
-    const b = U.box; if (U.talking() && b.classList.contains('nx')){ const t = b.querySelector('.m-tx').textContent; if (t !== last){ last = t; P.said++; if (P.snap && P.every && P.said % P.every === 0){ snapping = true; P.snap().then(() => { snapping = false; U.advance(); }); return; } } U.advance(); return; }
-    const p = U.top(); if (!p || p.pad || !p.el.querySelector) return; const c = p.el; if (/m-choose/.test(c.className)){ const l = [...c.querySelectorAll('[data-f]')].filter(e => e.offsetWidth && !e.disabled); if (!l.length) return; const tt = c.querySelector('.m-hd b'), key = tt ? tt.textContent : ''; const w = P.pick ? P.pick(key, l) : null; if (w === false) return; (w || c.querySelector('[data-1]') || l[0]).click(); }
+    const b = U.box, tp = U.top(), ask = tp && !tp.pad && tp.el.querySelector && /m-choose|m-mvp|m-fgp/.test(tp.el.className); if (U.talking() && b.classList.contains('nx') && !(ask && b.querySelector('.m-tx').textContent === last)){ const t = b.querySelector('.m-tx').textContent; if (t !== last){ last = t; P.said++; if (P.snap && P.every && P.said % P.every === 0){ snapping = true; P.snap().then(() => { snapping = false; U.advance(); }); return; } } U.advance(); return; }
+    const p = U.top(); if (!p || p.pad || !p.el.querySelector) return; const c = p.el, fg = c.querySelector('[data-f="f:0"]'); if (/m-choose/.test(c.className) && fg){ fg.click(); return; }   // 忘掉哪一招：第一招，點兩次
+    if (/m-choose/.test(c.className)){ const l = [...c.querySelectorAll('[data-f]')].filter(e => e.offsetWidth && !e.disabled); if (!l.length) return; const tt = c.querySelector('.m-hd b'), key = tt ? tt.textContent : ''; const w = P.pick ? P.pick(key, l) : null; if (w === false) return; (w || c.querySelector('[data-1]') || l[0]).click(); }
+    else if (M.mode === 'battle' && c.querySelector('.tm[data-f]')){ const l = [...c.querySelectorAll('.tm[data-f]:not(.act):not(.dim)')]; if (l.length) l[0].click(); }   // 派誰上場：第一隻還醒著的
     else if (/m-fgp/.test(c.className)){ const f = c.querySelector('.f1'); if (f && f.offsetWidth) f.click(); }
-    else if (/m-mvp/.test(c.className)){ const l = [...c.querySelectorAll('.mv:not(.no):not(.off)')]; if (l.length) l[Math.random() * l.length | 0].click(); }
+    else if (/m-mvp/.test(c.className)){ const l = [...c.querySelectorAll('.mv:not(.no):not(.off), .m-tgs button')]; if (l.length) l[Math.random() * l.length | 0].click(); }
   };
   P.on = () => { if (!P.t) P.t = setInterval(() => { try { tick(); } catch (e){ console.error('BOT ' + e.stack); } }, 8); }; P.off = () => { clearInterval(P.t); P.t = 0; };
   P.free = () => M.mode === 'field' && W.map && W.p && !W.busy && !U.talking() && !W.p.mv && U.top() && U.top().pad;
