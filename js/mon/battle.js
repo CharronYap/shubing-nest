@@ -77,6 +77,7 @@ class Battle {
     if (k === 'atk'){ if (a === 'guts' && b.m.st) v *= 1.5; }
     if (k === 'def'){ if (w === 'snow' && b.t.includes('ic')) v *= 1.5; }
     if (k === 'spd'){ if (w === 'sand' && b.t.includes('ro')) v *= 1.5; if (it === 'vest') v *= 1.5; }
+    if ((k === 'def' || k === 'spd') && it === 'evio' && M.DEX[b.no || b.m.no].to) v *= 1.5;
     if (k === 'spe'){
       if (a === 'swim' && w === 'rain' || a === 'sunrun' && w === 'sun' || a === 'sandrun' && w === 'sand' || a === 'slush' && w === 'snow') v *= 2;
       if (b.m.st === 'par') v *= .5;

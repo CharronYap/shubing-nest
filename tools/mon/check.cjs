@@ -5,7 +5,7 @@ global.document = {}; global.addEventListener = () => {}; const warn = []; conso
 const M = require('./load.cjs')('pics', 'art', 'obj', 'icons', 'people', 'tiles'); M.ui = {};
 for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
 M.G = {fl: {}, badge: [], lead: 'sloth', opt: {}, party: [], bag: {}, been: {}, got: {}, seen: {}}; M.phase = 'day';
-const err = [], note = [], bad = s => err.push(s);
+const err = [], note = [], ROLLS = [], bad = s => err.push(s);
 const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const D = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]};
 const maps = ['out', ...Object.keys(M.ROOM)], get = id => M.mapOf(id); maps.forEach(get); M.applySw(get('out'));
@@ -30,6 +30,10 @@ Object.values(M.AREA).concat(Object.values(M.ROOM)).forEach(a => { for (const k 
 new Set([...src.matchAll(/M\.ST\.(\w+)/g)].map(q => q[1])).forEach(k => { if (!M.ST[k] && !/if \(M\.ST\.\w+\)/.test(src.match(new RegExp(`.{0,24}M\\.ST\\.${k}\\b.{0,3}`))[0])) bad(`劇情 M.ST.${k} 還沒寫`); });
 [...src.matchAll(/give\('(\w+)'/g)].forEach(q => { if (!M.ITEMS[q[1]]) bad(`劇情給的道具 ${q[1]} 不存在`); });
 const bgm = new Set([...src.matchAll(/bgm: '(\w+)'|bgm\('(\w+)'/g)].map(q => q[1] || q[2])); 
+
+/* ---------- 推毛線球的房間：解不解得開 ---------- */
+{ const {solve} = require('./roll.cjs'); for (const [id, o] of Object.entries(M.ROOM)) if (o.roll){ const m = get(id), open = (x, y) => { const t = M.TER[m.get(x, y)]; return !!t && !t.s && !t.w && !m.sol[m.ix(x, y)] && !m.warp[x + ',' + y]; }; if (!o.in || !open(o.in[0], o.in[1])) bad(`${id}：in 要寫一個站得住的地方`); [...o.balls, ...o.holes].forEach(([x, y]) => { if (!open(x, y)) bad(`${id}(${x},${y})：球或洞放在擋路的地方`); });
+  const r = solve({w: m.w, h: m.h, open, balls: o.balls, holes: o.holes, at: o.in, first: 1}); if (!r.ok) bad(`${id}：毛線球推不完（${r.N} 種局面都試過了）`); else ROLLS.push(`${id} ${r.n} 下`); } }
 
 /* ---------- 走得到哪裡 ---------- */
 function reach(start, st){                              // st: {fl:{}, badge:[], tub, cut}
@@ -68,5 +72,5 @@ if (require.main === module){
   const r = last; for (const id of maps){ const m = get(id), nm = (x, y) => { const a = m.area(x, y); return id === 'out' ? (a ? `${a.id}(${x - a.at[0]},${y - a.at[1]})` : `?`) : `${id}(${x},${y})`; }; if (!r.all[id]){ bad(`走不到 ${id}`); continue; } m.item.forEach(q => { if (!r.near(id, q.x, q.y)) bad(`拿不到 ${nm(q.x, q.y)} 的 ${q.i}`); }); m.npc.forEach(n => { if (r.near(id, n.x, n.y)) return; const over = m.obj.some(o => /count|healer|desk/.test(o.id) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => { const d = M.OBJ[o.id]; return n.x + a >= o.x && n.x + a < o.x + d.w && n.y + b >= o.y && n.y + b < o.y + d.h && r.near(id, n.x + a * 2, n.y + b * 2); })); if (!over) (n.far ? note : err).push(`走不到 ${nm(n.x, n.y)} 的 ${n.k}${n.id ? ' ' + n.id : ''}`); }); m.trg.forEach(t => { let ok = 0; for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) if (r.all[id].has((t.x + i) + ',' + (t.y + j))) ok = 1; if (!ok) note.push(`踩不到 ${nm(t.x, t.y)} 的觸發格`); }); }
   // 61 隻都有得抓
   const got = new Set(M.STATIC || M.STARTERS); Object.values(M.AREA).concat(Object.values(M.ROOM)).forEach(a => { for (const k in a.enc || {}) a.enc[k].forEach(q => got.add(q[0])); }); for (let i = 0; i < 4; i++) [...got].forEach(n => { const t = M.DEX[n] && M.DEX[n].to; if (t) got.add(t[0]); }); const miss = M.DEX_IDS.filter(n => !got.has(n)); if (miss.length) (M.AREA.tower ? err : note).push('抓不到：' + miss.map(n => n + M.DEX[n].n).join('、'));
-  warn.forEach(bad); console.log(`區 ${Object.keys(M.AREA).length}、房間 ${Object.keys(M.ROOM).length}、訓練家 ${Object.keys(M.TR).length}`); note.forEach(s => console.log('・' + s)); err.forEach(s => console.log('✗ ' + s)); console.log(err.length ? `有 ${err.length} 個問題` : '都沒問題'); process.exitCode = err.length ? 1 : 0;
+  warn.forEach(bad); console.log(`推毛線球最少：${ROLLS.join('、')}`); console.log(`區 ${Object.keys(M.AREA).length}、房間 ${Object.keys(M.ROOM).length}、訓練家 ${Object.keys(M.TR).length}`); note.forEach(s => console.log('・' + s)); err.forEach(s => console.log('✗ ' + s)); console.log(err.length ? `有 ${err.length} 個問題` : '都沒問題'); process.exitCode = err.length ? 1 : 0;
 }

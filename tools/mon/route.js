@@ -45,6 +45,7 @@ window.GPR = (M => {
       for (const [id, n] of [['sp1', 3], ['sp2', 4]]) if (!F('t_' + id)) await beat(id, () => P.talk('spa', 'spa_n' + n)); H(); await beat('dig1', () => P.act('cave1', 22, 14)); await P.act('cave1', 22, 14); need('fosg'); need(() => M.hasItem('fossa'), '捲捲的石頭'); await P.talk('lab', 'lab_n1'); need('fosw'); need(() => !F('fosr'), '還沒醒'); await P.go('nest', 17, 15); const n0 = G().box.length + G().party.length; await P.talk('lab', 'lab_n1'); need('fosd'); need(() => G().box.length + G().party.length === n0 + 1, '醒來的那隻'); },
     '28 雙打': async () => { P.noSea = 0; const H = () => G().party.forEach(M.heal); need('espr1', '跟皮蛋一起打過幹部'); for (const [id, a] of [['w1', 'yarn'], ['w2', 'line'], ['w3', 'sea'], ['w4', 'snow'], ['w5', 'vroad']]){ H(); if (!F('t_' + id)) await beat(id, () => P.talk(a, id + 'b')); }
       await P.act('dept', 11, 2, {until: () => G().map === 'arcade'}); for (let i = 0; i < 24 && !F('sw8'); i++) await P.act('arcade', 8, 7); need('sw8', '蹺蹺板蓋滿八個腳印'); need(() => M.hasItem('sweet'), '甜夢球'); },
+    '29 毛線洞': async () => { P.noSea = 0; G().party.forEach(M.heal); await P.talk('cave1', 'knit'); need('knit0'); for (const id of ['roll1', 'roll2', 'roll3']){ await P.roll(id); if (id === 'roll2') await P.act('roll2', 4, 3); } need('rl3'); await P.go('roll4', 5, 4, {until: () => F('rlc')}); await P.idle(); need('rlc', '看到老師在巡邏'); await P.talk('cave1', 'knit'); need('rlg'); need(() => M.hasItem('scarf'), '小小圍巾'); await P.act('lab', 4, 4); },
   };
   return {C, heal, area, need};
 })(MON);

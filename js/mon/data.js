@@ -475,6 +475,7 @@ smoke|溜走煙霧|1000|spray #d5d5de|h:smoke|帶著，遇到野生夢獸一定�
 bellh|安心鈴鐺|2000|bell #ffb9d2|h:soothe|帶著，會比較快跟訓練家變要好。
 pencil|好學鉛筆|0|pencil|h:lucky|帶著，拿到的經驗值變多。
 leaf|龍龍的葉子|0|leaf|h:leaf|龍龍最好的一片葉子。帶著，對手的招式比較不容易打中。
+scarf|小小圍巾|0|scarf|h:evio|織給小孩子的。還會再進化的夢獸帶著，防禦和特防都變高。
 softpil|好夢枕頭|0|pillow #ffc6da|h:left|試睡員的枕頭。帶著，每回合回一點體力。
 purse|零錢包|0|purse|h:amulet|上過場的話，打贏拿到的鈕扣變兩倍。
 eternal|不想長大石|500|orb #b8b4c8|h:ever|帶著，不會進化。

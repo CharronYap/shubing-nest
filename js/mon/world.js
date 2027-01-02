@@ -58,9 +58,15 @@ M.out = () => {
   m.far = far; m.th = (x, y) => { const i = m.ix(x, y), a = i < 0 ? null : far[i]; return a ? M.TH[a.th] : null; }; m.area = (x, y) => { const i = m.ix(x, y); return i < 0 ? null : ar[i]; };
   A.forEach(o => addAll(m, o, o.at[0], o.at[1], o.id)); return m;
 };
+/* ---------- 大毛線球（像推石頭） ----------
+   房間寫 roll:'旗標'（洞全部填平的記號）、balls:[[x,y,顏色 0～3]]、holes:[[x,y]]、in:[x,y,方向]（拉繩子重來的時候站哪裡）、done(g)（填平的那一刻）。
+   走過去（或面對它按 A）就往前推一格，拉不回來；掉進洞裡，洞就平了。還沒全部填平就走掉，下次進來從頭。
+   每一間解不解得開：tools/mon/roll.cjs。str:[[顏色,[[x,y],…]],…] 是地上的毛線。 */
+const full = (m, k) => M.F(m.roll) ? 1 + m.hole[k] % 4 : W.map === m && W.fill && W.fill[k] || 0;
+const rollInit = (m, o) => { m.roll = o.roll; m.hole = {}; o.holes.forEach(([x, y], i) => { const k = x + ',' + y; m.hole[k] = i; (m.dyn = m.dyn || []).push([x, y, () => !full(m, k)]); m.flat.push({id: 'yhole', x, y, v: () => full(m, k), ar: m.id}); }); };
 M.room = id => {
   if (cache[id]) return cache[id]; const o = M.ROOM[id]; if (!o){ console.warn('[mon] 沒有這間', id); return null; } o.id = id; const g = grid(o), th = M.TH[o.th || 'cave'];
-  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => th, {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; if (o.sea){ const gt = m.get; m.get = (x, y) => m.ix(x, y) < 0 ? '~' : gt(x, y); } addAll(m, o, 0, 0, id);
+  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => th, {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; if (o.sea || o.cave){ const gt = m.get, c = o.sea ? '~' : '#'; m.get = (x, y) => m.ix(x, y) < 0 ? c : gt(x, y); } addAll(m, o, 0, 0, id); if (o.roll) rollInit(m, o); m.str = o.str;
   if (o.ex != null) (Array.isArray(o.ex) ? o.ex : [o.ex, o.ex + 1]).forEach(x => { const k = x + ',' + (o.h - 1); if (!m.warp[k]) m.warp[k] = o.to ? {to: o.to[0], x: o.to[1], y: o.to[2], d: o.to[3] || 'd'} : {back: 1}; }); return m;
 };
 M.mapOf = id => id === 'out' ? M.out() : M.room(id);
@@ -120,7 +126,7 @@ const running = () => M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b)
 /* o.fade 0＝不淡出；o.quiet 不跳地名 */
 W.enter = (id, x, y, d, o = {}) => {
   const m = M.mapOf(id); if (!m) return; const was = W.map; applySw(m); W.map = m; wipe(); W.path = null; W.goal = null; W.fx = []; if (!W.p) W.p = mkEnt({id: 'me'}); const p = W.p; p.k = M.G.lead; p.x = p.fx = x; p.y = p.fy = y; p.mv = null; p.slide = 0; if (d) p.d = d; p.ang = ANG[p.d]; p.surf = m.get(x, y) === '~'; W.cam.lock = null;
-  W.ents = [p]; if (was !== m) m.npc.forEach(n => { n._e = null; }); W.follow(1); W.refresh(); W.camSnap(); W.ar = null; W.seen = 0; W.lampOn = M.F('lamp'); areaCheck(o.quiet); G2(); W.wx = null; M.G.map = id; M.G.x = x; M.G.y = y; M.G.d = p.d;
+  W.ents = [p]; if (was !== m) m.npc.forEach(n => { n._e = null; }); W.fill = {}; W.rolled = 0; if (m.roll){ for (let i = 0; i < 5; i++) spr('yhole', i); if (!M.F(m.roll)){ const q = m.o.in; p.x = p.fx = x = q[0]; p.y = p.fy = y = q[1]; m.o.balls.forEach(([bx, by, c], i) => M.ball(bx, by, c, {id: 'ball' + i})); } } W.follow(1); W.refresh(); W.camSnap(); W.ar = null; W.seen = 0; W.lampOn = M.F('lamp'); areaCheck(o.quiet); G2(); W.wx = null; M.G.map = id; M.G.x = x; M.G.y = y; M.G.d = p.d;
 };
 const G2 = () => { W.wait = preload(); };
 W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(true, o.c, o.ms); W.enter(id, x, y, d, o); await Promise.race([W.wait, M.wait(1500)]); if (o.mid) await o.mid(); await U.fade(false, o.c, o.ms); W.busy--; };
@@ -133,7 +139,7 @@ function preload(){                                     // 附近會看到的圖
   const m = W.map, p = W.p, R = 16, s = new Set(), a = []; for (const o of m.obj.concat(m.flat)) if (Math.abs(o.x - p.x) < R + 8 && Math.abs(o.y - p.y) < R) s.add(o.id + '|' + (typeof o.v === 'function' ? o.v(M.G) : o.v)); s.forEach(k => { const [i, v] = k.split('|'); a.push(spr(i, +v).p); });
   const vw = Math.ceil(U.w / W.T / 2) + 1, vh = Math.ceil(U.h / W.T / 2) + 2; for (let y = p.y - vh; y <= p.y + vh; y++) for (let x = p.x - vw; x <= p.x + vw; x++){ const q = tileSpr(m, x, y); if (q) a.push(spr(q[0], q[1]).p); } W.ents.forEach(e => { if (Math.abs(e.x - p.x) < R && Math.abs(e.y - p.y) < R) a.push(entImg(e)); }); return Promise.all(a.filter(Boolean));
 }
-const entImg = e => { if (M.isDoll(e.k)) return (doll(e.k, ANG[e.d]) || {}).p; if (typeof e.k === 'number') return new Promise(ok => M.img(e.k, false, e.sh, ok)); return M.LOOK[e.k] ? sheet(e.k).p : null; };
+const entImg = e => { if (e.ball) return spr('yball', e.ball - 1).p; if (M.isDoll(e.k)) return (doll(e.k, ANG[e.d]) || {}).p; if (typeof e.k === 'number') return new Promise(ok => M.img(e.k, false, e.sh, ok)); return M.LOOK[e.k] ? sheet(e.k).p : null; };
 let lastBgm = '';
 function areaCheck(quiet){ const a = M.areaNow(); if (!a || a === W.ar) return; W.ar = a; if (!quiet && a.n && !a.mute) U.banner(a.n, typeof a.sub === 'function' ? a.sub(M.G) : a.sub); M.G.been = M.G.been || {}; if (W.map.out && !M.G.been[a.id]) M.G.been[a.id] = 1; W.music(); if (M.onArea) M.onArea(a); }
 W.music = () => { const a = M.areaNow(); if (!a) return; const b = typeof a.bgm === 'function' ? a.bgm(M.G) : a.bgm; M.bgm(W.p.surf ? 'surf' : W.riding() && W.map.out && !a.town ? 'ride' : b || 'town'); };
@@ -150,15 +156,32 @@ W.tick = dt => {
   const c = camAim(), k = W.cam.lock ? 1 - Math.pow(.004, dt / 1000) : 1; W.cam.x += (c[0] - W.cam.x) * k; W.cam.y += (c[1] - W.cam.y) * k;
 };
 function camAim(){ const L = W.cam.lock; if (L) return [L.x + .5, L.y + .5]; const p = W.p, m = W.map; let x = p.fx + .5, y = p.fy + .3; if (!m.out){ const hw = U.w / W.T / 2, hh = U.h / W.T / 2, ov = .6; x = m.w <= hw * 2 ? m.w / 2 : Math.max(hw - ov, Math.min(m.w - hw + ov, x)); y = m.h <= hh * 2 ? m.h / 2 : Math.max(hh - ov, Math.min(m.h - hh + ov, y)); } return [x, y]; }
+/* 推毛線球：1＝推動了、0＝推不動、-1＝還在滾，等一下 */
+const ROLL = 1 / .43;                                   // 滾一格轉多少
+M.ball = (x, y, c, o) => { const e = mkEnt(Object.assign({k: 'ball', ball: 1 + (c || 0), x, y, a: 0}, o)); W.ents.push(e); return e; };
+const rollTo = (b, d) => { const m = W.map, [dx, dy] = DV[d], x = b.x + dx, y = b.y + dy, k = x + ',' + y, t = M.TER[m.get(x, y)]; if (m.hole && k in m.hole && !full(m, k)) return entAt(x, y, b) ? null : {tx: x, ty: y, hole: k}; if (!t || t.j || t.w || m.warp[k] || M.solidAt(m, x, y)) return null; const e = entAt(x, y, b); return e && e !== W.fol ? null : {tx: x, ty: y}; };
+const spin = (b, d) => { b.sg = d === 'l' || d === 'u' ? -1 : 1; b.a = (b.a || 0) + b.sg * ROLL / (b.big || 1); };
+const sink = (b, k) => { const m = W.map; b.sink = W.t || 1; W.fill[k] = b.ball; M.sfx('plop'); setTimeout(() => { W.ents = W.ents.filter(e => e !== b); }, M.FAST ? 0 : 260); if (Object.keys(m.hole).every(q => full(m, q))){ M.setF(m.roll); M.sfx('solve'); W.rolled = 1; } };
+const push = M.push = (b, d) => {
+  const p = W.p; if (b.mv || b.sink || W.t < (p.pw || 0)) return -1; const c = rollTo(b, d); if (!c) return 0; const x = b.x, y = b.y, ox = p.x, oy = p.y; spin(b, d); M.sfx('roll'); go(b, d, c, 232); b.onEnd = () => { if (c.hole) sink(b, c.hole); }; go(p, d, {tx: x, ty: y}, 262); p.was = 1; p.pw = W.t + 262 + 120; trail(ox, oy, d, {}); return 1;
+};
+const ballAt = d => { const p = W.p, x = p.x + DV[d][0], y = p.y + DV[d][1]; return W.ents.find(e => e.ball && !e.sink && e.x === x && e.y === y); };
+// 劇情用：球自己滾幾格
+M.rollBall = async (b, ds, ms) => { for (const d of ds){ spin(b, d); M.sfx('roll'); const c = {tx: b.x + DV[d][0], ty: b.y + DV[d][1]}; if (M.FAST){ b.x = b.fx = c.tx; b.y = b.fy = c.ty; continue; } await new Promise(ok => { go(b, d, c, ms || 240); b.onEnd = ok; }); } };
 // 主角：看現在按著哪個方向，或照點好的路走
 function control(over){
   const p = W.p; let d = M.hold.d; if (d){ W.path = null; W.goal = null; } else if (W.path && W.path.length) d = W.path.shift(); else if (W.path){ const g = W.goal; W.path = null; W.goal = null; if (g && g.d){ p.d = g.d; if (g.a) M.onA(1); } return; } else return;
   if (d !== p.d && M.hold.d && performance.now() - (M.hold.t || 0) < 70 && !p.was){ p.d = d; return; }
   const c = can(p, d); p.d = d;
+  if (!c && W.map.hole){ const b = ballAt(d); if (b && push(b, d)){ W.path = null; W.goal = null; return; } }
   if (!c){ const w = W.map.warp[(p.x + DV[d][0]) + ',' + (p.y + DV[d][1])]; if (W.path){ W.path = null; W.goal = null; } if (performance.now() - (W.bump || 0) > 380){ W.bump = performance.now(); M.sfx('bump'); } p.was = 0; return; }
-  const f = W.fol, ox = p.x, oy = p.y; if (c.off){ p.surf = false; M.sfx('step'); W.music(); } go(p, d, c, c.jump ? 330 : stepMs(p)); p.was = 1; if (c.jump) M.sfx('jump');
+  const ox = p.x, oy = p.y; if (c.off){ p.surf = false; M.sfx('step'); W.music(); } go(p, d, c, c.jump ? 330 : stepMs(p)); p.was = 1; if (c.jump) M.sfx('jump');
   if (over) p.mv.p = Math.min(.5, over / p.mv.ms);
-  if (f){ if (p.surf) f.hide = 1; else if (f.hide){ f.x = f.fx = ox; f.y = f.fy = oy; f.d = d; f.hide = 0; f.pop = W.t; } else if (f.x !== ox || f.y !== oy){ const dx = ox - f.x, dy = oy - f.y; if (Math.abs(dx) + Math.abs(dy) > 3){ f.x = f.fx = ox; f.y = f.fy = oy; f.mv = null; } else { f.d = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'); f.mv = {ox: f.fx, oy: f.fy, p: 0, ms: p.mv.ms, jump: Math.abs(dx) + Math.abs(dy) > 1 && c.jump}; f.x = ox; f.y = oy; } } }
+  trail(ox, oy, d, c);
+}
+// 跟在後面的走到主角剛剛站的那一格
+function trail(ox, oy, d, c){
+  const p = W.p, f = W.fol; if (f){ if (p.surf) f.hide = 1; else if (f.hide){ f.x = f.fx = ox; f.y = f.fy = oy; f.d = d; f.hide = 0; f.pop = W.t; } else if (f.x !== ox || f.y !== oy){ const dx = ox - f.x, dy = oy - f.y; if (Math.abs(dx) + Math.abs(dy) > 3){ f.x = f.fx = ox; f.y = f.fy = oy; f.mv = null; } else { f.d = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'); f.mv = {ox: f.fx, oy: f.fy, p: 0, ms: p.mv.ms, jump: Math.abs(dx) + Math.abs(dy) > 1 && c.jump}; f.x = ox; f.y = oy; } } }
 }
 /* 走到新的一格 */
 let stepN = 0;
@@ -170,6 +193,7 @@ function arrive(over){
   const pd = m.pad[p.x + ',' + p.y]; if (pd && !p.fly){ p.fly = 1; W.path = null; p.slide = 0; const f = W.fol; if (f) f.hide = 1; M.sfx('jump'); const n = Math.abs(pd[0] - p.x) + Math.abs(pd[1] - p.y); go(p, Math.abs(pd[0] - p.x) > Math.abs(pd[1] - p.y) ? (pd[0] > p.x ? 'r' : 'l') : pd[1] > p.y ? 'd' : 'u', {tx: pd[0], ty: pd[1], jump: Math.min(2.2, .8 + n * .16)}, 260 + n * 55); return; } if (p.fly){ p.fly = 0; M.sfx('step'); }
   if (trigger()) return;
   if (sight()) return;
+  if (W.rolled){ W.rolled = 0; if (m.o && m.o.done){ W.path = null; M.run(m.o.done); return; } }
   if (t.ice || m.get(p.x, p.y) === 'i'){ const c = can(p, p.d); if (c){ p.slide = 1; go(p, p.d, c, 95); const f = W.fol; if (f) f.hide = 1; return; } } p.slide = 0;
   if (W.spent){ W.spent = 0; W.path = null; M.run(M.sprayAsk); return; }   // 噴霧散掉了：問要不要再噴一瓶
   if (M.onStep && M.onStep()) return;                   // 托兒所、夢蛋（extra.js）
@@ -204,6 +228,7 @@ function idle(dt){ for (const e of W.ents){ const n = e.n; if (!n || !n.mv || e.
 M.onA = async quiet => {
   const p = W.p, m = W.map; if (W.busy || !p || p.mv || U.talking()) return; let [dx, dy] = DV[p.d], x = p.x + dx, y = p.y + dy; const dy2 = M.DOLL;
   let e = entAt(x, y, p); const acts = m.act[x + ',' + y]; if ((!e || e === W.fol) && acts && acts.some(o => /count|healer|desk/.test(o.id))){ const e2 = entAt(x + dx, y + dy, p) || (acts.some(o => o.id === 'healer') && entAt(x + dx * 1, y + dy * 2, p)); if (e2) e = e2; }
+  if (e && e.ball && !quiet){ if (m.hole && !push(e, p.d)) return M.run(g => M.ST.stuck(g)); return; }
   if (e && e !== W.fol){ if (e.n) return M.run(g => talk(g, e)); return; }
   const it = m.item.find(q => q.x === x && q.y === y && !M.F(q.f)) || m.item.find(q => q.hid && q.x === p.x && q.y === p.y && !M.F(q.f)); if (it) return M.run(async g => { M.setF(it.f); await g.give(it.i, it.n, {find: 1}); M.save(1); });
   const o = acts && acts.filter(q => cond(q.if)).sort((a, b) => (b.t || b.run || b.act || b.tg ? 1 : 0) - (a.t || a.run || a.act || a.tg ? 1 : 0))[0];
@@ -294,6 +319,7 @@ W.draw = () => {
   // 貼在地上的
   const img = (id, v, x, y, fl) => { const d = M.OBJ[id], s = spr(id, v); if (!s.c) return; const X = Math.round(ox + (x + d.w / 2) * TD - s.w / 2), Y = Math.round(oy + (y + d.h) * TD + d.b * TD / 48 - s.h); c.drawImage(s.c, X, Y); };
   for (const o of m.flat){ const d = M.OBJ[o.id]; if (o.x > x1 || o.x + d.w < x0 || o.y > y1 || o.y + d.h < y0 - 1 || !cond(o.if)) continue; img(o.id, typeof o.v === 'function' ? o.v(M.G) : o.v, o.x, o.y); }
+  if (m.str) for (const s of m.str) yarnLine(c, s, ox, oy);
   // 樹、草、柵欄
   for (let y = y0 - 1; y < y1 + 2; y++) for (let x = x0 - 1; x < x1 + 1; x++){ const q = tileSpr(m, x, y); if (q){ if (q[0] === 'flower') img(q[0], q[1], x, y); else add(y + .97, () => img(q[0], q[1], x, y)); } const ch = m.get(x, y); if (ch === '"' || ch === 'g'){ const th = m.th(x, y) || M.TH.grass, v = th.tu || 0, s = spr('tuft', v); if (s.c){ const on = p.x === x && p.y === y && p.mv ? Math.sin(t / 45) * TD * .05 : calm ? 0 : Math.sin(t / 700 + x * 1.3 + y) * TD * .018; const X = Math.round(ox + (x + .5) * TD - s.w / 2 + on), Y = oy + y * TD; add(y + .52, () => c.drawImage(s.c, X, Math.round(Y + TD * .52 - s.h))); add(y + 1.0, () => c.drawImage(s.c, X, Math.round(Y + TD * 1.02 - s.h))); } } }
   for (const o of m.obj){ const d = M.OBJ[o.id]; if (o.x > x1 + 1 || o.x + d.w < x0 - 1 || o.y > y1 + 4 || o.y + d.h < y0 - 1 || !cond(o.if)) continue; add(o.foot - .03, () => img(o.id, typeof o.v === 'function' ? o.v(M.G) : o.v, o.x, o.y)); }
@@ -308,9 +334,18 @@ W.draw = () => {
 };
 function star(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 const flat2 = {};
+// 地上的毛線：一條彎彎的線
+function yarnLine(c, [col, pts], ox, oy){
+  const q = pts.map(([x, y]) => [ox + x * TD, oy + y * TD]); c.save(); c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length - 1; i++) c.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); c.lineTo(q[q.length - 1][0], q[q.length - 1][1]);
+  c.strokeStyle = '#3a2c4a'; c.lineWidth = TD * .15; c.stroke(); c.strokeStyle = col; c.lineWidth = TD * .085; c.stroke(); c.restore();
+}
+function drawBall(c, e, ox, oy){
+  const s = spr('yball', e.ball - 1), z = e.big || 1; if (!s.c) return; const r = TD * .43 * z, k = e.sink ? Math.min(1, (W.t - e.sink) / 240) : 0, mv = e.mv, X = ox + (e.fx + .5) * TD, G = oy + (e.fy + .9) * TD, Y = G - r + r * .75 * k, n = r * 2.2, a = (e.a || 0) - (mv ? e.sg * ROLL / z * (1 - mv.p) : 0);
+  if (!k){ c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, G, r * .96, r * .28, 0, 0, 7); c.fill(); } c.save(); c.globalAlpha = 1 - k * .6; c.translate(X, Y); c.scale(1 - k * .18, 1 - k * .18); c.save(); c.rotate(a); c.drawImage(s.c, -n / 2, -n / 2, n, n); c.restore(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * .13; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, r * .66, Math.PI * 1.12, Math.PI * 1.42); c.stroke(); c.restore();
+}
 // 泡在溫泉裡的（npc 寫 soak:1）：只露出上半身，水面有一圈
 function drawEnt(c, e, ox, oy){
-  if (!e.n || !e.n.soak) return drawOne(c, e, ox, oy); const b = e.big || 1, X = ox + (e.fx + .5) * TD, Y = oy + (e.fy + .7) * TD, w = TD * .46 * b, q = M.calm() ? .5 : .5 + .5 * Math.sin(W.t / 700 + e.x);
+  if (e.ball) return drawBall(c, e, ox, oy); if (!e.n || !e.n.soak) return drawOne(c, e, ox, oy); const b = e.big || 1, X = ox + (e.fx + .5) * TD, Y = oy + (e.fy + .7) * TD, w = TD * .46 * b, q = M.calm() ? .5 : .5 + .5 * Math.sin(W.t / 700 + e.x);
   c.save(); c.beginPath(); c.rect(X - TD * 3, Y - TD * 6, TD * 6, TD * 6); c.clip(); drawOne(c, e, ox, oy + TD * (.1 + .3 * b)); c.restore(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = TD * .05; c.beginPath(); c.ellipse(X, Y, w, w * .24, 0, .1, Math.PI - .1); c.stroke(); c.strokeStyle = `rgba(255,255,255,${(.5 - q * .35).toFixed(2)})`; c.beginPath(); c.ellipse(X, Y + TD * .05, w * (1.12 + q * .22), w * (.3 + q * .06), 0, .2, Math.PI - .2); c.stroke();
 }
 function drawOne(c, e, ox, oy){

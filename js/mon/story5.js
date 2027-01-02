@@ -1,5 +1,6 @@
-/* 夢獸劇情（五）：路中間放空的溫泉豚仙、柚子溫泉、挖到的兩個化石（2027-01-02）。
-   地方和人站在哪裡寫在 map7.js。旗標：hog0 看過牠擋路、hogyz 拿到柚子、hogy 柚子放上去了、hogok 路通了、hogspa 牠自己去泡溫泉了（沒抓到）；fosg 化石拿了（1 石頭、2 陶片）、fosw 交給助手（第幾隻）、fosr 出去走過一圈、fosd 醒了。 */
+/* 夢獸劇情（五）：路中間放空的溫泉豚仙、柚子溫泉、挖到的兩個化石、毛線洞、蹺蹺板（2027-01-02）。
+   地方和人站在哪裡寫在 map7.js。旗標：hog0 看過牠擋路、hogyz 拿到柚子、hogy 柚子放上去了、hogok 路通了、hogspa 牠自己去泡溫泉了（沒抓到）；fosg 化石拿了（1 石頭、2 陶片）、fosw 交給助手（第幾隻）、fosr 出去走過一圈、fosd 醒了。
+   蹺蹺板（雲朵百貨 2 樓，通關後）：sw0 看過那張紙；sw_娃娃 跟牠一起贏過、sw8 八隻都蓋滿了。毛線洞：knit0 聽過阿嬤說；rl1～3 第幾間填平了；rlc 看到貓咪老師在「巡邏」；rlg 拿到小小圍巾。 */
 (function(M){
 'use strict';
 const U = M.ui, F = k => M.F(k), G = () => M.G, W = M.W, ST = M.ST, K = M.K, {E, L, R, TR, FLUFF, DOTS, mix, O} = K;
@@ -82,10 +83,34 @@ ST.wake = async (g, e) => {
     await s('你回來得正好！它剛剛翻身了！'); U.hideBox(); await U.fade(true, '#e6e0fb', 260); let st = U.stage(ROCKPIC(key), 'pick'); M.bgm('evo'); await U.fade(false, '#e6e0fb', 260); const im = st.querySelector('img'); await g.say('機器嗡嗡地叫。很小聲，像在哄誰。');
     if (!M.FAST && !M.calm()) for (const k of [4, 7, 11]){ M.sfx('shake'); await im.animate([{transform: 'rotate(0)'}, {transform: `rotate(${-k}deg)`}, {transform: `rotate(${k}deg)`}, {transform: 'rotate(0)'}], {duration: 440, easing: 'ease-in-out'}).finished.catch(() => {}); await g.wait(340); }
     await s('起床囉——。一億年了喔——。'); M.sfx('evo2'); U.flash('#fff', 560); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(no, {sh: 1})}</div><b>${M.DEX[no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + no); await g.say(`【${M.DEX[no].n}】睡了一億年，醒過來了！`); await s('你看，顏色跟現在的不一樣！這是一億年前的顏色！'); await s('……牠打了一個好長的哈欠。一億年份的。'); await ST.nick(g, m); m.at = '睡了一億年'; const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[no].n}記到圖鑑裡了！`); if (r.box) await g.say(`隊伍滿了，${nm(m)}先住到收納箱。`); U.hideBox(); U.stage(null); W.music(); W.follow(1); M.setF('fosw', 0); M.setF('fosr', 0); g.set('fosd'); M.save(1);
-    const p = g.E('prof'); if (p){ await g.wait(300); g.face(p, 'me'); await g.say('才一億年？……本大爺睡過更久的。', 'nyanko'); } return 1;
+    const p = W.ents.find(q => q.id === 'prof'); if (p){ await g.wait(300); g.face(p, 'me'); await g.say('才一億年？……本大爺睡過更久的。', 'nyanko'); } return 1;
   }
   if (!id) return 0; await s('咦，這個……！這個不是石頭喔。'); await s('這個是睡著了。睡了……大概一億年吧。'); if (!await g.ask('我可以叫醒它。要交給我嗎？', N, o)){ await s('好。想叫醒它的時候再來。它不急。都睡這麼久了。'); return 1; }
   M.addItem(id, -1); g.set('fosw', FOS[id][1]); M.sfx('item2'); await g.say(`把【${FOS[id][2]}】交給了助手。`); await s('要等一下下。你去外面走一走再回來。'); await s('（小聲）起床囉——。'); M.save(1); return 1;
+};
+
+/* ================= 推毛線球（床底洞窟再下去的毛線洞） ================= */
+const again = async () => { const q = W.map.o.in; M.sfx('roll'); await W.go(W.map.id, q[0], q[1], q[2], {quiet: 1}); };
+ST.pullr = async g => { if (F(W.map.roll)) return g.say('繩子。拉一下，掉下來一點灰塵。'); if (await g.ask('木牌上寫：「拉一下，球會滾回去。」\n要拉拉看嗎？')) await again(); };
+ST.stuck = async g => { await g.say('推不動了。'); if (await g.ask('要讓毛線球滾回原來的地方嗎？')) await again(); };
+ST.rolled = async g => { await g.say('毛線球剛剛好卡在洞裡。'); await g.say('踩上去軟軟的，像床。'); };
+ST.ypile = g => g.say(F('rlc') ? '一整堆毛線球。每一顆上面，都有小小的牙齒印。' : '一整堆毛線球。有人把它們排得很整齊，又全部弄亂。');
+ST.ybig = async g => { await g.say('好大一顆毛線球。上面有牙齒印。……比昨天多。'); const e = W.ents.find(q => q.id === 'prof'); if (!e) return; g.face(e, 'me'); await g.say('不准碰。那是證物。', 'nyanko'); };
+ST.knit = async (g, e) => {
+  const N = '阿嬤', s = t => g.say(t, N, {who: 'granny'});
+  if (!F('knit0')){ g.set('knit0'); await s('哎呀，有人來了。年輕人，你有沒有看到我的毛線球？'); await s('圍巾織到一半，球就滾走了。一路滾，一路滾，滾到床底下來了。'); await s('下面那個梯子，阿嬤下不去。你幫我看一看好不好？'); return s('球很大，用推的，拉不回來喔。推歪了也沒關係，旁邊有繩子，拉一下就會滾回去。'); }
+  if (!F('rlc')) return s('你聽，咕嚕嚕的。……下面好像有人玩得很開心。');
+  if (!F('rlg')){ await s('找到了嗎？……咦，球呢？'); await g.say('（跟阿嬤說了一半。另外一半，是封口費。）'); await s('喔，是貓啊。那就好。毛線球本來就是要給貓玩的。'); await s('剩下的線，阿嬤織了一條小的。本來要給孫子，結果他一轉眼，就戴不下了。'); await s('你帶的那些孩子，也有還會再長大的吧。給他們戴，才不會冷。'); await g.give('scarf'); g.set('rlg'); M.save(1); return; }
+  return s('圍巾織好了。孫子說，上面有貓的味道。');
+};
+// 最裡面：貓咪老師在「巡邏」
+ST.rollCat = async g => {
+  const e = W.ents.find(q => q.id === 'rollcat'); if (F('rlc') || !e) return; const N = 'nyanko', s = t => g.say(t, N), b = W.ents.find(q => q.ball) || M.ball(5, 6, 3, {id: 'bigball', big: 1.5}), roll = ds => M.rollBall(b, ds, 250); let p = W.p;
+  W.music(); await g.cam(5, 5, 500); e.d = 'r'; await roll('rr'); await g.walk(e, 'rr'); await g.hop(e); await g.walk(e, 'urrd'); e.d = 'l'; await g.wait(160); await Promise.all([roll('lll'), (async () => { await g.wait(150); await g.walk(e, 'lll'); })()]); await g.hop(e); await g.hop(e); await g.wait(300);
+  await g.emote('me', '?'); g.face(e, 'me'); await g.emote(e, '!'); await g.wait(500); await s('……。');
+  const i = await g.pick('……你什麼時候來的。', [{t: '剛剛才到'}, {t: '從頭看到尾'}], N, {cancel: false}); if (i === 1){ await s('……。'); await s('那你看到的是巡邏。這顆球很可疑，本大爺在審問它。'); } else await s('哼，那就好。本大爺在巡邏。這裡有一顆可疑的球，本大爺在審問它。');
+  await roll('l'); await g.wait(200); e.d = 'l'; await g.walk(e, 'l'); await g.hop(e); await g.say('（球滾了一下。老師的手，也跟著過去了。）'); g.face(e, 'me'); await s('……手自己動的。'); await s(M.G.lead === 'dog' ? '喂，這件事不准說出去。你知道了，全鎮都會知道。所以這個，封口費。' : '喂，這件事不准說出去。尤其是皮蛋。牠知道了，全鎮都會知道。'); await s('拿去。本大爺就給這一次喔。'); await g.give('dream', 3); await s('好了，本大爺要回去了。這顆要帶回去，慢慢審。');
+  await g.say('貓咪老師把球頂在頭上，爬上梯子。爬到一半，球掉下來。又撿回去。'); await g.fade(1); M.sfx('stairs'); W.ents = W.ents.filter(q => q !== b); g.set('rlc'); W.refresh(); W.cam.lock = null; W.camSnap(); await g.fade(0); M.save(1);
 };
 
 /* ================= 蹺蹺板（雙打；通關後，雲朵百貨 2 樓） =================

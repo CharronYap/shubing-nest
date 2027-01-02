@@ -32,5 +32,8 @@ module.exports = M => [
   {n: '到沙發島', fl: {sl1: 1}, yes: ['sofa'], no: ['gap1', 'box']},
   {n: '島民說枕頭在縫裡', fl: {isl1: 1}, yes: ['gap1', 'gap2'], no: ['box']},
   {n: '枕頭帆、點心盒島', fl: {pilw: 1, sl2: 1, sl2n: 1, sl3: 1}, yes: ['box'], no: ['sofa']},
-  {n: '回家', fl: {tinop: 1, sl4: 1, sailed: 1}, yes: ['deck', 'sofa', 'gap2', 'box']},
+  {n: '回家', fl: {tinop: 1, sl4: 1, sailed: 1}, yes: ['deck', 'sofa', 'gap2', 'box', 'roll1'], no: ['roll2']},
+  {n: '第一間推好', fl: {rl1: 1}, yes: ['roll2'], no: ['roll3']},
+  {n: '第二間推好', fl: {rl2: 1}, yes: ['roll3'], no: ['roll4']},
+  {n: '第三間推好', fl: {rl3: 1}, yes: ['roll4']},
 ];
