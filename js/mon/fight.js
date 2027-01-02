@@ -45,7 +45,7 @@ async function play(ev){
     switch (e.t){
       case 'begin': break;
       case 'wildin': { const m = S[1].mons[e.i]; M.see(m.no); await C.wildIn(m); fillBox(1, m, {in: 1}); break; }
-      case 'out': { const m = S[e.side].mons[e.i], k = nx.t === 'msg' && nx.k === 'quick' ? nx.s : ''; if (k){ show(k); i++; } if (e.side) M.see(m.no); const T = C.tr[e.side]; if (T) C.tw(T, {ox: e.side ? C.dbl ? 340 : 230 : C.dbl ? -330 : -260}, 330, 'in').then(() => C.trOff(T)); balls(); await C.sendOut(e.side, m); fillBox(e.side, m, {hp: e.hp, max: e.max, in: 1}); await C.sleep(120); break; }
+      case 'out': { const m = S[e.side].mons[e.i], k = nx.t === 'msg' && nx.k === 'quick' ? nx.s : ''; if (k){ show(k); i++; } if (e.side && !O.fair) M.see(m.no); const T = C.tr[e.side]; if (T) C.tw(T, {ox: e.side ? C.dbl ? 340 : 230 : C.dbl ? -330 : -260}, 330, 'in').then(() => C.trOff(T)); balls(); await C.sendOut(e.side, m); fillBox(e.side, m, {hp: e.hp, max: e.max, in: 1}); await C.sleep(120); break; }
       case 'back': hideBox(e.side); await C.recall(e.side); break;
       case 'msg': if (e.k === 'quick'){ show(e.s); await C.sleep(260); } else if (e.k === 'move'){ show(e.s); await C.sleep(330); } else await msg(e.s, e.k === 'eff' ? 560 : 640); break;
       case 'use': break;
@@ -92,12 +92,12 @@ const lastBall = () => { const b = M.G.bag, l = Object.keys(b).filter(id => M.IT
 // A＝問哪一隻；雙打問第二隻的時候 j＝1、xs＝第一隻選好的（可以按返回重選）
 const askAct = (A = B.S[0].b, j = 0, xs = []) => new Promise(ok => {
   B.who = A; const lb = O.wild && !O.noCatch ? lastBall() : '', P = G0(), n = P.filter(M.alive).length, tk = xs.filter(x => x.a === 'sw').map(x => x.i); point(A); show(`${nm(A.m)}要做什麼？`); sync(); if (M.FAST){ setTimeout(() => ok(M.auto ? M.auto(B, O, A, xs) : {a: 'move', i: Math.max(0, A.m.mv.findIndex((_, i) => !B.usable(A, i))), t: 0}), 0); return; }
-  const p = U.push(`<div class="m-fg"><button type="button" class="f1" data-f="f" data-1>${U.ic('fight')}<b>戰鬥</b></button><div class="rw"><button type="button" class="f2" data-f="b" ${O.noBag ? 'disabled' : ''}>${U.ic('bag')}<b>包包</b></button><button type="button" class="f3" data-f="p">${U.ic('team')}<b>夢獸</b><small>${n}/${P.length}</small></button>${j ? `<button type="button" class="f4" data-f="back">${U.ic('back')}<b>重選</b></button>` : `<button type="button" class="f4" data-f="r">${U.ic('flee')}<b>${O.wild ? '逃跑' : '不能跑'}</b></button>`}</div>${lb ? `<button type="button" class="qb" data-f="q">${M.icon(lb)}<b>丟${M.ITEMS[lb].n}</b><small>${M.G.bag[lb]} 個</small></button>` : ''}</div>`, {cls: 'm-fgp', back: j ? () => end('back') : null, click: async (t, k) => {
+  const p = U.push(`<div class="m-fg"><button type="button" class="f1" data-f="f" data-1>${U.ic('fight')}<b>戰鬥</b></button><div class="rw"><button type="button" class="f2" data-f="b" ${O.noBag ? 'disabled' : ''}>${U.ic('bag')}<b>包包</b></button><button type="button" class="f3" data-f="p">${U.ic('team')}<b>夢獸</b><small>${n}/${P.length}</small></button>${j ? `<button type="button" class="f4" data-f="back">${U.ic('back')}<b>重選</b></button>` : `<button type="button" class="f4" data-f="r">${U.ic('flee')}<b>${O.wild ? '逃跑' : O.give ? '先醒來' : '不能跑'}</b></button>`}</div>${lb ? `<button type="button" class="qb" data-f="q">${M.icon(lb)}<b>丟${M.ITEMS[lb].n}</b><small>${M.G.bag[lb]} 個</small></button>` : ''}</div>`, {cls: 'm-fgp', back: j ? () => end('back') : null, click: async (t, k) => {
     if (k === 'f'){ if (B.locked(A)){ end({a: 'move', i: 0}); return; } if (!B.anyMove(A)){ const q = await pickTg(A, M.MOVES.struggle); if (q >= 0) end({a: 'move', i: 0, t: q}); return; } for (;;){ const i = await pickFight(A); if (i < 0) return; const q = await pickTg(A, M.MOVES[A.m.mv[i].id]); if (q >= 0){ end({a: 'move', i, t: q}); return; } } }
     else if (k === 'q'){ if (M.boxFull()){ U.toast('收納箱滿了，先讓幾隻回去自由生活吧。'); M.sfx('no'); return; } M.G.lball = lb; M.addItem(lb, -1); end({a: 'ball', id: lb}); }
     else if (k === 'p'){ if (B.locked(A)){ U.toast('現在還不能換。'); return; } const i = await M.pickMon({title: '要換誰上場？', b: B, verb: '換上場', act: B.dbl ? B.on(0).map(x => x.i).concat(tk) : A.i}); if (i >= 0){ if (B.trapped(A)){ U.toast(`${esc(nm(A.m))}被纏住了，走不開！`); return; } end({a: 'sw', i}); } }
     else if (k === 'b'){ const x = await M.bagFight(B, O); if (x) end(x); }
-    else if (k === 'r'){ if (!O.wild){ show('訓練家對戰，不能逃跑！'); M.sfx('no'); return; } if (O.noRun){ show('現在不能逃！'); M.sfx('no'); return; } end({a: 'run'}); } }}), end = x => { U.pop(p); ok(x); };
+    else if (k === 'r'){ if (O.give){ if (await U.ask('要先醒來嗎？\n（這一場就不算了。）', {bt: 1, yes: '先醒來', no: '繼續做夢'})) end({a: 'quit'}); else show(`${nm(A.m)}要做什麼？`); return; } if (!O.wild){ show('訓練家對戰，不能逃跑！'); M.sfx('no'); return; } if (O.noRun){ show('現在不能逃！'); M.sfx('no'); return; } end({a: 'run'}); } }}), end = x => { U.pop(p); ok(x); };
 });
 const G0 = () => B.split ? B.S[0].mons.slice(0, B.split) : B.S[0].mons;   // 我自己的（不算搭檔的）
 /* 雙打：現在問誰，那隻的血條亮起來、頭上有箭頭 */
@@ -135,7 +135,7 @@ const vsPic = (k, s) => M.isDoll(k) ? M.dollSrc(k, 0, (VA[k] || [2, 22])[s]) : '
 const versus = async (T, id, al) => {
   const [c, s, t] = BIGT[id] || BIGT[T.k] || BIGT.dog, im = (l, s) => l.map((k, i) => `<img class="i${i}${M.isDoll(k) ? '' : ' wh'}" src="${vsPic(k, s)}" alt="">`).join(''), me = M.G.lead, d = document.createElement('div'); let go = () => {}; await Promise.race([Promise.all([O.trk, T.k2, me, al && al.k].filter(k => k && M.isDoll(k)).map(M.dollLoad)), M.wait(900)]);
   d.className = 'm-vs' + (al || T.k2 ? ' two' : ''); d.style.cssText = `--c:${c};--s:${s}`;
-  d.innerHTML = `<div class="h f">${im([O.trk].concat(T.k2 ? [T.k2] : []), 1)}</div><div class="h p">${im([me].concat(al ? [al.k] : []), 0)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g class="tl"><path d="M0 62L100 38"/><path d="M0 62L100 38"/></g><g class="wd"><path d="M58 0L42 100"/><path d="M58 0L42 100"/></g></svg><div class="n f"><small>${t}</small><b>${esc(M.isDoll(O.trk) ? M.DOLL[O.trk].n : T.n)}${T.k2 ? `、${esc(M.isDoll(T.k2) ? M.DOLL[T.k2].n : T.n2)}` : ''}</b></div><div class="n p"><b>${M.DOLL[me].n}${al ? `、${esc(al.n)}` : ''}</b></div><b class="v"><i>V</i><i>S</i></b>`;
+  d.innerHTML = `<div class="h f">${im([O.trk].concat(T.k2 ? [T.k2] : []), 1)}</div><div class="h p">${im([me].concat(al ? [al.k] : []), 0)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g class="tl"><path d="M0 62L100 38"/><path d="M0 62L100 38"/></g><g class="wd"><path d="M58 0L42 100"/><path d="M58 0L42 100"/></g></svg><div class="n f"><small>${T.tag || t}</small><b>${esc(T.full || (M.isDoll(O.trk) ? M.DOLL[O.trk].n : T.n))}${T.k2 ? `、${esc(M.isDoll(T.k2) ? M.DOLL[T.k2].n : T.n2)}` : ''}</b></div><div class="n p"><b>${M.DOLL[me].n}${al ? `、${esc(al.n)}` : ''}</b></div><b class="v"><i>V</i><i>S</i></b>`;
   const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp', key: () => { go(); return true; }, click: () => go()}); d.onpointerdown = () => go(); U.A.appendChild(d); M.sfx('vs'); await Promise.race([M.wait(1750), new Promise(ok => { go = ok; })]); U.pop(hold); return d;
 };
 /* 現在的地方 → 對戰背景 */
@@ -145,24 +145,25 @@ M.battlePlace = o => {
 };
 
 /* ================= 打一場 ================= */
-/* o: wild:[no,lv] 或夢獸物件；tr:訓練家；demo 示範；legend；place；bgm；noRun；noCatch；where 'g|w|c'；wx */
+/* o: wild:[no,lv] 或夢獸物件；tr:訓練家；demo 示範；legend；place；bgm；noRun；noCatch；where 'g|w|c'；wx
+   mine 用這一隊打，不用真的隊伍（tape.js 的夢話）；fair 公平：沒有經驗、沒有包包、沒有吃飽的加成、不登記圖鑑；give 可以中途不打了（res 是 'quit'） */
 M.fight = async o => {
-  const G = M.G, T = o.tr ? (typeof o.tr === 'string' ? M.TR[o.tr] : o.tr) : null; O = Object.assign({}, o, {wild: !!o.wild}); let foe, wm = null;
+  const G = M.G, T = o.tr ? (typeof o.tr === 'string' ? M.TR[o.tr] : o.tr) : null; O = Object.assign({}, o, {wild: !!o.wild}); if (o.fair) O.noBag = 1; let foe, wm = null;
   if (o.wild){ wm = o.wild.lv ? o.wild : M.make(o.wild[0], o.wild[1], o.mk); if (o.where !== 'gift' && !o.wild.lv) wm.it = wm.it || wildItem(wm.no); foe = {mons: [wm], ai: o.legend ? 2 : 0}; }
-  else { const cl = M.TCLASS[T.k] || ''; O.trk = o.k || T.k; O.trn = M.isDoll(O.trk) ? M.DOLL[O.trk].n : (T.cl != null ? T.cl : cl) + T.n; foe = {mons: T.m.map(q => mkFoe(q, T)), name: O.trn + (T.n2 && !T.m2 ? `和${T.n2}` : ''), ai: T.ai == null ? 1 : T.ai, items: T.items || [], last: T.last || ''}; }
+  else { const cl = M.TCLASS[T.k] || ''; O.trk = o.k || T.k; O.trn = T.full || (M.isDoll(O.trk) ? M.DOLL[O.trk].n : (T.cl != null ? T.cl : cl) + T.n); foe = {mons: T.m.map(q => mkFoe(q, T)), name: O.trn + (T.n2 && !T.m2 ? `和${T.n2}` : ''), ai: T.ai == null ? 1 : T.ai, items: T.items || [], last: T.last || ''}; }
   const dbl = !!(T && T.dbl), al = o.ally ? Object.assign({}, o.ally) : null; if (al && M.isDoll(al.k)){ al.k = M.swapDoll(al.k); al.n = M.DOLL[al.k].n; } O.dbl = dbl; if (dbl && T.m2){ foe.split = foe.mons.length; foe.names = [O.trn, name2(T)]; foe.mons = foe.mons.concat(T.m2.map(q => mkFoe(q, T))); }
-  const demo = o.demo, party = (demoN = 0, demo) ? [M.make(25, 15, {iv: [20, 20, 20, 20, 20, 20]})] : G.party, was = M.mode, me = demo ? 'nyanko' : G.lead;
-  const fed = !demo && T && typeof fedAdv === 'function' ? (() => { try { return fedAdv(G.lead); } catch (e) { return null; } })() : null;   // 主角今天在小窩吃飽飽（js/food.js）：跟人對戰才有
+  const demo = o.demo, party = (demoN = 0, demo) ? [M.make(25, 15, {iv: [20, 20, 20, 20, 20, 20]})] : o.mine || G.party, was = M.mode, me = demo ? 'nyanko' : G.lead;
+  const fed = !demo && !o.fair && T && typeof fedAdv === 'function' ? (() => { try { return fedAdv(G.lead); } catch (e) { return null; } })() : null;   // 主角今天在小窩吃飽飽（js/food.js）：跟人對戰才有
   const big = o.legend || T && (T.big || M.isDoll(O.trk)); if (T || o.legend) party.forEach(() => 0);
   M.bgm(o.bgm || T && T.bgm || (o.legend ? 'legend' : T ? (T.team ? 'grunt' : 'trainer') : 'wild')); await wipe(big, T && big && G.opt.anim !== 0 ? () => versus(T, typeof o.tr === 'string' ? o.tr : '', al) : null);
   M.mode = 'battle'; C.reset(); C.dbl = dbl ? 1 : 0; U.ov.innerHTML = ''; clr(); SD = [{}, {}]; WT = ['', 0]; xpEv.said = 0; U.keep(1); await C.setBg(M.battlePlace(o)); if (U.root) U.root.classList.add('bat'); const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'});
   const mine = al ? {mons: party.concat(al.m.map(q => mkFoe(q, {iv: al.iv == null ? 22 : al.iv}))), split: party.length, names: [M.DOLL[me].n, al.n], name: M.DOLL[me].n, ai2: al.ai} : {mons: party, name: M.DOLL[me].n};
-  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo ? 1 : 0, dex: demo ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
+  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo || o.fair ? 1 : 0, dex: demo || o.fair ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
   const ts = [C.trainer(0, me)]; if (T) ts.push(C.trainer(1, O.trk)); if (dbl){ if (al){ C.foc(0, 1); ts.push(C.trainer(0, al.k)); C.foc(0, 0); } if (T.k2){ C.foc(1, 1); ts.push(C.trainer(1, T.k2)); C.foc(1, 0); } } await unwipe(); if (!M.FAST){ const l = ts.map(t => C.tw(t, {ox: 0}, 420, 'out')); if (T){ await Promise.all(l); await C.sleep(120); } }
   let r = B.go(); await play(r.ev); let steps = 0;
   while (r.need !== 'end' && U.root && steps++ < 900){
     let x; if (r.need === 'act'){ if (demo){ x = await demoAct(); } else { x = dbl ? await askDuo() : await askAct(); if ([].concat(x).some(q => q.a === 'item' || q.a === 'ball')) U.hideBox(); } }
-    else if (r.need === 'sw') x = await mustSwitch(); else if (r.need === 'ask') x = await wantSwitch(); r = B.go(x); await play(r.ev);
+    else if (r.need === 'sw') x = await mustSwitch(); else if (r.need === 'ask') x = await wantSwitch(); if (x && x.a === 'quit'){ r = {need: 'end', res: 'quit', ev: []}; break; } r = B.go(x); await play(r.ev);
   }
   const res = r.res; for (const [m, id] of B.lost || []) if (m && !m.it) m.it = id; // 被拍掉的道具還給牠
   if (M.lowHp) M.lowHp(false); const cm = B.caught; const ups = [...B.up].map(i => party[i]);
@@ -176,7 +177,7 @@ const name2 = T => T.n2 ? (M.isDoll(T.k2) ? M.DOLL[T.k2].n : (T.cl2 != null ? T.
 const trSay = (s, T, n, w, f) => s.startsWith('2:') ? f(s.slice(2), M.isDoll(T.k2) ? T.k2 : name2(T) || n, T.k2) : f(s, n, w);
 M.trSay = trSay;
 const wildItem = no => { const r = Math.random(), t = M.DEX[no].t[0]; return r < .04 ? 'nut' : r < .055 ? 'pil_' + t : r < .07 ? 'sequin' : ''; };
-function mkFoe(q, T){ const [no, lv, x = {}] = q; const iv = T.iv == null ? (T.big ? 22 : 9) : T.iv; const m = M.make(no, lv, {iv: M.STATS.map(() => iv), mv: x.mv, it: x.it || '', sh: 0, na: x.na == null ? undefined : x.na, ab: x.ab || 0, ev: T.big ? M.STATS.map(k => Math.min(60, lv)) : undefined}); return m; }
+function mkFoe(q, T){ if (!Array.isArray(q)) return q; const [no, lv, x = {}] = q; const iv = T.iv == null ? (T.big ? 22 : 9) : T.iv; const m = M.make(no, lv, {iv: M.STATS.map(() => iv), mv: x.mv, it: x.it || '', sh: 0, na: x.na == null ? undefined : x.na, ab: x.ab || 0, ev: T.big ? M.STATS.map(k => Math.min(60, lv)) : undefined}); return m; }
 let demoN = 0;
 async function demoAct(){ demoN++; const A = B.S[0].b; if (demoN === 1){ await U.say('先出招，把牠打累一點。不要打倒，倒了就抓不到了。', {bt: 1, n: '貓咪老師', who: 'nyanko'}); return {a: 'move', i: gentle(A)}; } await U.say('體力變少了。這時候丟捕夢球。', {bt: 1, n: '貓咪老師', who: 'nyanko'}); demoN = 0; return {a: 'ball', id: 'ball'}; }
 const gentle = A => { let k = 0, p = 1e9; A.m.mv.forEach((q, i) => { const m = M.MOVES[q.id], w = m.pw * M.eff(m.t, B.S[1].b.t) * (A.t.includes(m.t) ? 1.5 : 1); if (m.k !== 'x' && w > 0 && w < p){ p = w; k = i; } }); return k; };

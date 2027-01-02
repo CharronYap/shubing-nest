@@ -543,7 +543,8 @@ r|翻身|幫忙翻身的|#fff0b8|幫蛋黃哥翻了一整圈。最後還是看�
 t|試睡員|睡過十張床的|#b9d3f4|陪你睡過十張床。最好睡的是你旁邊。
 p|野餐|吃飽的|#bfe6b0|坐在小棉被上，一起吃了三顆星的菜。
 k|毛線|把洞填平的|#f5c6dc|一起滾毛線球，把三個洞都填平了。
-d|長長的夢|很會做夢的|#3f3a72|在枕頭旅館最裡面那張床，連贏了十四場夢。`.trim().split('\n').forEach(l => { const [k, n, t, c, ds] = l.split('|'); M.PINS[k] = {n: n + '別針', t, c, ds}; });
+d|長長的夢|很會做夢的|#3f3a72|在枕頭旅館最裡面那張床，連贏了十四場夢。
+z|夢話|會說夢話的|#d3c4fa|在夢裡，跟朋友的隊伍比過一場。睡著的時候，會小聲地呼嚕。`.trim().split('\n').forEach(l => { const [k, n, t, c, ds] = l.split('|'); M.PINS[k] = {n: n + '別針', t, c, ds}; });
 M.BAG_TABS = [['med','補充'],['ball','球'],['btl','對戰'],['hold','攜帶'],['tm','招式本'],['misc','其他'],['key','重要']];   // evo 跟 misc 放一起
 M.sellOf = it => it.sell || Math.floor((it.p || 0) / 2);
 })(globalThis.MON = globalThis.MON || {});

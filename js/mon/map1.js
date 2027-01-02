@@ -84,7 +84,7 @@ Object.assign(T, {
 
 /* ================= 共用樣板：休息站、商店（各鎮用同一套，換人、換顏色） ================= */
 M.mkRest = (id, cou, npc, o = {}) => room(id, Object.assign({n: '休息站', w: 11, h: 9, fl: 'pink', wl: '#ffe1ea', wp: 'dot', ex: 5, bgm: 'rest', cou, npc: [{k: 'cocoa', x: 5, y: 3, d: 'd', act: 'heal'}].concat(npc || [])}, o, {
-  obj: [['healer', 2, 2], ['clock', 5, 1], ['win', 1, 1], ['pic', 7, 1, 1], ['counter', 0, 4], ['counter', 1, 4], ['counter', 2, 4], ['counter', 3, 4], ['pccount', 4, 4], ['counter', 5, 4], ['counter', 6, 4], ['counter', 7, 4], ['counter', 7, 3], ['counter', 7, 2], ['boxpc', 9, 2, 0, {act: 'pc'}], ['rug', 4, 5, 0], ['sofa', 0, 6, 0], ['plant', 10, 7], ['plant', 0, 7], ['mat', 5, 8, 0]].concat(o.obj || [])}));
+  obj: [['healer', 2, 2], ['clock', 5, 1], ['win', 1, 1], ['pic', 7, 1, 1], ['counter', 0, 4], ['counter', 1, 4], ['counter', 2, 4], ['counter', 3, 4], ['pccount', 4, 4], ['counter', 5, 4], ['counter', 6, 4], ['counter', 7, 4], ['counter', 7, 3], ['counter', 7, 2], ['tapem', 8, 2, 0, {act: 'tape'}], ['boxpc', 9, 2, 0, {act: 'pc'}], ['rug', 4, 5, 0], ['sofa', 0, 6, 0], ['plant', 10, 7], ['plant', 0, 7], ['mat', 5, 8, 0]].concat(o.obj || [])}));
 M.mkShop = (id, stock, npc, o = {}) => room(id, Object.assign({n: '商店', w: 10, h: 8, fl: 'tile', wl: '#dff0fb', wp: 'brick', ex: 4, bgm: 'rest', npc: [{k: o.clerk || 'mousek', x: 8, y: 3, d: 'd', act: 'shop', nm: o.cn || '店員', stock}].concat(npc || [])}, o, {
   obj: [['goods', 0, 2, 0], ['goods', 2, 2, 1], ['goods', 4, 2, 0], ['goods', 0, 5, 1], ['goods', 2, 5, 0], ['counter', 6, 2], ['counter', 6, 3], ['counter', 6, 4], ['counter', 7, 4], ['pccount', 8, 4], ['counter', 9, 4], ['clock', 7, 1], ['win', 3, 1], ['plant', 9, 6], ['mat', 4, 7, 1]].concat(o.obj || [])}));
 /* 野外的洞口：一扇拱門，走進去 */

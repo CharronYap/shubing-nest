@@ -66,7 +66,7 @@ window.GP = (M => {
   };
   M.auto = (B, O, A, xs) => {
     if (B.dbl) return P.duo(B, A, xs); A = B.S[0].b; const G = M.G; if (O.wild && P.catch && !O.noCatch && !O.legend && P.catch(B, O)){ const id = ['good', 'ball'].find(q => G.bag[q] > 0); if (id){ M.addItem(id, -1); return {a: 'ball', id}; } } if (O.legend && !O.noCatch && P.catchL && G.bag.ball > 0 && B.S[1].b.m.hp < B.S[1].b.base.hp * .4){ M.addItem('ball', -1); return {a: 'ball', id: 'ball'}; }
-    if (O.wild && P.run && !O.noRun) return {a: 'run'}; const mx = B.S[0].b.base.hp; if (!O.wild && A.m.hp < mx * .34 && (P.used = P.used || 0) < 5){ const id = ['feast', 'cake', 'cocoa', 'candy'].find(q => G.bag[q] > 0); if (id && Math.random() < .7){ P.used++; return {a: 'item', id, i: A.i}; } }
+    if (O.wild && P.run && !O.noRun) return {a: 'run'}; const mx = B.S[0].b.base.hp; if (!O.wild && !O.noBag && A.m.hp < mx * .34 && (P.used = P.used || 0) < 5){ const id = ['feast', 'cake', 'cocoa', 'candy'].find(q => G.bag[q] > 0); if (id && Math.random() < .7){ P.used++; return {a: 'item', id, i: A.i}; } }
     const a = P.ai(B, A); if (a.a === 'move') return {a: 'move', i: Math.max(0, A.m.mv.findIndex(q => q.id === a.id))}; return a;
   };
   P.ai = (B, A) => { const F = B.S[1].b; let best = -1, id = null; A.m.mv.forEach((q, i) => { if (B.usable(A, i)) return; const mv = M.MOVES[q.id]; let s = .1; if (mv.k !== 'x'){ const st = A.t.includes(mv.t) ? 1.5 : 1; s = (mv.pw > 1 ? mv.pw : 50) * (mv.ac ? Math.min(100, mv.ac) / 100 : 1) * M.eff(mv.t, F.t) * st * (mv.k === 'p' ? M.stat(A.m, 'atk') / M.stat(F.m, 'def') : M.stat(A.m, 'spa') / M.stat(F.m, 'spd')); } if (s > best){ best = s; id = q.id; } }); return {a: 'move', id}; };
