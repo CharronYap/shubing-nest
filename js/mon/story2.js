@@ -35,9 +35,9 @@ const GYM = [
 ];
 ST.GYM = GYM;
 ST.gym = async (g, e, i) => {
-  const D = GYM[i], d = D.d, on = G().badge.includes(i); if (ST.caseTalk && await ST.caseTalk(g, d)) return;
+  const D = GYM[i], d = D.d, on = G().badge.includes(i); if (ST.caseTalk && await ST.caseTalk(g, d)) return; if (on && ST.side && await ST.side(g, e, d)) return;
   if (on){ if (F('hof') && await (async () => { for (const s of [D.re[0]]) await g.say(s, d); return g.ask(`要再跟${M.DOLL[M.swapDoll(d)].n}打一場嗎？`); })()){ await g.say(D.re[1], d); const w = await M.trainer('re_' + d, e, {again: 1}); if (w === 'win') await g.say(D.ra, d); return; } if (!F('hof')) for (const s of D.aft) await g.say(s, d); else await g.say(D.ra, d); return; }
-  for (const s of D.pre) await g.say(s, d); await M.trainer(d, e); if (!F('t_' + d)) return;
+  for (const s of D.pre) await g.say(s, d); await M.trainer(d, e); if (!F('t_' + d)) return; if (i === 1) M.done('pdr');   // 鴨比明天才會開始漂走（story6.js）
   for (const s of D.win) await g.say(s, d); await ST.badge(g, i); await g.say(D.tmt, d); await g.give(D.tm);
   for (const [k, s] of D.keyt.entries()){ await g.say(s, d); if (!k && D.key) await g.give(D.key); } await ST.lead(g, d, D.ld); if (ST['gymEnd' + i]) await ST['gymEnd' + i](g, e); M.save(1);
 };

@@ -173,7 +173,7 @@ flwheel|火輪滾|p|60|100|25|c brn10 thaw|wheel|捲成一圈火輪滾過去，�
 fpunch|暖暖拳|p|75|100|15|c pun brn10|firepunch|燒得暖暖的拳頭，有時候會燙傷。
 flame|暖爐噴火|s|90|100|15|brn10|flame|噴出一大道火，有時候會燙傷。
 bonfire|大營火|s|110|85|5|brn10|bonfire|把對手圍在大營火裡，有時候會燙傷。
-flare|燃燒衝撞|p|120|100|15|c recoil33 brn10|flamedash|全身著火撞過去，自己也會痛。
+flare|燃燒衝撞|p|120|100|15|c recoil33 brn10|flamedash|全身著火撞過去，有時候會燙傷對手。自己也會痛。
 overheat|燒過頭|s|130|90|5|self.spa-2@100|bonfire|一口氣全部燒完，用完特攻會大幅降低。
 fspin|火圈圈|s|35|85|15|bind|ringfire|用火圈把對手圍住，好幾回合都會扣體力。
 wisp|鬼火|x|0|85|15|brn100|wisp|飄出藍藍的火，讓對手燙傷。
@@ -478,6 +478,12 @@ leaf|龍龍的葉子|0|leaf|h:leaf|龍龍最好的一片葉子。帶著，對手
 scarf|小小圍巾|0|scarf|h:evio|織給小孩子的。還會再進化的夢獸帶著，防禦和特防都變高。
 softpil|好夢枕頭|0|pillow #ffc6da|h:left|試睡員的枕頭。帶著，每回合回一點體力。
 apron|小小圍裙|0|apron|h:belt|口袋裡有味道的圍裙。帶著，效果很好的招式再變強一點。
+eggcap|蛋殼帽|0|eggcap|h:rocky|蛋黃哥以前住的殼。帶著，對手用身體撞過來，自己也會痛。
+balloon|跳跳氣球|0|balloon|h:balloon|帶著會飄起來，地面的招式打不到。被打到一次就破，打完會再吹好。
+bathslip|防滑拖鞋|0|bathslip|h:boots|澡堂的拖鞋。帶著，換上場的時候不會踩到積木。
+tie|加班領帶|0|tie|h:cband|帶著，物理招式變很強。可是換下來以前，只能一直用同一招。
+otglass|加班眼鏡|0|otglass|h:cspec|帶著，特殊招式變很強。可是換下來以前，只能一直用同一招。
+otshoe|加班皮鞋|0|otshoe|h:cscarf|帶著，會變很快。可是換下來以前，只能一直用同一招。
 purse|零錢包|0|purse|h:amulet|上過場的話，打贏拿到的鈕扣變兩倍。
 eternal|不想長大石|500|orb #b8b4c8|h:ever|帶著，不會進化。
 `);
@@ -492,6 +498,7 @@ lamp|小夜燈|0|lamp||很暗的山洞裡會自己亮起來。
 tub|泡澡桶|0|tub||可以坐在裡面，在水上走。
 rod|釣竿|0|rod||在水邊用，可以釣到水裡的夢獸。
 plane|紙飛機|0|plane||在外面用，可以飛到去過的鎮。
+catbell|貓鈴鐺|0|catbell||貓咪老師換下來的舊鈴鐺。搖一搖，附近有藏起來的東西就會響。
 picnic|野餐小棉被|0|picnic||小窩主人寄來的，有九個洞。在外面鋪開，可以煮東西、躺一下。
 furr|亮亮的毛|0|furr||貓咪老師掉下來的毛，會發光。放在口袋裡，比較容易遇到顏色不一樣的夢獸。
 trike|小三輪車|0|trike||栗子郵差以前騎的。在外面和山洞裡騎，比跑的還要快。

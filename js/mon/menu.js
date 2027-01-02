@@ -96,7 +96,7 @@ M.bagMenu = () => new Promise(ok => {
 const spray = id => { G().spray = M.ITEMS[id].repel; M.addItem(id, -1); G().opt.spr = id; M.sfx('spray'); U.toast('噴了一圈。比較弱的夢獸不會靠過來了。'); };
 M.sprayAsk = async g => { const l = ['spray', 'spray2'].filter(M.hasItem), id = l.includes(G().opt.spr) ? G().opt.spr : l[0]; if (!id) return g.say('噴霧的味道散掉了。'); if (await g.ask(`噴霧的味道散掉了。要再噴一次【${M.ITEMS[id].n}】嗎？\n（還有 ${G().bag[id]} 瓶）`, null, {yes: '再噴一次', no: '不用了'})) spray(id); };
 /* 快捷鍵（鍵盤 Q、手機 A 鍵左邊那一顆）：把會用到的重要道具放上去，不用開包包。最多四樣，存在 opt.reg，中間用點隔開 */
-const KEYUSE = ['trike', 'rod', 'plane', 'picnic', 'moonbell', 'sunfan', 'bedbook', 'novel'], KEYST = ['picnic', 'moonbell', 'sunfan', 'bedbook', 'novel'];   // KEYST：M.ST 裡有同名的一段
+const KEYUSE = ['trike', 'rod', 'catbell', 'plane', 'picnic', 'moonbell', 'sunfan', 'bedbook', 'novel'], KEYST = ['catbell', 'picnic', 'moonbell', 'sunfan', 'bedbook', 'novel'];   // KEYST：M.ST 裡有同名的一段
 M.regs = () => String(G().opt.reg || '').split('.').filter(k => M.ITEMS[k] && M.hasItem(k)); M.regCan = () => KEYUSE.filter(k => M.ITEMS[k] && M.hasItem(k));
 const reg = (id, on) => { const l = M.regs().filter(k => k !== id); if (on) l.push(id); G().opt.reg = l.slice(-4).join('.') || 0; M.sfx(on ? 'key' : 'back'); U.toast(on ? `【${M.ITEMS[id].n}】放到快捷鍵了。` : '從快捷鍵拿下來了。'); };
 M.onReg = async () => { const w = M.W; if (w.busy || U.talking() || !w.p || w.p.mv) return; w.path = null; let l = M.regs(), id = l[0]; if (!l.length){ l = M.regCan(); if (!l.length) return; const i = await U.choose(l.map(k => ({t: M.ITEMS[k].n, ic: M.icon(k)})), {title: '要把哪一樣放到快捷鍵？', cls: 'g2'}); if (i >= 0) reg(l[i], 1); return; }

@@ -73,7 +73,7 @@ ST.morning = async g => {
   await g.say('這個給你。不是謝禮，是投資。', p); await g.money(5000); await g.give('honeypot', 3); await g.say('……不用還啦。', p); await g.say('喔對，守【冠軍之路】的人也睡飽了，東邊的路開了。去啦去啦。', p); await ST.lead(g, p, '你要出去玩的話，也可以帶本博士去。我很會殺價。'); await U.fade(true, null, 260); g.rm(e); M.W.refresh(); await U.fade(false, null, 260); g.music(); M.save(1);
 };
 ST.bossLate = async g => {
-  const p = 'piggy'; if (ST.caseTalk && await ST.caseTalk(g, p)) return; if (F('hof') && await g.ask('不是我要講啦，冠軍了喔。再打一場？我出場費算你便宜。', p)){ await g.say('好，計分重新開始！', p); const r = await M.trainer('re_piggy', g.E('piggy'), {again: 1}); if (r === 'win') await g.say('……九十九分。一分是怕你驕傲。', p); return; }
+  const p = 'piggy'; if (ST.caseTalk && await ST.caseTalk(g, p)) return; if (!F('bk0')) return ST.bank(g); if (await g.ask('欸，來了喔。簿子要不要拿出來？', p, {yes: '放鈕扣、拿鈕扣', no: F('hof') ? '不是這個' : '聊聊天'})) return ST.bank(g); if (F('hof') && await g.ask('不是我要講啦，冠軍了喔。再打一場？我出場費算你便宜。', p)){ await g.say('好，計分重新開始！', p); const r = await M.trainer('re_piggy', g.E('piggy'), {again: 1}); if (r === 'win') await g.say('……九十九分。一分是怕你驕傲。', p); return; }
   await g.say('不是我要講啦，你看看這棟樓。關燈以後，電費少一半。賺到了。', p); if (!F('hof')) await g.say('去【冠軍之路】了沒？那邊的草叢九十分，風景九十五分。', p); else await g.say('鈕扣他們還是有幫我顧。……我每天都有數。一顆都沒少。', p);
 };
 ST.nosleep = async (g, e) => {

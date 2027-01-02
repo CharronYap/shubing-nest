@@ -97,6 +97,7 @@ M.breed = (a, b) => {
 };
 const eggN = no => Math.round((600 + M.STATS.reduce((a, k) => a + M.DEX[no].bs[k], 0) * 2) / 10) * 10;
 M.onStep = () => {
+  if (M.bellStep) M.bellStep();                           // 貓鈴鐺（story6.js）
   const g = G(); if (g.care.length === 2 && !g.ew && ++g.cs >= 200){ g.cs = 0; const k = M.careK(); if (k && Math.random() < k[0]) g.ew = M.breed(g.care[0], g.care[1]); }
   if (g.egg && --g.egg.n <= 0){ if (M.boxFull()){ g.egg.n = 60; U.toast('蛋動了一下。可是收納箱滿了，牠沒有地方住。'); return false; } W.path = null; M.run(M.hatch); return true; } return false;
 };
@@ -106,7 +107,7 @@ const eggStage = no => U.stage(`<div class="m-egg">${EGG(M.TYPES[M.DEX[no].t[0]]
 M.hatch = async g => {
   const m = G().egg.m; G().egg = null; await g.emote('me', '!'); await g.say('手上的蛋動了一下。……又動了一下。'); await U.fade(true, '#fff6da', 260); const el = eggStage(m.no); M.bgm('evo'); await U.fade(false, '#fff6da', 260);
   if (!M.FAST && !M.calm()) for (const k of [5, 8, 12]){ M.sfx('shake'); await el.animate([{transform: 'rotate(0)'}, {transform: `rotate(${-k}deg)`}, {transform: `rotate(${k}deg)`}, {transform: 'rotate(0)'}], {duration: 420, easing: 'ease-in-out'}).finished.catch(() => {}); await g.wait(360); }
-  M.sfx('evo2'); U.flash('#fff', 500); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + m.no); await g.say(`【${M.DEX[m.no].n}】孵出來了！`); await M.ST.nick(g, m); m.d = today(); const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[m.no].n}記到圖鑑裡了！`); if (r.box) await g.say(`隊伍滿了，${nm(m)}先住到收納箱。`); U.stage(null); W.music(); W.follow(1); M.save(1);
+  M.sfx('evo2'); U.flash('#fff', 500); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + m.no); await g.say(`【${M.DEX[m.no].n}】孵出來了！`); await M.ST.nick(g, m); m.d = today(); const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[m.no].n}記到圖鑑裡了！`); if (r.box) await M.boxed(m); U.stage(null); W.music(); W.follow(1); M.save(1);
 };
 ACT.nurse = async (g, e) => {
   const o = {who: 'granny'}, n = '毯子奶奶', A = G().care, say = s => g.say(s, n, o);

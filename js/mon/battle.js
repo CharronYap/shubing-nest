@@ -50,11 +50,12 @@ class Battle {
   }
   entry(b){                                           // 積木、上場的特性
     const S = this.S[b.side];
-    if (S.spikes && this.grounded(b)){ this.msg(`${this.N(b)}踩到地上的積木了！`); this.hurt(b, Math.max(1, Math.floor(b.base.hp / [0, 8, 6, 4][S.spikes])), 'haz'); if (b.m.hp <= 0){ this.faint(b); return; } }
+    if (S.spikes && this.grounded(b) && this.item(b) !== 'boots'){ this.msg(`${this.N(b)}踩到地上的積木了！`); this.hurt(b, Math.max(1, Math.floor(b.base.hp / [0, 8, 6, 4][S.spikes])), 'haz'); if (b.m.hp <= 0){ this.faint(b); return; } }
     this.onIn(b);
   }
   onIn(b){
     const o = this.other(b), a = b.ab;
+    if (this.item(b) === 'balloon') this.msg(`${this.N(b)}綁著氣球，飄起來了！`, 'quick');
     if (a === 'scare' && o && o.m.hp > 0){ this.abil(b); this.boost(o, 'atk', -1, b); }
     else if (a === 'callsnow') { this.abil(b); this.setWx('snow'); }
     else if (a === 'callrain') { this.abil(b); this.setWx('rain'); }
@@ -63,7 +64,7 @@ class Battle {
     else if (a === 'press') { this.abil(b); this.msg(`${this.N(b)}散發出壓迫感！`); }
   }
   abil(b){ this.e('abil', {side: b.side, p: b.p, ab: b.ab, n: M.nameOf(b.m)}); }
-  grounded(b){ return !(b.t.includes('fl') || b.ab === 'float'); }
+  grounded(b){ return !(b.t.includes('fl') || b.ab === 'float' || this.item(b) === 'balloon'); }
   setWx(w, n){ if (this.wx === w){ return false; } this.wx = w; this.wxN = n || 5; this.e('wx', {w}); this.msg(M.WX[w].on); return true; }
   item(b){ return b.m.it && M.ITEMS[b.m.it] ? M.ITEMS[b.m.it].h || '' : ''; }
 
@@ -79,6 +80,7 @@ class Battle {
     if (k === 'def'){ if (w === 'snow' && b.t.includes('ic')) v *= 1.5; }
     if (k === 'spd'){ if (w === 'sand' && b.t.includes('ro')) v *= 1.5; if (it === 'vest') v *= 1.5; }
     if ((k === 'def' || k === 'spd') && it === 'evio' && M.DEX[b.no || b.m.no].to) v *= 1.5;
+    if (k === 'atk' && it === 'cband' || k === 'spa' && it === 'cspec' || k === 'spe' && it === 'cscarf') v *= 1.5;
     if (k === 'spe'){
       if (a === 'swim' && w === 'rain' || a === 'sunrun' && w === 'sun' || a === 'sandrun' && w === 'sand' || a === 'slush' && w === 'snow') v *= 2;
       if (b.m.st === 'par') v *= .5;
@@ -157,7 +159,7 @@ class Battle {
   typeOf(mv, d){                                     // 相剋（含特性擋掉）
     if (!mv.t) return 1;
     let k = M.eff(mv.t, d.t);
-    if (mv.t === 'gd' && d.ab === 'float') return 0;
+    if (mv.t === 'gd' && (d.ab === 'float' || this.item(d) === 'balloon')) return 0;
     return k;
   }
   // 算一次傷害。o.max 估計用（不擲骰子）
@@ -217,9 +219,11 @@ class Battle {
     const mv = M.MOVES[q.id];
     if (b.v.taunt && mv.k === 'x') return `${M.nameOf(b.m)}被挑釁了，用不出「${mv.n}」！`;
     if (b.v.encore && b.v.encore.id !== q.id) return `${M.nameOf(b.m)}只能一直用「${M.MOVES[b.v.encore.id].n}」！`;
+    const c = this.only(b); if (c && c !== q.id) return `${M.nameOf(b.m)}帶著${M.ITEMS[b.m.it].n}，只能一直用「${M.MOVES[c].n}」！`;
     if (this.item(b) === 'vest' && mv.k === 'x') return '穿著厚背心，只能用會打人的招式！';
     return '';
   }
+  only(b){ const c = b.v.cho; return c && /^c(band|spec|scarf)$/.test(this.item(b)) && b.m.mv.some(q => q.id === c && q.pp > 0) ? c : ''; }   // 加班三件組：第一招用了以後就只能用那一招，換下來才會忘記
   locked(b){ return b.v.charge ? b.v.charge.id : b.v.rech ? 'rech' : b.v.rampage ? b.v.rampage.id : ''; }   // 這回合不能自己選
   anyMove(b){ return b.m.mv.some((_, i) => !this.usable(b, i)); }
   binder(b){ const by = b.v.bind && b.v.bind.by; return by && this.isOn(by) ? by : null; }   // 困住牠的那隻還在不在
@@ -360,7 +364,7 @@ class Battle {
     const second = v.charge && v.charge.id === id; const q = m.mv.find(x => x.id === id);
     if (!second && !(v.rampage && v.rampage.id === id) && q){ q.pp = Math.max(0, q.pp - (o && o.ab === 'press' && mv.k !== 'x' ? 2 : 1)); }
     if (id === 'struggle') this.msg(`${N}沒有招式可以用了！`);
-    v.last = id;
+    v.last = id; if (!v.cho && q && /^c(band|spec|scarf)$/.test(this.item(b))) v.cho = id;
     if (mv.charge && !second && !(mv.charge === 'sun' && this.wx === 'sun')){
       v.charge = {id}; v.semi = mv.charge === 'fly' || mv.charge === 'dig' ? mv.charge : '';
       this.e('use', {side: b.side, p: b.p, id}); this.msg(`${N}使出了${mv.n}！`, 'move'); this.e('chg', {side: b.side, p: b.p, k: mv.charge}); this.msg({sun: `${N}開始曬太陽！`, fly: `${N}飛到很高的地方了！`, dig: `${N}鑽進地底下了！`}[mv.charge]); return;
@@ -444,9 +448,11 @@ class Battle {
     for (const [who, k, n, p] of mv.ch){ if (who === 'foe' ? !sec : b.m.hp <= 0) continue; if (this.chance(p * (p < 100 ? lk : 1))) this.boost(who === 'foe' ? o : b, k, n, b, who === 'foe'); }
     if (sp.includes('bind') && sec && !o.v.bind){ o.v.bind = {n: 4 + M.ri(2), id: mv.id, by: b}; this.msg(`${this.N(o)}被${mv.n}困住了！`); }
     if (sp.includes('knock') && !subbed && o.m.it && alive){ const x = M.ITEMS[o.m.it]; this.msg(`${N}把${this.N(o)}的${x.n}拍掉了！`); if (o.side === 1 && !this.wild) o.m.it = ''; else { (this.lost = this.lost || []).push([o.m, o.m.it]); o.m.it = ''; } }
-    // 碰到身體的特性
+    if (sum > 0 && !subbed && this.item(o) === 'balloon'){ (this.lost = this.lost || []).push([o.m, o.m.it]); o.m.it = ''; this.msg(`啪！${this.N(o)}的氣球破了！`, 'quick'); }
+    // 碰到身體的特性、蛋殼帽
     if (mv.fl.c && !subbed && b.m.hp > 0){
-      const a = o.ab;
+      if (sum > 0 && this.item(o) === 'rocky'){ this.hurt(b, b.base.hp / 6, 'recoil'); this.msg(`${N}撞到${this.N(o)}的蛋殼帽，好痛！`, 'quick'); }
+      const a = b.m.hp > 0 ? o.ab : '';
       if (a === 'static' && this.chance(30) && this.canSt(b, 'par')){ this.abil(o); this.give(b, 'par', o); }
       else if (a === 'hotbody' && this.chance(30) && this.canSt(b, 'brn')){ this.abil(o); this.give(b, 'brn', o); }
       else if (a === 'stinky' && this.chance(30) && this.canSt(b, 'psn')){ this.abil(o); this.give(b, 'psn', o); }

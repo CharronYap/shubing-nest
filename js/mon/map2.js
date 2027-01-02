@@ -51,7 +51,7 @@ room('gym1', {n: '枕頭鎮道館', w: 13, h: 18, fl: 'gym', wl: '#ffeec2', wp: 
     ['pilpile', 0, 6], ['pilpile', 2, 6], ['pilpile', 4, 6], ['gatebar', 6, 7, 0, {if: '!g1b'}], ['gatebar', 7, 7, 0, {if: '!g1b'}], ['pilpile', 8, 6], ['pilpile', 10, 6], ['pilone', 12, 7, 1], ['pilone', 12, 6, 0],
     ['cushion', 1, 14, 0, {run: cush(0, 'g1a')}], ['cushion', 3, 15, 1, {run: cush(0, 'g1a')}], ['cushion', 10, 14, 2, {run: cush(1, 'g1a')}], ['cushion', 11, 16, 3, {run: cush(0, 'g1a')}],
     ['cushion', 1, 9, 1, {run: cush(1, 'g1b')}], ['cushion', 4, 9, 2, {run: cush(0, 'g1b')}], ['cushion', 9, 9, 0, {run: cush(0, 'g1b')}], ['cushion', 11, 10, 1, {run: cush(0, 'g1b')}], ['mat', 6, 17, 1]],
-  npc: [{k: 'egg', id: 'egg', x: 6, y: 3, d: 'd', run: (g, e) => M.ST.gym(g, e, 0)}, {k: 'lazy', x: 4, y: 13, d: 'r', tr: 'g1x', see: 4}, {k: 'nurse', x: 9, y: 8, d: 'l', tr: 'g1y', see: 5}, {k: 'bunnym', x: 8, y: 16, d: 'l', nm: '道館的人', t: () => M.G.badge.includes(0) ? '恭喜！館主打完就回去睡了。' : ['歡迎來道館！想見館主，要先把門打開。', '開關藏在【坐墊】底下。對，就是地上那些。', '一般屬性沒什麼弱點，只怕【格鬥】。不然就用你最熟的夢獸硬打！']}]});
+  npc: [{k: 'egg', id: 'egg', x: 6, y: 3, d: 'd', stay: 1, pos: () => [6, 3, M.eggD()], run: (g, e) => M.ST.gym(g, e, 0)}, {k: 'lazy', x: 4, y: 13, d: 'r', tr: 'g1x', see: 4}, {k: 'nurse', x: 9, y: 8, d: 'l', tr: 'g1y', see: 5}, {k: 'bunnym', x: 8, y: 16, d: 'l', nm: '道館的人', t: () => M.G.badge.includes(0) ? '恭喜！館主打完就回去睡了。' : ['歡迎來道館！想見館主，要先把門打開。', '開關藏在【坐墊】底下。對，就是地上那些。', '一般屬性沒什麼弱點，只怕【格鬥】。不然就用你最熟的夢獸硬打！']}]});
 
 /* ================= 毛線森林 ================= */
 area('yarn', {n: '毛線森林', sub: '線頭請不要亂拉', at: [-42, -62], th: 'forest', bgm: 'forest', wx: 'yarn', b: [

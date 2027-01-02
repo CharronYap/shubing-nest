@@ -118,10 +118,26 @@ const pickFight = A => new Promise(ok => {
 });
 
 /* ---------- 過場：進對戰 ---------- */
-async function wipe(big){
-  U.noBanner(); if (M.FAST) return; if (M.calm()){ await U.fade(true, '#2b2440', 260); return; } for (let i = 0; i < (big ? 3 : 2); i++){ U.flash('#fff', 130); await M.wait(150); } const d = document.createElement('div'); d.className = 'm-wp' + (big ? ' big' : ''); d.innerHTML = big ? '<i></i>' : Array.from({length: 10}, (_, i) => `<i style="--i:${i}"></i>`).join(''); U.A.appendChild(d); await M.wait(big ? 520 : 460); wipe.el = d;
+async function wipe(big, vs){
+  U.noBanner(); if (M.FAST) return; if (M.calm()){ await U.fade(true, '#2b2440', 260); return; } for (let i = 0; i < (big && !vs ? 3 : 2); i++){ U.flash('#fff', 130); await M.wait(150); } const v = vs && await vs(), d = document.createElement('div'); d.className = 'm-wp' + (big ? ' big' : ''); d.innerHTML = big ? '<i></i>' : Array.from({length: 10}, (_, i) => `<i style="--i:${i}"></i>`).join(''); U.A.appendChild(d); await M.wait(big ? 520 : 460); wipe.el = d; if (v) v.remove();
 }
 async function unwipe(){ const d = wipe.el; wipe.el = null; if (M.calm()){ await U.fade(false, null, 220); return; } if (!d) return; d.classList.add('out'); setTimeout(() => d.remove(), 460); await M.wait(200); }
+/* ---------- 登場：館主、皮蛋、早睡團、四天王、冠軍。兩塊布從兩邊縫起來，點一下就跳過 ----------
+   [底色, 條紋, 名字前面的頭銜]：先看訓練家 id，沒有再看是誰 */
+const BIGT = {
+  egg: ['#ffe48c', '#ffd35a', '枕頭鎮道館　館主'], platy: ['#8fe0e6', '#62c9d4', '泡泡港道館　館主'], moodeng: ['#e5bd94', '#d4a172', '泥巴村道館　館主'], snoopy: ['#a9d2fb', '#82b9f2', '雲朵市道館　館主'],
+  dog: ['#ffc07a', '#ffa64d', '勁敵'], amer: ['#c6a48c', '#ad866b', '失眠團　幹部'], espr: ['#b59bb0', '#9a7d96', '失眠團　幹部'], piggy: ['#ffb0c0', '#fb8fa6', '失眠團　老大'], re_piggy: ['#ffb0c0', '#fb8fa6', '早睡團　老大'],
+  mochi: ['#ffd0e0', '#fbb2cb', '四天王'], chestnut: ['#d8b48a', '#c2986a', '四天王'], snowball: ['#c4ecfa', '#9fdcf3', '四天王'], maple: ['#ffae86', '#fb8c5e', '四天王'], dino: ['#a8dc9a', '#84c874', '冠軍'], nyanko: ['#ffe9c4', '#fbd79e', '保鑣（自己說的）'],
+  sail_moo: ['#8fe0e6', '#62c9d4', '地毯海最大的浪'], sail_dog: ['#ffc07a', '#ffa64d', '勁敵'],
+};
+const VA = {dino: [1, 23], dog: [4, 22]};   // 側多少才看得到臉：[在我這邊, 在對面]
+const vsPic = (k, s) => M.isDoll(k) ? M.dollSrc(k, 0, (VA[k] || [2, 22])[s]) : 'data:image/svg+xml;utf8,' + encodeURIComponent(M.who(k, 'f', 0, 5));
+const versus = async (T, id, al) => {
+  const [c, s, t] = BIGT[id] || BIGT[T.k] || BIGT.dog, im = (l, s) => l.map((k, i) => `<img class="i${i}${M.isDoll(k) ? '' : ' wh'}" src="${vsPic(k, s)}" alt="">`).join(''), me = M.G.lead, d = document.createElement('div'); let go = () => {}; await Promise.race([Promise.all([O.trk, T.k2, me, al && al.k].filter(k => k && M.isDoll(k)).map(M.dollLoad)), M.wait(900)]);
+  d.className = 'm-vs' + (al || T.k2 ? ' two' : ''); d.style.cssText = `--c:${c};--s:${s}`;
+  d.innerHTML = `<div class="h f">${im([O.trk].concat(T.k2 ? [T.k2] : []), 1)}</div><div class="h p">${im([me].concat(al ? [al.k] : []), 0)}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g class="tl"><path d="M0 62L100 38"/><path d="M0 62L100 38"/></g><g class="wd"><path d="M58 0L42 100"/><path d="M58 0L42 100"/></g></svg><div class="n f"><small>${t}</small><b>${esc(M.isDoll(O.trk) ? M.DOLL[O.trk].n : T.n)}${T.k2 ? `、${esc(M.isDoll(T.k2) ? M.DOLL[T.k2].n : T.n2)}` : ''}</b></div><div class="n p"><b>${M.DOLL[me].n}${al ? `、${esc(al.n)}` : ''}</b></div><b class="v"><i>V</i><i>S</i></b>`;
+  const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp', key: () => { go(); return true; }, click: () => go()}); d.onpointerdown = () => go(); U.A.appendChild(d); M.sfx('vs'); await Promise.race([M.wait(1750), new Promise(ok => { go = ok; })]); U.pop(hold); return d;
+};
 /* 現在的地方 → 對戰背景 */
 M.battlePlace = o => {
   const a = M.areaNow() || {}, W = M.W, ph = M.sky(); if (o.place) return o.place; if (a.bp) return Object.assign({ph}, a.bp); if (o.where === 'w' || W.p && W.p.surf) return W.map && W.map.cave ? {k: 'cave', th: W.map.o.th || 'cave'} : {k: 'water', ph, th: 'beach'};
@@ -138,7 +154,7 @@ M.fight = async o => {
   const demo = o.demo, party = (demoN = 0, demo) ? [M.make(25, 15, {iv: [20, 20, 20, 20, 20, 20]})] : G.party, was = M.mode, me = demo ? 'nyanko' : G.lead;
   const fed = !demo && T && typeof fedAdv === 'function' ? (() => { try { return fedAdv(G.lead); } catch (e) { return null; } })() : null;   // 主角今天在小窩吃飽飽（js/food.js）：跟人對戰才有
   const big = o.legend || T && (T.big || M.isDoll(O.trk)); if (T || o.legend) party.forEach(() => 0);
-  M.bgm(o.bgm || T && T.bgm || (o.legend ? 'legend' : T ? (T.team ? 'grunt' : 'trainer') : 'wild')); await wipe(big);
+  M.bgm(o.bgm || T && T.bgm || (o.legend ? 'legend' : T ? (T.team ? 'grunt' : 'trainer') : 'wild')); await wipe(big, T && big && G.opt.anim !== 0 ? () => versus(T, typeof o.tr === 'string' ? o.tr : '', al) : null);
   M.mode = 'battle'; C.reset(); C.dbl = dbl ? 1 : 0; U.ov.innerHTML = ''; clr(); SD = [{}, {}]; WT = ['', 0]; xpEv.said = 0; U.keep(1); await C.setBg(M.battlePlace(o)); if (U.root) U.root.classList.add('bat'); const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'});
   const mine = al ? {mons: party.concat(al.m.map(q => mkFoe(q, {iv: al.iv == null ? 22 : al.iv}))), split: party.length, names: [M.DOLL[me].n, al.n], name: M.DOLL[me].n, ai2: al.ai} : {mons: party, name: M.DOLL[me].n};
   B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo ? 1 : 0, dex: demo ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
@@ -180,9 +196,15 @@ M.tryEvo = async (m, item) => { const to = item || (m.hp > 0 ? M.evoTo(m, 'lv', 
   if (ok){ const learn = M.evolve(m, to); M.see(to); G.got[to] = 1; M.bgm('win'); await U.say(`恭喜！${old}進化成【${M.DEX[to].n}】了！`, {bt: 1}); for (const id of learn) await M.learnAsk(m, id, {bt: 1}); } else { M.bgm(null); await U.say(`${old}停下來了。維持現在的樣子也很好。`, {bt: 1}); }
   await U.fade(true, null, 240); U.pop(pn); S.reset(); M.mode = was || 'field'; U.keep(0); U.hideBox(); if (M.W.map) M.W.music(); await U.fade(false, null, 240); return ok; };
 /* 抓到了 */
+/* 隊伍滿了，新的已經在收納箱最後一格：問要不要換一隻下來 */
+M.boxed = async (m, o = {}) => {
+  const G = M.G, P = G.party, n = nm(m), i = G.box.indexOf(m); if (M.FAST || i < 0) return U.say(`隊伍滿了，${n}先住到收納箱。`, o);
+  await U.say(`隊伍已經六隻了。${n}要住哪裡？`, Object.assign({hold: 1}, o)); let j = -1; while (await U.choose(['先住到收納箱', '換一隻下來，帶著牠走'], {cancel: false, keep: 1}) === 1){ j = await M.pickMon({title: '換誰去收納箱休息？'}); if (j >= 0) break; }
+  if (j < 0) return U.say(`${n}先住到收納箱。之後可以在休息站換。`, o); const q = P[j]; P[j] = m; M.heal(q); G.box[i] = q; M.sfx('swap'); await U.say(`${nm(q)}去收納箱休息。${n}跟在你後面了！`, o);
+};
 M.caught = async (m, t) => {
   M.bgm('caught'); await U.say(t || `抓到了！【${M.DEX[m.no].n}】是朋友了！`, {bt: 1}); const r = M.catchMon(m); coins(); if (r.first && M.F('dex')){ U.stage(M.dexCard ? M.dexCard(m.no) : '', 'dexn'); await U.say(`${M.DEX[m.no].n}記到圖鑑裡了！`, {bt: 1}); } if (!r.first) U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick');
-  await M.ST.nick(M.g, m); if (r.box) await U.say(`隊伍滿了，${nm(m)}先住到收納箱。`, {bt: 1}); U.stage(null);
+  await M.ST.nick(M.g, m); if (r.box) await M.boxed(m, {bt: 1}); U.stage(null);
 };
 /* 小窩的幣：每天前五場打贏或抓到，各 2 枚 */
 function coins(){ const G = M.G, d = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10); if (G.day !== d){ G.day = d; G.n = 0; } G.win++; if (G.n >= 5 || typeof S === 'undefined' || S.coins == null) return; G.n++; S.coins += 2; G.cn = (G.cn || 0) + 2; if (typeof save === 'function') save(); }

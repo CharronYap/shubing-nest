@@ -27,7 +27,7 @@ area('mud', {n: '泥巴村', sub: '鞋子髒掉是正常的', at: [-6, -134], th
     {k: 'pigf', x: 9, y: 14, mv: 'w', t: ['泥巴敷臉，皮膚會變好喔。', '你看我。……今天敷得比較厚啦。']}, {k: 'kid', x: 23, y: 21, mv: 'w', t: ['那邊有一隻小河馬在玩泥巴！', '牠叫我不可以跟別人說牠在玩！']}, {k: 'elepm', x: 6, y: 21, mv: 't', t: ['【地面】屬性的招式打不到【飛行】的。人家在天上嘛。', '可是電打不到地面，水跟草和冰就很痛。']}, {k: 'monkm', x: 20, y: 15, mv: 'w', if: 'mudclear', t: ['館主跑去北邊跳了一個小時，路就平了。', '……結果牠回來說那也是訓練。']}],
   item: [['cake', 2, 3, 2], ['pil_gd', 28, 27, 1], ['tm_sandst', 29, 5, 1], ['sequin', 3, 20, 1, 1], ['honeypot', 21, 27, 1, 1]],
   enc: {g: [[30, 24, 28, 50], [36, 24, 27, 25], [32, 24, 27, 25]]}});
-M.mkRest('restC', 3, [{k: 'mudman', x: 2, y: 5, d: 'd', mv: 't', t: ['進來要先擦腳。不擦腳，可可會一直看你。']}, {k: 'fan', x: 8, y: 6, d: 'l', mv: 't', t: ['【個性】不一樣，會長得不一樣喔。', '「勇敢」的攻擊高、速度慢；「膽小」的速度快、攻擊低。能力那頁看紅色跟藍色的字就知道。']}], {wl: '#f3e3c8'});
+M.mkRest('restC', 3, [{k: 'mudman', x: 2, y: 5, d: 'd', mv: 't', t: ['進來要先擦腳。不擦腳，可可會一直看你。']}, {k: 'fan', x: 8, y: 6, d: 'l', mv: 't', t: ['【個性】不一樣，會長得不一樣喔。', '「愛逞強」的攻擊高、速度慢；「膽小」的速度快、攻擊低。能力那頁看紅色跟藍色的字就知道。']}], {wl: '#f3e3c8'});
 M.mkShop('shopC', ['heal', 'xatk', 'xacc'], [{k: 'elepm', x: 4, y: 4, d: 'l', mv: 't', t: ['【抱抱球】丟過去抓，抓到的時候那隻會全部回滿。我捨不得牠們累。']}], {wl: '#f1e2c4'});
 room('mudA', {n: '泥巴屋', w: 9, h: 8, fl: 'sand', wl: '#e7cfa6', wp: 'no', ex: 4, bgm: 'mud', obj: [['bed', 0, 2, 3], ['shelf', 3, 2, 1], ['pots', 6, 2, 0], ['pots', 7, 2, 2], ['rtable', 4, 4, 0], ['stool', 3, 5, 1], ['mat', 4, 7, 1]],
   npc: [{k: 'gramps', x: 6, y: 5, d: 'l', mv: 't', run: async g => { const o = {who: 'gramps'}; if (F('mudgift') && M.G.badge.length >= 3 && !F('mudgift2')) return M.ST.bulkGift(g, o); if (F('mudgift')) return g.say('肌肉是不會背叛你的。……早上起來會痠就是了。', '武術爺爺', o); await g.say('年輕的時候啊，我每天早上在泥巴裡練拳。', '武術爺爺', o); await g.say('現在都在泥巴裡睡午覺。這個用不到了，給你。', '武術爺爺', o); await g.give('tm_brick'); g.set('mudgift'); }}]});
@@ -58,7 +58,7 @@ room('gym3', {n: '泥巴村道館', fl: 'sand', wl: '#e3c594', wp: 'brick', bb: 
   '_______________',
   '_______________',
   '               '],
-  obj: [['emblem', 6, 15, 2], ['leaderpad', 6, 4, 0], ['banner', 4, 1, 2], ['banner', 10, 1, 2], ['statue', 5, 17, 0, {t: () => `泥巴村道館\n館主：彈跳豬${M.G.badge.includes(2) ? '\n打贏的訓練家：' + M.DOLL[M.G.lead].n : ''}`}], ['statue', 9, 17, 0, {t: '「只能往下跳！！跳了就回不去！！想清楚！！」'}], ['pots', 0, 2, 0], ['pots', 14, 2, 1], ['pots', 1, 2, 2], ['pots', 13, 2, 2], ['mat', 7, 19, 1]],
+  obj: [['emblem', 6, 15, 2], ['leaderpad', 6, 4, 0], ['banner', 4, 1, 2], ['banner', 10, 1, 2], ['statue', 5, 17, 0, {t: () => `泥巴村道館\n館主：彈跳豬${M.G.badge.includes(2) ? '\n打贏的訓練家：' + M.DOLL[M.G.lead].n : ''}`}], ['statue', 9, 17, 0, {t: '「只能往下跳！！跳了就回不去！！想清楚！！」'}], ['pots', 0, 2, 0], ['pots', 14, 2, 1], ['pots', 1, 2, 2], ['pots', 13, 2, 2], ['mat', 7, 19, 1], ['mudpaw', 7, 1, 0, {if: 'mhok', t: '天花板上有一個小小的泥巴腳印。\n旁邊寫著：「不准擦！！」'}]],
   npc: [{k: 'moodeng', id: 'mood', x: 7, y: 3, d: 'd', run: (g, e) => M.ST.gym(g, e, 2)}, {k: 'mudman', x: 14, y: 10, d: 'l', tr: 'g3a', see: 2}, {k: 'hiker', x: 7, y: 10, d: 'd', tr: 'g3b', see: 3}, {k: 'black', x: 0, y: 7, d: 'r', tr: 'g3c', see: 2}, {k: 'bunnym', x: 9, y: 18, d: 'l', nm: '道館的人', t: () => M.G.badge.includes(2) ? '恭喜！館主又去訓練了。……對，玩泥巴。' : ['從這裡直直走是上不去的！要先從右邊那條繞。', '【地面】怕【水】、【草】、【冰】。用電的話，完全沒有感覺喔。']}],
   item: [['glove', 14, 6, 1], ['cake', 4, 6, 1]]});
 Object.assign(T, {
