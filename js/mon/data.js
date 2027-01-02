@@ -493,11 +493,11 @@ tub|泡澡桶|0|tub||可以坐在裡面，在水上走。
 rod|釣竿|0|rod||在水邊用，可以釣到水裡的夢獸。
 plane|紙飛機|0|plane||在外面用，可以飛到去過的鎮。
 picnic|野餐小棉被|0|picnic||小窩主人寄來的，有九個洞。在外面鋪開，可以煮東西、躺一下。
+furr|亮亮的毛|0|furr||貓咪老師掉下來的毛，會發光。放在口袋裡，比較容易遇到顏色不一樣的夢獸。
 trike|小三輪車|0|trike||栗子郵差以前騎的。在外面和山洞裡騎，比跑的還要快。
 badges|徽章盒|0|badgebox||放徽章的小盒子。
 bedbook|試睡手冊|0|book #ffc6da||枕頭旅館的手冊。躺過的床會蓋章，還要寫心得。
 novel|浴缸號出航|0|book #8fc6f5||史努比寫的小說。封面畫了一艘浴缸。
-clockbig|大枕頭鐘|0|bigclock||枕頭鎮的大鐘。失眠團偷走的。
 page|稿紙|0|page||史努比被風吹走的稿紙。
 card|員工證|0|card||失眠團大樓的員工證。有了就能搭電梯。
 moonbell|月光鈴鐺|0|bell #cfd6ff||很輕的鈴聲。聽說月亮上的誰會聽見。
@@ -510,7 +510,7 @@ fossb|舊舊的陶片|0|shard||上面有一個手印。很小的手。
 M.TMS = ['protect','rest','facade','sub','friend','toxic','gentle','aerial','brick','tomb','dig','uturn','volt','calm','swords','reflect','lscreen','sunny','rain','snow','sandst',
   'wisp','twave','scald','flame','bolt','ibeam','giga','psych','sball','sbomb','dazz','flash','dpulse','xsc','dclaw','quake','rslide','drill','voice','hyper','bulk','swift','sclaw','dpuls','ener','solar','thunder','foul','roll'];
 M.TMS.forEach((id, i) => { const mv = M.MOVES[id]; I['tm_' + id] = {id:'tm_' + id, n:`招式本 ${String(i + 1).padStart(2, '0')}`, g:'tm', p:0, ic:'book ' + M.TYPES[mv.t].c, ds:`可以學會「${mv.n}」。${mv.ds}`, tm:id}; });
-M.TM_PRICE = {protect:2000, reflect:3000, lscreen:3000, sunny:3000, rain:3000, snow:3000, sandst:3000, facade:4000, swords:6000, flame:9000, bolt:9000, ibeam:9000, hyper:12000};
+M.TM_PRICE = {protect:2000, reflect:3000, lscreen:3000, sunny:3000, rain:3000, snow:3000, sandst:3000, facade:4000, swords:6000, flame:9000, bolt:9000, ibeam:9000, thunder:11000, hyper:12000};
 for (const k in M.TM_PRICE) I['tm_' + k].p = M.TM_PRICE[k];
 M.BAG_TABS = [['med','補充'],['ball','球'],['btl','對戰'],['hold','攜帶'],['tm','招式本'],['misc','其他'],['key','重要']];   // evo 跟 misc 放一起
 M.sellOf = it => it.sell || Math.floor((it.p || 0) / 2);

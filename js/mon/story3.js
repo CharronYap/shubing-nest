@@ -137,6 +137,7 @@ ST.profLate = async (g, e) => {
   if (ST.caseTalk && await ST.caseTalk(g, N)) return; if (F('sailed') && !M.did('t_catd') && await g.ask('……那天吃太飽，不算。要不要再跟本大爺比一場。一天一場，不然會餓。', N)){ const r = await M.trainer('sail_cat', e, {again: 'catd'}); await g.say(r === 'win' ? '……哼。點心吃少了。明天再來。' : '知道厲害了吧。……好了，去吃點心。', N); return; }
   if (!await g.ask(`圖鑑，看過 ${s} 種，抓到 ${n} 種。要本大爺講評嗎？`, N)) return g.say('那就去走走啊。', N); for (const t of RATE.find(r => n >= r[0])[1]) await g.say(t, N);
   if (n >= 61 && !F('dexdone')){ g.set('dexdone'); await g.say('拿去。不准摺到。', N); M.sfx('get'); await g.say('拿到一張手寫的獎狀：\n「夢獸博士（實習）。貓咪老師 印」\n印章是肉球。'); await g.give('gold', 3); ST.coins(100); await g.say('……其實本大爺也沒有全部看過。第 60 號那隻，是看你的才知道的。', N); M.save(1); }
+  if (n >= 61 && !M.hasItem('furr')){ await g.say('……等一下。', N); await g.say('貓咪老師抓了抓耳朵。一根毛飄下來，亮亮的。'); await g.say('這個也給你。本大爺的毛。很貴的。', N); await g.give('furr'); M.save(1); }
 };
 const LG = {
   59: {it: 'moonbell', lv: 50, no: '石頭上刻著一個彎彎的月亮。中間有一個小凹洞，剛好可以掛一個鈴鐺。', ask: '要搖【月光鈴鐺】嗎？', s: 'm:moon', t: ['叮——鈴————', '海面變得好安靜。連浪都不敢翻身。', '月光落在石頭上，慢慢變成一隻動物的樣子……'], back: '眠月麟踩著月光，走回海裡了。\n鈴鐺還在輕輕地響。牠還會再來的。', got: '石頭上的月亮，今天也亮亮的。', place: {k: 'water', ph: 'night', th: 'beach'}, c: '#dfe6ff'},

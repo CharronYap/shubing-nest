@@ -60,7 +60,10 @@ hole('roll4', '的最裡面', ['###########', '###########', '#####_#####', '###
 put(R.lab, 'obj', ['ybig', 4, 4, 0, {if: 'rlc', run: g => M.ST.ybig(g)}]);
 
 // 研究所：助手會把睡了一億年的叫醒；交給他以後要出去走一走，再進來才會好
-{ const n = R.lab.npc.find(q => q.k === 'aide'), t = n.t; delete n.t; n.run = async (g, e) => { if (await M.ST.wake(g, e)) return; for (const s of [].concat(typeof t === 'function' ? t(M.G) : t)) await g.say(s, null, {who: 'aide'}); }; const e0 = R.lab.enter; R.lab.enter = g => { if (F('fosw')) M.setF('fosr'); return e0 && e0(g); }; }
+{ const n = R.lab.npc.find(q => q.k === 'aide'), t = n.t; delete n.t; n.run = async (g, e) => { if (await M.ST.wake(g, e) || await M.ST.dexGift(g)) return; for (const s of [].concat(typeof t === 'function' ? t(M.G) : t)) await g.say(s, null, {who: 'aide'}); await M.ST.dexHint(g); }; const e0 = R.lab.enter; R.lab.enter = g => { if (F('fosw')) M.setF('fosr'); return e0 && e0(g); }; }
+/* ================= 幾本招式本放在哪裡（給的人說什麼寫在 story5.js） ================= */
+put(R.cave2, 'item', ['tm_sball', 5, 17, 1]); put(R.roll4, 'item', ['tm_roll', 7, 4, 1]); put(R.gap1, 'item', ['tm_sclaw', 2, 15, 1]); put(A.garden, 'item', ['tm_ener', 25, 3, 1]);
+put(A.cloud, 'npc', {k: 'cleaner', id: 'offman', x: 22, y: 12, d: 'l', mv: 't', if: 'hqok', run: g => M.ST.offMan(g)});
 /* ================= 兩個人一組的訓練家（雙打） =================
    dbl:1；k2、n2＝第二個人；話前面寫「2:」＝第二個人說的；aft2＝打完以後第二個人說的。地圖上放兩個，第二個寫 two:1。
    能打的只剩一隻的時候，他們不會攔人。 */

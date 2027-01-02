@@ -20,6 +20,7 @@ class Battle {
   go(x){ const r = this.g.next(x); const ev = this.ev; this.ev = []; return {ev, need: r.done ? 'end' : r.value, res: this.over}; }
   R(){ return M.R(); }
   chance(p){ return M.R() * 100 < p; }
+  pal(b){ return b.side === 0 && !this.o.nofr ? b.m.fr >= 220 ? 2 : b.m.fr >= 160 ? 1 : 0 : 0; }   // 感情有多好：很好的會硬撐、會自己好起來
   e(t, x){ this.ev.push(Object.assign({t}, x)); }
   msg(s, k){ this.ev.push({t: 'msg', s, k}); }
   N(b){ return b.side ? (this.wild ? '野生的' : '對手的') + M.nameOf(b.m) : M.nameOf(b.m); }
@@ -405,12 +406,14 @@ class Battle {
       let save = '';
       if (this.o.demo && o.side === 1) n = Math.min(n, Math.max(1, o.m.hp - Math.ceil(o.base.hp * .3)));   // 示範怎麼抓：不會不小心打倒
       if (n >= o.m.hp && o.m.hp >= o.base.hp && o.base.hp > 1){ if (o.ab === 'sturdy') save = 'ab'; else if (this.item(o) === 'sash') save = 'it'; if (save) n = o.m.hp - 1; }
+      if (!save && n >= o.m.hp && o.m.hp > 1 && this.pal(o) && this.chance(this.pal(o) * 10)){ save = 'pal'; n = o.m.hp - 1; }
       this.e('hit', {side: o.side, p: o.p, k: r.k, crit: r.crit, big: n >= o.base.hp / 3});
       if (n > 0) n = -this.setHp(o, o.m.hp - n, 'hit'); sum += n; cnt++;   // 吸血、反傷照真的少掉的體力算，打倒弱的不會多痛
       if (mv.k === 'p'){ o.v.took = n; o.v.tby = b; }
       if (r.crit) this.msg(this.dbl ? `打中${this.N(o)}的要害了！` : '打中要害了！');
       if (save === 'ab'){ this.abil(o); this.msg(`${this.N(o)}很耐摔，撐住了！`); }
       if (save === 'it'){ o.m.it = ''; this.msg(`${this.N(o)}靠不服輸頭帶撐住了！`); }
+      if (save === 'pal') this.msg(`${this.N(o)}不想讓你難過，硬撐住了！`);
     }
     if (last && !mv.fix){ if (last.k > 1) this.msg(this.who2(o) + (last.k > 2 ? '效果超級絕佳！' : '效果絕佳！'), 'eff'); else if (last.k < 1) this.msg(this.who2(o) + '好像沒什麼效果……', 'eff'); }
     if (mv.hits && cnt > 0) this.msg(`打中了 ${cnt} 下！`);
@@ -533,6 +536,7 @@ class Battle {
       if (v.yawn && --v.yawn <= 0){ v.yawn = 0; if (this.canSt(b, 'slp')) this.give(b, 'slp', null); }
       if (v.encore && (--v.encore.n <= 0 || !b.m.mv.some(q => q.id === v.encore.id && q.pp > 0))){ v.encore = null; this.msg(`${N}不用再一直用同一招了。`, 'quick'); }
       if (v.taunt && --v.taunt <= 0){ v.taunt = 0; this.msg(`${N}氣消了。`, 'quick'); }
+      if (b.m.st && this.pal(b) && this.chance(this.pal(b) * 10)) this.cure(b, `${N}不想讓你擔心，自己好起來了！`);
       if (b.ab === 'shed' && b.m.st && this.chance(33)){ this.abil(b); this.cure(b, `${N}脫了一層皮，舒服了！`); }
       if (b.ab === 'faster' && b.n > 0 && b.sg.spe < 6){ this.abil(b); this.boost(b, 'spe', 1); }
       if (v.prot === 0) v.protN = 0;

@@ -16,6 +16,8 @@ M.done = k => { const f = roll(); if (!M.did(k)) f.rl = f.rl ? f.rl + '.' + k : 
 const sid = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 M.dayR = k => M.seed((M.dayN() * 265443 + sid(k) + (G().t0 || 0) % 9973) >>> 0)();
 M.dayPick = (k, l) => l[Math.floor(M.dayR(k) * l.length)];
+// 遇到顏色不一樣的夢獸，機會是平常的幾倍（貓咪老師的毛）
+M.shk = () => M.G && M.G.bag && M.G.bag.furr ? 3 : 1;
 const today = () => new Date().toISOString().slice(2, 10).replace(/-/g, '/');
 
 /* ================= 跟打贏過的訓練家再比一次 =================
@@ -57,7 +59,7 @@ const SW = {r1: [18, 20, 24, 46], yarn: [46, 34, 50, 32], line: [36, 30, 42, 20]
 M.SWARM = SW;
 M.swarm = () => { const f = G().fl, d = M.dayN(); if (f.swd !== d){ const l = Object.keys(SW).filter(a => (G().been || {})[a] && M.AREA[a]); if (!l.length) return null; const a = M.dayPick('sw', l); f.swd = d; f.sw = a + ':' + M.dayPick('sw' + a, SW[a]); } const [a, no] = String(f.sw || '').split(':'); return M.AREA[a] && M.DEX[+no] ? {a, no: +no} : null; };
 // 在草叢裡遇到的時候：那一區有四成是牠，而且比較容易閃亮（八十分之一）
-M.swRoll = (k, a, l) => { if (k !== 'g' || !a || !SW[a.id]) return null; const s = M.swarm(); if (!s || s.a !== a.id || Math.random() > .4) return null; return {no: s.no, lv: M.rollEnc(l).lv, mk: Math.random() < 1 / 80 ? {sh: 1} : undefined}; };
+M.swRoll = (k, a, l) => { if (k !== 'g' || !a || !SW[a.id]) return null; const s = M.swarm(); if (!s || s.a !== a.id || Math.random() > .4) return null; return {no: s.no, lv: M.rollEnc(l).lv, mk: Math.random() < M.shk() / 80 ? {sh: 1} : undefined}; };
 M.swText = () => { const s = M.swarm(); return s ? `今天【${M.AREA[s.a].n}】的草叢裡，有好多【${M.DEX[s.no].n}】。` : ''; };
 /* 夢報後面的節目，一天一集。[誰, 說什麼]，沒有誰＝旁白 */
 const SHOW = [
@@ -90,7 +92,7 @@ const noEgg = m => M.DEX[m.no].leg || m.no === 60 || (M.LEGEND || []).includes(m
 M.careK = () => { const [a, b] = G().care; if (!a || !b) return null; if (noEgg(a) || noEgg(b)) return [0, '有一隻好像只想自己睡。不勉強牠。']; if (root(a.no) === root(b.no)) return [.7, '牠們兩個擠在同一條被子裡。感情很好。']; return M.DEX[a.no].t.some(t => M.DEX[b.no].t.includes(t)) ? [.5, '牠們兩個會一起吃點心，一起搶被子。'] : [.35, '牠們兩個各睡各的。不過有偷偷看對方。']; };
 M.breed = (a, b) => {
   const no = root(a.no), D = M.DEX[no], iv = M.STATS.map(() => ri(32)), at = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5).slice(0, 3); at.forEach(i => { iv[i] = (ri(2) ? a : b).iv[i]; }); const ev = [a, b].find(m => m.it === 'eternal');
-  const m = M.make(no, 5, {iv, na: ev ? ev.na : undefined, sh: Math.random() < 1 / 200 ? 1 : 0, fr: 130}), know = new Set([...a.mv, ...b.mv].map(q => q.id)), can = [...know].filter(id => !m.mv.some(q => q.id === id) && (D.tms.includes(id) || D.ls.some(q => q[1] === id))).sort(() => Math.random() - .5).slice(0, 2);
+  const m = M.make(no, 5, {iv, na: ev ? ev.na : undefined, sh: Math.random() < M.shk() / 200 ? 1 : 0, fr: 130}), know = new Set([...a.mv, ...b.mv].map(q => q.id)), can = [...know].filter(id => !m.mv.some(q => q.id === id) && (D.tms.includes(id) || D.ls.some(q => q[1] === id))).sort(() => Math.random() - .5).slice(0, 2);
   for (const id of can){ if (m.mv.length < 4) m.mv.push(M.mkMove(id)); else m.mv[can.indexOf(id)] = M.mkMove(id); } m.ball = 'ball'; m.at = '被窩托兒所'; return m;
 };
 const eggN = no => Math.round((600 + M.STATS.reduce((a, k) => a + M.DEX[no].bs[k], 0) * 2) / 10) * 10;

@@ -110,6 +110,7 @@ ST.bedbook = async g => { const n = M.bedN(); await g.say(`《試睡手冊》　
 ST.inn = async (g, e) => {
   const N = '旅館老闆', o = {who: 'sheepf'}, say = s => g.say(s, N, o);
   if (F('bed0') && !F('bedbk')){ await say('啊，你來了！……站著也快睡著了，果然是你。'); await say('我們旅館想知道，全世界最好睡的床是哪一張。可是員工都不行，一躺下去就不寫心得了。'); g.set('bedbk'); await g.give('bedbook'); await say('看到別人家的床，就躺躺看。躺一次，蓋一個章。蓋滿十個再回來找我。'); await say('不急。本來就是睡覺的工作。'); M.save(1); return; }
+  if (F('clock') && !F('innsub') && !(F('bedbk') && !F('beddone') && M.bedN() >= 10)){ await say('對了。上禮拜那位客人，我今天去叫他起床。'); await say('被子掀開來……裡面是一顆枕頭。人早就走了。'); await say('枕頭有付錢。很有禮貌。'); await say('旁邊還留了一本這個。拿去用吧。'); await g.give('tm_sub'); g.set('innsub'); await say('讓枕頭代替自己躺著。……我也想學。'); M.save(1); if (!F('hof')) return; }
   if (F('bedbk') && !F('beddone')){
     const n = M.bedN(); if (n < 10) return say(n ? `蓋了 ${n} 個章啦。心得寫得好短。……可是看了會想睡，很專業。` : '我們家樓上……就是這一層，也有床喔。可以從這裡開始。');
     await say('十張！你真的都睡過了！'); await say('那最後一頁。這一格要寫「最好睡的床」。……是哪一張呢？'); await g.emote('me', 'dots', 1000); await g.say('{me}想了很久。'); await g.say('每一張都很好睡。可是每一張，旁邊都沒有人打呼。'); await g.say('……你旁邊。', 'sloth'); await say('我旁邊？'); await g.say('不是。……是「你旁邊」。', 'sloth'); await g.emote(e, 'dots', 900); await say('……喔。我懂了。是家裡的那一個「你」，對不對。'); await g.say('老闆在最後一格寫下：\n「最好睡的床：你旁邊。」'); await say('沒有寫是哪一家、哪一張。不過大家應該都看得懂。'); g.set('beddone'); await g.give('softpil'); await g.give('dream', 3); ST.coins(50); M.save(1); return;

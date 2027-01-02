@@ -31,7 +31,7 @@ R.dept.obj.forEach(o => { if (o[0] === 'goods' && o[2] === 2 && o[1] >= 12) o[1]
 npc(R.dept, 'kidf').t = () => F('claw1') ? ['樓上有遊樂場！我昨天去了四次！', '夾到一顆糖果。花了十二次。很划算！'] : ['樓上有遊樂場喔！坐電梯就到了！', '媽媽說要等她買完。她三個小時前就這樣說了。'];
 put(A.port, 'npc', {k: 'catm', x: 24, y: 11, d: 'd', mv: 't', run: g => M.trade(g, {id: 'port', who: 'catm', n: '阿柚', want: 13, no: 30, nick: '小柚', it: 'bellh', hint: '聽說【1 號小路】很多。', hi: ['我的夢獸每天都在泡溫泉。手指都皺了，還不出來。', '我想要一隻毛毛的、臉頰鼓鼓的。冬天可以抱著睡。'], ok: ['臉頰！鼓鼓的！', '小柚就拜託你了。牠洗澡的時候喜歡聽人唱歌。'], bye: '頰頰鼠把我家的餅乾都藏在臉頰裡了。……好可愛。'})});
 put(R.lodge, 'npc', {k: 'gramps', x: 2, y: 7, d: 'r', mv: 't', run: g => M.trade(g, {id: 'lodge', who: 'gramps', n: '修鐘爺爺', want: 26, no: 54, nick: '準準', it: 'glove', hint: '【泡泡港】那邊的海上應該有。', hi: ['我修了一輩子的鐘。這一隻是修到一半，自己醒過來的。', '可是山上好冷。我想要一隻會幫我放熱水的。'], ok: ['熱水！有熱水了！', '準準每個整點都會叫。半夜也會。……所以才想換。哈哈哈。'], bye: '每天泡兩次。腰都不痠了。'})});
-put(R.cityC, 'npc', {k: 'kidf', id: 'tradec', x: 2, y: 5, d: 'r', mv: 't', run: g => M.trade(g, {id: 'city', who: 'kidf', n: '小星', want: 20, no: 55, nick: '流星', it: 'lum', hint: '【毛線森林】裡有。', hi: ['我的夢獸會飛。可是我房間太小了，牠一直撞到天花板。', '我想要一隻矮矮的、頭圓圓的。'], ok: ['好矮！好圓！', '流星晚上會發光，你睡覺的時候可以不用開燈。'], bye: '菇菇仔今天長高了一點點！……好像是我看錯。'})});
+put(R.cityC, 'npc', {k: 'kidf', id: 'tradec', x: 2, y: 5, d: 'r', mv: 't', run: g => M.trade(g, {id: 'city', who: 'kidf', n: '小星', want: 20, no: 55, nick: '流星', it: 'lemon', hint: '【毛線森林】裡有。', hi: ['我的夢獸會飛。可是我房間太小了，牠一直撞到天花板。', '我想要一隻矮矮的、頭圓圓的。'], ok: ['好矮！好圓！', '流星晚上會發光，你睡覺的時候可以不用開燈。'], bye: '菇菇仔今天長高了一點點！……好像是我看錯。'})});
 // 龍龍的七片葉子（第一片在信箱裡，第七片黏在腳底）
 [['yarn', 22, 23, 2], ['port', 12, 27, 3], ['mud', 28, 3, 4], ['cotton', 32, 12, 5], ['snow', 34, 11, 6]].forEach(([a, x, y, n]) => put(A[a], 'obj', ['leafn', x, y, 0, {if: '!lf' + n, run: g => M.ST.leaf(g, n)}]));
 put(A.tower, 'trg', {x: 6, y: 20, w: 16, h: 1, if: '!lf7', run: g => M.ST.leaf(g, 7)});
@@ -42,7 +42,7 @@ M.BEDS.forEach(id => R[id].obj.forEach(o => { if (o[0] !== 'bed' && o[0] !== 'my
 /* ================= 被窩托兒所 ================= */
 room('nurs', {n: '被窩托兒所', w: 9, h: 9, fl: 'pink', wl: '#fff0d8', wp: 'dot', ex: 4, bgm: 'rest', enter: g => M.careShow(g), cp: '#ffe9a8',
   obj: [['crib', 0, 2, 0, {t: '小小的床。裡面有一隻襪子在睡覺。'}], ['crib', 1, 2, 1, {t: '小小的床。被子鼓鼓的。……是枕頭。'}], ['win', 3, 1], ['pic', 5, 1, 1, {t: '牆上貼滿了照片。每一張都有閉眼睛。'}], ['pilpile', 7, 2], ['cushion', 1, 6, 1], ['cushion', 7, 5, 2], ['basket', 8, 7, 0, {t: '一籃圍兜兜。每一條都洗得香香的。'}], ['plant', 0, 7], ['mat', 4, 8, 0]], put: [['c', 1, 5, 7, 3]],
-  npc: [{k: 'granny', x: 4, y: 3, d: 'd', run: (g, e) => M.ACT.nurse(g, e)}, {k: 'mousek', x: 3, y: 6, mv: 'w', r: 1, t: ['我在數牠們睡覺的時候會動幾下耳朵。', '三百二十下。……我有睡著，所以可能少算。']}]});
+  npc: [{k: 'granny', x: 4, y: 3, d: 'd', run: (g, e) => M.ACT.nurse(g, e)}, {k: 'mousek', x: 3, y: 6, mv: 'w', r: 1, run: g => M.ST.earKid(g)}]});
 
 /* ================= 咕嚕嚕秘密花園（小窩鎮南邊） ================= */
 area('garden', {n: '咕嚕嚕秘密花園', sub: '小客人都躲在草叢裡', at: [-2, 22], th: 'town', bgm: 'garden', safari: 1, hidden: () => !F('gdopen'), b: [

@@ -284,13 +284,13 @@ const g = M.g = {
   cam: async (x, y, ms) => { if (x == null){ W.cam.lock = W.p ? {x: W.p.x, y: W.p.y} : null; await M.wait(ms || 500); W.cam.lock = null; return; } const e = typeof x === 'string' ? E(x) : null; W.cam.lock = e ? {x: e.x, y: e.y} : {x, y}; await M.wait(e ? y || 600 : ms || 600); },
   fade: (on, c, ms) => U.fade(on, c, ms), flash: (c, ms) => U.flash(c, ms), shake: async ms => { U.shake(); M.sfx('quake'); await M.wait(ms || 400); }, go: (id, x, y, d, o) => { if (M.AREA[id]){ [x, y] = M.loc(id, x, y); id = 'out'; } return W.go(id, x, y, d, o); },
   // 拿到東西
-  give: async (id, n = 1, o = {}) => { const it = M.ITEMS[id]; if (!it){ console.warn('[mon] 沒有這個道具', id); return; } M.addItem(id, n); M.sfx(it.g === 'key' ? 'key' : 'item'); const me = M.DOLL[M.G.lead].n; await U.say(o.t || (o.find ? `${me}撿到了【${it.n}】${n > 1 ? ` ${n} 個` : ''}！` : `拿到【${it.n}】${n > 1 ? ` ${n} 個` : ''}了！`), {ic: id}); if (it.g === 'key' || o.ds) await U.say(it.ds); },
+  give: async (id, n = 1, o = {}) => { const it = M.ITEMS[id]; if (!it){ console.warn('[mon] 沒有這個道具', id); return; } M.addItem(id, n); M.sfx(it.g === 'key' ? 'key' : 'item'); const me = M.DOLL[M.G.lead].n, nn = it.n + (it.tm ? `　${M.MOVES[it.tm].n}` : ''); await U.say(o.t || (o.find ? `${me}撿到了【${nn}】${n > 1 ? ` ${n} 個` : ''}！` : `拿到【${nn}】${n > 1 ? ` ${n} 個` : ''}了！`), {ic: id}); if (it.g === 'key' || o.ds) await U.say(it.ds); },
   money: async n => { M.G.money += n; M.sfx('coin'); await U.say(`拿到 ${n} 顆鈕扣！`); },
   heal: async o => { M.G.party.forEach(M.heal); }, save: () => M.save(1), refresh: () => W.refresh(), busy: v => { W.busy += v; },
   battle: (id, e, o) => M.trainer(id, e, o), wild: (no, lv, o) => M.wild(no, lv, o), toast: t => U.toast(t),
 };
 /* 跑一段劇情：跑的時候不能走路 */
-M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = null; M.hold.t = performance.now(); try { await fn(g, a); } catch (e){ if (e !== 'quit') console.error('[mon] 劇情', e); U.keep(0); U.hideBox(); } W.busy = Math.max(0, W.busy - 1); if (!W.busy && U.root){ if (W.p) W.p.was = 0; if (!U._keep) U.hideBox(); if (W.map){ W.refresh(); W.follow(); } } };
+M.run = async (fn, a) => { if (!fn) return; W.busy++; W.path = null; W.goal = null; M.hold.t = performance.now(); try { await fn(g, a); } catch (e){ if (e !== 'quit') console.error('[mon] 劇情', e); U.keep(0); U.hideBox(); } W.busy = Math.max(0, W.busy - 1); if (!W.busy && U.root){ if (W.p) W.p.was = 0; if (!U._keep) U.hideBox(); if (W.map){ W.refresh(); W.follow(); if (M.dexTell) M.dexTell(); } } };
 
 /* ================= 畫 ================= */
 const chunks = new Map(), CN = 8, keepN = () => Math.max(16, Math.min(42, 27e6 / (CN * TD) ** 2));   // 大螢幕一塊比較大，少留幾塊，免得吃太多記憶體

@@ -29,7 +29,7 @@ M.make = (no, lv, o = {}) => {
   const s = M.DEX[no], iv = o.iv || M.STATS.map(() => ri(32));
   if (s.leg && !o.iv) for (let k = 0; k < 3; k++) iv[ri(6)] = 31;
   const m = {u: M.uid(), no, nick: '', lv, xp: M.xpAt(no, lv), iv: iv.slice(), ev: (o.ev || [0, 0, 0, 0, 0, 0]).slice(), na: o.na == null ? ri(25) : o.na, ab: o.ab == null ? ri(s.ab.length) : o.ab,
-    it: o.it || '', mv: (o.mv || M.movesAt(no, lv)).map(M.mkMove), hp: 0, st: '', sl: 0, fr: o.fr == null ? s.fr : o.fr, sh: o.sh == null ? (M.R() < 1 / 400 ? 1 : 0) : o.sh, ball: 'ball', at: o.at || '', al: lv, d: ''};
+    it: o.it || '', mv: (o.mv || M.movesAt(no, lv)).map(M.mkMove), hp: 0, st: '', sl: 0, fr: o.fr == null ? s.fr : o.fr, sh: o.sh == null ? (M.R() < (M.shk ? M.shk() : 1) / 400 ? 1 : 0) : o.sh, ball: 'ball', at: o.at || '', al: lv, d: ''};
   m.hp = M.stat(m, 'hp'); return m;
 };
 M.natK = (na, k) => { const n = M.NATURES[na]; return n.up === k ? 1.1 : n.dn === k ? .9 : 1; };

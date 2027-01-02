@@ -29,6 +29,12 @@ for (const id of maps){
 Object.values(M.AREA).concat(Object.values(M.ROOM)).forEach(a => { for (const k in a.enc || {}) a.enc[k].forEach(r => { if (!M.DEX[r[0]]) bad(`${a.id || a.n}：遇敵沒有 ${r[0]} 號`); if (r[1] > r[2]) bad(`${a.id || a.n}：等級寫反了 ${r}`); }); if (a.fly){ const [x, y] = M.loc(a.id, a.fly[0], a.fly[1]); if (M.solidAt(get('out'), x, y)) bad(`${a.id} 的降落點擋住了`); } });
 new Set([...src.matchAll(/M\.ST\.(\w+)/g)].map(q => q[1])).forEach(k => { if (!M.ST[k] && !/if \(M\.ST\.\w+\)/.test(src.match(new RegExp(`.{0,24}M\\.ST\\.${k}\\b.{0,3}`))[0])) bad(`劇情 M.ST.${k} 還沒寫`); });
 [...src.matchAll(/give\('(\w+)'/g)].forEach(q => { if (!M.ITEMS[q[1]]) bad(`劇情給的道具 ${q[1]} 不存在`); });
+[...src.matchAll(/\bit: '(\w+)'/g)].forEach(q => { if (!M.ITEMS[q[1]]) bad(`帶的道具 ${q[1]} 不存在`); });
+{ // 每一樣道具都要有地方拿：只寫在對手身上、只拿來判斷的不算
+  const menu = fs.readFileSync(path.join(dir, 'menu.js'), 'utf8'), use = (fs.readdirSync(dir).filter(f => /^(map|story|extra|picnic)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') + menu.match(/M\.stockOf = .*/)[0]).replace(/\bit: '\w+'|[=!]== '\w+'|(hasItem|addItem)\('\w+'\)/g, '');
+  for (const k in M.ITEMS) if (!use.includes(`'${k}'`) && !(k.startsWith('pil_') && use.includes("'pil_' +"))) bad(`【${M.ITEMS[k].n}${M.ITEMS[k].tm ? '　' + M.MOVES[M.ITEMS[k].tm].n : ''}】哪裡都拿不到`);
+  for (const k in M.TR) (M.TR[k].m || []).concat(M.TR[k].m2 || []).forEach(q => { if (q[2] && q[2].it && !M.ITEMS[q[2].it]) bad(`訓練家 ${k} 的夢獸帶著不存在的 ${q[2].it}`); });
+}
 const bgm = new Set([...src.matchAll(/bgm: '(\w+)'|bgm\('(\w+)'/g)].map(q => q[1] || q[2])); 
 
 /* ---------- 推毛線球的房間：解不解得開 ---------- */

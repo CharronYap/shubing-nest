@@ -89,6 +89,32 @@ ST.wake = async (g, e) => {
   M.addItem(id, -1); g.set('fosw', FOS[id][1]); M.sfx('item2'); await g.say(`把【${FOS[id][2]}】交給了助手。`); await s('要等一下下。你去外面走一走再回來。'); await s('（小聲）起床囉——。'); M.save(1); return 1;
 };
 
+/* ================= 研究所助手：抓到幾種就有獎勵 =================
+   [幾種, 道具, 幾個, 給之前說的, 給之後說的]；dxg＝拿到第幾種的份了、dxt＝提醒到第幾種。61 種那份是貓咪老師自己給（story3.js）。 */
+const DXG = [
+  [5, 'good', 5, ['五種了！老師說，抓到五種要給獎勵。', '……說完就睡著了。所以是我來給。']],
+  [10, 'tm_gentle', 1, ['十種！這本是老師的枕頭。……啊，是招式本。被拿去當枕頭。', '有一點口水。我擦過了。'], ['用【手下留情】，對方一定會剩下一點點體力。想抓牠的時候很好用。']],
+  [15, 'shell', 1, ['十五種。這個貝殼，貼在耳朵旁邊，聽得到海。', '我聽到的是打呼。……好像是老師的。']],
+  [20, 'tm_twave', 1, ['二十種！這本【麻麻】，是老師腳麻的時候寫的。', '字歪歪的。可是寫得很清楚，真的很麻。']],
+  [30, 'gold', 1, ['三十種，快一半了！老師買了蛋糕要慶祝。', '……蛋糕被老師吃掉了。上面的裝飾還在，給你。']],
+  [40, 'tm_dpuls', 1, ['四十種！這本壓在老師的肚子下面，壓了三年。', '今天老師翻身，我才拿到。還熱熱的。']],
+  [50, 'dream', 5, ['五十種！我今天沒有去買饅頭，一直在抄你的紀錄。', '老師醒來找不到饅頭，生氣了三分鐘。然後又睡著了。']],
+];
+const dxDue = () => { const n = M.dexN(); return F('dex') ? DXG.filter(q => q[0] <= n && q[0] > F('dxg')) : []; };
+M.dexTell = () => { const l = dxDue(); if (!l.length || l[l.length - 1][0] <= F('dxt')) return; M.setF('dxt', l[l.length - 1][0]); U.toast('研究所的助手好像有東西要給你。', 2600); };
+ST.dexGift = async g => {
+  const l = dxDue(), s = t => g.say(t, '助手', {who: 'aide'}); if (!l.length) return false; if (l.length > 3) await s('你來了！獎勵我都有幫你留著。可是我一次只搬得動三樣。');
+  for (const [n, it, k, a, b] of l.slice(0, 3)){ for (const t of a) await s(t); g.set('dxg', n); await g.give(it, k); for (const t of b || []) await s(t); } M.setF('dxt', F('dxg')); M.save(1); if (l.length > 3) await s('剩下的，你再跟我說一次話，我再去搬。'); return true;
+};
+ST.dexHint = async g => { if (!F('dex')) return; const n = M.dexN(), q = DXG.find(q => q[0] > n), s = t => g.say(t, '助手', {who: 'aide'}); if (q) await s(`你抓到 ${n} 種了。抓到 ${q[0]} 種的時候，來找我一下。有東西。`); else if (!F('dexdone')) await s(`你抓到 ${n} 種了。六十一種的那份獎勵，老師說要自己給。`); };
+
+/* ================= 其他幾本招式本是誰給的 ================= */
+ST.bulkGift = async (g, o) => { const s = t => g.say(t, '武術爺爺', o); await s('拿到徽章了啊。館主又「泥巴跑進眼睛」了吧。我知道。'); await s('那這本也給你。我每天早上做的操。做完，再回去睡。'); await g.give('tm_bulk'); g.set('mudgift2'); await s('肌肉是睡覺的時候長的。所以睡覺也算練習。'); };
+ST.earlyGift = async g => { const s = t => g.say(t, '早睡團', {who: 'grunt'}); await s('我們現在改成【早睡團】了。'); await s('老大說，睡飽的人才算得準鈕扣。'); if (F('dpgift')) return; await s('你看，我的黑眼圈不見了。……那這招我就用不到了。給你。'); await g.give('tm_dpulse'); g.set('dpgift'); };
+ST.sockLock = async g => { if (F('sockl')) return g.say('置物櫃。裡面空空的。……味道還在。'); await g.say('置物櫃沒有鎖。打開來……'); M.sfx('door'); await g.emote('me', '!'); await g.say('……好臭。'); await g.say('裡面有一雙襪子，看起來穿了一個月。襪子下面壓著一本招式本。'); await g.give('tm_sbomb'); g.set('sockl'); };
+ST.offMan = async g => { const s = t => g.say(t, '關燈的人', {who: 'cleaner'}); if (F('voltgift')) return s('現在每天九點，我來關燈。關完，我也回家睡。'); await s('那天晚上，整棟大樓的燈，是我關的。'); await s('啪、啪、啪。一個開關、一個開關。關了四個小時。'); await s('關到最後一個，外面的人都在拍手。……然後大家都睡著了。'); await s('這本給你。【跳電】。啪一下，就換別人上場，自己回去休息。'); await g.give('tm_volt'); g.set('voltgift'); };
+ST.earKid = async g => { const s = t => g.say(t, '小老鼠', {who: 'mousek'}); await s('我在數牠們睡覺的時候會動幾下耳朵。'); await s('三百二十下。……我有睡著，所以可能少算。'); if (F('eargift')) return s('奶奶說，寄放的兩隻，有一隻帶著【不想長大石】，小朋友的個性就會跟牠一樣。'); await s('這顆石頭給你。帶著它睡覺，就不會長大。我也有一顆。所以我還是小小的。'); await g.give('eternal'); g.set('eargift'); };
+
 /* ================= 推毛線球（床底洞窟再下去的毛線洞） ================= */
 const again = async () => { const q = W.map.o.in; M.sfx('roll'); await W.go(W.map.id, q[0], q[1], q[2], {quiet: 1}); };
 ST.pullr = async g => { if (F(W.map.roll)) return g.say('繩子。拉一下，掉下來一點灰塵。'); if (await g.ask('木牌上寫：「拉一下，球會滾回去。」\n要拉拉看嗎？')) await again(); };
