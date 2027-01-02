@@ -6,7 +6,7 @@
 // 捕夢球
 const ADV_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 1 9 8.300c-3 1.200-5.600 1.700-6.200 1.700a3 3 0 0 0-5.600 0c-.6 0-3.200-.5-6.200-1.700A9 9 0 0 1 12 3z"/><path d="M3.100 13.300c2.400.8 4.600 1.300 6 1.400a3 3 0 0 0 5.800 0c1.400-.1 3.600-.6 6-1.400a9 9 0 0 1-17.800 0z" opacity=".5"/><circle cx="12" cy="13.900" r="1.700"/><circle cx="8.600" cy="7.500" r="1.200" fill="#fff" opacity=".85"/></svg>';
 // 載入的順序：後面的會用到前面的（data 資料 → dex 圖鑑 → core 算數值 → 戰鬥 → 圖 → 畫面 → 地圖 → 劇情 → 聲音 → 對戰畫面、選單）
-const ADV_JS = ['data', 'dex', 'core', 'battle', 'duo', 'pics', 'art', 'obj', 'icons', 'people', 'tiles', 'ui', 'world', 'main', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5', 'story6', 'story7', 'pins', 'picnic', 'tape', 'sound', 'songs', 'scene', 'fight', 'menu'];
+const ADV_JS = ['data', 'dex', 'core', 'battle', 'duo', 'pics', 'art', 'obj', 'icons', 'people', 'tiles', 'ui', 'world', 'main', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5', 'story6', 'story7', 'pins', 'picnic', 'tape', 'roam', 'sound', 'songs', 'scene', 'fight', 'menu'];
 const ADV_PIC_JS = ['data', 'dex', 'core', 'pics', 'art'];   // 只畫夢獸的圖要的
 const ADV_IN = {};   // 檔名 → 抓好的 Promise
 const advV = () => '?v=' + (typeof NEST_V !== 'undefined' ? NEST_V : '');

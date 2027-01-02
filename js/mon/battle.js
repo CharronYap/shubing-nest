@@ -235,7 +235,7 @@ class Battle {
     const o = this.o;
     this.e('begin', {wild: this.wild});
     const f = this.S[1].mons.findIndex(M.alive), m = this.S[0].mons.findIndex(M.alive);
-    if (this.wild){ this.S[1].b = this.mk(1, f); this.e('wildin', {i: f}); this.msg(o.legend ? `${M.nameOf(this.S[1].b.m)}出現了！` : `野生的${M.nameOf(this.S[1].b.m)}跳出來了！`); }
+    if (this.wild){ this.S[1].b = this.mk(1, f); this.e('wildin', {i: f}); this.msg(o.legend ? `${M.nameOf(this.S[1].b.m)}出現了！` : o.sneak ? `野生的${M.nameOf(this.S[1].b.m)}睡得正熟，沒有發現你！` : `野生的${M.nameOf(this.S[1].b.m)}跳出來了！`); }
     else { this.msg(`${this.S[1].name}要跟你對戰！`); if (o.help) this.msg('大家記得上次的事，這次比較有默契了！'); this.sendOut(1, f, 'start'); }
     if (!o.demo || o.demo.mon) this.sendOut(0, m, 'start');
     if (o.wx && o.wx !== this.wx){ this.wx = o.wx; this.wxN = -1; this.e('wx', {w: o.wx}); }

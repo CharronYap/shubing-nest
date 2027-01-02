@@ -72,6 +72,15 @@ window.GPR = (M => {
       delete G().seen[20]; const s0 = sn(); M.tapeIn = '給你 夢話：' + M.tapeEnc([13, 20, 36, 47].map(n => M.make(n, 20)), 'piggy') + ' 快來比'; await go('放朋友', '各派'); need(() => M.F('tpn') === 1, '跟朋友比過一場'); need(() => sn() === s0, '隊伍、包包、鈕扣、圖鑑都沒有變'); need(() => G().party.filter(m => M.hasPin(m, 'z')).length === 3, '上場的三隻有夢話別針'); need(() => G().rv.length === 1 && M.unpackG(M.packG(G())).rv[0] === G().rv[0], '聽過的夢話存得起來');
       M.tapeIn = '貼錯了'; await go('放朋友'); need(() => G().rv.length === 1 && M.F('tpn') === 1, '貼錯了什麼都不會發生'); await go('聽過的', '朋友的', '全部一起'); need(() => M.F('tpn') === 2, '聽過的可以再比');
       for (let i = 1; i < 59; i++) G().seen[i] = 1; for (let k = 0; k < 6 && !M.did('tape'); k++) await go('今天的帶子', '全部一起'); need(() => M.did('tape'), '今天的帶子'); },
+    '36 看得到的夢獸': async () => { P.noSea = 0; G().party.forEach(M.heal); const F0 = M.fight; let got = null; M.noRoam = 0; P.quick = 1; G().spray = 0; const [X, Y] = M.loc('r1', 8, 15); await P.walk((a, b, c) => a === 'out' && b === X && c === Y, {name: '一號小路的草叢'}); M.fight = async o => { got = o; return F0(o); };
+      const put = async (no, dx, dy, o) => { W.ents = W.ents.filter(e => !e.wild); const p = W.p, e = await M.roamPut(Object.assign({no, lv: 5, x: p.x + dx, y: p.y + dy, k: 'g', sl: 0}, o)); need(() => !!e, '放一隻 ' + M.DEX[no].n); return e; }, till = async (f, s, ms = 9000) => { const t = performance.now(); while (!f()){ if (performance.now() - t > ms) throw new Error('等不到：' + s + '，現在在 ' + P.here()); await M.wait(40); } }, idle = () => till(() => !W.busy && M.mode === 'field', '回到地圖'), f0 = M.FAST; M.FAST = false;
+      try {
+        let e = await put(34, -1, 0, {sl: 1}); W.p.d = 'l'; M.roamHit(e); await till(() => got, '碰到睡著的會開始對戰'); need(() => got.sneak && got.wild.st === 'slp' && got.wild.no === 34, '碰到的時候還在睡'); await idle(); need(() => !W.ents.includes(e), '打完就不在了');
+        got = null; e = await put(50, -3, 0, {tm: 'b'}); await till(() => got, '勇敢的會自己衝過來'); need(() => got.wild === e.m && !got.sneak, '衝過來的是醒著的'); await idle();
+        got = null; e = await put(13, -2, 0, {tm: 's'}); await till(() => !W.ents.includes(e), '膽小的會跑掉'); need(() => !got, '跑掉就沒有對戰');
+        e = await put(46, -3, 0, {tm: 'c'}); await till(() => e.fun > 1, '好奇的會靠過來'); M.hold.d = 'l'; await till(() => got, '走過去碰到'); M.hold.d = null; await idle();
+        got = null; e = await put(34, -3, 0, {sl: 1}); W.path = ['l']; await till(() => !e.sl, '用跑的會吵醒'); G().spray = 90; e = await put(50, -2, 0, {tm: 'b'}); await till(() => !W.ents.includes(e), '噴霧：牠會走開'); need(() => !got, '噴霧的時候不會過來'); G().spray = 0;
+      } finally { M.FAST = f0; M.noRoam = 1; P.quick = 0; M.fight = F0; M.hold.d = null; W.ents = W.ents.filter(e => !e.wild); } },
   };
   return {C, heal, area, need};
 })(MON);

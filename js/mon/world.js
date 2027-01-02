@@ -119,9 +119,12 @@ function can(e, d, o = {}){
   if (M.solidAt(m, x, y)) return null; if (t.w && !e.surf) return null; const b = entAt(x, y, e); if (b && !(b === W.fol && e === W.p) && !o.thru) return null; if (e !== W.p && !o.force && m.warp[x + ',' + y]) return null;
   return {tx: x, ty: y, off: e.surf && !t.w};
 }
+W.mkEnt = mkEnt; W.step = go;
 function go(e, d, c, ms){ e.d = d; e.mv = {ox: e.x, oy: e.y, p: 0, ms, jump: c.jump}; e.x = c.tx; e.y = c.ty; }
 const stepMs = e => { const t = M.TER[W.map.get(e.x, e.y)] || {}; if (e.slide) return 95; if (e === W.p) return e.surf ? 150 : W.riding() ? (t.slow ? 200 : 88) : t.slow ? 330 : running() ? 128 : 225; return e.ms || 235; };
-const running = () => M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b) || W.path && M.F('shoes');
+// 點了睡著的夢獸（roam.js）：快到的時候自己放輕腳步
+const tiptoe = () => { const q = W.goal && W.goal.w; return q && q.sl && Math.abs(q.x - W.p.x) + Math.abs(q.y - W.p.y) < 5; }, running = () => !tiptoe() && !!(M.F('shoes') && (M.G.opt.run === 0 ? M.hold.b : !M.hold.b) || W.path && M.F('shoes'));
+W.rush = () => running() || W.riding();
 
 /* ---------- 換地圖 ---------- */
 /* o.fade 0＝不淡出；o.quiet 不跳地名 */
@@ -153,7 +156,7 @@ W.tick = dt => {
   W.t += dt; const p = W.p; if (!p || !W.map) return;
   for (const e of W.ents){ if (e.on){ e.mv = null; e.x = e.on.x; e.y = e.on.y; e.fx = e.on.fx; e.fy = e.on.fy; continue; } if (e.mv){ const q = e.mv; q.p += dt / q.ms; e.ph += dt / q.ms; if (q.p >= 1){ const over = (q.p - 1) * q.ms; e.mv = null; e.fx = e.x; e.fy = e.y; e.st = 1 - e.st; if (e === p) arrive(over); else if (e.onEnd){ const f = e.onEnd; e.onEnd = null; f(); } } else { e.fx = q.ox + (e.x - q.ox) * q.p; e.fy = q.oy + (e.y - q.oy) * q.p; } }
     const ta = ANG[e.d]; if (e.ang !== ta){ let df = (ta - e.ang + 36) % 24 - 12; const mv = dt / (e.tms || 14); e.ang = Math.abs(df) <= mv ? ta : (e.ang + Math.sign(df) * mv + 24) % 24; } }
-  if (!W.busy && !U.talking()) { if (!p.mv) control(); idle(dt); }
+  if (!W.busy && !U.talking()) { if (!p.mv) control(); idle(dt); if (M.roamTick) M.roamTick(dt); }
   const c = camAim(), k = W.cam.lock ? 1 - Math.pow(.004, dt / 1000) : 1; W.cam.x += (c[0] - W.cam.x) * k; W.cam.y += (c[1] - W.cam.y) * k;
 };
 function camAim(){ const L = W.cam.lock; if (L) return [L.x + .5, L.y + .5]; const p = W.p, m = W.map; let x = p.fx + .5, y = p.fy + .3; if (!m.out){ const hw = U.w / W.T / 2, hh = U.h / W.T / 2, ov = .6; x = m.w <= hw * 2 ? m.w / 2 : Math.max(hw - ov, Math.min(m.w - hw + ov, x)); y = m.h <= hh * 2 ? m.h / 2 : Math.max(hh - ov, Math.min(m.h - hh + ov, y)); } return [x, y]; }
@@ -171,9 +174,9 @@ const ballAt = d => { const p = W.p, x = p.x + DV[d][0], y = p.y + DV[d][1]; ret
 M.rollBall = async (b, ds, ms) => { for (const d of ds){ spin(b, d); M.sfx('roll'); const c = {tx: b.x + DV[d][0], ty: b.y + DV[d][1]}; if (M.FAST){ b.x = b.fx = c.tx; b.y = b.fy = c.ty; continue; } await new Promise(ok => { go(b, d, c, ms || 240); b.onEnd = ok; }); } };
 // 主角：看現在按著哪個方向，或照點好的路走
 function control(over){
-  const p = W.p; let d = M.hold.d; if (d){ W.path = null; W.goal = null; } else if (W.path && W.path.length) d = W.path.shift(); else if (W.path){ const g = W.goal; W.path = null; W.goal = null; if (g && g.d){ p.d = g.d; if (g.a) M.onA(1); } return; } else return;
+  const p = W.p; let d = M.hold.d; if (d){ W.path = null; W.goal = null; } else if (W.path && W.path.length) d = W.path.shift(); else if (W.path){ const g = W.goal; W.path = null; W.goal = null; if (g && g.w){ M.roamChase(g); return; } if (g && g.d){ p.d = g.d; if (g.a) M.onA(1); } return; } else return;
   if (d !== p.d && M.hold.d && performance.now() - (M.hold.t || 0) < 70 && !p.was){ p.d = d; return; }
-  const c = can(p, d); p.d = d;
+  const c = can(p, d); p.d = d; if (!c){ const b = entAt(p.x + DV[d][0], p.y + DV[d][1], p); if (b && b.wild){ W.path = null; W.goal = null; M.roamHit(b); return; } }
   if (!c && W.map.hole){ const b = ballAt(d); if (b && push(b, d)){ W.path = null; W.goal = null; return; } }
   if (!c){ const w = W.map.warp[(p.x + DV[d][0]) + ',' + (p.y + DV[d][1])]; if (W.path){ W.path = null; W.goal = null; } if (performance.now() - (W.bump || 0) > 380){ W.bump = performance.now(); M.sfx('bump'); } p.was = 0; return; }
   const ox = p.x, oy = p.y; if (c.off){ p.surf = false; M.sfx('step'); W.music(); } go(p, d, c, c.jump ? 330 : stepMs(p)); p.was = 1; if (c.jump) M.sfx('jump');
@@ -213,7 +216,7 @@ function warp(w){
 }
 /* 遇到野生的 */
 const table = M.encTable = (a, k) => ((a && a.enc && a.enc[k]) || []).filter(r => !r[4] || (r[4] === 'n' ? night() : r[4] === 'd' ? !night() : cond(r[4])));
-function encounter(k, a){ const l = table(a, k); if (!l.length || !M.G.party.some(q => q.hp > 0) || a.safari && !M.F('gb')) return false; W.since = (W.since || 0) + 1; const rate = (k === 'c' ? .055 : k === 'w' ? .06 : .105) * (W.since < 4 ? .25 : W.since > 24 ? 1.8 : 1); if (M.noEnc || Math.random() > rate) return false; const r = M.swRoll && M.swRoll(k, a, l) || M.rollEnc(l), hi = M.G.party.find(q => q.hp > 0); if (M.G.spray > 0 && r.lv < hi.lv && !a.safari) return false; W.since = 0; W.path = null; M.run(async g => { if (a.safari) await M.safari(r.no, r.lv); else await M.wild(r.no, r.lv, {where: k, mk: r.mk}); }); return true; }
+function encounter(k, a){ const l = table(a, k); if (!l.length || !M.G.party.some(q => q.hp > 0) || a.safari && !M.F('gb')) return false; W.since = (W.since || 0) + 1; const rate = (k === 'c' ? .055 : k === 'w' ? .06 : .105) * (W.since < 4 ? .25 : W.since > 24 ? 1.8 : 1) * (M.roamOn && M.roamOn() ? .7 : 1); if (M.noEnc || Math.random() > rate) return false; const r = M.swRoll && M.swRoll(k, a, l) || M.rollEnc(l), hi = M.G.party.find(q => q.hp > 0); if (M.G.spray > 0 && r.lv < hi.lv && !a.safari) return false; W.since = 0; W.path = null; M.run(async g => { if (a.safari) await M.safari(r.no, r.lv); else await M.wild(r.no, r.lv, {where: k, mk: r.mk}); }); return true; }
 M.rollEnc = l => { let s = 0; l.forEach(r => { s += r[3]; }); let q = Math.random() * s; const r = l.find(z => (q -= z[3]) < 0) || l[0]; return {no: r[0], lv: r[1] + Math.floor(Math.random() * (r[2] - r[1] + 1))}; };
 /* 訓練家看到了 */
 function sight(){
@@ -231,7 +234,7 @@ M.onA = async quiet => {
   const p = W.p, m = W.map; if (W.busy || !p || p.mv || U.talking()) return; let [dx, dy] = DV[p.d], x = p.x + dx, y = p.y + dy; const dy2 = M.DOLL;
   let e = entAt(x, y, p); const acts = m.act[x + ',' + y]; if ((!e || e === W.fol) && acts && acts.some(o => /count|healer|desk/.test(o.id))){ const e2 = entAt(x + dx, y + dy, p) || (acts.some(o => o.id === 'healer') && entAt(x + dx * 1, y + dy * 2, p)); if (e2) e = e2; }
   if (e && e.ball && !quiet){ if (m.hole && !push(e, p.d)) return M.run(g => M.ST.stuck(g)); return; }
-  if (e && e !== W.fol){ if (e.n) return M.run(g => talk(g, e)); return; }
+  if (e && e !== W.fol){ if (e.wild) return M.roamHit(e); if (e.n) return M.run(g => talk(g, e)); return; }
   const it = m.item.find(q => q.x === x && q.y === y && itOn(q)) || m.item.find(q => q.hid && q.x === p.x && q.y === p.y && itOn(q)); if (it) return M.run(async g => { if (it.tr) return M.ST.pearl(g, it); M.setF(it.f); await g.give(it.i, it.n, {find: 1}); M.save(1); });
   const o = acts && acts.filter(q => cond(q.if)).sort((a, b) => (b.t || b.run || b.act || b.tg ? 1 : 0) - (a.t || a.run || a.act || a.tg ? 1 : 0))[0];
   if (o && (o.run || o.tg || o.t || o.act || M.OBJTX[o.id])) return M.run(async g => { if (o.tg) return toggle(g, o); if (o.run) return o.run(g, o); if (o.act) return M.ACT[o.act](g, o); const t = o.t || M.OBJTX[o.id]; for (const s of [].concat(typeof t === 'function' ? t(M.G, o) : t)) await g.say(s); });
@@ -250,7 +253,7 @@ M.onTap = (px, py) => {
   let hit = entAt(x, y, p); if (!hit || hit === W.fol){ const up = entAt(x, y + 1, p); if (up && up !== W.fol && !M.reach(x, y)) hit = up; }
   const tx = hit && hit !== W.fol ? hit.x : x, ty = hit && hit !== W.fol ? hit.y : y, T = M.TER[m.get(tx, ty)]; if (!T && !(m.act[tx + ',' + ty])) return;
   const solid = hit && hit !== W.fol || M.solidAt(m, tx, ty) || T && T.w && !p.surf || !!hit; let r = null; if (!solid) r = find(p, tx, ty, 0); else { r = find(p, tx, ty, 1); if (!r && hit && hit.n && W.map.act[tx + ',' + (ty + 1)]) r = find(p, tx, ty + 1, 1); }
-  if (!r && !solid) r = find(p, tx, ty, 1); if (!r) return; W.path = r.dirs; W.goal = solid ? {d: r.face, a: 1} : null; W.mark = {x: tx, y: ty, t: W.t}; M.sfx('blip'); if (!r.dirs.length && solid){ p.d = r.face; W.path = null; W.goal = null; if (!p.mv) M.onA(); }
+  if (!r && !solid) r = find(p, tx, ty, 1); if (!r) return; W.path = r.dirs; W.goal = hit && hit.wild ? {w: hit, n: 0} : solid ? {d: r.face, a: 1} : null; W.mark = {x: tx, y: ty, t: W.t}; M.sfx('blip'); if (!r.dirs.length && solid){ p.d = r.face; W.path = null; W.goal = null; if (!p.mv) M.onA(); }
 };
 M.reach = (x, y) => !M.solidAt(W.map, x, y);
 /* 找路（上限 1500 格） */
@@ -331,7 +334,7 @@ W.draw = () => {
   // 小效果
   W.fx = W.fx.filter(f => t - f.t < 420); for (const f of W.fx) if (f.k === 'leaf'){ const k = (t - f.t) / 420; c.fillStyle = (m.th(f.x | 0, f.y | 0) || M.TH.grass).tg; for (let i = 0; i < 5; i++){ const a = i * 1.26 + .4; c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(ox + (f.x + Math.cos(a) * k * .7) * TD, oy + (f.y - .2 - Math.sin(k * Math.PI) * .35 + Math.sin(a) * .16) * TD, TD * .07, TD * .04, a + k * 4, 0, 7); c.fill(); } c.globalAlpha = 1; }
   if (W.mark && t - W.mark.t < 500){ const k = (t - W.mark.t) / 500; c.strokeStyle = `rgba(255,255,255,${(1 - k).toFixed(2)})`; c.lineWidth = TD * .07; c.beginPath(); c.ellipse(ox + (W.mark.x + .5) * TD, oy + (W.mark.y + .6) * TD, TD * (.2 + k * .35), TD * (.14 + k * .24), 0, 0, 7); c.stroke(); }
-  for (const e of W.ents) if (e.em) bubble(c, e, ox, oy); else if (e.re && !e.hide && e.fx > x0 - 1 && e.fx < x1 && e.fy > y0 - 1 && e.fy < y1 + 1) again(c, e, ox, oy);
+  for (const e of W.ents) if (e.em) bubble(c, e, ox, oy); else if (e.sl && !e.gone) zzz(c, e, ox, oy); else if (e.re && !e.hide && e.fx > x0 - 1 && e.fx < x1 && e.fy > y0 - 1 && e.fy < y1 + 1) again(c, e, ox, oy);
   sky(c, w, h, ox, oy, x0, y0, x1, y1);
 };
 function star(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
@@ -349,11 +352,11 @@ function drawBall(c, e, ox, oy){
 }
 // 泡在溫泉裡的（npc 寫 soak:1）：只露出上半身，水面有一圈
 function drawEnt(c, e, ox, oy){
-  if (e.ball) return drawBall(c, e, ox, oy); if (!e.n || !e.n.soak) return drawOne(c, e, ox, oy); const b = e.big || 1, X = ox + (e.fx + .5) * TD, Y = oy + (e.fy + .7) * TD, w = TD * .46 * b, q = M.calm() ? .5 : .5 + .5 * Math.sin(W.t / 700 + e.x);
-  c.save(); c.beginPath(); c.rect(X - TD * 3, Y - TD * 6, TD * 6, TD * 6); c.clip(); drawOne(c, e, ox, oy + TD * (.1 + .3 * b)); c.restore(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = TD * .05; c.beginPath(); c.ellipse(X, Y, w, w * .24, 0, .1, Math.PI - .1); c.stroke(); c.strokeStyle = `rgba(255,255,255,${(.5 - q * .35).toFixed(2)})`; c.beginPath(); c.ellipse(X, Y + TD * .05, w * (1.12 + q * .22), w * (.3 + q * .06), 0, .2, Math.PI - .2); c.stroke();
+  if (e.ball) return drawBall(c, e, ox, oy); if (!(e.soak || e.n && e.n.soak)) return drawOne(c, e, ox, oy); const b = e.big || 1, X = ox + (e.fx + .5) * TD, Y = oy + (e.fy + .7) * TD, w = TD * .46 * b, q = M.calm() ? .5 : .5 + .5 * Math.sin(W.t / 700 + e.x);
+  c.save(); c.beginPath(); c.rect(X - TD * 3, Y - TD * 6, TD * 6, TD * 6); c.clip(); drawOne(c, e, ox, oy + TD * (e.wild ? -.04 : .1 + .3 * b)); c.restore(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = TD * .05; c.beginPath(); c.ellipse(X, Y, w, w * .24, 0, .1, Math.PI - .1); c.stroke(); c.strokeStyle = `rgba(255,255,255,${(.5 - q * .35).toFixed(2)})`; c.beginPath(); c.ellipse(X, Y + TD * .05, w * (1.12 + q * .22), w * (.3 + q * .06), 0, .2, Math.PI - .2); c.stroke();
 }
 function drawOne(c, e, ox, oy){
-  const t = W.t, X = ox + (e.fx + .5) * TD, Y0 = oy + (e.fy + .92) * TD, mv = e.mv, k = mv ? mv.p : 0; let j = mv && mv.jump ? Math.sin(k * Math.PI) * TD * (mv.jump > 1 || mv.jump === .8 ? mv.jump : .55) : 0; if (e.hop != null){ const q = (t - e.hop) / (e.hd || 300); if (q < 1) j += Math.sin(q * Math.PI) * TD * (e.hh || .4); else e.hop = null; }
+  const t = W.t, X = ox + (e.fx + .5) * TD, Y0 = oy + (e.fy + .92 - (e.up || 0)) * TD, mv = e.mv, k = mv ? mv.p : 0; let j = mv && mv.jump ? Math.sin(k * Math.PI) * TD * (mv.jump > 1 || mv.jump === .8 ? mv.jump : .55) : 0; if (e.hop != null){ const q = (t - e.hop) / (e.hd || 300); if (q < 1) j += Math.sin(q * Math.PI) * TD * (e.hh || .4); else e.hop = null; }
   const Y = Y0 - j, sh = r => { c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, Y0 - TD * .02, TD * r, TD * r * .3, 0, 0, 7); c.fill(); };
   if (M.isDoll(e.k)){
     const D = M.DOLL[e.k], s = doll(e.k, Math.round(e.ang) % 24); if (!s.c) return; const wk = mv && !mv.jump && !e.surf && !e.slide, ph = (e.st + k) * Math.PI, bob = wk ? Math.abs(Math.sin(ph)) * TD * .09 : 0, sq = wk ? 1 + Math.cos(ph * 2) * .03 : 1 + (M.calm() ? 0 : Math.sin(t / 620 + e.x) * .012), rot = wk ? Math.sin(ph) * .055 : 0;
@@ -362,12 +365,16 @@ function drawOne(c, e, ox, oy){
     sh(.36); c.save(); c.translate(X, y - bob); c.rotate(rot); if (D.src === 'one' && (e.d === 'l')) c.scale(-1, 1); c.scale(2 - sq, sq); c.drawImage(s.c, -s.w / 2, -s.foot); c.restore(); return;
   }
   if (typeof e.k === 'number'){                         // 夢獸
-    const s = M.DEX[e.k], back = e.d === 'u', o = M.img(e.k, back, e.sh); if (!o) return; const sz = TD * Math.max(.95, Math.min(1.75, s.z * 1.28)) * (e.big || 1), hh = sz, ww = hh * o.w / o.h, pop = e.pop ? Math.min(1, (t - e.pop) / 200) : 1, fly = s.t.includes('fl') || s.t.includes('gh') || /shuijing|taideng|gugzhong/.test(s.id), ph = mv ? (e.st + k) * Math.PI : t / 480, bob = fly ? TD * (.12 + Math.sin(t / 360) * .05) : Math.abs(Math.sin(ph)) * TD * (mv ? .1 : .025); sh(.3 * Math.min(1.3, s.z)); c.save(); c.translate(X, Y - bob + hh * .04); const fl = e.d === 'r' ? -1 : 1; c.scale(fl * pop, pop); c.drawImage(o.c, -ww / 2, -hh, ww, hh); c.restore(); return;
+    const s = M.DEX[e.k], back = e.d === 'u', o = M.img(e.k, back, e.sh); if (!o) return; const sz = TD * Math.max(.95, Math.min(1.75, s.z * 1.28)) * (e.big || 1), hh = sz, ww = hh * o.w / o.h, pop = e.pop ? Math.min(1, (t - e.pop) / 200) : 1, fly = s.t.includes('fl') || s.t.includes('gh') || /shuijing|taideng|gugzhong/.test(s.id), ph = mv ? (e.st + k) * Math.PI : t / 480, bob = e.sl ? 0 : fly ? TD * (.12 + Math.sin(t / 360) * .05) : Math.abs(Math.sin(ph)) * TD * (mv ? .1 : .025), br = e.sl && !M.calm() ? Math.sin(t / 900 + e.x) * .025 : 0, zk = e.gone ? Math.max(0, 1 - (t - e.gone) / 180) : pop; if (!e.soak) sh(.3 * Math.min(1.3, s.z) * zk); c.save(); c.translate(X, Y - bob + hh * .04); const fl = e.d === 'r' ? -1 : 1; c.scale(fl * zk, zk); if (e.sl){ c.rotate(-.13); c.scale(1.05 - br, .9 + br); } c.drawImage(o.c, -ww / 2, -hh, ww, hh); c.restore();
+    if (e.wild && e.sh && !e.gone) for (let i = 0; i < 3; i++){ const q = (t / 1500 + i / 3) % 1; star(c, X + Math.sin(i * 2.4 + e.x) * ww * .46, Y - hh * (.3 + .28 * i), TD * .13 * Math.sin(q * Math.PI), '#fff6b0'); } return;
   }
   const s = sheet(e.k); if (!s || !s.c) return; const fr = mv ? (k < .5 ? 1 + e.st : 0) : 0, row = e.d === 'u' ? 1 : e.d === 'd' ? 0 : 2, cw = 96 * s.k, ch = 100 * s.k, dy = e.bob ? Math.abs(Math.sin(t / 300)) * TD * .08 : 0; c.save(); c.translate(X, Y - dy); if (e.d === 'l') c.scale(-1, 1); c.drawImage(s.c, (row * 3 + fr) * cw, 0, cw, s.h, -cw / 2, -96 * s.k, cw, s.h); c.restore();
 }
 function bubble(c, e, ox, oy){ const q = Math.min(1, (W.t - e.em.t) / 130), r = TD * .33 * (q < 1 ? q * 1.2 : 1), X = ox + (e.fx + .5) * TD, Y = oy + (e.fy - .72 - (e.big > 1 && typeof e.k === 'number' ? M.DEX[e.k].z * 1.28 * e.big - 1.1 : 0)) * TD; c.save(); c.translate(X, Y); c.fillStyle = '#fff'; c.strokeStyle = '#4a3550'; c.lineWidth = TD * .055; c.beginPath(); c.ellipse(0, 0, r * 1.05, r, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-r * .3, r * .82); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .8); c.fill(); c.beginPath(); c.moveTo(-r * .3, r * .88); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .86); c.stroke(); const k = e.em.k; c.fillStyle = k === '!' ? '#e2405a' : k === 'heart' ? '#ff6a8a' : k === 'mad' ? '#e2405a' : '#5a7ad0';
   if (k === 'heart'){ const s = r * .62; c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.5, -s * .2, -s * .7, -s * 1.2, 0, -s * .35); c.bezierCurveTo(s * .7, -s * 1.2, s * 1.5, -s * .2, 0, s * .8); c.fill(); } else if (k.length === 1 && 'udlr'.includes(k)){ const s = r * .66; c.fillStyle = '#ff7f9f'; c.rotate('urdl'.indexOf(k) * Math.PI / 2); c.beginPath(); [[0, -s], [s * .9, s * .05], [s * .34, s * .05], [s * .34, s * .85], [-s * .34, s * .85], [-s * .34, s * .05], [-s * .9, s * .05]].forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.closePath(); c.fill(); } else { c.font = `${Math.round(r * (k.length > 1 ? .8 : 1.35))}px "GenSenRounded","Huninn",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText({mad: '!!', dots: '⋯', note: '♪', zz: 'z', sweat: ';'}[k] || k, 0, r * .06); } c.restore(); }
+
+// 睡著的夢獸：頭上慢慢飄的 z
+function zzz(c, e, ox, oy){ const q = M.calm() ? .5 : W.t / 1900 + e.x * .37, h = typeof e.k === 'number' ? Math.max(.95, Math.min(1.75, M.DEX[e.k].z * 1.28)) * .8 : 1; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (let i = 0; i < 2; i++){ const k = (q + i * .5) % 1, X = ox + (e.fx + .62 + k * .34 + Math.sin(k * 7) * .05) * TD, Y = oy + (e.fy + .78 - h - k * .55) * TD; c.globalAlpha = Math.sin(k * Math.PI); c.font = `${Math.round(TD * (.24 + k * .14))}px "GenSenRounded","Huninn",sans-serif`; c.lineWidth = TD * .09; c.strokeStyle = '#4a3550'; c.strokeText('z', X, Y); c.fillStyle = '#fff'; c.fillText('z', X, Y); } c.restore(); }
 
 // 可以再比一次的訓練家：頭上有一顆小小的捕夢球
 function again(c, e, ox, oy){ const s = spr('ball', 0); if (!s.c) return; const k = .62, q = M.calm() ? 0 : Math.abs(Math.sin(W.t / 420 + e.x)) * TD * .09; c.drawImage(s.c, ox + (e.fx + .5) * TD - s.w * k / 2, oy + (e.fy - .46) * TD - q - s.h * k, s.w * k, s.h * k); }

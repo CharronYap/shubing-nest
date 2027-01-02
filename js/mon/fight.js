@@ -158,7 +158,7 @@ M.fight = async o => {
   M.bgm(o.bgm || T && T.bgm || (o.legend ? 'legend' : T ? (T.team ? 'grunt' : 'trainer') : 'wild')); await wipe(big, T && big && G.opt.anim !== 0 ? () => versus(T, typeof o.tr === 'string' ? o.tr : '', al) : null);
   M.mode = 'battle'; C.reset(); C.dbl = dbl ? 1 : 0; U.ov.innerHTML = ''; clr(); SD = [{}, {}]; WT = ['', 0]; xpEv.said = 0; U.keep(1); await C.setBg(M.battlePlace(o)); if (U.root) U.root.classList.add('bat'); const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'});
   const mine = al ? {mons: party.concat(al.m.map(q => mkFoe(q, {iv: al.iv == null ? 22 : al.iv}))), split: party.length, names: [M.DOLL[me].n, al.n], name: M.DOLL[me].n, ai2: al.ai} : {mons: party, name: M.DOLL[me].n};
-  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo || o.fair ? 1 : 0, dex: demo || o.fair ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
+  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, sneak: o.sneak, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo || o.fair ? 1 : 0, dex: demo || o.fair ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
   const ts = [C.trainer(0, me)]; if (T) ts.push(C.trainer(1, O.trk)); if (dbl){ if (al){ C.foc(0, 1); ts.push(C.trainer(0, al.k)); C.foc(0, 0); } if (T.k2){ C.foc(1, 1); ts.push(C.trainer(1, T.k2)); C.foc(1, 0); } } await unwipe(); if (!M.FAST){ const l = ts.map(t => C.tw(t, {ox: 0}, 420, 'out')); if (T){ await Promise.all(l); await C.sleep(120); } }
   let r = B.go(); await play(r.ev); let steps = 0;
   while (r.need !== 'end' && U.root && steps++ < 900){
@@ -176,7 +176,7 @@ M.fight = async o => {
 const name2 = T => T.n2 ? (M.isDoll(T.k2) ? M.DOLL[T.k2].n : (T.cl2 != null ? T.cl2 : M.TCLASS[T.k2] || '') + T.n2) : '';
 const trSay = (s, T, n, w, f) => s.startsWith('2:') ? f(s.slice(2), M.isDoll(T.k2) ? T.k2 : name2(T) || n, T.k2) : f(s, n, w);
 M.trSay = trSay;
-const wildItem = no => { const r = Math.random(), t = M.DEX[no].t[0]; return r < .04 ? 'nut' : r < .055 ? 'pil_' + t : r < .07 ? 'sequin' : ''; };
+const wildItem = M.wildItem = no => { const r = Math.random(), t = M.DEX[no].t[0]; return r < .04 ? 'nut' : r < .055 ? 'pil_' + t : r < .07 ? 'sequin' : ''; };
 function mkFoe(q, T){ if (!Array.isArray(q)) return q; const [no, lv, x = {}] = q; const iv = T.iv == null ? (T.big ? 22 : 9) : T.iv; const m = M.make(no, lv, {iv: M.STATS.map(() => iv), mv: x.mv, it: x.it || '', sh: 0, na: x.na == null ? undefined : x.na, ab: x.ab || 0, ev: T.big ? M.STATS.map(k => Math.min(60, lv)) : undefined}); return m; }
 let demoN = 0;
 async function demoAct(){ demoN++; const A = B.S[0].b; if (demoN === 1){ await U.say('先出招，把牠打累一點。不要打倒，倒了就抓不到了。', {bt: 1, n: '貓咪老師', who: 'nyanko'}); return {a: 'move', i: gentle(A)}; } await U.say('體力變少了。這時候丟捕夢球。', {bt: 1, n: '貓咪老師', who: 'nyanko'}); demoN = 0; return {a: 'ball', id: 'ball'}; }
@@ -228,7 +228,7 @@ const askSaf = () => new Promise(ok => {
   const p = U.push(`<div class="m-fg saf"><button type="button" class="f1" data-f="ball" data-1>${M.icon('gball')}<b>丟花園球</b></button><div class="rw"><button type="button" class="f2" data-f="eat">${M.icon('candy')}<b>丟點心</b></button><button type="button" class="f3" data-f="near">${M.icon('shoes')}<b>靠近</b></button><button type="button" class="f4" data-f="run">${U.ic('flee')}<b>先走了</b></button></div></div>`, {cls: 'm-fgp', click: (t, k) => { U.pop(p); ok(k); }});
 });
 M.safari = async (no, lv, o = {}) => {
-  const G = M.G, m = M.make(no, lv, o.mk), D = M.DEX[no], N = D.n, was = M.mode; O = {wild: 1}; B = null; M.bgm('wild'); await wipe(0); M.mode = 'battle'; C.reset(); U.ov.innerHTML = ''; clr(); U.keep(1); await C.setBg(M.battlePlace({where: 'g'})); if (U.root) U.root.classList.add('bat');
+  const G = M.G, m = o.m || M.make(no, lv, o.mk), D = M.DEX[no], N = D.n, was = M.mode; O = {wild: 1}; B = null; M.bgm('wild'); await wipe(0); M.mode = 'battle'; C.reset(); U.ov.innerHTML = ''; clr(); U.keep(1); await C.setBg(M.battlePlace({where: 'g'})); if (U.root) U.root.classList.add('bat');
   const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'}), tm = C.trainer(0, G.lead); await unwipe(); if (!M.FAST) C.tw(tm, {ox: 0}, 420, 'out'); else tm.ox = 0; M.see(no); await C.wildIn(m); fillBox(1, m); await msg(`野生的${N}從草叢裡探出頭來！`);
   let eat = 0, near = 0, res = '', n = 0;
   while (!res && U.root && n++ < 80){

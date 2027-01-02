@@ -91,7 +91,7 @@ ST.rival1 = async g => {
 /* ================= 貓咪老師示範怎麼抓 ================= */
 ST.demo = async g => {
   const e = g.E('profr1'), N = 'nyanko'; if (!e) return; g.face(e, 'me'); await g.say('站住。', N); await g.emote('me', '!'); await g.say('你不知道怎麼抓夢獸吧。……本大爺沒有特地在這裡等，是散步經過。', N); await g.say('看好，只示範一次。', N);
-  const x = await M.fight({wild: [10, 3], demo: 1}); await x.back(); M.W.music(); await U.fade(false, null, 240); await g.say('就這樣。先打累，再丟球。睡著的時候最好抓。', N); await g.say('球剩下的給你。拿著也是佔位子。', N); await g.give('ball', 5);
+  const x = await M.fight({wild: [10, 3], demo: 1}); await x.back(); M.W.music(); await U.fade(false, null, 240); await g.say('就這樣。先打累，再丟球。睡著的時候最好抓。', N); await g.say('草叢裡看得到的那些，走過去碰到就會對戰。有的正在睡覺，要【放輕腳步】用走的。你用跑的，牠就醒了。', N); await g.say('球剩下的給你。拿著也是佔位子。', N); await g.give('ball', 5);
   if (typeof S !== 'undefined' && S.album && S.album.adv && S.album.adv.p && S.album.adv.p.length && !F('oldgift')){ g.set('oldgift'); await g.say('對了。你以前就常常在外面亂跑，本大爺都有看到。', N); await g.say('那時候的份，折成這些給你。', N); await g.give('good', 5); await g.give('cake', 5); }
   await g.say('往北走是枕頭鎮。那邊有【道館】。哼，不用回頭看，本大爺要回去睡……研究了。', N); g.set('demo'); await U.fade(true, null, 240); g.rm(e); await U.fade(false, null, 240); M.save(1);
 };
