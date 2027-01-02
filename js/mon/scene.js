@@ -4,7 +4,11 @@
 (function(M){
 'use strict';
 const U = M.ui, TAU = Math.PI * 2, mix = M.K.mix, INK = '#4a3550';
-const C = M.scene = {now: 0, rate: 1, m: [null, null], tr: [null, null], fx: [], tm: [], tws: [], tint: null, shk: 0, wx: '', key: ''};
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };   // 舊的 Safari（16 以前）沒有
+/* 雙打：一邊兩格。cur＝每一邊現在在演的那一格（2＝兩隻一起），C.m[邊]、C.tr[邊]、feet(邊) 都照它拿；單打永遠是第 0 格 */
+const cur = [0, 0], MM = [[null, null], [null, null]], TT = [[null, null], [null, null]];
+const pair = a => Object.defineProperties({}, {0: {get: () => a[0][cur[0]] || null, set: v => { a[0][cur[0]] = v; }}, 1: {get: () => a[1][cur[1]] || null, set: v => { a[1][cur[1]] = v; }}});
+const C = M.scene = {foc: (s, p) => { cur[s] = p || 0; }, pos: s => cur[s], now: 0, rate: 1, m: pair(MM), tr: pair(TT), pair, dbl: 0, ptr: null, fx: [], tm: [], tws: [], tint: null, shk: 0, wx: '', key: ''};
 let W = 0, H = 0, SH = 0, S = 0, u = 1, D = 1, bg = null;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], lerp = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, PI = Math.PI;
 const EZ = {l: k => k, in: k => k * k, out: k => 1 - (1 - k) * (1 - k), io: k => k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k), back: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)};
@@ -19,8 +23,11 @@ function size(){
   W = U.w; H = U.h; D = U.dpr; const wide = U.root && U.root.classList.contains('wide'), box = H > 620 && W > 560 ? 132 : 104; SH = Math.max(150, H - box); S = Math.min(W, SH * 1.16); u = S / 390;
 }
 const ZZ = z => .62 + .42 * z;
-const feet = s => s ? {x: W * .5 + S * .245, y: SH * .56 - 4 * u} : {x: W * .5 - S * .235, y: SH * 1.0 - 2 * u};
-const tall = (no, s) => S * (s ? .435 : .48) * ZZ(M.DEX[no].z);
+const spot = (s, p) => s ? {x: W * .5 + S * (p ? .315 : -.085), y: SH * (p ? .535 : .5) - 2 * u} : {x: W * .5 + S * (p ? .09 : -.31), y: SH * (p ? .885 : .86) - 2 * u};   // 雙打：左邊那隻、右邊那隻
+const feet = s => { if (!C.dbl) return s ? {x: W * .5 + S * .245, y: SH * .56 - 4 * u} : {x: W * .5 - S * .235, y: SH * 1.0 - 2 * u}; if (cur[s] < 2) return spot(s, cur[s]); const a = spot(s, 0), b = spot(s, 1); return {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}; };
+const tall = (no, s) => S * (s ? .435 : .48) * ZZ(M.DEX[no].z) * (C.dbl ? s ? .72 : .74 : 1);
+// 每一格都做一次（做完把現在的格子還回去）
+const each = f => { const k = cur.slice(); for (const s of [1, 0]) for (const p of C.dbl ? [0, 1] : [0]){ cur[s] = p; f(s, p); } cur[0] = k[0]; cur[1] = k[1]; };
 // 夢獸身體的中間（招式從這裡出去、打在這裡）
 const at = s => { const f = feet(s), m = C.m[s], h = m ? tall(m.no, s) : S * .36; return {x: f.x + (m ? m.ox * u : 0), y: f.y - h * .46 + (m ? m.oy * u : 0), h}; };
 C.at = at; C.unit = () => u;
@@ -70,7 +77,7 @@ C.put = put;
 
 /* ---------- 背景 ---------- */
 const SKY = {day: ['#a8dcff', '#e9f7ff'], dawn: ['#c9c2f0', '#ffe2cf'], dusk: ['#f7a98c', '#ffe3b8'], night: ['#34386f', '#7d79bd'], rain: ['#9fb0cc', '#dbe4ef']};
-const DECO = {grass: ['tree', 'treeb', 'tree'], town: ['house', 'tree', 'tree'], forest: ['yarn', 'yarn', 'yarn'], slope: ['laundry', 'treeb', 'treeb'], beach: ['boat', 'buoy'], mud: ['mudhut', 'tree', 'rock'], cotton: ['cotton', 'cotton', 'cotton'], snow: ['pines', 'pines', 'snowman'], city: ['cityh', 'cityh', 'treeb'], vroad: ['pine', 'rock', 'pine'], star: ['pine', 'lamp', 'pine'], cave: ['rock', 'rock', 'mush'], cavem: ['rock', 'pots', 'rock'], icec: ['rock', 'icicles', 'rock']};
+const DECO = {grass: ['tree', 'treeb', 'tree'], town: ['house', 'tree', 'tree'], forest: ['yarn', 'yarn', 'yarn'], slope: ['laundry', 'treeb', 'treeb'], beach: ['boat', 'buoy'], mud: ['mudhut', 'tree', 'rock'], cotton: ['cotton', 'cotton', 'cotton'], snow: ['pines', 'pines', 'snowman'], city: ['cityh', 'cityh', 'treeb'], vroad: ['pine', 'rock', 'pine'], star: ['pine', 'lamp', 'pine'], cave: ['rock', 'rock', 'mush'], cavem: ['rock', 'pots', 'rock'], icec: ['rock', 'icicles', 'rock'], sofa: ['sofat', 'sofat', 'sofat'], snack: ['cookt', 'cookt', 'cookt'], gap: ['popc', 'coinb', 'pilone']};
 /* p: {k:'field'|'cave'|'water'|'room', th, ph 時間, fl, wl, wp, em 館徽(0-3), deco:[物件]} */
 function paint(p){ const k = PK; PK = 1; try { return paint0(p); } finally { PK = k; } }
 function paint0(p){
@@ -81,7 +88,8 @@ function paint0(p){
     c.strokeStyle = st; c.lineWidth = 1.6 * u; c.setLineDash([6 * u, 6 * u]); c.beginPath(); for (let i = 1; i < n; i++){ c.moveTo(0, ys[i]); c.lineTo(W, ys[i]); } for (let j = -m; j <= m; j++){ c.moveTo(X(j, y0), y0); c.lineTo(X(j, H), H); } c.stroke(); c.setLineDash([]);
   };
   const row = (ids, y, sc, seed, al) => { const k = TDk() * 48 / D; let x = -20 * u, i = 0; while (x < W + 40 * u){ const id = ids[Math.floor(M.hash2(i, seed, 5) * ids.length)], d = M.OBJ[id], v = Math.floor(M.hash2(i, seed, 6) * (d.v || 1)), s = M.spr(id, v), h = d.H * sc * u, w = d.W * sc * u; if (s.c){ c.globalAlpha = al; c.drawImage(s.c, x - w / 2, y - h + 5 * sc * u + M.hash2(i, seed, 7) * 6 * u, w, h); c.globalAlpha = 1; } else wait.push(s.p); x += w * (.62 + M.hash2(i, seed, 8) * .5); i++; } };
-  const pad = (s, a, b, st) => { const f = feet(s), rx = S * (s ? .235 : .29), ry = rx * .27, y = f.y - ry * .15; c.fillStyle = '#2a1f3a26'; c.beginPath(); c.ellipse(f.x, y + ry * .22, rx * 1.03, ry * 1.06, 0, 0, TAU); c.fill(); c.fillStyle = b; c.beginPath(); c.ellipse(f.x, y + ry * .12, rx, ry, 0, 0, TAU); c.fill(); c.fillStyle = a; c.beginPath(); c.ellipse(f.x, y, rx, ry, 0, 0, TAU); c.fill(); c.strokeStyle = st || '#fff'; c.lineWidth = 2 * u; c.setLineDash([7 * u, 6 * u]); c.beginPath(); c.ellipse(f.x, y, rx * .86, ry * .82, 0, 0, TAU); c.stroke(); c.setLineDash([]); };
+  const pad = (s, a, b, st) => { if (!C.dbl) return pad1(s, a, b, st); const k = cur[s]; for (const p of [0, 1]){ cur[s] = p; pad1(s, a, b, st); } cur[s] = k; };
+  const pad1 = (s, a, b, st) => { const f = feet(s), rx = S * (s ? .235 : .29) * (C.dbl ? s ? .72 : .66 : 1), ry = rx * .27, y = f.y - ry * .15; c.fillStyle = '#2a1f3a26'; c.beginPath(); c.ellipse(f.x, y + ry * .22, rx * 1.03, ry * 1.06, 0, 0, TAU); c.fill(); c.fillStyle = b; c.beginPath(); c.ellipse(f.x, y + ry * .12, rx, ry, 0, 0, TAU); c.fill(); c.fillStyle = a; c.beginPath(); c.ellipse(f.x, y, rx, ry, 0, 0, TAU); c.fill(); c.strokeStyle = st || '#fff'; c.lineWidth = 2 * u; c.setLineDash([7 * u, 6 * u]); c.beginPath(); c.ellipse(f.x, y, rx * .86, ry * .82, 0, 0, TAU); c.stroke(); c.setLineDash([]); };
   if (p.k === 'room'){
     const wl = p.wl || '#fff0d8', g = c.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, mix(wl, -.1)); g.addColorStop(1, wl); c.fillStyle = g; c.fillRect(0, 0, W, hy + 1); c.fillStyle = mix(wl, .35); for (let x = (cx % (34 * u)) - 34 * u; x < W; x += 34 * u) c.fillRect(x, 0, 12 * u, hy);
     if (p.deco) row(p.deco, hy + 6 * u, .8, 3, 1);
@@ -97,8 +105,10 @@ function paint0(p){
     else for (let i = 0; i < 4; i++){ const x = (M.hash2(i, 9) * 1.2 - .1) * W, y = hy * (.12 + M.hash2(i, 8) * .4), r = (13 + M.hash2(i, 7) * 10) * u; c.fillStyle = '#ffffffd0'; c.beginPath(); c.ellipse(x, y, r * 2, r * .7, 0, 0, TAU); c.ellipse(x - r * .5, y - r * .45, r * .85, r * .7, 0, 0, TAU); c.ellipse(x + r * .6, y - r * .3, r * .7, r * .55, 0, 0, TAU); c.fill(); }
     if (p.k === 'water'){ c.fillStyle = '#6db9e8'; c.fillRect(0, hy, W, H - hy); const n = 9; for (let i = 0; i < n; i++){ const y = hy + (H - hy) * Math.pow(i / n, 1.5); c.fillStyle = i & 1 ? '#7cc6f0' : '#74bfec'; c.fillRect(0, y, W, H); c.strokeStyle = '#ffffff90'; c.lineWidth = (1 + i * .3) * u; c.beginPath(); for (let x = (i % 2) * 40 * u - 30 * u; x < W; x += (60 + i * 16) * u){ c.moveTo(x, y + 8 * u); c.quadraticCurveTo(x + 9 * u, y + 2 * u, x + 18 * u, y + 8 * u); } c.stroke(); } c.fillStyle = mix(sk[1], -.12); c.beginPath(); c.moveTo(0, hy); c.quadraticCurveTo(W * .2, hy - 22 * u, W * .42, hy); c.fill(); pad(1, '#fff3f6', '#ff9cc2', '#ff9cc2'); pad(0, '#fff3f6', '#ff9cc2', '#ff9cc2'); }
     else {
-      const far = ph === 'night' ? mix(T.b, -.42) : mix(T.b, .28), nr = ph === 'night' ? mix(T.a, -.3) : mix(T.a, .08); c.fillStyle = far; c.beginPath(); c.moveTo(0, hy + 2); for (let i = 0; i <= 5; i++) c.quadraticCurveTo(W * (i + .5) / 5, hy - (24 + M.hash2(i, 4) * 40) * u, W * (i + 1) / 5, hy - 4 * u); c.lineTo(W, hy + 2); c.fill();
-      row(DECO[p.th] || DECO.grass, hy + 7 * u, p.th === 'city' ? .62 : .74, 2, 1); const hz = c.createLinearGradient(0, hy - 90 * u, 0, hy); hz.addColorStop(0, sk[1] + '30'); hz.addColorStop(1, sk[1] + '78'); c.fillStyle = hz; c.fillRect(0, hy - 90 * u, W, 92 * u); const a = ph === 'night' ? mix(T.a, -.3) : ph === 'dusk' ? mix(T.a, 0) : T.a, b = ph === 'night' ? mix(T.b, -.34) : T.b; floor(a, b, ph === 'night' ? mix(T.st, -.25) : T.st, hy); if (ph === 'night'){ const q = c.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#2a2a6622'); q.addColorStop(1, '#2a2a6600'); c.fillStyle = q; c.fillRect(0, 0, W, H); } if (ph === 'dusk'){ c.fillStyle = '#ff9a5a1c'; c.fillRect(0, 0, W, H); }
+      const dk = p.th === 'deck', nt = ph === 'night' ? -.38 : 0;
+      if (dk){ for (let i = 0; i < 5; i++){ const y = hy - (50 - i * 10) * u; c.fillStyle = mix(i & 1 ? T.wa : T.wd, nt); c.fillRect(0, y, W, 60 * u); c.strokeStyle = mix(T.we, nt) + '80'; c.lineWidth = 1.6 * u; c.beginPath(); for (let x = (i % 2) * 24 * u - 20 * u; x < W; x += 52 * u){ c.moveTo(x, y + 7 * u); c.quadraticCurveTo(x + 7 * u, y + 2 * u, x + 14 * u, y + 7 * u); } c.stroke(); } c.fillStyle = mix(T.wall, nt * .6); c.fillRect(0, hy - 15 * u, W, 13 * u); c.fillStyle = mix(T.face, nt * .6); c.fillRect(0, hy - 3 * u, W, 6 * u); }   // 浴缸號上面：後面是一整片地毯海和浴缸的邊
+      const far = ph === 'night' ? mix(T.b, -.42) : mix(T.b, .28); if (!dk){ c.fillStyle = far; c.beginPath(); c.moveTo(0, hy + 2); for (let i = 0; i <= 5; i++) c.quadraticCurveTo(W * (i + .5) / 5, hy - (24 + M.hash2(i, 4) * 40) * u, W * (i + 1) / 5, hy - 4 * u); c.lineTo(W, hy + 2); c.fill();
+      row(DECO[p.th] || DECO.grass, hy + 7 * u, p.th === 'city' ? .62 : .74, 2, 1); const hz = c.createLinearGradient(0, hy - 90 * u, 0, hy); hz.addColorStop(0, sk[1] + '30'); hz.addColorStop(1, sk[1] + '78'); c.fillStyle = hz; c.fillRect(0, hy - 90 * u, W, 92 * u); } const A = dk ? '#efd2a4' : T.a, B = dk ? '#e8c896' : T.b, a = ph === 'night' ? mix(A, -.3) : A, b = ph === 'night' ? mix(B, -.34) : B, st = dk ? '#fff2d8' : T.st; floor(a, b, ph === 'night' ? mix(st, -.25) : st, hy); if (ph === 'night'){ const q = c.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#2a2a6622'); q.addColorStop(1, '#2a2a6600'); c.fillStyle = q; c.fillRect(0, 0, W, H); } if (ph === 'dusk'){ c.fillStyle = '#ff9a5a1c'; c.fillRect(0, 0, W, H); }
       const pp = p.grass ? T.tg : T.p; pad(1, p.grass ? mix(T.tg, .18) : T.p, p.grass ? mix(T.tg, -.2) : T.pe, p.grass ? mix(T.tg, .55) : '#fff'); pad(0, p.grass ? mix(T.tg, .18) : T.p, p.grass ? mix(T.tg, -.2) : T.pe, p.grass ? mix(T.tg, .55) : '#fff');
     }
   }
@@ -106,7 +116,8 @@ function paint0(p){
 }
 const TDk = () => (M.W && M.W.T ? M.W.T * D : 48 * D) / 48 / 48;
 C.setBg = async p => { C.place = p; size(); const r = paint(p); bg = r.cv; C.key = W + 'x' + H; if (r.wait){ await Promise.race([r.wait, M.wait(900)]); bg = paint(p).cv; } };
-function repaint(){ C.key = W + 'x' + H; bg = paint(C.place).cv; }
+// 對戰中轉手機：樹和房子要照新的大小重新準備，準備好了再畫一次
+function repaint(){ C.key = W + 'x' + H; const r = paint(C.place); bg = r.cv; if (r.wait) r.wait.then(() => { if (bg === r.cv) bg = paint(C.place).cv; }); }
 
 /* ---------- 夢獸、訓練家 ---------- */
 const TN = {};
@@ -116,7 +127,7 @@ C.ready = m => m ? Promise.all([new Promise(ok => { const o = M.img(m.no, true, 
 function drawMon(c, s){
   const m = C.m[s]; if (!m || m.al <= 0 || m.sc <= .01) return; const f = feet(s), t = C.now - m.t, x = f.x + m.ox * u, y = f.y + m.oy * u, calm = M.calm();
   if (m.sub){ const sp = M.spr('pilone', 0), h = S * .24; c.save(); c.globalAlpha = m.al; c.translate(x, y + sin(t / 380) * 2 * u); if (sp.c) c.drawImage(sp.c, -h * .62, -h, h * 1.24, h); c.restore(); return; }
-  const o = M.img(m.no, !s, m.sh); if (!o) return; const hv = M.air(m.no), h = Math.min(tall(m.no, s), s ? (f.y - (hv ? 13 : 4) * u) / .955 : 1e9) * m.sc, w = h * o.w / o.h, bob = calm || m.still ? 0 : hv ? sin(t / 430) * 3.6 * u : 0, br = calm || m.still ? 0 : sin(t / 520 + s) * .013;
+  const o = M.img(m.no, !s, m.sh); if (!o) return; const hv = M.air(m.no), h = Math.min(tall(m.no, s), s ? (f.y - (C.dbl ? 46 : hv ? 13 : 4) * u) / .955 : 1e9) * m.sc, w = h * o.w / o.h, bob = calm || m.still ? 0 : hv ? sin(t / 430) * 3.6 * u : 0, br = calm || m.still ? 0 : sin(t / 520 + s + cur[s] * 2) * .013;
   if (m.oy > -120 && !m.nosh){ c.fillStyle = `rgba(42,31,58,${.2 * m.al})`; c.beginPath(); c.ellipse(x, f.y - 2 * u, w * .3 * m.sx, w * .075, 0, 0, TAU); c.fill(); }
   c.save(); c.globalAlpha = m.al; c.translate(x, y + bob - (hv ? 5 * u : 0)); if (m.rot) { c.translate(0, -h * .45); c.rotate(m.rot); c.translate(0, h * .45); } c.scale(m.sx * (1 - br * .6), m.sy * (1 + br)); c.drawImage(o.c, -w / 2, -h * .955, w, h);
   const tn = (col, a) => { const q = tinted(m.no, !s, m.sh, col); if (q){ c.globalAlpha = m.al * a; c.drawImage(q, -w / 2, -h * .955, w, h); } }; if (m.tint) tn(m.tint[0], m.tint[1]); if (m.fl > 0) tn(m.fc, Math.min(1, m.fl)); c.restore();
@@ -126,8 +137,9 @@ function trainerImg(k, back){
   if (M.isDoll(k)){ const D0 = M.DOLL[k], id = M.dollFile(k); let i = DOLLI[k]; if (!i){ i = DOLLI[k] = new Image(); i.src = id; } if (!i.complete || !i.naturalWidth) return null; const f = D0.src === 'spin' ? 384 : i.naturalWidth, a = back ? 12 : 21; return {i, sx: D0.src === 'spin' ? (a % 6) * 384 : 0, sy: D0.src === 'spin' ? Math.floor(a / 6) * 384 : 0, sw: f, sh: f, foot: D0.foot / f, w: D0.w / f}; }
   const q = k + (back ? 'b' : 'f'); let i = LOOKI[q]; if (!i){ i = LOOKI[q] = new Image(); const svg = M.who(k, back ? 'b' : 'f', 0, 5); i.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg); } return i.complete && i.naturalWidth ? {i, sx: 0, sy: 0, sw: i.naturalWidth, sh: i.naturalHeight, foot: .96, w: .8} : null;
 }
+C.trOff = t => { for (const a of TT) a.forEach((q, i) => { if (q === t) a[i] = null; }); };
 C.trainer = (s, k) => { C.tr[s] = k ? {k, ox: s ? 260 : -260, al: 1, oy: 0} : null; if (k) trainerImg(k, !s); return C.tr[s]; };
-function drawTr(c, s){ const t = C.tr[s]; if (!t || t.al <= 0) return; const o = trainerImg(t.k, !s); if (!o) return; const f = feet(s), h = S * (s ? .37 : .5) * (M.isDoll(t.k) ? 1.12 : 1), w = h * o.sw / o.sh, x = f.x + t.ox * u, y = f.y + t.oy * u; c.fillStyle = `rgba(42,31,58,${.2 * t.al})`; c.beginPath(); c.ellipse(x, y - 2 * u, w * .28, w * .07, 0, 0, TAU); c.fill(); c.globalAlpha = t.al; c.drawImage(o.i, o.sx, o.sy, o.sw, o.sh, x - w / 2, y - h * o.foot, w, h); c.globalAlpha = 1; }
+function drawTr(c, s){ const t = C.tr[s]; if (!t || t.al <= 0) return; const o = trainerImg(t.k, !s); if (!o) return; const f = feet(s), h = S * (s ? .37 : .5) * (M.isDoll(t.k) ? 1.12 : 1) * (C.dbl ? .8 : 1), w = h * o.sw / o.sh, x = f.x + t.ox * u, y = f.y + t.oy * u; c.fillStyle = `rgba(42,31,58,${.2 * t.al})`; c.beginPath(); c.ellipse(x, y - 2 * u, w * .28, w * .07, 0, 0, TAU); c.fill(); c.globalAlpha = t.al; c.drawImage(o.i, o.sx, o.sy, o.sw, o.sh, x - w / 2, y - h * o.foot, w, h); c.globalAlpha = 1; }
 
 /* ---------- 每一幀 ---------- */
 M.fightDraw = (now, dt) => {
@@ -137,8 +149,10 @@ M.fightDraw = (now, dt) => {
   const c = U.cv.getContext('2d'); c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (C.big){ drawBig(c); return; } if (!bg) return;
   let sx = 0, sy = 0; if (C.shk > 0 && !M.calm()){ C.shk = Math.max(0, C.shk - d / 400); sx = sin(T / 17) * 9 * C.shk * u; sy = cos(T / 13) * 6 * C.shk * u; } c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H); if (sx || sy) c.drawImage(bg, 0, 0, bg.width, bg.height, sx, sy, W, H); c.save(); c.translate(sx, sy);
   if (C.tint && C.tint.a > 0){ c.fillStyle = C.tint.c; c.globalAlpha = C.tint.a; c.fillRect(-20, -20, W + 40, H + 40); c.globalAlpha = 1; }
-  const run = b => { for (const q of C.fx) if (!!q.back === b && T >= q.t){ c.save(); q.d(c, Math.min(1, (T - q.t) / q.ms), T - q.t); c.restore(); } }; run(true); drawTr(c, 1); drawMon(c, 1); drawTr(c, 0); drawMon(c, 0); weather(c, T); if (C.ball) drawBall(c); run(false); c.restore();
+  const run = b => { for (const q of C.fx) if (!!q.back === b && T >= q.t){ c.save(); q.d(c, Math.min(1, (T - q.t) / q.ms), T - q.t); c.restore(); } }; run(true); each(s => { drawTr(c, s); drawMon(c, s); }); if (C.ptr) drawPtr(c, T); weather(c, T); if (C.ball) drawBall(c); run(false); c.restore();
 };
+// 雙打：現在在問的那隻、要打的那隻，頭上一個箭頭
+function drawPtr(c, T){ const [s, p] = C.ptr, k = cur[s]; cur[s] = p; const m = C.m[s], a = at(s); cur[s] = k; if (!m) return; const y = Math.max(50 * u, a.y - a.h * .6) + (M.calm() ? 0 : sin(T / 170) * 4 * u); c.save(); c.translate(a.x, y); c.fillStyle = s ? '#ef5a7a' : '#5fa8f0'; poly(c, [[-11 * u, -9 * u], [11 * u, -9 * u], [0, 8 * u]]); c.fill(); ol(c, 11 * u, .24); c.restore(); }
 C.wxd = [];
 function weather(c, T){
   const k = C.wx; if (!k || M.calm()) return; if (!C.wxd.length) for (let i = 0; i < 46; i++) C.wxd.push([Math.random(), Math.random(), .6 + Math.random() * .7]); const md = v => ((v % 1) + 1) % 1, t = T / 1000;
@@ -161,9 +175,10 @@ C.shiny = async s => { const p = at(s); M.sfx('shiny'); for (let i = 0; i < 9; i
 C.recall = async s => { const e = C.m[s]; if (!e) return; e.fl = 0; e.fc = '#ff9cc2'; M.sfx('recall'); await tw(e, {fl: 1}, 110); await tw(e, {sc: 0}, 190, 'in'); C.m[s] = null; };
 C.wildIn = async m => { const e = C.mon(1, m); await C.ready(m); e.ox = 180; e.fl = .75; e.fc = '#3a2c52'; await tw(e, {ox: 0}, 460, 'out'); M.sfx('cry:' + m.no); await tw(e, {fl: 0}, 240); if (m.sh) await C.shiny(1); };
 C.faint = async s => { const e = C.m[s]; if (!e) return; M.sfx('cry:' + e.no + ':low'); await sleep(240); M.sfx('faint'); e.nosh = 1; await Promise.all([tw(e, {oy: 46, al: 0, sy: .7}, 380, 'in')]); C.m[s] = null; };
-/* 抓：n 搖幾下、ok 抓到了沒 */
-C.capture = async (id, n, ok) => {
+/* 抓：n 搖幾下、ok 抓到了沒、cc 會心捕捉（球在空中先抖三下） */
+C.capture = async (id, n, ok, cc) => {
   const e = C.m[1], f = feet(1), p = at(1), hit = {x: p.x, y: p.y - 4 * u}; M.sfx('throw'); const b = await throwBall(id, {x: feet(0).x, y: SH * .72}, hit, 120, 480); M.sfx('ballhit'); b.rot = 0; pops(hit, '#ffb3cc', 8); if (e){ e.fc = '#ffd9e6'; await tw(e, {fl: 1}, 90); const h = tall(e.no, 1) / u; await tw(e, {sc: .02, oy: -h * .42}, 240, 'in'); e.al = 0; }
+  if (cc){ M.sfx('stars'); for (let i = 0; i < 3; i++){ pops({x: b.x, y: b.y}, '#ffe06a', 5); await tw(b, {x: hit.x - 7 * u, rot: -.3}, 60); await tw(b, {x: hit.x + 7 * u, rot: .3}, 80); await tw(b, {x: hit.x, rot: 0}, 50); } }
   b.gy = f.y; await tw(b, {y: f.y - 12 * u}, 260, 'in'); M.sfx('ballland'); await tw(b, {y: f.y - 26 * u}, 100, 'out'); await tw(b, {y: f.y - 12 * u}, 110, 'in'); await sleep(260);
   for (let i = 0; i < n; i++){ M.sfx('shake'); await tw(b, {rot: -.42, x: hit.x - 5 * u}, 90); await tw(b, {rot: .42, x: hit.x + 5 * u}, 150); await tw(b, {rot: 0, x: hit.x}, 90); await sleep(420); }
   if (ok){ M.sfx('caught'); for (let i = 0; i < 3; i++) add(620, (c, k) => put(c, 'star', hit.x + (i - 1) * 34 * u * EZ.out(k), f.y - 24 * u - sin(k * PI) * 42 * u, 9 * u * (1 - k * .5), k * 3, '#ffe06a', null, 1 - k * k)); add(400, (c, k) => { c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 4 * u; c.beginPath(); c.arc(b.x, b.y, (14 + 26 * k) * u, 0, TAU); c.stroke(); }); await sleep(620); return; }
@@ -349,7 +364,7 @@ C.heal = async s => { M.sfx('m:heal'); await rise(s, {s: 'spark', c: ['#9fe6a8',
 C.xpup = async s => { M.sfx('lvup'); rings(at(s), {c: '#8fd0ff', n: 2, r: 60}); await rise(s, {s: 'spark', c: ['#8fd0ff', '#fff', '#ffe06a'], r: 11, n: 13, ms: 560, gap: 24}); };
 C.sub = async (s, on) => { const e = C.m[s]; if (!e) return; burst(at(s), {s: 'fluff', c: '#fff', n: 7, r: 15, d: 44}); M.sfx('m:poof'); e.sub = on; await sleep(240); };
 C.setWx = w => { C.wx = w || ''; };
-C.reset = () => { C.m = [null, null]; C.tr = [null, null]; C.fx = []; C.tws.forEach(q => q.ok()); C.tws = []; C.tm.forEach(q => q.ok()); C.tm = []; C.tint = null; C.shk = 0; C.ball = null; C.wx = ''; C.big = null; C.rate = 1; };
+C.reset = () => { for (const a of [...MM, ...TT]) a.fill(null); cur.fill(0); C.dbl = 0; C.ptr = null; C.fx = []; C.tws.forEach(q => q.ok()); C.tws = []; C.tm.forEach(q => q.ok()); C.tm = []; C.tint = null; C.shk = 0; C.ball = null; C.wx = ''; C.big = null; C.rate = 1; };
 
 /* ---------- 進化 ---------- */
 function drawBig(c){

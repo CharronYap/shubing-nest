@@ -14,7 +14,7 @@ function a(n, id, name, t, b, o){
 }
 /* 初始 */
 a(1,'songya','松芽甲','gr',[52,55,65,48,53,42],{c:45,g:'m',ab:'grow',z:.8,m:.5,kg:9,k:'松芽夢獸',tm:'roll tomb dig brick',to:[2,'lv',16],
-  ls:'1 tackle|1 growl|4 harden|7 absorb|10 vine|14 leech|18 leaf|22 roll|26 seedb|30 synth|35 blade|40 slam|45 idef|50 wood|56 quake',
+  ls:'1 tackle|1 growl|4 absorb|7 harden|10 vine|14 leech|18 leaf|22 roll|26 seedb|30 synth|35 blade|40 slam|45 idef|50 wood|56 quake',
   tx:'睡覺時會把自己捲成一顆松果。頭上的小芽如果轉來轉去，就是在找太陽。'});
 a(2,'songlin','松鱗甲','gr',[65,70,84,58,68,60],{c:45,g:'m',ab:'grow',z:1,m:1,kg:28,k:'盾鱗夢獸',tm:'roll tomb dig brick',to:[3,'lv',34],
   tx:'手臂上的兩面小盾牌每天都會自己擦亮。站在牠後面睡午覺，很安心。'});
@@ -36,7 +36,7 @@ a(9,'yinhe','銀河鯨皇','wa ps',[98,68,82,112,102,68],{c:45,g:'m',ab:'torrent
   tx:'肚子裡裝著一條銀河。聽說睡不著的人盯著看，數到第七顆就會睡著。'});
 /* 小路、森林 */
 a(10,'nuonuo','糯糯雀','no fl',[42,45,40,35,36,54],{c:255,g:'m',ab:'goodeye runaway',z:.7,m:.3,kg:2,k:'麻糬夢獸',tm:'uturn',to:[11,'lv',16],
-  ls:'1 tackle|1 growl|4 peck|8 sand|12 quick|16 wing|20 focus|24 aerial|29 agil|34 roost|39 drill|44 tailw|50 brave',
+  ls:'1 tackle|1 growl|4 peck|8 sand|12 quick|16 wing|20 focus|24 aerial|29 agil|32 fly|34 roost|39 drill|44 tailw|50 brave',
   tx:'捏起來軟軟的，像剛做好的麻糬。被捏的時候會假裝很兇。'});
 a(11,'pifeng','披風隼','no fl',[62,66,55,50,52,72],{c:120,g:'m',ab:'goodeye tricky',z:.95,m:1.1,kg:18,k:'披風夢獸',tm:'uturn',to:[12,'lv',32],
   tx:'覺得自己是蒙面俠客。做好事不留名，但是會在旁邊等你問。'});
@@ -144,12 +144,12 @@ a(50,'bubu','布布虎','fg',[52,68,48,32,42,62],{c:190,g:'m',ab:'guts focused',
 a(51,'huwei','虎威將','fg',[82,120,76,48,70,94],{c:60,g:'m',ab:'guts scare',z:1.22,m:1.9,kg:92,k:'武生夢獸',tm:'dig rslide quake',evo:'fpunch',ex:'40 slam|50 aura',
   tx:'每次出場都要先亮相，擺三秒鐘的姿勢。這三秒請不要打牠，很沒禮貌。'});
 a(52,'beidan','被單鬼','gh',[46,48,42,58,48,58],{c:190,g:'m',ab:'float prank',z:.82,m:.7,kg:1,k:'被單夢獸',tm:'wisp',to:[53,'lv',30],
-  ls:'1 astn|1 growl|4 lick|8 cray|12 confu|16 ssnk|20 hex|24 hypno|28 sball|33 eater|38 nmare|43 psych|48 bond|54 dpulse',
+  ls:'1 astn|1 growl|4 lick|8 cray|12 confu|14 night|16 ssnk|20 hex|24 hypno|28 sball|33 eater|38 nmare|43 psych|48 bond|54 dpulse',
   tx:'最喜歡躲在曬好的被單裡嚇人。被抱走去鋪床的時候，牠比誰都驚慌。'});
 a(53,'yewei','夜帷鬼后','gh',[72,66,74,108,90,85],{c:60,g:'m',ab:'float expert',z:1.22,m:2,kg:6,k:'夜帷夢獸',tm:'wisp dazz',evo:'skiss',ex:'41 dazz',
   tx:'輕輕把布幕一拉，天就黑了。據說窗簾沒拉好的房間，牠會進來幫忙拉好。'});
 a(54,'gugzhong','咕咕鐘','st fl',[70,78,98,74,74,78],{c:75,g:'m',ab:'sturdy faster',z:1,m:.9,kg:24,k:'報時夢獸',tm:'uturn',
-  ls:'1 peck|1 metal|6 wing|11 mclaw|16 bell|21 aerial|26 idef|31 flash|36 drill|41 tailw|46 ihead|52 brave',
+  ls:'1 peck|1 metal|6 wing|11 mclaw|16 bell|21 aerial|26 idef|31 flash|34 fly|36 drill|41 tailw|46 ihead|52 brave',
   tx:'每到整點就慌慌張張探出頭來。牠的鐘快了五分鐘，牠說這樣才不會遲到。'});
 a(55,'tiandeng','天燈靈','fi gh',[70,50,62,108,82,98],{c:75,g:'m',ab:'float lucky hotbody',z:.98,m:.8,kg:1,k:'天燈夢獸',tm:'sunny',
   ls:'1 ember|1 astn|6 cray|11 wisp|16 gust|21 hex|26 fspin|31 flame|36 sball|41 wish|46 calm|52 overheat',
@@ -169,7 +169,7 @@ a(60,'wumian','無眠獸','da gh',[95,120,85,120,85,95],{c:45,g:'s',ab:'baddream
   ls:'1 bite|1 snarl|10 ssnk|20 hex|30 nslash|36 taunt|40 sball|43 crunch|45 neverend|55 plot|65 nmare',
   tx:'身上的眼睛一隻都沒有閉起來過。其實牠很想睡，只是從來沒有人唱歌給牠聽。'});
 a(61,'xiaoming','曉鳴鳳','fi fl',[95,110,85,115,90,105],{c:10,g:'s',ab:'callsun',z:1.4,m:2.9,kg:70,k:'曉光夢獸',tm:'solar uturn',leg:1,fr:35,
-  ls:'1 ember|1 peck|10 wing|20 flwheel|30 slash|40 sunny|50 flame|56 roost|60 brave|60 daybreak|75 overheat',
+  ls:'1 ember|1 peck|10 wing|20 flwheel|30 slash|35 fly|40 sunny|50 flame|56 roost|60 brave|60 daybreak|75 overheat',
   tx:'站在最高的地方叫一聲，太陽才會起床。冬天會晚一點叫，因為太陽賴床。'});
 
 /* 進化後的學招：照第一型態的表，進化等級以後的往後延一點 */

@@ -23,7 +23,7 @@ const I = U.I = {
   back: '<path d="M10 6l-6 6 6 6"/><path d="M4.500 12H20"/>', run: '<path d="M4 16l5-8 4 3 3-5M4 20h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   fight: '<path d="M5 19l9-9M14 10l5-5-1 4-3 3zM5 15l4 4M4 20l2-2"/>', flee: '<path d="M4 7h7M3 12h7M5 17h6"/><path d="M13 5l7 7-7 7"/>', swap: '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>', moon: '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/>',
-  star: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900L6.700 20l1.100-6L3.400 9.800l6-.8z"/>', ok: '<path d="M5 12.500l5 5 9.500-11"/>', fly: '<path d="M3 11.500L21 4l-6 16-3.500-6.500z"/><path d="M11.500 13.500L21 4"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.600v.2"/>',
+  star: '<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6-5.300-2.900L6.700 20l1.100-6L3.400 9.800l6-.8z"/>', ok: '<path d="M5 12.500l5 5 9.500-11"/>', plus: '<path d="M12 5.500v13M5.500 12h13"/>', fly: '<path d="M3 11.500L21 4l-6 16-3.500-6.500z"/><path d="M11.500 13.500L21 4"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.600v.2"/>',
 };
 U.ic = (k, c) => `<svg class="m-i ${c || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k] || ''}</svg>`;
 U.coin = '<i class="m-coin" aria-hidden="true"></i>';
@@ -43,6 +43,7 @@ U.mount = () => {
   U.A = $q('.m-A'); U.B = $q('.m-B'); U.cv = $q('.m-cv'); U.ov = $q('.m-ov'); U.box = $q('.m-box'); panes.length = 0;
   U.A.addEventListener('click', tapA); r.addEventListener('click', clickB, true);
   document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku, true); addEventListener('blur', letGo); document.addEventListener('visibilitychange', letGo);
+  U.w = U.h = 0;   // 畫布是新的，一樣大也要重新設（不然回小窩再進來，地圖會被拉長）
   ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => fit()) : null; if (ro) ro.observe(U.A); fit(); try { r.focus({preventScroll: true}); } catch (e) {}
 };
 let ro;
@@ -90,7 +91,7 @@ function clickB(e){
 function act(p, t){ const [k, ...v] = t.dataset.f.split(':'); if (k === 'back'){ if (p.back){ M.sfx('back'); p.back(); } return; } if (!t.dataset.q) M.sfx('click'); if (p.click) p.click(t, k, v.join(':')); }
 
 /* ---------- 按鍵 ---------- */
-const KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', KeyZ: 'a', Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyC: 'm', KeyM: 'm', KeyE: 'm', Tab: 'm', ShiftLeft: 'run', ShiftRight: 'run'};
+const KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', KeyZ: 'a', Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyC: 'm', KeyM: 'm', KeyE: 'm', Tab: 'm', KeyQ: 'q', ShiftLeft: 'run', ShiftRight: 'run'};
 function kd(e){
   if (!U.root || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return; const ip = /^(INPUT|TEXTAREA)$/.test(e.target.tagName || ''); const k = KEY[e.code] || (e.code ? '' : {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', Enter: 'a', Escape: 'b'}[e.key]); if (!k) return;
   if (ip){ if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); else return; }
@@ -113,7 +114,7 @@ const reading = () => talking && !choosing && !!(res || !done);
 U.key = k => {
   const p = U.top(); if (reading() || talking && !choosing && (!p || p.pad)){ if (k === 'a' || k === 'b') advance(); return; }
   if (!p) return; if (p.key && p.key(k)) return;
-  if (p.pad){ if (k === 'a' && M.onA) M.onA(); else if (k === 'm' && M.onMenu) M.onMenu(); else if (k === 'b' && M.onB) M.onB(); return; }
+  if (p.pad){ if (k === 'a' && M.onA) M.onA(); else if (k === 'm' && M.onMenu) M.onMenu(); else if (k === 'b' && M.onB) M.onB(); else if (k === 'q' && M.onReg) M.onReg(); return; }
   if ('udlr'.includes(k)) nav(k); else if (k === 'a'){ if (p.foc && vis(p.foc)) act(p, p.foc); } else if (k === 'b' && p.back){ M.sfx('back'); p.back(); }
 };
 function tapA(e){ if (e.target.closest('[data-f]')) return; if (talking && !choosing){ advance(); return; } const p = U.top(); if (p && p.pad && M.onTap){ const r = U.cv.getBoundingClientRect(); M.onTap(e.clientX - r.left, e.clientY - r.top); } }
@@ -127,7 +128,7 @@ U.bindPad = el => {
   el.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); if (k === 'b') M.hold.b = true; U.key(k); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => { b.classList.remove('on'); if (k === 'b') M.hold.b = false; })); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 };
-U.padHtml = `<div class="m-pad"><div class="m-dp" data-d="" aria-label="方向鍵"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="m-ab"><button type="button" class="b" data-k="b" aria-label="B：跑、返回"><span>B</span></button><button type="button" class="a" data-k="a" aria-label="A：說話、確定"><span>A</span></button></div></div>`;
+U.padHtml = `<div class="m-pad"><div class="m-dp" data-d="" aria-label="方向鍵"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="m-ab"><button type="button" class="b" data-k="b" aria-label="B：跑、返回"><span>B</span></button><button type="button" class="a" data-k="a" aria-label="A：說話、確定"><span>A</span></button><button type="button" class="s" data-k="q" aria-label="快捷：用放在這裡的重要道具"></button></div></div>`;
 
 /* ---------- 對話框 ---------- */
 let talking = false, choosing = false, typer = 0, full = '', done = true, res = null, autoT = 0;
@@ -135,8 +136,8 @@ U.talking = () => talking;
 const SPD = [34, 17, 0];
 /* t 文字（\n 換行）；o.n 名字；o.who 頭像（娃娃 id 或路人 id 或夢獸編號）；o.hold 不等點（後面接選項）；o.auto 過幾毫秒自己往下 */
 U.say = (t, o = {}) => new Promise(ok => {
-  if (!U.root){ ok(); return; } clearTimeout(autoT); const b = U.box; b.hidden = false; talking = true; b.classList.toggle('bt', !!o.bt); b.classList.toggle('pl', !o.n && !o.who && !o.ic); b.classList.toggle('hd', !!o.hold);
-  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || (o.ic ? 'i:' + o.ic : ''); if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = o.who ? U.face(o.who) : o.ic ? M.icon(o.ic) : ''; } pf.hidden = !pk; pf.classList.toggle('im', !o.who && !!o.ic);
+  if (!U.root){ ok(); return; } clearTimeout(autoT); const b = U.box; b.hidden = false; talking = true; b.classList.toggle('bt', !!o.bt); b.classList.toggle('pl', !o.n && !o.who && !o.ic && !o.im); b.classList.toggle('hd', !!o.hold);
+  $q('.m-nm', b).textContent = o.n || ''; $q('.m-nm', b).hidden = !o.n; const pf = $q('.m-pf', b), pk = o.who || (o.ic ? 'i:' + o.ic : o.im ? 'u:' + o.im.length + o.im.slice(-60) : ''); if (pf.dataset.k !== String(pk)){ pf.dataset.k = pk; pf.innerHTML = o.who ? U.face(o.who) : o.ic ? M.icon(o.ic) : o.im ? `<img class="m-ic" src="${o.im}" alt="">` : ''; } pf.hidden = !pk; pf.classList.toggle('im', !o.who && !!(o.ic || o.im));
   full = t; res = o.hold ? null : ok; done = false; b.classList.remove('nx'); const tx = $q('.m-tx', b), sp = M.FAST ? 0 : o.fast ? 0 : SPD[(M.G && M.G.opt && M.G.opt.txt) == null ? 1 : M.G.opt.txt]; clearInterval(typer);
   const fin = () => { clearInterval(typer); done = true; tx.innerHTML = fmt(full); if (!o.hold) b.classList.add('nx'); if (o.hold) ok(); if (o.auto && res) autoT = setTimeout(advance, M.FAST ? 1 : o.auto); if (M.FAST && res) setTimeout(advance, 0); };
   U._fin = fin; if (!sp){ fin(); return; } let i = 0; const ch = [...t]; tx.innerHTML = ''; typer = setInterval(() => { i += 1; if (i >= ch.length){ fin(); return; } tx.innerHTML = fmt(ch.slice(0, i).join('')) + `<span class="gh">${fmt(ch.slice(i).join(''))}</span>`; if (i % 3 === 1) M.sfx('talk'); }, sp);
@@ -153,13 +154,14 @@ U.face = k => { if (typeof k === 'number' || /^\d+$/.test(k)) return M.imgTag(+k
 U.choose = (list, o = {}) => new Promise(ok => {
   choosing = true; const it = list.map(x => typeof x === 'string' ? {t: x} : x), can = o.cancel !== false; let p; const end = i => { choosing = false; U.pop(p); if (!o.keep) U.hideBox(); ok(i); };
   p = U.push(`<div class="m-hd">${o.title ? `<b>${esc(o.title)}</b>` : ''}</div><div class="m-ch m-sc ${o.cls || ''}">${it.map((x, i) => `<button type="button" data-f="c:${i}" ${x.dis ? 'disabled' : ''} ${i === (o.def || 0) ? 'data-1' : ''}>${x.ic || ''}<span>${esc(x.t)}</span>${x.s ? `<small>${x.s}</small>` : ''}</button>`).join('')}${can ? `<button type="button" class="bk" data-f="back">${U.ic('back')}<span>${o.no || '先不要'}</span></button>` : ''}</div>`, {cls: 'm-choose', back: can ? () => end(-1) : null, click: (t, k, v) => end(+v)});
-  if (M.FAST) setTimeout(() => end(M.pickAns ? M.pickAns(it, o) : 0), 0);
+  if (M.FAST) setTimeout(() => end(M.pickAns ? M.pickAns(it, o) : Math.max(0, it.findIndex(x => !x.dis))), 0);
 });
 U.ask = async (t, o = {}) => { await U.say(t, Object.assign({hold: 1}, o)); return (await U.choose([o.yes || '好', o.no || '不要'], {cancel: false, title: o.title})) === 0; };
 /* 數量：買賣用 */
 U.count = o => new Promise(ok => {
   let n = 1; const mx = Math.max(1, o.max), f = () => `<div class="m-hd"><b>${esc(o.title)}</b></div><div class="m-cnt"><button type="button" data-f="a:-10">－10</button><button type="button" data-f="a:-1">－1</button><b class="n">${n}</b><button type="button" data-f="a:1">＋1</button><button type="button" data-f="a:10">＋10</button></div><p class="m-cp">${o.sub ? o.sub(n) : ''}</p><div class="m-ch two"><button type="button" data-f="ok" data-1 class="go">${U.ic('ok')}<span>${o.ok || '好'}</span></button><button type="button" class="bk" data-f="back">${U.ic('back')}<span>不要了</span></button></div>`;
-  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, key: k => { const d = {u: 1, d: -1, r: 10, l: -10}[k]; if (!d) return false; add(d); M.sfx('blip'); return true; }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }});   // 鍵盤：上下一次 1 個、左右一次 10 個 if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
+  const add = d => { n = n + d > mx ? (n === mx ? 1 : mx) : n + d < 1 ? (n === 1 ? mx : 1) : n + d; U.set(p, f()); }, p = U.push(f(), {cls: 'm-choose', back: () => { U.pop(p); ok(0); }, key: k => { const d = {u: 1, d: -1, r: 10, l: -10}[k]; if (!d) return false; add(d); M.sfx('blip'); return true; }, click: (t, k, v) => { if (k === 'ok'){ U.pop(p); ok(n); } else add(+v); }});   // 鍵盤：上下一次 1 個、左右一次 10 個
+  if (M.FAST) setTimeout(() => { U.pop(p); ok(1); }, 0);
 });
 /* 取名字 */
 U.input = o => new Promise(ok => {
@@ -169,9 +171,9 @@ U.input = o => new Promise(ok => {
 
 /* ---------- 地名、小提示、淡入淡出 ---------- */
 let bnT = 0, tsT = 0;
-U.banner = (n, s) => { const b = $q('.m-bn'); b.innerHTML = `<span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2400); };
+U.banner = (n, s) => { const b = $q('.m-bn'); b.innerHTML = `<span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); $q('.m-ts').classList.add('lo'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2400); };
 U.noBanner = () => { clearTimeout(bnT); if (U.root) $q('.m-bn').classList.remove('on'); };
-U.toast = (h, ms) => { if (!U.root) return; const b = $q('.m-ts'); b.innerHTML = `<span>${h}</span>`; b.classList.add('on'); clearTimeout(tsT); tsT = setTimeout(() => b.classList.remove('on'), ms || 1900); };
+U.toast = (h, ms) => { if (!U.root) return; const b = $q('.m-ts'); b.innerHTML = `<span>${h}</span>`; b.classList.toggle('lo', $q('.m-bn').classList.contains('on')); b.classList.add('on'); clearTimeout(tsT); tsT = setTimeout(() => b.classList.remove('on'), ms || 1900); };
 U.fade = async (on, c, ms) => { if (!U.root) return; const f = $q('.m-fade'); ms = ms == null ? 260 : ms; f.style.background = c || '#2b2440'; f.style.transition = `opacity ${M.FAST ? 0 : ms}ms linear`; void f.offsetWidth; f.classList.toggle('on', on); await M.wait(ms + 20); };
 U.flash = (c, ms) => { if (M.FAST) return; const e = document.createElement('i'); e.className = 'm-flash'; e.style.background = c || '#fff'; e.style.animationDuration = (ms || 260) + 'ms'; U.A.appendChild(e); setTimeout(() => e.remove(), ms || 260); };
 U.shake = () => { if (M.calm() || M.FAST) return; U.A.classList.remove('shk'); void U.A.offsetWidth; U.A.classList.add('shk'); setTimeout(() => U.A && U.A.classList.remove('shk'), 420); };

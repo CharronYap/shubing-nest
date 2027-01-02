@@ -35,9 +35,9 @@ const GYM = [
 ];
 ST.GYM = GYM;
 ST.gym = async (g, e, i) => {
-  const D = GYM[i], d = D.d, on = G().badge.includes(i);
+  const D = GYM[i], d = D.d, on = G().badge.includes(i); if (ST.caseTalk && await ST.caseTalk(g, d)) return; if (on && ST.side && await ST.side(g, e, d)) return;
   if (on){ if (F('hof') && await (async () => { for (const s of [D.re[0]]) await g.say(s, d); return g.ask(`要再跟${M.DOLL[M.swapDoll(d)].n}打一場嗎？`); })()){ await g.say(D.re[1], d); const w = await M.trainer('re_' + d, e, {again: 1}); if (w === 'win') await g.say(D.ra, d); return; } if (!F('hof')) for (const s of D.aft) await g.say(s, d); else await g.say(D.ra, d); return; }
-  for (const s of D.pre) await g.say(s, d); await M.trainer(d, e); if (!F('t_' + d)) return;
+  for (const s of D.pre) await g.say(s, d); await M.trainer(d, e); if (!F('t_' + d)) return; if (i === 1) M.done('pdr');   // 鴨比明天才會開始漂走（story6.js）
   for (const s of D.win) await g.say(s, d); await ST.badge(g, i); await g.say(D.tmt, d); await g.give(D.tm);
   for (const [k, s] of D.keyt.entries()){ await g.say(s, d); if (!k && D.key) await g.give(D.key); } await ST.lead(g, d, D.ld); if (ST['gymEnd' + i]) await ST['gymEnd' + i](g, e); M.save(1);
 };
@@ -102,7 +102,8 @@ ST.boiler = async g => { if (F('bathok')) return g.say('鍋爐咕嚕咕嚕的。
 ST.bathMom = async g => {
   const N = '澡堂老闆娘', o = {who: 'mom'}; if (!F('bathok')) return g.say('客人對不起，今天只有咖啡……裡面那些人把水都換掉了。', N, o);
   if (!F('bathgift')){ g.set('bathgift'); await g.say('水回來了！是你幫忙的吧？哎呀，謝謝你！', N, o); await g.give('cake', 3); await g.say('以後來這裡泡澡都不用錢。夢獸也一起進來。', N, o); }
-  if (!await g.ask('要不要泡一下再走？', N, o)) return g.say('好，路上小心，頭髮要吹乾。', N, o); await U.fade(true, '#bfe6f7', 420); M.sfx('splash'); G().party.forEach(M.heal); await g.wait(500); M.sfx('heal'); await g.wait(900); await U.fade(false, '#bfe6f7', 420); await g.say('全身熱呼呼的。夢獸們的精神也全滿了！');
+  if (await ST.yuzu(g, N, o)) return;
+  if (!await g.ask('要不要泡一下再走？', N, o)) return g.say('好，路上小心，頭髮要吹乾。', N, o); await ST.bathe(g, 1);
 };
 ST.rodman = async g => {
   const N = '釣魚大叔', o = {who: 'fisher'}; if (M.hasItem('rod')) return g.say(M.G.got[29] ? '……那是，翻身龍王！我就說牠會醒的！我就說嘛！' : '站在水邊按 A，選「釣魚」就可以了。【鹹魚】要是釣到了，好好養牠。牠會醒的。', N, o);

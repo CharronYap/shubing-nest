@@ -173,7 +173,7 @@ flwheel|火輪滾|p|60|100|25|c brn10 thaw|wheel|捲成一圈火輪滾過去，�
 fpunch|暖暖拳|p|75|100|15|c pun brn10|firepunch|燒得暖暖的拳頭，有時候會燙傷。
 flame|暖爐噴火|s|90|100|15|brn10|flame|噴出一大道火，有時候會燙傷。
 bonfire|大營火|s|110|85|5|brn10|bonfire|把對手圍在大營火裡，有時候會燙傷。
-flare|燃燒衝撞|p|120|100|15|c recoil33 brn10|flamedash|全身著火撞過去，自己也會痛。
+flare|燃燒衝撞|p|120|100|15|c recoil33 brn10|flamedash|全身著火撞過去，有時候會燙傷對手。自己也會痛。
 overheat|燒過頭|s|130|90|5|self.spa-2@100|bonfire|一口氣全部燒完，用完特攻會大幅降低。
 fspin|火圈圈|s|35|85|15|bind|ringfire|用火圈把對手圍住，好幾回合都會扣體力。
 wisp|鬼火|x|0|85|15|brn100|wisp|飄出藍藍的火，讓對手燙傷。
@@ -408,6 +408,7 @@ fast|快快球|1000|ball #ffb347 #fff3c9|by:fast|一開始就丟最有用。
 slow|慢慢球|1000|ball #b9a58c #f4ead9|by:slow|拖得越久越好抓。薯餅最喜歡這種。
 heal|抱抱球|300|ball #ffd6e6 #ff8fae|rate:1 cure:1|抓到的夢獸會馬上全部回滿。
 sugar|甜夢球|0|ball #c79bf2 #ffe36b|rate:255|一定抓得到。只有一顆，想好再用。
+gball|花園球|0|ball #8fd08a #fff3c9|rate:1.5|秘密花園的球。離開的時候要還給爺爺。
 `);
 T('med', `
 candy|牛奶糖|200|candy #fff1d6 #e8b06a|hp:20|讓一隻夢獸回 20 點體力。
@@ -423,8 +424,11 @@ ring|起床鈴鐺|200|bell #f3c84f|cure:slp|叫醒睡著的夢獸。
 mint|薄荷糖|500|candy #d8f7e6 #57b88e|cure:all|涼涼的，什麼異常狀態都會好，混亂也會好。
 blanket|小毯子|1500|blanket #ffc6da|rev:50|蓋上小毯子，倒下的夢獸會醒來，體力回一半。
 quilt|大棉被|4000|blanket #9fc3f2|rev:100|蓋上大棉被，倒下的夢獸會醒來，體力全滿。
+pudding|布丁|0|pudding|hp:9999 cure:all sell:1|蓋子上寫著名字的布丁。體力全部回滿，異常狀態也會好。
 honey|蜂蜜水|1200|cup #f4bf4a|pp:10|讓一招的 PP 回 10。
 honeypot|蜂蜜罐|3000|jar #f4bf4a|pp:10 all:1|讓四招的 PP 都回 10。
+berry|小紅果|0|fruit #ff6f7f #7cc05a|hp:50 sell:60|果子樹上摘的，酸酸甜甜，回 50 點體力。
+peach|水蜜桃|0|fruit #ffc0ae #7cc05a|pp:10 sell:120|果子樹上摘的，讓一招的 PP 回 10。
 `);
 T('btl', `
 xatk|力氣貼紙|500|sticker #ef7a5a|x:atk|對戰時貼上，攻擊大幅提高。
@@ -470,6 +474,17 @@ vest|厚背心|3000|vest|h:vest|帶著，特防變高，可是只能用會打人
 smoke|溜走煙霧|1000|spray #d5d5de|h:smoke|帶著，遇到野生夢獸一定逃得掉。
 bellh|安心鈴鐺|2000|bell #ffb9d2|h:soothe|帶著，會比較快跟訓練家變要好。
 pencil|好學鉛筆|0|pencil|h:lucky|帶著，拿到的經驗值變多。
+leaf|龍龍的葉子|0|leaf|h:leaf|龍龍最好的一片葉子。帶著，對手的招式比較不容易打中。
+scarf|小小圍巾|0|scarf|h:evio|織給小孩子的。還會再進化的夢獸帶著，防禦和特防都變高。
+softpil|好夢枕頭|0|pillow #ffc6da|h:left|試睡員的枕頭。帶著，每回合回一點體力。
+apron|小小圍裙|0|apron|h:belt|口袋裡有味道的圍裙。帶著，效果很好的招式再變強一點。
+eggcap|蛋殼帽|0|eggcap|h:rocky|蛋黃哥以前住的殼。帶著，對手用身體撞過來，自己也會痛。
+balloon|跳跳氣球|0|balloon|h:balloon|帶著會飄起來，地面的招式打不到。被打到一次就破，打完會再吹好。
+bathslip|防滑拖鞋|0|bathslip|h:boots|澡堂的拖鞋。帶著，換上場的時候不會踩到積木。
+straw|粗吸管|0|straw|h:bigroot|珍珠專用的吸管。帶著，吸體力的招式會吸得比較多。
+tie|加班領帶|0|tie|h:cband|帶著，物理招式變很強。可是換下來以前，只能一直用同一招。
+otglass|加班眼鏡|0|otglass|h:cspec|帶著，特殊招式變很強。可是換下來以前，只能一直用同一招。
+otshoe|加班皮鞋|0|otshoe|h:cscarf|帶著，會變很快。可是換下來以前，只能一直用同一招。
 purse|零錢包|0|purse|h:amulet|上過場的話，打贏拿到的鈕扣變兩倍。
 eternal|不想長大石|500|orb #b8b4c8|h:ever|帶著，不會進化。
 `);
@@ -484,19 +499,54 @@ lamp|小夜燈|0|lamp||很暗的山洞裡會自己亮起來。
 tub|泡澡桶|0|tub||可以坐在裡面，在水上走。
 rod|釣竿|0|rod||在水邊用，可以釣到水裡的夢獸。
 plane|紙飛機|0|plane||在外面用，可以飛到去過的鎮。
+catbell|貓鈴鐺|0|catbell||貓咪老師換下來的舊鈴鐺。搖一搖，附近有藏起來的東西就會響。
+picnic|野餐小棉被|0|picnic||小窩主人寄來的，有九個洞。在外面鋪開，可以煮東西、躺一下。
+furr|亮亮的毛|0|furr||貓咪老師掉下來的毛，會發光。放在口袋裡，比較容易遇到顏色不一樣的夢獸。
+trike|小三輪車|0|trike||栗子郵差以前騎的。在外面和山洞裡騎，比跑的還要快。
 badges|徽章盒|0|badgebox||放徽章的小盒子。
-clockbig|大枕頭鐘|0|bigclock||枕頭鎮的大鐘。失眠團偷走的。
+bedbook|試睡手冊|0|book #ffc6da||枕頭旅館的手冊。躺過的床會蓋章，還要寫心得。
+novel|浴缸號出航|0|book #8fc6f5||史努比寫的小說。封面畫了一艘浴缸。
 page|稿紙|0|page||史努比被風吹走的稿紙。
 card|員工證|0|card||失眠團大樓的員工證。有了就能搭電梯。
 moonbell|月光鈴鐺|0|bell #cfd6ff||很輕的鈴聲。聽說月亮上的誰會聽見。
 sunfan|日出扇子|0|fan||扇一下，好像會聞到早上的味道。
+mitten|掀被手套|0|mitten||阿針自己縫的手套。戴上去，再厚的被子都掀得起來。用一下，可以知道今天哪裡鼓起來了。
+yuzu|柚子|0|yuzu||圓圓的，很香。澡堂老闆娘挑了最大的一顆。
+fossa|捲捲的石頭|0|ammo||一圈一圈的。貼著耳朵，聽得到海。
+fossb|舊舊的陶片|0|shard||上面有一個手印。很小的手。
 `);
 /* 招式本：用不完，學得會的夢獸都可以教 */
 M.TMS = ['protect','rest','facade','sub','friend','toxic','gentle','aerial','brick','tomb','dig','uturn','volt','calm','swords','reflect','lscreen','sunny','rain','snow','sandst',
   'wisp','twave','scald','flame','bolt','ibeam','giga','psych','sball','sbomb','dazz','flash','dpulse','xsc','dclaw','quake','rslide','drill','voice','hyper','bulk','swift','sclaw','dpuls','ener','solar','thunder','foul','roll'];
 M.TMS.forEach((id, i) => { const mv = M.MOVES[id]; I['tm_' + id] = {id:'tm_' + id, n:`招式本 ${String(i + 1).padStart(2, '0')}`, g:'tm', p:0, ic:'book ' + M.TYPES[mv.t].c, ds:`可以學會「${mv.n}」。${mv.ds}`, tm:id}; });
-M.TM_PRICE = {protect:2000, reflect:3000, lscreen:3000, sunny:3000, rain:3000, snow:3000, sandst:3000, facade:4000, swords:6000, flame:9000, bolt:9000, ibeam:9000, hyper:12000};
+M.TM_PRICE = {protect:2000, reflect:3000, lscreen:3000, sunny:3000, rain:3000, snow:3000, sandst:3000, facade:4000, swords:6000, flame:9000, bolt:9000, ibeam:9000, thunder:11000, hyper:12000};
 for (const k in M.TM_PRICE) I['tm_' + k].p = M.TM_PRICE[k];
+/* 別針：夢獸身上留下一起做過的事。代號（存檔用，一枚一個字）|名字|上場時的稱呼|顏色|說明。誰發的在 pins.js */
+M.PINS = {}; `
+0|賴床|賴床的|#ff9d7a|星期日的別針。今天沒有鬧鐘。
+1|再五分鐘|再睡五分鐘的|#8fc6f5|星期一的別針。這句話，早上說了四次。
+2|偷吃|偷吃點心的|#ffb3cc|星期二的別針。背面黏著一點餅乾屑。
+3|午睡|睡午覺的|#9fd8a8|星期三的別針。一個禮拜的正中間，最適合睡午覺。
+4|發呆|在發呆的|#cdb4ee|星期四的別針。看久了，會忘記自己要做什麼。
+5|快放假|等放假的|#ffd86a|星期五的別針。別上去，走路會變輕。
+6|睡到中午|睡到中午的|#f7b267|星期六的別針。太陽都曬到肚子了。
+w|好好睡|每天都好好睡的|#fff1c9|七天的別針都有了。奶奶說，這樣就是一整個禮拜，都有好好睡覺。
+f|第一個夥伴|第一個夥伴|#ffe3ea|在研究所第一個選的，就是牠。
+h|最喜歡你|最喜歡你的|#ffd3de|你是牠最喜歡的人。是牠自己走過去，要奶奶別的。
+l|走到一百|走到一百級的|#ffe08a|一步一步，走到一百級了。
+e|蛋殼|蛋裡出來的|#cfeede|從你抱著的那顆蛋裡出來的。
+x|交換|遠遠來的|#cfe3fb|跟別人交換來的。現在是你們家的了。
+c|名人堂|名人堂的|#8f8ad8|一起走到星星塔的最上面。名字記在機器裡。
+g|關燈|負責關燈的|#5d5596|失眠團大樓關燈的那天晚上，牠也在。
+s|浴缸號|出過海的|#7cc6f5|跟史努比船長一起，坐浴缸號出過海。
+b|蹺蹺板|坐蹺蹺板的|#ffc9d9|跟八隻娃娃都坐過蹺蹺板。屁股有一點痛。
+r|翻身|幫忙翻身的|#fff0b8|幫蛋黃哥翻了一整圈。最後還是看前面。
+t|試睡員|睡過十張床的|#b9d3f4|陪你睡過十張床。最好睡的是你旁邊。
+p|野餐|吃飽的|#bfe6b0|坐在小棉被上，一起吃了三顆星的菜。
+k|毛線|把洞填平的|#f5c6dc|一起滾毛線球，把三個洞都填平了。
+d|長長的夢|很會做夢的|#3f3a72|在枕頭旅館最裡面那張床，連贏了十四場夢。
+z|夢話|會說夢話的|#d3c4fa|在夢裡，跟朋友的隊伍比過一場。睡著的時候，會小聲地呼嚕。
+o|溫溫的|摸起來溫溫的|#ffdcc4|一起幫十樣東西找到了主人。有人一直在想的，摸起來就會溫溫的。`.trim().split('\n').forEach(l => { const [k, n, t, c, ds] = l.split('|'); M.PINS[k] = {n: n + '別針', t, c, ds}; });
 M.BAG_TABS = [['med','補充'],['ball','球'],['btl','對戰'],['hold','攜帶'],['tm','招式本'],['misc','其他'],['key','重要']];   // evo 跟 misc 放一起
 M.sellOf = it => it.sell || Math.floor((it.p || 0) / 2);
 })(globalThis.MON = globalThis.MON || {});

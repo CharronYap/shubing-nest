@@ -69,6 +69,28 @@ S.port = {t: 120, k: 5, v: 0.86, ch: {m: ['mar', .6, .12, .25], n: ['whi', .44, 
   A2: {c: 'CM7 CM7 Dm7 G7 FM7 Fm6 Em7:2 A7:2 Dm7:2 G7:2', m: 'o5 l8 e4. g4. e4 | d4 c<b4. g4 | >f4. a4. f4 | e4 d<b4. g4 | >a4. >c4. <a4 | a-4. >c4. <a-4 | g4. e c+4 e4 | f4. d <b4 >d4', p: '%x..x..x.', q: '%x-------', b: '_r..r5..5/r..r5..5/r..r5..5/r..r5..5/r..r5..5/r..r5..5/r..rr..r/r..rr..r', d: 'bossa'},
   B: {c: 'Am7 D7 GM7 CM7 F#m7b5 B7 Em7 G7', n: 'o5 l8 c4. <b a4 >c4 | f+4. e d4 <a4 | b4. a g4 b4 | >e2. r4 | e4. d c4 <a4 | b4. a f+4 d+4 | g4 b4 >e2 | f4 d4 <b4 g4', m: "o5 l8 r1 | r1 | r1 | r g' b' g' e4' r4 | r1 | r1 | r1 | r b' >d' <b' g4' r4", p: '%x..x..x.', q: '%x-------', b: '_r..r5..5', d: 'bossa/bossa/bossa/bossa/bossa/bossa/bossa/fill'}}, o: '| A A2 B A2'};
 
+/* 騎小三輪車 */
+S.ride = {t: 158, k: -5, v: 0.92, ch: {m: ['whi', .44, .1, .25], n: ['brs', .36, -.12, .22], p: ['gtr', .44, .3, .12, 57], q: ['piz', .3, -.3, .15, 60], b: ['bas', .58, 0, .05, 38], d: ['dr', .46, 0, .1]}, s: {
+  A: {c: 'C C F G C Am7 D7 G', m: "o5 l8 e' r g' e' >c4 <g4 | e' g' e' d' c2 | f' a' >c' <a' f4 a4 | g4. f d2 | e' r g' e' >c4 <g4 | a' g' e' c' <a4 >c4 | d' e' f+' a' d4 f+4 | g2. r4", p: '%x.xxx.x.', q: '%..x...x.', b: '_r.5.r.5.', d: 'pop'},
+  B: {c: 'F G Em7 Am7 F G C C', n: 'o4 l8 a4. >c c4 <a4 | b4. >d d4 <b4 | >e4. d <b4 g4 | a2. r4 | a4. >c c4 <a4 | b4 >d4 g4 d4 | e2 c2 | <g4 >c4 <g4 r4', m: "o5 l8 r1 | r1 | r1 | r4 e' g' a' >c' <a' g' | r1 | r1 | r1 | r4 e' g' >c' <g' e' c'", p: '%x.xxx.x.', q: '%..x...x.', b: '_r.5.r.5.', d: 'half/half/half/half/pop/pop/pop/fill'}}, o: '| A A B A'};
+/* 咕嚕嚕秘密花園 */
+S.garden = {t: 98, k: 5, v: 1.1, ch: {m: ['flt', .46, .1, .4], n: ['clr', .36, -.12, .35], a: ['hrp', .4, -.28, .35, 60], s: ['str', .24, .2, .45, 55], b: ['bas', .46, 0, .08], d: ['dr', .28, 0, .2]}, s: {
+  A: {c: 'CM7 Am7 FM7 G7sus CM7 Em7 FM7 G7sus:2 G7:2', m: 'o5 l8 g4. e c4 e4 | a4. g e2 | f4. a >c4 <a4 | g2 d2 | g4. e c4 e4 | b4. a g2 | a4. g f4 c4 | d2. r4', a: '%0.2.1.3.', s: '%x-------', b: '_r---5---', d: 'soft'},
+  B: {c: 'FM7 Em7 Dm7 CM7 FM7 Em7 Dm7:2 G7:2 C6', n: 'o4 l8 a4. >c c4 <a4 | g4. b b4 g4 | f4. a a4 f4 | e2. r4 | a4. >c c4 e4 | d4. <b b4 g4 | a4 f4 g4 b4 | >c2. r4', m: "o5 l8 r1 | r1 | r1 | r4 g' b' >c' <b' g' e' | r1 | r1 | r1 | r4 e' g' a' g' e' c'", a: '%0.2.1.3.', s: '%x-------', b: '_r---5---', d: 'soft'}}, o: '| A A B A'};
+/* 野餐：撥弦、口哨，慢慢走的 */
+S.picnic = {t: 112, k: 3, sw: .14, v: 1.06, ch: {m: ['whi', .44, .1, .32], n: ['clr', .38, -.14, .26], p: ['gtr', .46, .28, .14, 57], q: ['piz', .32, -.3, .18, 60], b: ['bas', .54, 0, .05, 36], d: ['dr', .32, 0, .14]}, s: {
+  A: {c: 'C Am7 Dm7 G7 C Am7 F:2 G7:2 C', m: 'o5 l8 g4 e g >c4 <a4 | g4. e c2 | f4 d f a4 f4 | d2. r4 | g4 e g >c4 <a4 | g4. e a4 >c4 | <a4 f4 g4 f4 | e2. r4', p: '%0.2.1.2.', q: '%....x...', b: '_r...5...', d: 'soft'},
+  A2: {c: 'C Am7 Dm7 G7 C Am7 F:2 G7:2 C', m: 'o5 l8 g4 e g >c4 <a4 | g4. e c2 | f4 d f a4 f4 | d2. r4 | g4 e g >c4 <a4 | g4. e a4 >c4 | <a4 f4 d4 f4 | e2. r4', n: 'o4 l8 r1 | r2 r4 e g | r1 | r4 b>c d4 <b4 | r1 | r2 r4 e g | r1 | r4 g>c e4 c4', p: '%0.2.1.2.', q: '%....x...', b: '_r...5...', d: 'walk'},
+  B: {c: 'F Em7 Dm7 C F Em7 Dm7:2 G7:2 C', n: 'o4 l8 a4. >c <a4 f4 | g4. b g4 e4 | f4 a4 >d4 c4 | <g2. r4 | a4. >c <a4 f4 | g4. b >d4 <b4 | a4 f4 g4 b4 | >c2. r4', m: 'o5 l8 r1 | r1 | r1 | r4 e g >c4 <g4 | r1 | r1 | r1 | r4 g e c4 r4', p: '%0.2.1.2.', q: '%x...x...', b: '_r...5...', d: 'walk'}}, o: '| A A2 B A2'};
+/* 浴缸號出航 */
+S.sail = {t: 138, k: -2, v: 0.9, ch: {m: ['brs', .44, .06, .28], n: ['whi', .42, -.1, .32], p: ['gtr', .4, .3, .15, 55], s: ['str', .3, -.2, .4, 52], b: ['bas', .6, 0, .05, 36], d: ['dr', .48, 0, .12]}, s: {
+  A: {c: 'C G/B Am Em F C/E Dm7 G', m: 'o5 l8 c4. <g >c4 e4 | d4. <b g4 >d4 | c4. d e4 c4 | <b2 g4 b4 | a4. b >c4 f4 | e4. d c4 <g4 | a4. >c f4 e4 | d2. r4', p: '%x..xx.x.', s: '%x-------', b: '_r..r5.5.', d: 'march'},
+  B: {c: 'F G Em7 Am7 F G C C7', n: 'o5 l8 a4. g f4 a4 | b4. a g4 b4 | >d4 <b4 g4 e4 | a2. r4 | a4. g f4 a4 | b4. >c d4 <b4 | >c2 e2 | <b-2 g2', p: '%x..xx.x.', s: '%x-------', b: '_r..r5.5.', d: 'march/march/march/march/march/march/march/fill'}}, o: '| A A B A'};
+/* 夢裡 */
+S.dream = {t: 92, b: 3, k: 2, v: 1.15, ch: {m: ['box', .5, .1, .5], n: ['flt', .36, -.12, .45], a: ['hrp', .34, -.25, .4, 60], s: ['cho', .24, .15, .55, 50], b: ['bas', .42, 0, .1]}, s: {
+  A: {c: 'CM7 FM7 CM7 FM7 Em7 Am7 Dm7 G7sus', m: 'o5 l4 g2 e | a2 e | g2 b | >c2. | <b2 g | a2 e | f2 a | g2.', a: '%012321', s: '%x-----', b: '_r-----'},
+  B: {c: 'FM7 Em7 Dm7 CM7 FM7 Em7 Dm7 G7', n: 'o5 l4 a2 g | g2 e | f2 d | e2. | a2 >c | <b2 g | a2 f | d2.', a: '%012321', s: '%x-----', b: '_r-----'}}, o: '| A A B'};
+
 S.surf = {t: 172, b: 3, k: -2, v: 1, ch: {m: ['flt', .5, .1, .4], n: ['str', .36, -.12, .45], a: ['hrp', .4, -.3, .3, 57], s: ['str', .26, .2, .45, 52], b: ['bas', .54, 0, .06], d: ['dr', .32, 0, .15]}, s: {
   A: {c: 'C Em7 F G Am7 Em7 F G C Em7 F Fm6 C/G G7 C C', m: 'o5 l4 g2. | b2 g | a2. | g2 d | e2. | g2 e | f2 e | d2. | g2. | b2 g | a2 >c | <a-2 f | g2 e | f2 d | c2. | r2.', a: '%012321', s: '%x-----', b: '_r-----', d: 'waltz'},
   B: {c: 'F G Em7 Am7 Dm7 G7 CM7 C7 F G Em7 A7 Dm7 F/G G7sus G7', n: 'o5 l4 a2 >c | <b2 g | g2 b | a2. | f2 a | g2 f | e2. | e2 g | a2 >c | d2 <b | b2 g | a2 >c+ | d2. | <a2 f | g2. | f2 d', a: '%012321', s: '%x-----', b: '_r---5-', d: 'waltz'}}, o: '| A B'};
