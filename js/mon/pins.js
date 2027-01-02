@@ -1,7 +1,7 @@
 /* 夢獸：別針（2027-01-02）。像寶可夢的緞帶：一起做過的事，會變成一枚別針留在夢獸身上，能力頁翻得到，選一枚就是上場時的稱呼。
    名字、稱呼、說明在 data.js 的 M.PINS；夢獸身上存 m.pn、m.tt（core.js 的 M.addPin、M.pinT）。
    兔子奶奶（小窩鎮兔子家）：0～6 星期日～六（一天一種）、w 七枚都有、f 第一個夥伴、h 最喜歡你、l 一百級。
-   做完那件事的時候發給隊伍裡的：c 名人堂、g 關燈、s 浴缸號、b 蹺蹺板、r 翻身、t 試睡員、p 野餐、k 毛線洞、d 長長的夢、e 蛋裡出來的、x 交換來的、z 夢話（tape.js）。
+   做完那件事的時候發給隊伍裡的：c 名人堂、g 關燈、s 浴缸號、b 蹺蹺板、r 翻身、t 試睡員、p 野餐、k 毛線洞、d 長長的夢、e 蛋裡出來的、x 交換來的、z 夢話（tape.js）、o 失物招領（story8.js）。
    旗標：pin0 看過餅乾盒了；pin1 講過去哪裡看；pg_代號 發過了（以前就做完的，奶奶會補）；pinw 有一隻七枚都齊了。 */
 (function(M){
 'use strict';
@@ -21,6 +21,7 @@ const SYM = {
   f: () => E(24, 24, 11, 11, W, t) + P('M13 24a11 11 0 0 0 22 0q-11 4 -22 0z', '#ff8fae', {s: 2.4, f: 1}) + E(24, 26, 3, 3, W, {s: 2}),
   h: () => P('M24 35q-13 -8 -11 -16q4 -8 11 -1q7 -7 11 1q2 8 -11 16z', '#ff6a8a', t) + L('M17 21q1 -3 4 -3', W, 2.4),
   l: () => L('M13 19l3 -2v14', O, 3.2) + `<ellipse cx="23" cy="24" rx="3.600" ry="7" fill="#fff" stroke="${O}" stroke-width="3"/><ellipse cx="33" cy="24" rx="3.600" ry="7" fill="#fff" stroke="${O}" stroke-width="3"/>`,
+  o: () => P('M12 16q0 -4 4 -4h16q4 0 4 4v16q0 4 -4 4h-16q-4 0 -4 -4z', W, t) + `<circle cx="24" cy="24" r="7.5" fill="none" stroke="#e2504f" stroke-width="3"/>` + P('M24 28.500q-5 -3 -4.500 -6q1.500 -2.500 4.500 .5q3 -3 4.500 -.5q.5 3 -4.500 6z', '#e2504f', {s: 0}),
   e: () => P('M13 27l4 -4l3.500 4l3.500 -4l3.500 4l3.500 -4l4 4q0 10 -11 10t-11 -10z', W, t) + P('M15 20q3 -9 9 -9t9 9l-3 -2l-3 3l-3 -3l-3 3l-3 -3z', W, t),
   x: () => L('M14 19h18M28 14l5 5l-5 5', O, 6.400) + L('M34 30H16M20 25l-5 5l5 5', O, 6.400) + L('M14 19h18M28 14l5 5l-5 5', '#ff9cb4', 2.6) + L('M34 30H16M20 25l-5 5l5 5', W, 2.6),
   c: () => SR(24, 24, 13, '#ffe06a', t),
@@ -39,7 +40,7 @@ M.pinUrl = c => C[c] = C[c] || 'data:image/svg+xml;utf8,' + encodeURIComponent(M
 
 /* ================= 發別針 =================
    l 給哪幾隻（沒寫＝整隊）；once 只有整個遊戲的第一次會說出來（蛋、交換）；t 先說的一句 */
-const DONE = 'cgsbrtpkdex';
+const DONE = 'cgsbrtpkdexo';
 M.pinAll = async (g, c, o = {}) => {
   const P0 = o.l || G().party, l = P0.filter(m => M.addPin(m, c)), d = M.PINS[c], was = F('pg_' + c); if (DONE.includes(c)) M.setF('pg_' + c); if (!l.length || o.once && was) return l.length;
   if (o.t) await g.say(o.t); M.sfx('get'); const n = l.map(m => M.nameOf(m)); await U.say((l.length > 1 && l.length === G().party.length ? '大家都' : l.length > 2 ? `${n[0]}和另外 ${l.length - 1} 隻` : n.join('和')) + `別上了【${d.n}】！`, {im: M.pinUrl(c)});

@@ -85,7 +85,7 @@ ST.wake = async (g, e) => {
     await s('起床囉——。一億年了喔——。'); M.sfx('evo2'); U.flash('#fff', 560); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(no, {sh: 1})}</div><b>${M.DEX[no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + no); await g.say(`【${M.DEX[no].n}】睡了一億年，醒過來了！`); await s('你看，顏色跟現在的不一樣！這是一億年前的顏色！'); await s('……牠打了一個好長的哈欠。一億年份的。'); await ST.nick(g, m); m.at = '睡了一億年'; const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[no].n}記到圖鑑裡了！`); if (r.box) await M.boxed(m); U.hideBox(); U.stage(null); W.music(); W.follow(1); M.setF('fosw', 0); M.setF('fosr', 0); g.set('fosd'); M.save(1);
     const p = W.ents.find(q => q.id === 'prof'); if (p){ await g.wait(300); g.face(p, 'me'); await g.say('才一億年？……本大爺睡過更久的。', 'nyanko'); } return 1;
   }
-  if (!id) return 0; await s('咦，這個……！這個不是石頭喔。'); await s('這個是睡著了。睡了……大概一億年吧。'); if (!await g.ask('我可以叫醒它。要交給我嗎？', N, o)){ await s('好。想叫醒它的時候再來。它不急。都睡這麼久了。'); return 1; }
+  if (!id) return 0; if (F('fosd')) await s('咦，又一個！……嗯，這個也是睡著的。'); else { await s('咦，這個……！這個不是石頭喔。'); await s('這個是睡著了。睡了……大概一億年吧。'); } if (!await g.ask('我可以叫醒它。要交給我嗎？', N, o)){ await s('好。想叫醒它的時候再來。它不急。都睡這麼久了。'); return 1; }
   M.addItem(id, -1); g.set('fosw', FOS[id][1]); M.sfx('item2'); await g.say(`把【${FOS[id][2]}】交給了助手。`); await s('要等一下下。你去外面走一走再回來。'); await s('（小聲）起床囉——。'); M.save(1); return 1;
 };
 

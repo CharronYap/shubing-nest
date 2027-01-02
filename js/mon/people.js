@@ -202,6 +202,7 @@ const K = M.LOOK = {
   maple: {s: 'fox', c: '#e88a4a', i: '#ffd3cf', t: 'vest', k: '#8a4a3a', k2: '#fff2df', h: 'leaf', hk: '#d9443b'},
   mom: {s: 'sheep', c: '#f6dcc8', t: 'apron', k: '#ffd98a', k2: '#ffb3cc'},
   aide: {s: 'mouse', c: '#e3d2c0', i: '#ffc3d0', t: 'coat', k: '#8fc6f5', g: 'glass', p: 'book'},
+  lostf: {s: 'hog', c: '#f3d9bd', sp: '#8d6f9c', t: 'apron', k: '#9fd0b8', k2: '#fff6e6', g: 'glass', p: 'letter'},   // 失物招領處的阿針（story8.js）
   aide2: {s: 'frog', c: '#8fc98a', t: 'coat', k: '#ffb3cc'},
   // 失眠團
   grunt: {s: 'panda', c: '#f7f3f6', t: 'paj', k: '#3a3450', em: 1, h: 'night', hk: '#4a4264', p: 'cup', bad: 1, eye: '#c8455a'},
