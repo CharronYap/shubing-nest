@@ -479,7 +479,7 @@ class Battle {
       const k = mv.side === 'tailwind' ? 'tail' : mv.side; if (S[k]){ this.fail(); return; }
       A(); S[k] = k === 'tail' ? 4 : 5; this.e('side', {side: b.side, p: b.p, k}); this.msg({reflect: '掛起棉被牆，物理招式變得不太痛！', lscreen: '拉上窗簾牆，特殊招式變得不太痛！', tail: '吹起順風，速度變快了！'}[k]); return;
     }
-    if (mv.haz){ if (O.spikes >= 3){ this.fail(); return; } A(); O.spikes++; this.msg(`${b.side ? '我方' : '對手'}的腳邊撒滿了積木！`); return; }
+    if (mv.haz){ if (O.spikes >= 3){ this.fail(); return; } A(); O.spikes++; this.e('side', {side: 1 - b.side, p: 0, k: 'spikes', n: O.spikes}); this.msg(`${b.side ? '我方' : '對手'}的腳邊撒滿了積木！`); return; }
     if (mv.heal || sp.includes('weatherheal')){ if (b.m.hp >= b.base.hp){ this.fail(`${N}的體力已經是滿的！`); return; } A(); const k = mv.heal ? mv.heal / 100 : this.wx === 'sun' ? 2 / 3 : this.wx ? 1 / 4 : 1 / 2; this.heal(b, b.base.hp * k); this.msg(`${N}回了體力！`); return; }
     for (const s of sp) switch (s){
       case 'protect': if (this.lastUp(b, o) || M.R() > Math.pow(1 / 3, v.protN || 0)){ v.protN = 0; this.fail(); } else { v.prot = 1; v.protN = (v.protN || 0) + 1; A(); this.msg(`${N}躲進被窩了！`); } return;
