@@ -25,6 +25,7 @@ M.TH = {
   star: {a: '#9f9bdc', b: '#9692d6', st: '#cfccf5', tg: '#7a76c0', tu: 2, p: '#e6e2fb', pe: '#7f7ac4', tree: 'pine', deco: '#ffe9a8'},
   cave: {a: '#a89cc0', b: '#a094ba', st: '#c5bbd8', tg: '#8a7ea8', tu: 2, p: '#c5b9d6', pe: '#8a7ea8', wall: '#5e5278', face: '#83759e', deco: '#8f83ab'},
   cavem: {a: '#c0a07c', b: '#b89873', st: '#dcc4a2', tg: '#9a7a54', tu: 5, p: '#d6bd96', pe: '#94744e', wall: '#6a4c38', face: '#94705080'.slice(0, 7), deco: '#a5845f'},
+  spa: {a: '#cbdfa2', b: '#c3d898', st: '#ecf6d0', tg: '#93b862', tu: 0, p: '#e9dccb', pe: '#bda88e', tree: 'tree', deco: '#dfeab8', wa: '#a6e3dd', wd: '#74c2c0', we: '#f6fffc'},   // 柚子溫泉（map7.js）
   // 浴缸號出航（map6.js）：沙發島、沙發縫、點心盒島、浴缸號。wa／wd／we 是地毯海的顏色（水面、陰影、邊）
   sofa: {a: '#f6bcc6', b: '#f2b2bd', st: '#ffe9ed', tg: '#e39aa9', tu: 6, p: '#fff0d2', pe: '#dcb98c', tree: 'sofat', deco: '#ffe3e8', wall: '#dd8b9b', face: '#b9647a', wa: '#5f7fd0', wd: '#4866b6', we: '#dfe8ff'},
   gap: {a: '#8d5a6c', b: '#855466', st: '#b07c8c', tg: '#6c4052', tu: 6, p: '#a87484', pe: '#6c4052', wall: '#d27f90', face: '#9c4f64', deco: '#c08a9a'},

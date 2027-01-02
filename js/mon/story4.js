@@ -234,6 +234,7 @@ ST.novel = async g => { const i = await g.pick('《浴缸號出航》。要翻�
 M.side = () => {
   const l = [], n = M.mailNow().length, lf = nOf('lf', 7); if (n) l.push(`信箱裡有 ${n} 封信。`); if (F('gdn') && !F('gdopen')) l.push('小窩鎮最南邊，有兩棵假的樹。'); if (F('pud') && !F('pudg')) l.push('家裡的冰箱有布丁。');
   if (F('case0') && !F('case5')) l.push('點心櫃：' + (F('case4') ? '跟貓咪老師說是誰。' : F('case3') ? '晚上躲在研究所看。' : F('case2') ? (nOf('cq', 4) < 4 ? `問話 ${nOf('cq', 4)}／4。` : '回去找史努比。') : F('case1') ? '找會查案的史努比。' : '研究所的貓咪老師在等。')); if (F('sail0') && !F('sailed')) l.push('浴缸號：' + (F('sl4') ? '把餅乾拿給船長。' : F('sl3') ? '叉叉在點心盒島最高的地方。' : F('sl2') || F('pilw') ? '枕頭拿給船長了就出發。' : F('isl1') ? '枕頭掉在沙發縫裡。' : F('sl1') ? '去沙發島借枕頭。' : '停在泡泡港的碼頭。'));
+  if (F('hog0') && !F('hogok')) l.push('泥巴村的東邊：' + (F('hogy') ? '牠醒了，還坐在路中間。' : M.hasItem('yuzu') ? '把柚子放到牠背上的溫泉裡。' : '泡泡港的澡堂，冬天都會放柚子。')); if (F('fosw')) l.push('研究所的助手在叫石頭起床。'); else if (M.hasItem('fossa') || M.hasItem('fossb')) l.push('洞窟挖到的石頭，可以拿去研究所問問。');
   if (F('bedbk') && !F('beddone')) l.push(M.bedN() < 10 ? `試睡過 ${M.bedN()}／10 張床。` : '回枕頭旅館寫最後一頁。'); if (lf && !F('lfdone')) l.push(`撿到 ${lf}／7 片葉子。`); return l;
 };
 })(globalThis.MON = globalThis.MON || {});

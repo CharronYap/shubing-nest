@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs'), dir = path.join(__dirname, '..', '..', 'js', 'mon');
 global.document = {}; global.addEventListener = () => {}; const warn = []; console.warn = (...a) => warn.push(a.join(' '));
 const M = require('./load.cjs')('pics', 'art', 'obj', 'icons', 'people', 'tiles'); M.ui = {};
-for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'story', 'story2', 'story3', 'story4']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
+for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
 M.G = {fl: {}, badge: [], lead: 'sloth', opt: {}, party: [], bag: {}, been: {}, got: {}, seen: {}}; M.phase = 'day';
 const err = [], note = [], bad = s => err.push(s);
 const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
@@ -41,7 +41,7 @@ function reach(start, st){                              // st: {fl:{}, badge:[],
   const setup = (id, f) => { const k = id + '/' + f; if (cur === k) return; cur = k; tgs[id].forEach(t => { delete M.G.fl[t]; }); f.split('.').filter(Boolean).forEach(t => { M.G.fl[t] = 1; }); M.applySw(get(id)); };
   const blocked = (m, x, y) => m.npc.some(n => n.x === x && n.y === y && n.mv !== 'w' && M.cond(n.if) && !(n.un && M.F(n.un)) && !(st.pass || []).includes(n.id));
   const solid = (m, x, y) => { const t = M.TER[m.get(x, y)]; if (t && t.cut && st.cut && !(m.sol[m.ix(x, y)])) return false; return M.solidAt(m, x, y) && !m.item.some(q => !q.hid && q.x === x && q.y === y); };
-  const can = (m, x, y, d, s) => { const [dx, dy] = D[d], X = x + dx, Y = y + dy, t = M.TER[m.get(X, Y)]; if (!t) return null; if (t.j){ if (t.j !== d) return null; const X2 = X + dx, Y2 = Y + dy, t2 = M.TER[m.get(X2, Y2)]; return t2 && !t2.w && !solid(m, X2, Y2) && !blocked(m, X2, Y2) ? [X2, Y2] : null; } if (solid(m, X, Y) || blocked(m, X, Y)) return null; if (t.w && !st.tub) return null; if (t.w && m.o && m.o.nowater) return null; return [X, Y]; };
+  const can = (m, x, y, d, s) => { const [dx, dy] = D[d], X = x + dx, Y = y + dy, t = M.TER[m.get(X, Y)]; if (!t) return null; if (t.j){ if (t.j !== d) return null; const X2 = X + dx, Y2 = Y + dy, t2 = M.TER[m.get(X2, Y2)]; return t2 && !t2.w && !solid(m, X2, Y2) && !blocked(m, X2, Y2) ? [X2, Y2] : null; } if (solid(m, X, Y) || blocked(m, X, Y)) return null; if (t.w && !st.tub) return null; if (t.w && m.out){ const q = m.area(X, Y); if (q && q.water) return null; } if (t.w && m.o && m.o.nowater) return null; return [X, Y]; };
   while (q.length){
     const [id, x, y, s, f] = q.shift(); (LK[id + ',' + x + ',' + y] || []).forEach(l => push(l[0], l[1], l[2], 0, '')); setup(id, f); const m = get(id);
     // 開關

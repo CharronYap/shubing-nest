@@ -50,8 +50,8 @@ function loop(now){ raf = requestAnimationFrame(loop); if (!U.root) return; cons
 /* ---------- 小窩的提示 ----------
    小窩自己的提示（皮蛋出門走走了、送你一個音樂盒……）不要蓋在冒險上面：先收著，回小窩再一則一則給，最多三則 */
 let held = null;
-const holdT = () => { const f = window.toast; if (held || typeof f !== 'function') return; held = {f, l: []}; window.toast = m => { if (!held.l.includes(m)) held.l.push(m); }; };
-const freeT = () => { if (!held) return; const {f, l} = held; held = null; window.toast = f; l.slice(-3).forEach((m, i) => setTimeout(() => window.toast(m), 900 + i * 1900)); };
+const holdT = () => { const f = window.toast; if (held || typeof f !== 'function') return; held = {f, l: []}; window.toast = m => { if (!held.l.includes(m)) held.l.push(m); }; const el = document.querySelector('#toast'); if (el){ if (el.classList.contains('on')) held.l.push(el.textContent); el.style.visibility = 'hidden'; } };
+const freeT = () => { if (!held) return; const {f, l} = held; held = null; window.toast = f; const el = document.querySelector('#toast'); if (el){ el.classList.remove('on'); el.style.visibility = ''; } l.slice(-3).forEach((m, i) => setTimeout(() => window.toast(m), 900 + i * 1900)); };
 /* ---------- 打開 ---------- */
 M.open = async o => {
   o = o || {}; if (U.root) return; U.mount(); holdT(); if (typeof music !== 'undefined' && music.hush) try { music.hush(true); } catch (e) {} M.mode = ''; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (M.soundOn) M.soundOn();

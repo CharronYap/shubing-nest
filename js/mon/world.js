@@ -125,7 +125,7 @@ W.enter = (id, x, y, d, o = {}) => {
 const G2 = () => { W.wait = preload(); };
 W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(true, o.c, o.ms); W.enter(id, x, y, d, o); await Promise.race([W.wait, M.wait(1500)]); if (o.mid) await o.mid(); await U.fade(false, o.c, o.ms); W.busy--; };
 // 出現條件會變：重新看一次誰在、誰不在
-W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); if (n._e) n._e.re = n.tr && M.canRe ? M.canRe(n.tr) : false; }); };
+W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; if (n.em) e.em = {k: n.em, t: -999}; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); if (n._e) n._e.re = n.tr && M.canRe ? M.canRe(n.tr) : false; }); };
 W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
 W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
@@ -308,7 +308,12 @@ W.draw = () => {
 };
 function star(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 const flat2 = {};
+// 泡在溫泉裡的（npc 寫 soak:1）：只露出上半身，水面有一圈
 function drawEnt(c, e, ox, oy){
+  if (!e.n || !e.n.soak) return drawOne(c, e, ox, oy); const b = e.big || 1, X = ox + (e.fx + .5) * TD, Y = oy + (e.fy + .7) * TD, w = TD * .46 * b, q = M.calm() ? .5 : .5 + .5 * Math.sin(W.t / 700 + e.x);
+  c.save(); c.beginPath(); c.rect(X - TD * 3, Y - TD * 6, TD * 6, TD * 6); c.clip(); drawOne(c, e, ox, oy + TD * (.1 + .3 * b)); c.restore(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = TD * .05; c.beginPath(); c.ellipse(X, Y, w, w * .24, 0, .1, Math.PI - .1); c.stroke(); c.strokeStyle = `rgba(255,255,255,${(.5 - q * .35).toFixed(2)})`; c.beginPath(); c.ellipse(X, Y + TD * .05, w * (1.12 + q * .22), w * (.3 + q * .06), 0, .2, Math.PI - .2); c.stroke();
+}
+function drawOne(c, e, ox, oy){
   const t = W.t, X = ox + (e.fx + .5) * TD, Y0 = oy + (e.fy + .92) * TD, mv = e.mv, k = mv ? mv.p : 0; let j = mv && mv.jump ? Math.sin(k * Math.PI) * TD * (mv.jump > 1 || mv.jump === .8 ? mv.jump : .55) : 0; if (e.hop != null){ const q = (t - e.hop) / 300; if (q < 1) j += Math.sin(q * Math.PI) * TD * .4; else e.hop = null; }
   const Y = Y0 - j, sh = r => { c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, Y0 - TD * .02, TD * r, TD * r * .3, 0, 0, 7); c.fill(); };
   if (M.isDoll(e.k)){
@@ -322,14 +327,14 @@ function drawEnt(c, e, ox, oy){
   }
   const s = sheet(e.k); if (!s || !s.c) return; const fr = mv ? (k < .5 ? 1 + e.st : 0) : 0, row = e.d === 'u' ? 1 : e.d === 'd' ? 0 : 2, cw = 96 * s.k, ch = 100 * s.k, dy = e.bob ? Math.abs(Math.sin(t / 300)) * TD * .08 : 0; c.save(); c.translate(X, Y - dy); if (e.d === 'l') c.scale(-1, 1); c.drawImage(s.c, (row * 3 + fr) * cw, 0, cw, s.h, -cw / 2, -96 * s.k, cw, s.h); c.restore();
 }
-function bubble(c, e, ox, oy){ const q = Math.min(1, (W.t - e.em.t) / 130), r = TD * .33 * (q < 1 ? q * 1.2 : 1), X = ox + (e.fx + .5) * TD, Y = oy + (e.fy - .72) * TD; c.save(); c.translate(X, Y); c.fillStyle = '#fff'; c.strokeStyle = '#4a3550'; c.lineWidth = TD * .055; c.beginPath(); c.ellipse(0, 0, r * 1.05, r, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-r * .3, r * .82); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .8); c.fill(); c.beginPath(); c.moveTo(-r * .3, r * .88); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .86); c.stroke(); const k = e.em.k; c.fillStyle = k === '!' ? '#e2405a' : k === 'heart' ? '#ff6a8a' : k === 'mad' ? '#e2405a' : '#5a7ad0';
+function bubble(c, e, ox, oy){ const q = Math.min(1, (W.t - e.em.t) / 130), r = TD * .33 * (q < 1 ? q * 1.2 : 1), X = ox + (e.fx + .5) * TD, Y = oy + (e.fy - .72 - (e.big > 1 && typeof e.k === 'number' ? M.DEX[e.k].z * 1.28 * e.big - 1.1 : 0)) * TD; c.save(); c.translate(X, Y); c.fillStyle = '#fff'; c.strokeStyle = '#4a3550'; c.lineWidth = TD * .055; c.beginPath(); c.ellipse(0, 0, r * 1.05, r, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-r * .3, r * .82); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .8); c.fill(); c.beginPath(); c.moveTo(-r * .3, r * .88); c.lineTo(0, r * 1.5); c.lineTo(r * .32, r * .86); c.stroke(); const k = e.em.k; c.fillStyle = k === '!' ? '#e2405a' : k === 'heart' ? '#ff6a8a' : k === 'mad' ? '#e2405a' : '#5a7ad0';
   if (k === 'heart'){ const s = r * .62; c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.5, -s * .2, -s * .7, -s * 1.2, 0, -s * .35); c.bezierCurveTo(s * .7, -s * 1.2, s * 1.5, -s * .2, 0, s * .8); c.fill(); } else { c.font = `${Math.round(r * (k.length > 1 ? .8 : 1.35))}px "GenSenRounded","Huninn",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText({mad: '!!', dots: '⋯', note: '♪', zz: 'z', sweat: ';'}[k] || k, 0, r * .06); } c.restore(); }
 
 // 可以再比一次的訓練家：頭上有一顆小小的捕夢球
 function again(c, e, ox, oy){ const s = spr('ball', 0); if (!s.c) return; const k = .62, q = M.calm() ? 0 : Math.abs(Math.sin(W.t / 420 + e.x)) * TD * .09; c.drawImage(s.c, ox + (e.fx + .5) * TD - s.w * k / 2, oy + (e.fy - .46) * TD - q - s.h * k, s.w * k, s.h * k); }
 
 /* ---------- 天色、燈、天氣 ---------- */
-let lc = null; const drops = [];
+let lc = null, puff = null; const drops = [];
 W.weather = () => { const a = M.areaNow(); if (!a) return null; if (a.wx) return typeof a.wx === 'function' ? a.wx(M.G) : a.wx; if (!W.map.out) return null; return M.rain || (typeof skyWeather === 'function' && skyWeather() === 'rain') ? 'rain' : null; };
 function sky(c, w, h, ox, oy, x0, y0, x1, y1){
   const m = W.map, a = M.areaNow() || {}, ph = m.out ? phase() : 'in', wx = W.weather(), t = W.t; weather(c, w, h, wx);
@@ -342,6 +347,8 @@ function sky(c, w, h, ox, oy, x0, y0, x1, y1){
 }
 function weather(c, w, h, k){
   if (!k || M.calm()){ drops.length = 0; return; } const n = k === 'rain' ? 70 : 34; if (W.wxk !== k){ W.wxk = k; drops.length = 0; } while (drops.length < n) drops.push({x: Math.random(), y: Math.random(), v: .6 + Math.random() * .7, s: Math.random()}); const cx = W.cam.x * TD / w, cy = W.cam.y * TD / h, t = W.t / 1000, md = v => ((v % 1) + 1) % 1;
+  if (k === 'steam'){ if (!puff){ puff = document.createElement('canvas'); puff.width = puff.height = 64; const x = puff.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }   // 溫泉的煙：慢慢往上飄、散掉
+    for (const d of drops){ const q = md(t * .08 * d.v + d.s * 7), x = md(d.x - cx) * (w + TD * 4) - TD * 2 + Math.sin(t * .5 + d.s * 9) * TD * .3, y = md(d.y - cy) * (h + TD * 5) - TD * .5 - q * TD * 2.6, r = TD * (.7 + d.s * .9) * (.6 + q * .8); c.globalAlpha = Math.sin(q * Math.PI) * .42; c.drawImage(puff, x - r * 1.3, y - r, r * 2.6, r * 2); } c.globalAlpha = 1; return; }
   if (k === 'rain'){ c.strokeStyle = 'rgba(214,236,255,.8)'; c.lineWidth = TD * .03; c.beginPath(); for (const d of drops){ const x = md(d.x - t * .12 * d.v - cx) * w, y = md(d.y + t * 1.5 * d.v - cy) * h; c.moveTo(x, y); c.lineTo(x - TD * .06, y + TD * .3); } c.stroke(); return; }
   for (const d of drops){ const x = md(d.x + Math.sin(t * .6 + d.s * 9) * .02 - cx + (k === 'fluff' ? t * .02 : 0)) * (w + 40) - 20, y = md(d.y + t * (k === 'snow' ? .09 : .045) * d.v - cy) * (h + 40) - 20, r = TD * (.05 + d.s * .06); c.fillStyle = k === 'snow' ? 'rgba(255,255,255,.95)' : k === 'fluff' ? 'rgba(255,255,255,.85)' : k === 'star' ? 'rgba(255,240,170,.9)' : ['#f7a8c4', '#fbe19a', '#a5d4f2', '#cdb4ea'][d.s * 4 | 0]; c.beginPath(); if (k === 'star'){ star(c, x, y, r * 1.6 * (.6 + .4 * Math.sin(t * 2 + d.s * 9)), c.fillStyle); continue; } if (k === 'yarn'){ c.strokeStyle = c.fillStyle; c.lineWidth = TD * .035; c.arc(x, y, r * 1.4, t + d.s * 9, t + d.s * 9 + 4.4); c.stroke(); continue; } c.arc(x, y, r, 0, 7); c.fill(); }
 }

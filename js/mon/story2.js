@@ -102,7 +102,8 @@ ST.boiler = async g => { if (F('bathok')) return g.say('鍋爐咕嚕咕嚕的。
 ST.bathMom = async g => {
   const N = '澡堂老闆娘', o = {who: 'mom'}; if (!F('bathok')) return g.say('客人對不起，今天只有咖啡……裡面那些人把水都換掉了。', N, o);
   if (!F('bathgift')){ g.set('bathgift'); await g.say('水回來了！是你幫忙的吧？哎呀，謝謝你！', N, o); await g.give('cake', 3); await g.say('以後來這裡泡澡都不用錢。夢獸也一起進來。', N, o); }
-  if (!await g.ask('要不要泡一下再走？', N, o)) return g.say('好，路上小心，頭髮要吹乾。', N, o); await U.fade(true, '#bfe6f7', 420); M.sfx('splash'); G().party.forEach(M.heal); await g.wait(500); M.sfx('heal'); await g.wait(900); await U.fade(false, '#bfe6f7', 420); await g.say('全身熱呼呼的。夢獸們的精神也全滿了！');
+  if (await ST.yuzu(g, N, o)) return;
+  if (!await g.ask('要不要泡一下再走？', N, o)) return g.say('好，路上小心，頭髮要吹乾。', N, o); await ST.bathe(g, 1);
 };
 ST.rodman = async g => {
   const N = '釣魚大叔', o = {who: 'fisher'}; if (M.hasItem('rod')) return g.say(M.G.got[29] ? '……那是，翻身龍王！我就說牠會醒的！我就說嘛！' : '站在水邊按 A，選「釣魚」就可以了。【鹹魚】要是釣到了，好好養牠。牠會醒的。', N, o);

@@ -23,6 +23,7 @@ ACT.cut = async (g, x, y) => {
   M.sfx('cut'); M.setF('cut_' + M.W.map.id + x + '_' + y); M.W.fx.push({k: 'leaf', x: x + .5, y: y + .8, t: M.W.t}); await g.wait(260); U.toast('喀嚓！剪開了。');
 };
 ACT.water = async (g, x, y) => {
+  const ar = M.areaNow(); if (ar && ar.water) return ar.water(g, x, y);   // 柚子溫泉：按水就是泡下去
   const tub = M.hasItem('tub'), rod = M.hasItem('rod'); const nw = M.W.map.o && M.W.map.o.nowater; if (nw) return g.say(typeof nw === 'function' ? nw() : nw); if (!tub && !rod) return g.say('水看起來涼涼的。現在過不去。');
   const l = []; if (tub) l.push({t: '坐泡澡桶過去', k: 'tub'}); if (rod) l.push({t: '釣魚', k: 'rod'}); const i = await g.pick('水面晃啊晃的。', l); if (i < 0) return;
   if (l[i].k === 'tub'){ const p = M.W.p, f = M.W.fol; if (f) f.hide = 1; p.surf = 1; M.sfx('splash'); await g.walk('me', p.d, {ms: 260, nof: 1}); M.W.music(); return; }

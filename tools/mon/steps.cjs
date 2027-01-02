@@ -9,6 +9,8 @@ module.exports = M => [
   {n: '澡堂門口的人睡著', fl: {bathin: 1, platy1: 1}, yes: ['bath'], no: ['gym2']},
   {n: '水變回來、小夜燈', fl: {bathok: 1}, lamp: 1, yes: ['gym2', 'cave1'], no: ['mud', 'seahut']},
   {n: '二號徽章、泡澡桶', badge: [0, 1], tub: 1, yes: ['sea', 'seahut', 'cave2', 'mud', 'restC', 'shopC'], no: ['gym3', 'cotton']},
+  {n: '看到擋路的溫泉豚仙', fl: {hog0: 1, hogyz: 1}, no: ['spa']},
+  {n: '柚子放上去、比過一場', fl: {hogy: 1, hogok: 1, hogspa: 1, t_dig1: 1}, yes: ['spa'], no: ['gym3', 'cotton']},
   {n: '葉子的信', fl: {gdn: 1}, no: ['garden']},
   {n: '推倒假的樹', fl: {gdopen: 1, gd1: 1}, yes: ['garden']},
   {n: '找到彈跳豬', fl: {mood1: 1}, yes: ['gym3'], no: ['cotton']},

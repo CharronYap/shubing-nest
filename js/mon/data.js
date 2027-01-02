@@ -499,6 +499,9 @@ page|稿紙|0|page||史努比被風吹走的稿紙。
 card|員工證|0|card||失眠團大樓的員工證。有了就能搭電梯。
 moonbell|月光鈴鐺|0|bell #cfd6ff||很輕的鈴聲。聽說月亮上的誰會聽見。
 sunfan|日出扇子|0|fan||扇一下，好像會聞到早上的味道。
+yuzu|柚子|0|yuzu||圓圓的，很香。澡堂老闆娘挑了最大的一顆。
+fossa|捲捲的石頭|0|ammo||一圈一圈的。貼著耳朵，聽得到海。
+fossb|舊舊的陶片|0|shard||上面有一個手印。很小的手。
 `);
 /* 招式本：用不完，學得會的夢獸都可以教 */
 M.TMS = ['protect','rest','facade','sub','friend','toxic','gentle','aerial','brick','tomb','dig','uturn','volt','calm','swords','reflect','lscreen','sunny','rain','snow','sandst',
