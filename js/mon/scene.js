@@ -173,9 +173,10 @@ C.shiny = async s => { const p = at(s); M.sfx('shiny'); for (let i = 0; i < 9; i
 C.recall = async s => { const e = C.m[s]; if (!e) return; e.fl = 0; e.fc = '#ff9cc2'; M.sfx('recall'); await tw(e, {fl: 1}, 110); await tw(e, {sc: 0}, 190, 'in'); C.m[s] = null; };
 C.wildIn = async m => { const e = C.mon(1, m); await C.ready(m); e.ox = 180; e.fl = .75; e.fc = '#3a2c52'; await tw(e, {ox: 0}, 460, 'out'); M.sfx('cry:' + m.no); await tw(e, {fl: 0}, 240); if (m.sh) await C.shiny(1); };
 C.faint = async s => { const e = C.m[s]; if (!e) return; M.sfx('cry:' + e.no + ':low'); await sleep(240); M.sfx('faint'); e.nosh = 1; await Promise.all([tw(e, {oy: 46, al: 0, sy: .7}, 380, 'in')]); C.m[s] = null; };
-/* 抓：n 搖幾下、ok 抓到了沒 */
-C.capture = async (id, n, ok) => {
+/* 抓：n 搖幾下、ok 抓到了沒、cc 會心捕捉（球在空中先抖三下） */
+C.capture = async (id, n, ok, cc) => {
   const e = C.m[1], f = feet(1), p = at(1), hit = {x: p.x, y: p.y - 4 * u}; M.sfx('throw'); const b = await throwBall(id, {x: feet(0).x, y: SH * .72}, hit, 120, 480); M.sfx('ballhit'); b.rot = 0; pops(hit, '#ffb3cc', 8); if (e){ e.fc = '#ffd9e6'; await tw(e, {fl: 1}, 90); const h = tall(e.no, 1) / u; await tw(e, {sc: .02, oy: -h * .42}, 240, 'in'); e.al = 0; }
+  if (cc){ M.sfx('stars'); for (let i = 0; i < 3; i++){ pops({x: b.x, y: b.y}, '#ffe06a', 5); await tw(b, {x: hit.x - 7 * u, rot: -.3}, 60); await tw(b, {x: hit.x + 7 * u, rot: .3}, 80); await tw(b, {x: hit.x, rot: 0}, 50); } }
   b.gy = f.y; await tw(b, {y: f.y - 12 * u}, 260, 'in'); M.sfx('ballland'); await tw(b, {y: f.y - 26 * u}, 100, 'out'); await tw(b, {y: f.y - 12 * u}, 110, 'in'); await sleep(260);
   for (let i = 0; i < n; i++){ M.sfx('shake'); await tw(b, {rot: -.42, x: hit.x - 5 * u}, 90); await tw(b, {rot: .42, x: hit.x + 5 * u}, 150); await tw(b, {rot: 0, x: hit.x}, 90); await sleep(420); }
   if (ok){ M.sfx('caught'); for (let i = 0; i < 3; i++) add(620, (c, k) => put(c, 'star', hit.x + (i - 1) * 34 * u * EZ.out(k), f.y - 24 * u - sin(k * PI) * 42 * u, 9 * u * (1 - k * .5), k * 3, '#ffe06a', null, 1 - k * k)); add(400, (c, k) => { c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 4 * u; c.beginPath(); c.arc(b.x, b.y, (14 + 26 * k) * u, 0, TAU); c.stroke(); }); await sleep(620); return; }

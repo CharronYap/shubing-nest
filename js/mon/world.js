@@ -222,7 +222,8 @@ function sight(){
   return false;
 }
 // 路人沒事會轉頭、走兩步
-function idle(dt){ for (const e of W.ents){ const n = e.n; if (!n || !n.mv || e.mv || M.calm()) continue; e.nx = e.nx == null ? 900 + Math.random() * 2600 : e.nx - dt; if (e.nx > 0) continue; e.nx = 1100 + Math.random() * 3000; if (Math.abs(e.x - W.p.x) > 16 || Math.abs(e.y - W.p.y) > 12) continue; const d = 'udlr'[Math.random() * 4 | 0]; if (n.mv === 't' || Math.random() < .4){ e.d = n.look ? n.look[Math.random() * n.look.length | 0] : d; if (n.tr) sight(); continue; } const [dx, dy] = DV[d]; if (Math.abs(e.x + dx - e.home[0]) > (n.r || 2) || Math.abs(e.y + dy - e.home[1]) > (n.r || 2)) continue; const c = can(e, d); if (c && !c.jump && !M.F('nomove')) go(e, d, c, 300); else e.d = d; } }
+const byDoor = (x, y) => [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]].some(([a, b]) => W.map.warp[(x + a) + ',' + (y + b)]);   // 門口不站人，不然會擋到要進去的
+function idle(dt){ for (const e of W.ents){ const n = e.n; if (!n || !n.mv || e.mv || M.calm()) continue; e.nx = e.nx == null ? 900 + Math.random() * 2600 : e.nx - dt; if (e.nx > 0) continue; e.nx = 1100 + Math.random() * 3000; if (Math.abs(e.x - W.p.x) > 16 || Math.abs(e.y - W.p.y) > 12) continue; const d = 'udlr'[Math.random() * 4 | 0]; if (n.mv === 't' || Math.random() < .4){ e.d = n.look ? n.look[Math.random() * n.look.length | 0] : d; if (n.tr) sight(); continue; } const [dx, dy] = DV[d]; if (Math.abs(e.x + dx - e.home[0]) > (n.r || 2) || Math.abs(e.y + dy - e.home[1]) > (n.r || 2)) continue; if (byDoor(e.x + dx, e.y + dy)){ e.d = d; continue; } const c = can(e, d); if (c && !c.jump && !M.F('nomove')) go(e, d, c, 300); else e.d = d; } }
 
 /* ---------- 按 A、點地圖 ---------- */
 M.onA = async quiet => {

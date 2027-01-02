@@ -580,8 +580,9 @@ class Battle {
     if (!this.wild){ this.e('ball', {id, no: 1}); this.msg('不可以拿別人的夢獸！'); return false; }
     this.msg(`${this.o.me.name || ''}丟出了${it.n}！`, 'move');
     const k = this.ballRate(id), max = f.base.hp, a = (3 * max - 2 * m.hp) / (3 * max) * M.DEX[m.no].c * k * (m.st === 'slp' || m.st === 'frz' ? 2.5 : m.st ? 1.5 : 1) * (this.o.easy || 1);
-    let n = 0; if (k >= 255 || a >= 255 || this.o.sure) n = 4; else { const p = 65536 / Math.pow(255 / a, .1875); while (n < 4 && M.R() * 65536 < p) n++; }
-    this.e('ball', {id, n: Math.min(3, n), ok: n === 4});
+    const cc = k < 255 && !this.o.sure && M.ri(256) < Math.min(255, a) * (this.o.dex || 0) / 6;      // 會心捕捉：圖鑑抓得越多越常出現，只搖一下
+    let n = 0; if (k >= 255 || a >= 255 || this.o.sure) n = 4; else { const p = 65536 / Math.pow(255 / a, .1875); if (cc) n = M.R() * 65536 < p ? 4 : 1; else while (n < 4 && M.R() * 65536 < p) n++; }
+    this.e('ball', {id, n: cc ? 1 : Math.min(3, n), ok: n === 4, cc});
     if (n === 4){
       this.over = 'catch'; this.caught = m; m.ball = id; if (it.cure) M.heal(m);
       this.msg(`太好了！抓到${M.nameOf(m)}了！`, 'got'); this.giveXp(f); return true;

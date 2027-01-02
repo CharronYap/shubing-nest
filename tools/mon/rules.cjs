@@ -53,6 +53,8 @@ T('相剋表的格數（51 個兩倍、61 個一半、8 個沒效）', two === 5
 { const rate = (id, lv, ball, hp, st) => { let n = 0; for (let k = 0; k < 4000; k++){ const d = mk(id, lv, ['splash']); d.hp = Math.max(1, Math.round(M.maxHp(d) * hp)); d.st = st || ''; const {b} = bt(mk('youzi', 20, ['splash']), d, {wild: true}); b.throwBall(ball); if (b.over === 'catch') n++; } return n / 4000; };
   const a = rate('nuonuo', 3, 'ball', 1), c = rate('nuonuo', 3, 'ball', .2), l = rate('mianyue', 60, 'sweet', .05, 'slp'), l0 = rate('mianyue', 60, 'ball', 1), s = rate('mianyue', 60, 'sugar', 1), w = rate('wumian', 45, 'sweet', .1, 'slp');
   console.log('  捕捉率：糯糯雀滿血', a, '殘血', c, '｜眠月麟滿血捕夢球', l0, '殘血睡著美夢球', l, '｜無眠獸殘血睡著美夢球', w, '｜甜夢球', s); T('小鳥滿血三到五成、殘血七成以上', a > .3 && a < .55 && c > .7, [a, c]); T('甜夢球必中', s === 1); }
+// 會心捕捉：圖鑑抓到 45 種以上，好抓的大約四成會出現；沒抓過幾種的不會出現；出現的時候只搖一下
+{ const run = dex => { let cc = 0, ok = 0, bad = 0; for (let k = 0; k < 3000; k++){ const d = mk('nuonuo', 3, ['splash']); d.hp = 1; const {b} = bt(mk('youzi', 20, ['splash']), d, {wild: true, dex}), at = b.ev.length; b.throwBall('ball'); const e = b.ev.slice(at).find(q => q.t === 'ball') || b.ev.find(q => q.t === 'ball'); if (e.cc){ cc++; if (e.n !== 1) bad++; } if (e.ok) ok++; } return [cc / 3000, ok / 3000, bad]; }; const a = run(2.5), z = run(0); T('會心捕捉', a[0] > .3 && a[0] < .5 && !a[2] && z[0] === 0 && a[1] > z[1], [a, z]); }
 // 訓練家不能逃、不能抓
 { const {b} = bt(mk('youzi', 50, ['splash']), mk('youzi', 50, ['splash'])); b.go({a: 'run'}); T('訓練家對戰不能逃', b.over === ''); b.go({a: 'ball', id: 'ball'}); T('不能抓別人的', b.over === ''); }
 // 種子、吸血

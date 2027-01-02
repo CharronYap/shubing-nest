@@ -62,7 +62,7 @@ async function play(ev){
       case 'eat': M.sfx('eat'); await C.sleep(160); break; case 'item': M.sfx('item2'); await C.sleep(120); break;
       case 'xp': await xpEv(e, nx); break; case 'lv': await lvEv(e); break; case 'learn': await M.learnAsk(S[0].mons[e.i], e.id, {bt: 1}); break;
       case 'faint': hideBox(e.side); await C.faint(e.side); balls(); if (!e.side && M.lowHp){ if (C.dbl){ vis[0] = null; lowTune(); } else M.lowHp(false); } break;
-      case 'ball': U.hideBox(); if (e.no) await C.block(e.id); else { if (e.ok){ hideBox(1); if (M.lowHp) M.lowHp(false); } await C.capture(e.id, e.n, e.ok); } break;
+      case 'ball': U.hideBox(); if (e.no) await C.block(e.id); else { if (e.ok){ hideBox(1); if (M.lowHp) M.lowHp(false); } await C.capture(e.id, e.n, e.ok, e.cc); } break;
       case 'say': { const T = O.tr; const t = C.trainer(1, O.trk); hideBox(1); const mm = C.m[1]; if (mm) mm.al = 0; t.ox = 200; await C.tw(t, {ox: 0}, 260, 'out'); await U.say(e.s, {bt: 1, n: O.trn, who: O.trk}); await C.tw(t, {ox: 230}, 240, 'in'); C.trainer(1, null); if (mm) mm.al = 1; if (hb[1]) hb[1].classList.add('on'); break; }
       case 'end': break;
     }
@@ -141,7 +141,7 @@ M.fight = async o => {
   M.bgm(o.bgm || T && T.bgm || (o.legend ? 'legend' : T ? (T.team ? 'grunt' : 'trainer') : 'wild')); await wipe(big);
   M.mode = 'battle'; C.reset(); C.dbl = dbl ? 1 : 0; U.ov.innerHTML = ''; clr(); SD = [{}, {}]; WT = ['', 0]; xpEv.said = 0; U.keep(1); await C.setBg(M.battlePlace(o)); if (U.root) U.root.classList.add('bat'); const hold = U.push('<div class="m-wt"></div>', {cls: 'm-waitp'});
   const mine = al ? {mons: party.concat(al.m.map(q => mkFoe(q, {iv: al.iv == null ? 22 : al.iv}))), split: party.length, names: [M.DOLL[me].n, al.n], name: M.DOLL[me].n, ai2: al.ai} : {mons: party, name: M.DOLL[me].n};
-  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo ? 1 : 0});
+  B = new (dbl ? M.Duo : M.Battle)({me: mine, foe, wild: O.wild, night: M.night(), wx: o.wx || (M.W.weather && M.W.map && M.W.map.out && M.W.weather() === 'rain' ? 'rain' : M.areaNow() && M.areaNow().bwx || ''), place: o.where === 'w' ? 'water' : M.W.map && M.W.map.cave ? 'cave' : 'grass', shift: G.opt.shift !== 0, fed, fedWho: M.DOLL[me].n, noRun: o.noRun, noCatch: o.noCatch, demo: demo ? {mon: 1} : 0, legend: o.legend, easy: o.easy, help: o.help || 0, sure: demo ? 1 : 0, noXp: demo ? 1 : 0, dex: demo ? 0 : (n => n >= 45 ? 2.5 : n >= 30 ? 2 : n >= 20 ? 1.5 : n >= 10 ? 1 : 0)(M.dexN())});
   const ts = [C.trainer(0, me)]; if (T) ts.push(C.trainer(1, O.trk)); if (dbl){ if (al){ C.foc(0, 1); ts.push(C.trainer(0, al.k)); C.foc(0, 0); } if (T.k2){ C.foc(1, 1); ts.push(C.trainer(1, T.k2)); C.foc(1, 0); } } await unwipe(); if (!M.FAST){ const l = ts.map(t => C.tw(t, {ox: 0}, 420, 'out')); if (T){ await Promise.all(l); await C.sleep(120); } }
   let r = B.go(); await play(r.ev); let steps = 0;
   while (r.need !== 'end' && U.root && steps++ < 900){
