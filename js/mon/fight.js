@@ -177,8 +177,8 @@ M.tryEvo = async (m, item) => { const to = item || (m.hp > 0 ? M.evoTo(m, 'lv', 
   if (ok){ const learn = M.evolve(m, to); M.see(to); G.got[to] = 1; M.bgm('win'); await U.say(`恭喜！${old}進化成【${M.DEX[to].n}】了！`, {bt: 1}); for (const id of learn) await M.learnAsk(m, id, {bt: 1}); } else { M.bgm(null); await U.say(`${old}停下來了。維持現在的樣子也很好。`, {bt: 1}); }
   await U.fade(true, null, 240); U.pop(pn); S.reset(); M.mode = was || 'field'; U.keep(0); U.hideBox(); if (M.W.map) M.W.music(); await U.fade(false, null, 240); return ok; };
 /* 抓到了 */
-M.caught = async m => {
-  M.bgm('caught'); await U.say(`抓到了！【${M.DEX[m.no].n}】是朋友了！`, {bt: 1}); const r = M.catchMon(m); coins(); if (r.first && M.F('dex')){ U.stage(M.dexCard ? M.dexCard(m.no) : '', 'dexn'); await U.say(`${M.DEX[m.no].n}記到圖鑑裡了！`, {bt: 1}); } if (!r.first) U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick');
+M.caught = async (m, t) => {
+  M.bgm('caught'); await U.say(t || `抓到了！【${M.DEX[m.no].n}】是朋友了！`, {bt: 1}); const r = M.catchMon(m); coins(); if (r.first && M.F('dex')){ U.stage(M.dexCard ? M.dexCard(m.no) : '', 'dexn'); await U.say(`${M.DEX[m.no].n}記到圖鑑裡了！`, {bt: 1}); } if (!r.first) U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick');
   await M.ST.nick(M.g, m); if (r.box) await U.say(`隊伍滿了，${nm(m)}先住到收納箱。`, {bt: 1}); U.stage(null);
 };
 /* 小窩的幣：每天前五場打贏或抓到，各 2 枚 */

@@ -14,7 +14,7 @@ M.packG = G => ({v: M.VER, t0: G.t0, at: Date.now(), sec: Math.round(G.sec), lea
 M.unpackG = o => { const G = M.newG(), p = String(o.pos || '').split('|'), b = String(o.back || '').split('|'), r = String(o.rest || '').split('|'); Object.assign(G, {t0: o.t0 || Date.now(), sec: o.sec || 0, lead: M.DOLL[o.lead] ? o.lead : 'sloth', money: o.money || 0, spray: o.spray || 0, steps: o.steps || 0, day: o.day || '', n: o.n || 0, win: o.win || 0, hof: o.hof || 0, hofT: o.hofT || '', cs: o.cs || 0, care: (o.care || []).map(M.unpack).filter(Boolean), ew: o.ew ? M.unpack(o.ew) : null}); if (o.egg){ const i = o.egg.indexOf('/'), m = M.unpack(o.egg.slice(i + 1)); if (m) G.egg = {n: +o.egg.slice(0, i) || 1, m}; }
   if (p[0]){ G.map = p[0]; G.x = +p[1]; G.y = +p[2]; G.d = p[3] || 'd'; } G.back = b[0] ? {map: b[0], x: +b[1], y: +b[2]} : null; G.rest = r[0] ? {map: r[0], x: +r[1], y: +r[2], b: r[3] || ''} : null; G.party = (o.party || []).map(M.unpack).filter(Boolean); G.box = (o.box || []).map(M.unpack).filter(Boolean); G.bag = vk(o.bag); G.fl = vk(o.fl); G.seen = unl(o.seen); G.got = unl(o.got); G.badge = (o.badge || []).slice(); Object.assign(G.opt, vk(o.opt)); G.been = vk(o.been); for (const k in G.bag) if (!M.ITEMS[k]) delete G.bag[k]; return G; };
 M.store = {get: () => has ? (S.album || (S.album = {})).mon : (() => { try { return JSON.parse(localStorage.getItem('mon_test') || 'null'); } catch (e) { return null; } })(), set: o => { if (has){ (S.album || (S.album = {})).mon = o; if (typeof save === 'function') save(); } else localStorage.setItem('mon_test', JSON.stringify(o)); }};
-M.save = quiet => { if (!M.G || M.noSave || !M.G.fl.begun) return false; const G = M.G; if (M.W.p && M.W.map){ G.map = M.W.map.id; G.x = M.W.p.x; G.y = M.W.p.y; G.d = M.W.p.d; } M.store.set(M.packG(G)); if (!quiet) M.sfx('save'); return true; };
+M.save = quiet => { if (!M.G || M.noSave || !M.G.fl.begun) return false; const G = M.G; if (M.W.p && M.W.map){ const q = M.W.map.id === 'picnic' && M.pcn || Object.assign({}, M.W.p, {map: M.W.map.id}); G.map = q.map; G.x = q.x; G.y = q.y; G.d = q.d; } M.store.set(M.packG(G)); if (!quiet) M.sfx('save'); return true; };
 
 /* ---------- 包包、收藏、圖鑑 ---------- */
 M.addItem = (id, n = 1) => { const b = M.G.bag; b[id] = Math.min(999, (b[id] || 0) + n); if (b[id] <= 0) delete b[id]; if (id === 'shoes') M.setF('shoes'); if (id === 'lamp') M.setF('lamp'); };
@@ -57,10 +57,10 @@ M.open = async o => {
   o = o || {}; if (U.root) return; U.mount(); holdT(); if (typeof music !== 'undefined' && music.hush) try { music.hush(true); } catch (e) {} M.mode = ''; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (M.soundOn) M.soundOn();
   const s = M.store.get(); if (o.skip){ await M.start(s ? M.unpackG(s) : M.newG(), !s); return; } M.title(s);
 };
-M.close = () => { cancelAnimationFrame(raf); raf = 0; M.mode = ''; M.bgm(null); if (M.soundOff) M.soundOff(); U.unmount(); freeT(); fieldP = null; M.W.map = null; M.W.p = null; M.W.busy = 0; if (typeof music !== 'undefined' && music.hush) try { music.hush(false); } catch (e) {} if (typeof renderHud === 'function') try { renderHud(); } catch (e) {} };
+M.close = () => { cancelAnimationFrame(raf); raf = 0; M.mode = ''; M.pcn = null; M.bgm(null); if (M.soundOff) M.soundOff(); U.unmount(); freeT(); fieldP = null; M.W.map = null; M.W.p = null; M.W.busy = 0; if (typeof music !== 'undefined' && music.hush) try { music.hush(false); } catch (e) {} if (typeof renderHud === 'function') try { renderHud(); } catch (e) {} };
 M.start = async (G, fresh) => {
-  M.G = G; M.mode = 'field'; U.stage(null); while (U.panes.length) U.pop(U.panes[0]); M.W.map = null; M.W.p = null; M.W.busy = 0; U.fade(true, null, 0); M.showField();
-  if (!M.mapOf(G.map) || M.solidAt(M.mapOf(G.map), G.x, G.y)){ const r = G.rest || {map: 'home1', x: 5, y: 5}; if (M.mapOf(r.map)){ G.map = r.map; G.x = r.x; G.y = r.y; } }
+  M.G = G; M.mode = 'field'; M.pcn = null; U.stage(null); while (U.panes.length) U.pop(U.panes[0]); M.W.map = null; M.W.p = null; M.W.busy = 0; U.fade(true, null, 0); M.showField();
+  if (G.map === 'picnic' || !M.mapOf(G.map) || M.solidAt(M.mapOf(G.map), G.x, G.y)){ const r = G.rest || {map: 'home1', x: 5, y: 5}; if (M.mapOf(r.map)){ G.map = r.map; G.x = r.x; G.y = r.y; } }
   M.W.enter(G.map, G.x, G.y, G.d, {quiet: fresh}); await Promise.race([M.W.wait, M.wait(2500)]); if (fresh && M.intro){ M.setF('begun'); await M.run(M.intro); } else { await U.fade(false, null, 380); refresh(1); if (M.resume) M.resume(); }
 };
 /* 封面 */

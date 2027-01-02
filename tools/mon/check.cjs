@@ -3,10 +3,10 @@
 const path = require('path'), fs = require('fs'), dir = path.join(__dirname, '..', '..', 'js', 'mon');
 global.document = {}; global.addEventListener = () => {}; const warn = []; console.warn = (...a) => warn.push(a.join(' '));
 const M = require('./load.cjs')('pics', 'art', 'obj', 'icons', 'people', 'tiles'); M.ui = {};
-for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
+for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5', 'picnic']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
 M.G = {fl: {}, badge: [], lead: 'sloth', opt: {}, party: [], bag: {}, been: {}, got: {}, seen: {}}; M.phase = 'day';
 const err = [], note = [], ROLLS = [], bad = s => err.push(s);
-const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra|picnic)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const D = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]};
 const maps = ['out', ...Object.keys(M.ROOM)], get = id => M.mapOf(id); maps.forEach(get); M.applySw(get('out'));
 

@@ -35,9 +35,9 @@ M.rematch = async (g, e) => {
 
 /* ================= 小三輪車 =================
    在外面和山洞裡才能騎；進屋子自己下車，出門自己繼續騎。圖是 obj.js 的 trikeb／trikef（0 正面、1 背面、2 側面） */
-W.riding = () => !!F('ride') && !!W.map && !!(W.map.out || W.map.cave) && !W.p.surf;
+W.riding = () => !!F('ride') && !!W.map && !!(W.map.out || W.map.cave && !W.map.o.walk) && !W.p.surf;
 M.ride = async () => {
-  const p = W.p; if (F('ride')){ M.setF('ride', 0); M.sfx('bike0'); W.music(); return; } const no = !W.map.out && !W.map.cave ? '在屋子裡不能騎車。' : p.surf ? '在水上不能騎車。' : '';
+  const p = W.p; if (F('ride')){ M.setF('ride', 0); M.sfx('bike0'); W.music(); return; } const no = W.map.o && W.map.o.walk ? '棉被旁邊不能騎車。先收起來。' : !W.map.out && !W.map.cave ? '在屋子裡不能騎車。' : p.surf ? '在水上不能騎車。' : '';
   if (no){ U.toast(no); M.sfx('no'); return; } M.setF('ride'); p.hop = W.t; M.sfx('bike1'); W.music();
 };
 

@@ -77,6 +77,11 @@ S.ride = {t: 158, k: -5, v: 0.92, ch: {m: ['whi', .44, .1, .25], n: ['brs', .36,
 S.garden = {t: 98, k: 5, v: 1.1, ch: {m: ['flt', .46, .1, .4], n: ['clr', .36, -.12, .35], a: ['hrp', .4, -.28, .35, 60], s: ['str', .24, .2, .45, 55], b: ['bas', .46, 0, .08], d: ['dr', .28, 0, .2]}, s: {
   A: {c: 'CM7 Am7 FM7 G7sus CM7 Em7 FM7 G7sus:2 G7:2', m: 'o5 l8 g4. e c4 e4 | a4. g e2 | f4. a >c4 <a4 | g2 d2 | g4. e c4 e4 | b4. a g2 | a4. g f4 c4 | d2. r4', a: '%0.2.1.3.', s: '%x-------', b: '_r---5---', d: 'soft'},
   B: {c: 'FM7 Em7 Dm7 CM7 FM7 Em7 Dm7:2 G7:2 C6', n: 'o4 l8 a4. >c c4 <a4 | g4. b b4 g4 | f4. a a4 f4 | e2. r4 | a4. >c c4 e4 | d4. <b b4 g4 | a4 f4 g4 b4 | >c2. r4', m: "o5 l8 r1 | r1 | r1 | r4 g' b' >c' <b' g' e' | r1 | r1 | r1 | r4 e' g' a' g' e' c'", a: '%0.2.1.3.', s: '%x-------', b: '_r---5---', d: 'soft'}}, o: '| A A B A'};
+/* 野餐：撥弦、口哨，慢慢走的 */
+S.picnic = {t: 112, k: 3, sw: .14, v: 1.06, ch: {m: ['whi', .44, .1, .32], n: ['clr', .38, -.14, .26], p: ['gtr', .46, .28, .14, 57], q: ['piz', .32, -.3, .18, 60], b: ['bas', .54, 0, .05, 36], d: ['dr', .32, 0, .14]}, s: {
+  A: {c: 'C Am7 Dm7 G7 C Am7 F:2 G7:2 C', m: 'o5 l8 g4 e g >c4 <a4 | g4. e c2 | f4 d f a4 f4 | d2. r4 | g4 e g >c4 <a4 | g4. e a4 >c4 | <a4 f4 g4 f4 | e2. r4', p: '%0.2.1.2.', q: '%....x...', b: '_r...5...', d: 'soft'},
+  A2: {c: 'C Am7 Dm7 G7 C Am7 F:2 G7:2 C', m: 'o5 l8 g4 e g >c4 <a4 | g4. e c2 | f4 d f a4 f4 | d2. r4 | g4 e g >c4 <a4 | g4. e a4 >c4 | <a4 f4 d4 f4 | e2. r4', n: 'o4 l8 r1 | r2 r4 e g | r1 | r4 b>c d4 <b4 | r1 | r2 r4 e g | r1 | r4 g>c e4 c4', p: '%0.2.1.2.', q: '%....x...', b: '_r...5...', d: 'walk'},
+  B: {c: 'F Em7 Dm7 C F Em7 Dm7:2 G7:2 C', n: 'o4 l8 a4. >c <a4 f4 | g4. b g4 e4 | f4 a4 >d4 c4 | <g2. r4 | a4. >c <a4 f4 | g4. b >d4 <b4 | a4 f4 g4 b4 | >c2. r4', m: 'o5 l8 r1 | r1 | r1 | r4 e g >c4 <g4 | r1 | r1 | r1 | r4 g e c4 r4', p: '%0.2.1.2.', q: '%x...x...', b: '_r...5...', d: 'walk'}}, o: '| A A2 B A2'};
 /* 浴缸號出航 */
 S.sail = {t: 138, k: -2, v: 0.9, ch: {m: ['brs', .44, .06, .28], n: ['whi', .42, -.1, .32], p: ['gtr', .4, .3, .15, 55], s: ['str', .3, -.2, .4, 52], b: ['bas', .6, 0, .05, 36], d: ['dr', .48, 0, .12]}, s: {
   A: {c: 'C G/B Am Em F C/E Dm7 G', m: 'o5 l8 c4. <g >c4 e4 | d4. <b g4 >d4 | c4. d e4 c4 | <b2 g4 b4 | a4. b >c4 f4 | e4. d c4 <g4 | a4. >c f4 e4 | d2. r4', p: '%x..xx.x.', s: '%x-------', b: '_r..r5.5.', d: 'march'},

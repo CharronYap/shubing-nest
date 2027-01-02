@@ -43,6 +43,7 @@ U.mount = () => {
   U.A = $q('.m-A'); U.B = $q('.m-B'); U.cv = $q('.m-cv'); U.ov = $q('.m-ov'); U.box = $q('.m-box'); panes.length = 0;
   U.A.addEventListener('click', tapA); r.addEventListener('click', clickB, true);
   document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku, true); addEventListener('blur', letGo); document.addEventListener('visibilitychange', letGo);
+  U.w = U.h = 0;   // 畫布是新的，一樣大也要重新設（不然回小窩再進來，地圖會被拉長）
   ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => fit()) : null; if (ro) ro.observe(U.A); fit(); try { r.focus({preventScroll: true}); } catch (e) {}
 };
 let ro;

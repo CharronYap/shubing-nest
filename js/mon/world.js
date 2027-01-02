@@ -65,8 +65,8 @@ M.out = () => {
 const full = (m, k) => M.F(m.roll) ? 1 + m.hole[k] % 4 : W.map === m && W.fill && W.fill[k] || 0;
 const rollInit = (m, o) => { m.roll = o.roll; m.hole = {}; o.holes.forEach(([x, y], i) => { const k = x + ',' + y; m.hole[k] = i; (m.dyn = m.dyn || []).push([x, y, () => !full(m, k)]); m.flat.push({id: 'yhole', x, y, v: () => full(m, k), ar: m.id}); }); };
 M.room = id => {
-  if (cache[id]) return cache[id]; const o = M.ROOM[id]; if (!o){ console.warn('[mon] 沒有這間', id); return null; } o.id = id; const g = grid(o), th = M.TH[o.th || 'cave'];
-  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => th, {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; if (o.sea || o.cave){ const gt = m.get, c = o.sea ? '~' : '#'; m.get = (x, y) => m.ix(x, y) < 0 ? c : gt(x, y); } addAll(m, o, 0, 0, id); if (o.roll) rollInit(m, o); m.str = o.str;
+  if (cache[id]) return cache[id]; const o = M.ROOM[id]; if (!o){ console.warn('[mon] 沒有這間', id); return null; } o.id = id; const g = grid(o);
+  const m = cache[id] = mkMap(id, 0, 0, o.w, o.h, g.flat(), () => M.TH[o.th || 'cave'], {o, cave: o.cave, room: o.cave ? null : {fl: o.fl, wl: o.wl, wp: o.wp, bb: o.bb, cp: o.cp, bg: o.bg, wat: o.wat, vo: o.vo}}); m.area = () => o; if (o.sea || o.cave){ const gt = m.get, c = o.rim || (o.sea ? '~' : '#'); m.get = (x, y) => m.ix(x, y) < 0 ? c : gt(x, y); } addAll(m, o, 0, 0, id); if (o.roll) rollInit(m, o); m.str = o.str;
   if (o.ex != null) (Array.isArray(o.ex) ? o.ex : [o.ex, o.ex + 1]).forEach(x => { const k = x + ',' + (o.h - 1); if (!m.warp[k]) m.warp[k] = o.to ? {to: o.to[0], x: o.to[1], y: o.to[2], d: o.to[3] || 'd'} : {back: 1}; }); return m;
 };
 M.mapOf = id => id === 'out' ? M.out() : M.room(id);
@@ -134,7 +134,7 @@ W.go = async (id, x, y, d, o = {}) => { W.busy++; W.path = null; await U.fade(tr
 W.refresh = () => { const m = W.map; applySw(m); m.npc.forEach(n => { const on = cond(n.if) && !(n.un && M.F(n.un)); if (on && !n._e){ const e = n._e = mkEnt({id: n.id, k: M.isDoll(n.k) ? swap(n.k) : n.k, x: n.x, y: n.y, d: n.d || 'd', n, big: n.big}); if (n.pos){ const q = n.pos(M.G); if (q){ e.x = e.fx = q[0]; e.y = e.fy = q[1]; if (q[2]) e.d = q[2]; } } e.home = [e.x, e.y]; if (n.bob) e.bob = 1; if (n.em) e.em = {k: n.em, t: -999}; W.ents.push(e); } else if (!on && n._e){ W.ents = W.ents.filter(e => e !== n._e); n._e = null; } else if (on && n._e && !W.ents.includes(n._e)) W.ents.push(n._e); if (n._e && M.isDoll(n.k)) n._e.k = swap(n.k); if (n._e) n._e.re = n.tr && M.canRe ? M.canRe(n.tr) : false; }); };
 W.camSnap = () => { const c = camAim(); W.cam.x = c[0]; W.cam.y = c[1]; };
 /* 跟在後面的夢獸：隊伍第一隻還醒著的 */
-W.follow = reset => { const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
+W.follow = reset => { if (W.map && W.map.o && W.map.o.nofol){ W.ents = W.ents.filter(e => e !== W.fol); W.fol = null; if (M.picShow) M.picShow(); return; } const on = M.G.opt.fol !== 0 && M.G.party.length && M.F('mine'), k = on ? (M.G.party.find(m => m.hp > 0) || M.G.party[0]) : null; if (W.fol && (!k || W.fol.m !== k || reset)){ W.ents = W.ents.filter(e => e !== W.fol); if (!k || reset) W.fol = null; } if (!k) return; if (!W.fol || reset){ W.fol = mkEnt({id: 'fol', x: W.p.x, y: W.p.y, d: W.p.d}); W.fol.hide = 1; } W.fol.m = k; W.fol.k = k.no; W.fol.sh = k.sh; if (!W.ents.includes(W.fol)) W.ents.push(W.fol); };
 function preload(){                                     // 附近會看到的圖先準備好
   const m = W.map, p = W.p, R = 16, s = new Set(), a = []; for (const o of m.obj.concat(m.flat)) if (Math.abs(o.x - p.x) < R + 8 && Math.abs(o.y - p.y) < R) s.add(o.id + '|' + (typeof o.v === 'function' ? o.v(M.G) : o.v)); s.forEach(k => { const [i, v] = k.split('|'); a.push(spr(i, +v).p); });
   const vw = Math.ceil(U.w / W.T / 2) + 1, vh = Math.ceil(U.h / W.T / 2) + 2; for (let y = p.y - vh; y <= p.y + vh; y++) for (let x = p.x - vw; x <= p.x + vw; x++){ const q = tileSpr(m, x, y); if (q) a.push(spr(q[0], q[1]).p); } W.ents.forEach(e => { if (Math.abs(e.x - p.x) < R && Math.abs(e.y - p.y) < R) a.push(entImg(e)); }); return Promise.all(a.filter(Boolean));
@@ -150,7 +150,7 @@ const clock = h => h >= 19 || h < 5 ? 'night' : h < 7 ? 'dawn' : h >= 17 ? 'dusk
 const phase = M.sky = () => M.phase || (typeof skyPhase === 'function' ? skyPhase() : clock(new Date().getHours())), night = M.night = () => phase() === 'night';
 W.tick = dt => {
   W.t += dt; const p = W.p; if (!p || !W.map) return;
-  for (const e of W.ents){ if (e.mv){ const q = e.mv; q.p += dt / q.ms; e.ph += dt / q.ms; if (q.p >= 1){ const over = (q.p - 1) * q.ms; e.mv = null; e.fx = e.x; e.fy = e.y; e.st = 1 - e.st; if (e === p) arrive(over); else if (e.onEnd){ const f = e.onEnd; e.onEnd = null; f(); } } else { e.fx = q.ox + (e.x - q.ox) * q.p; e.fy = q.oy + (e.y - q.oy) * q.p; } }
+  for (const e of W.ents){ if (e.on){ e.mv = null; e.x = e.on.x; e.y = e.on.y; e.fx = e.on.fx; e.fy = e.on.fy; continue; } if (e.mv){ const q = e.mv; q.p += dt / q.ms; e.ph += dt / q.ms; if (q.p >= 1){ const over = (q.p - 1) * q.ms; e.mv = null; e.fx = e.x; e.fy = e.y; e.st = 1 - e.st; if (e === p) arrive(over); else if (e.onEnd){ const f = e.onEnd; e.onEnd = null; f(); } } else { e.fx = q.ox + (e.x - q.ox) * q.p; e.fy = q.oy + (e.y - q.oy) * q.p; } }
     const ta = ANG[e.d]; if (e.ang !== ta){ let df = (ta - e.ang + 36) % 24 - 12; const mv = dt / 14; e.ang = Math.abs(df) <= mv ? ta : (e.ang + Math.sign(df) * mv + 24) % 24; } }
   if (!W.busy && !U.talking()) { if (!p.mv) control(); idle(dt); }
   const c = camAim(), k = W.cam.lock ? 1 - Math.pow(.004, dt / 1000) : 1; W.cam.x += (c[0] - W.cam.x) * k; W.cam.y += (c[1] - W.cam.y) * k;
@@ -342,7 +342,9 @@ function yarnLine(c, [col, pts], ox, oy){
 }
 function drawBall(c, e, ox, oy){
   const s = spr('yball', e.ball - 1), z = e.big || 1; if (!s.c) return; const r = TD * .43 * z, k = e.sink ? Math.min(1, (W.t - e.sink) / 240) : 0, mv = e.mv, X = ox + (e.fx + .5) * TD, G = oy + (e.fy + .9) * TD, Y = G - r + r * .75 * k, n = r * 2.2, a = (e.a || 0) - (mv ? e.sg * ROLL / z * (1 - mv.p) : 0);
-  if (!k){ c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, G, r * .96, r * .28, 0, 0, 7); c.fill(); } c.save(); c.globalAlpha = 1 - k * .6; c.translate(X, Y); c.scale(1 - k * .18, 1 - k * .18); c.save(); c.rotate(a); c.drawImage(s.c, -n / 2, -n / 2, n, n); c.restore(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * .13; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, r * .66, Math.PI * 1.12, Math.PI * 1.42); c.stroke(); c.restore();
+  // 丟在空中的（mv.jump）、被夢獸頂在頭上的（on）
+  const up = e.on ? TD * (Math.max(.95, Math.min(1.75, M.DEX[e.on.k].z * 1.28)) * .86 - .1 + (e.on.mv ? Math.abs(Math.sin((e.on.st + e.on.mv.p) * Math.PI)) * .1 : 0)) : mv && mv.jump ? Math.sin(mv.p * Math.PI) * TD * mv.jump : 0;
+  if (!k && !e.on){ c.fillStyle = 'rgba(42,31,58,.2)'; c.beginPath(); c.ellipse(X, G, r * .96, r * .28, 0, 0, 7); c.fill(); } c.save(); c.globalAlpha = 1 - k * .6; c.translate(X, Y - up); c.scale(1 - k * .18, 1 - k * .18); c.save(); c.rotate(a); c.drawImage(s.c, -n / 2, -n / 2, n, n); c.restore(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * .13; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, r * .66, Math.PI * 1.12, Math.PI * 1.42); c.stroke(); c.restore();
 }
 // 泡在溫泉裡的（npc 寫 soak:1）：只露出上半身，水面有一圈
 function drawEnt(c, e, ox, oy){
@@ -373,7 +375,7 @@ function again(c, e, ox, oy){ const s = spr('ball', 0); if (!s.c) return; const 
 let lc = null, puff = null; const drops = [];
 W.weather = () => { const a = M.areaNow(); if (!a) return null; if (a.wx) return typeof a.wx === 'function' ? a.wx(M.G) : a.wx; if (!W.map.out) return null; return M.rain || (typeof skyWeather === 'function' && skyWeather() === 'rain') ? 'rain' : null; };
 function sky(c, w, h, ox, oy, x0, y0, x1, y1){
-  const m = W.map, a = M.areaNow() || {}, ph = m.out ? phase() : 'in', wx = W.weather(), t = W.t; weather(c, w, h, wx);
+  const m = W.map, a = M.areaNow() || {}, ph = m.out || m.o && m.o.sky ? phase() : 'in', wx = W.weather(), t = W.t; weather(c, w, h, wx);
   const dark = m.cave && a.dark, col = dark ? (M.F('lamp') ? '#5a5488' : '#191430') : ph === 'night' ? '#8286ca' : ph === 'dusk' ? '#ffcfae' : ph === 'dawn' ? '#ffdfd0' : wx === 'rain' ? '#c9d2e6' : a.tint || null; if (!col) return;
   const q = 4, W2 = Math.ceil(w / q), H2 = Math.ceil(h / q); if (!lc) lc = document.createElement('canvas'); if (lc.width !== W2 || lc.height !== H2){ lc.width = W2; lc.height = H2; } const l = lc.getContext('2d'); l.globalCompositeOperation = 'source-over'; l.fillStyle = col; l.fillRect(0, 0, W2, H2);
   const glow = (x, y, r, k, cc) => { const X = (ox + x * TD) / q, Y = (oy + y * TD) / q, R = r * TD / q, g = l.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${cc || '255,226,160'},${k})`); g.addColorStop(.55, `rgba(${cc || '255,226,160'},${k * .55})`); g.addColorStop(1, `rgba(${cc || '255,226,160'},0)`); l.fillStyle = g; l.fillRect(X - R, Y - R, R * 2, R * 2); };

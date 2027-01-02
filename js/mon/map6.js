@@ -80,7 +80,7 @@ put(A.port, 'obj', ['tubs', 34, 20, () => F('sl2') && !F('sailed') ? 1 : 0, {if:
 put(A.port, 'npc', {k: 'snoopy', id: 'captain0', x: 34, y: 22, d: 'd', if: 'sail0&!sailed', run: (g, e) => M.ST.pier(g, e)}, {k: 'gramps', id: 'oldcap', x: 34, y: 22, d: 'd', if: 'sailed', run: g => M.ST.ferry(g)});
 npc(R.gym4, 'snoopy').if = '!sail0|sailed'; put(R.gym4, 'npc', {k: 'pilot', id: 'gym4sub', x: 8, y: 3, d: 'd', if: 'sail0&!sailed', t: ['館主出海了。桌上留了一張紙條：', '「作家取材中。有事請寫信。最好不要有事。」']});
 const sea = (l, n = 4) => { const w = Math.max(...l.map(s => s.length)), e = '~'.repeat(w + n * 2); return [...Array(n).fill(e), ...l.map(s => '~'.repeat(n) + s.padEnd(w, '~') + '~'.repeat(n)), ...Array(n).fill(e)]; };
-const NOSWIM = '地毯海的毛很長。泡澡桶下去會被捲走。', isle = {cave: 1, sea: 1, rope: 1, bgm: 'sail', nowater: NOSWIM};
+const NOSWIM = '地毯海的毛很長。泡澡桶下去會被捲走。', isle = {cave: 1, sea: 1, sky: 1, rope: 1, bgm: 'sail', nowater: NOSWIM};
 room('deck', Object.assign({n: '浴缸號', sub: () => F('sailed') ? '停在泡泡港的碼頭' : F('sl4') ? '回家的路上' : F('sl3') ? '停在點心盒島旁邊' : F('sl1') ? '停在沙發島旁邊' : '停在泡泡港的碼頭', th: 'deck'}, isle, {t: sea([
   '.#########.',
   '##.......##',

@@ -193,6 +193,7 @@ class Battle {
     if (dn === 'fluffy' && (mv.t === 'fi' || mv.t === 'ic')) n *= .5;
     if (dn === 'softscale' && d.m.hp >= d.base.hp) n *= .5;
     if (dn === 'thick' && k > 1) n *= .75;
+    if (it === 'belt' && k > 1) n *= 1.2;
     if (it === 'orb') n *= 1.3;
     return {n: Math.max(1, Math.floor(n)), k, crit};
   }
