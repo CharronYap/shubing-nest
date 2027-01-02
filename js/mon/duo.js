@@ -49,14 +49,15 @@ class Duo extends M.Battle {
   onIn(b){ if (b.ab !== 'scare') return super.onIn(b); const l = this.on(1 - b.side); if (l.length) this.abil(b); for (const o of l) this.boost(o, 'atk', -1, b); }
 
   *turn(acts, mine){
-    this.turnN++; for (const b of this.on()) this.fresh(b); const q = [];
+    this.turnN++; for (const b of this.on()) this.fresh(b); const q = [], plan = [];
+    // 對手、搭檔跟你同時決定，不會先看到你這回合換了誰（要用的藥先拿在手上，兩個人才不會拿到同一瓶）
+    for (const b of this.on()) if (this.isAI(b)){ const lk = this.locked(b), a = lk ? {a: 'move', id: lk} : this.ai(b), I = this.S[b.side].items; if (a.a === 'item') I.splice(I.indexOf(a.id), 1); else { if (a.t != null) b.tg = a.t; b.pl = a.id; } plan.push([b, a]); }
     // 我的：換人、用道具先做，出招等一下照速度排
     for (let j = 0; j < mine.length; j++){ const b = mine[j], x = acts[j] || {a: 'move', i: 0}; if (b.m.hp <= 0) continue; this.foc(0, b.p);
       if (x.a === 'item') this.useItem(x); else if (x.a === 'sw'){ if (this.free(0, b.p).includes(x.i) && !this.trapped(b)) yield* this.swap(0, x.i, ''); }
       else { const lk = this.locked(b), id = lk || (this.anyMove(b) ? (b.v.encore ? b.v.encore.id : (b.m.mv[x.i] || {}).id) : 'struggle') || 'struggle'; if (!lk) b.tg = x.t === 1 ? 1 : 0; q.push({b, id}); }
       if (this.over) return; }
-    // 對手、搭檔自己想
-    for (const b of this.on()) if (this.isAI(b)){ const lk = this.locked(b), a = lk ? {a: 'move', id: lk} : this.ai(b); this.foc(b.side, b.p); if (a.a === 'item') this.foeItem(a.id); else { if (a.t != null) b.tg = a.t; q.push({b, id: a.id}); } }
+    for (const [b, a] of plan){ if (a.a === 'item') this.S[b.side].items.push(a.id); if (!this.isOn(b)) continue; this.foc(b.side, b.p); if (a.a === 'item') this.foeItem(a.id); else q.push({b, id: a.id}); }
     for (const x of q){ const mv = M.MOVES[x.id] || {pri: 0, k: ''}; x.b.pl = x.id; x.p = mv.pri + (x.b.ab === 'prank' && mv.k === 'x' ? 1 : 0); x.s = this.st(x.b, 'spe') + M.R() * .5; if (this.item(x.b) === 'claw' && this.chance(20)){ x.s += 1e6; x.claw = 1; } }
     q.sort((x, y) => y.p - x.p || y.s - x.s); if (q.length > 1 && q[0].claw && q[0].p === q[1].p) this.msg(`${this.N(q[0].b)}的快手手套讓牠搶先出手！`);
     for (const x of q){ const b = x.b; if (b.m.hp <= 0 || !this.isOn(b) || !this.on(1 - b.side).length && !M.toSelf(M.MOVES[x.id] || {k: ''})) continue; yield* this.act(b, x.id); b.mvd = 1; const nb = this.S[b.side].bs[b.p]; if (nb) nb.mvd = 1; this.tally(); if (this.over) return; }
@@ -76,7 +77,7 @@ class Duo extends M.Battle {
   /* 倒下的：給經驗、看分出勝負了沒。補人等回合結束 */
   tally(){
     for (const S of [this.S[1], this.S[0]]) for (const b of S.bs) if (b && !b.gone && b.m.hp <= 0){ b.gone = 1; if (S.i) this.giveXp(b); }
-    if (!this.S[0].mons.some(M.alive)) this.lose(); else if (!this.S[1].mons.some(M.alive)) this.win();
+    const [P, F] = this.S, me = P.mons.some(M.alive), fo = F.mons.some(M.alive), last = S => Math.max(...S.bs.map(b => b && b.fo || 0)); if (!me || !fo){ if (me || !fo && last(F) < last(P)) this.win(); else this.lose(); }
   }
   *fallen(){ this.tally(); }
   *endTurn(){ yield* super.endTurn(); if (!this.over) yield* this.refill(); }

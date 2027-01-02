@@ -41,7 +41,7 @@ class Battle {
   who2(){ return ''; }
   outMsg(b, how){ return b.side ? (this.wild ? '' : `${this.S[1].name}派出了${M.nameOf(b.m)}！`) : how === 'start' || how === 'next' ? `就決定是你了，${M.nameOf(b.m)}！` : `上吧，${M.nameOf(b.m)}！`; }
   sendOut(side, i, how){
-    const S = this.S[side], b = S.b = this.mk(side, i); b.n = 0;
+    const S = this.S[side], b = S.b = this.mk(side, i); b.n = 0; b.late = how === 'next';   // late：有人倒下才補上來的，這回合剩下的沙塵暴那些不算牠
     if (side === 0) this.used.add(i);
     this.S[1].b && this.S[0].b && this.S[1].b.seen.add(this.S[0].b.i);
     this.e('out', {side, p: b.p, i, how: how || '', hp: b.m.hp, max: b.base.hp});
@@ -91,7 +91,7 @@ class Battle {
     if (b.m.hp <= 0) return false;
     const foe = by && by !== b;
     if (n < 0 && foe){
-      if (b.v.sub){ if (!quiet) this.msg(`枕頭替身擋住了！`); return false; }
+      if (b.v.sub && !this.snd){ if (!quiet) this.msg(`枕頭替身擋住了！`); return false; }
       if (b.ab === 'shiny'){ this.abil(b); this.msg(`${this.N(b)}的能力不會降低！`); return false; }
       if (k === 'acc' && b.ab === 'goodeye'){ this.abil(b); this.msg(`${this.N(b)}的命中率不會降低！`); return false; }
     }
@@ -171,13 +171,14 @@ class Battle {
     if (an === 'fist' && mv.fl.pun) pw *= 1.2;
     if (an === 'jaw' && mv.fl.bit) pw *= 1.5;
     if (b.v.chg2 && mv.t === 'el') pw *= 2;
+    if (mv.charge === 'sun' && this.wx && this.wx !== 'sun') pw *= .5;   // 沒有太陽的天氣曬不太到
     if (d.v.semi === 'dig' && mv.id === 'quake' || d.v.semi === 'fly' && (mv.id === 'gust' || mv.id === 'twist')) pw *= 2;
     let A = mv.sp === 'foulplay' ? this.st(d, 'atk', {crit, plain: dn === 'dull'}) : this.st(b, phys ? 'atk' : 'spa', {crit, plain: dn === 'dull'}), D = this.st(d, phys ? 'def' : 'spd', {crit, plain: an === 'dull'});
     if (low && (an === 'grow' && mv.t === 'gr' || an === 'blaze' && mv.t === 'fi' || an === 'torrent' && mv.t === 'wa' || an === 'swarm' && mv.t === 'bu')) A *= 1.5;
     if (b.v.hot && mv.t === 'fi') A *= 1.5;
     if (it === 'muscle' && phys || it === 'wise' && !phys) pw *= 1.1;
     if (it === 'type' && M.ITEMS[m.it].ty === mv.t) pw *= 1.2;
-    let n = Math.floor(Math.floor((2 * L / 5 + 2) * pw * A / D) / 50) + 2;
+    let n = Math.floor(Math.floor((Math.floor(2 * L / 5) + 2) * pw * A / D) / 50) + 2;
     if (this.wx === 'sun') n *= mv.t === 'fi' ? 1.5 : mv.t === 'wa' ? .5 : 1;
     if (this.wx === 'rain') n *= mv.t === 'wa' ? 1.5 : mv.t === 'fi' ? .5 : 1;
     if (crit) n *= 1.5;
@@ -246,10 +247,12 @@ class Battle {
     for (const i of this.used){ const m = this.S[0].mons[i]; if (m && this.over === 'win') M.addFr(m, m.lv > 0 ? 1 : 0); }
     this.e('end', {r: this.over});
   }
-  fresh(b){ b.v.prot = 0; b.v.fln = 0; b.v.bond = 0; b.v.took = 0; b.n++; b.mvd = 0; b.pl = ''; }
+  fresh(b){ b.late = false; b.v.prot = 0; b.v.fln = 0; b.v.took = 0; b.n++; b.mvd = 0; b.pl = ''; }
   *turn(act){
     const A = this.S[0].b, B = this.S[1].b; this.turnN++;
     for (const b of [A, B]) this.fresh(b);
+    // 對手跟你同時決定：牠不會先看到你這回合換了誰、吃了什麼（所以換一隻不怕的上去擋才有用）
+    const plan = this.locked(B) ? {a: 'move', id: this.locked(B)} : this.o.demo ? {a: 'move', id: B.m.mv[0].id} : this.ai(B);
     // 我方這回合要做的事
     let mine = null;
     if (act.a === 'run'){ this.S[0].acted = 1; if (yield* this.tryRun()) return; }
@@ -259,9 +262,9 @@ class Battle {
     else mine = this.locked(A) || (this.anyMove(A) ? (A.v.encore ? A.v.encore.id : (A.m.mv[act.i] || {}).id) : 'struggle') || 'struggle';
     if (this.over) return;
     // 對手
-    const fo = this.S[1].b; let foe = this.locked(fo) ? {a: 'move', id: this.locked(fo)} : this.o.demo ? {a: 'move', id: fo.m.mv[0].id} : this.ai(fo);
-    if (foe.a === 'sw'){ yield* this.swap(1, foe.i, 'ai'); foe = null; }
-    else if (foe.a === 'item'){ this.foeItem(foe.id); foe = null; }
+    let foe = this.S[1].b === B ? plan : null;
+    if (foe && foe.a === 'sw'){ yield* this.swap(1, foe.i, 'ai'); foe = null; }
+    else if (foe && foe.a === 'item'){ this.foeItem(foe.id); foe = null; }
     if (mine) this.S[0].b.pl = mine; if (foe) this.S[1].b.pl = foe.id;
     const q = [];
     if (mine) q.push({b: this.S[0].b, id: mine}); if (foe) q.push({b: this.S[1].b, id: foe.id});
@@ -285,9 +288,7 @@ class Battle {
     if (foeDown){ F.b.gone = 1; this.giveXp(F.b); }
     if (meDown){ P.b.gone = 1; }
     const foeLeft = F.mons.some(M.alive), meLeft = P.mons.some(M.alive);
-    if (!meLeft){ this.lose(); return; }
-    if (!foeLeft){ this.win(); return; }
-    this.skipEnd = false;
+    if (!meLeft || !foeLeft){ if (meLeft || !foeLeft && F.b.fo < P.b.fo) this.win(); else this.lose(); return; }   // 兩邊最後一隻一起倒：先倒的那邊輸
     let nf = -1;
     if (foeDown) nf = this.aiNext();
     if (meDown){ let i = yield 'sw'; if (!M.alive(P.mons[i])) i = P.mons.findIndex(M.alive); if (foeDown) this.sendOut(1, nf, 'next'); this.sendOut(0, i, 'next'); if (foeDown) this.entry(F.b); this.entry(P.b); }
@@ -295,7 +296,7 @@ class Battle {
       if (this.o.shift !== false && P.mons.filter(M.alive).length > 1){
         this.nextName = M.nameOf(F.mons[nf]); this.nextNo = F.mons[nf].no;
         const i = yield 'ask';
-        if (i >= 0 && i !== P.b.i && M.alive(P.mons[i])){ this.back(0); this.sendOut(0, i, 'sw'); this.sendOut(1, nf, 'next'); this.entry(P.b); this.entry(F.b); }
+        if (i >= 0 && i !== P.b.i && M.alive(P.mons[i])){ this.back(0); this.sendOut(0, i, 'sw'); P.b.late = true; this.sendOut(1, nf, 'next'); this.entry(P.b); this.entry(F.b); }
         else { this.sendOut(1, nf, 'next'); this.entry(F.b); }
       } else { this.sendOut(1, nf, 'next'); this.entry(F.b); }
       if (!F.said && F.last && F.mons.filter(M.alive).length === 1){ F.said = 1; this.e('say', {s: F.last}); }
@@ -332,14 +333,14 @@ class Battle {
   }
   refresh(b){ b.base = M.stats(b.m); }
   faint(b){
-    if (b.fell) return; b.fell = 1; b.m.st = ''; b.m.sl = 0;
+    if (b.fell) return; b.fell = 1; b.fo = this.fq = (this.fq || 0) + 1; b.m.st = ''; b.m.sl = 0;
     this.e('faint', {side: b.side, p: b.p, i: b.i}); this.msg(`${this.N(b)}倒下了！`);
     if (b.side === 0) M.addFr(b.m, -1);
   }
 
   /* ================= 出招 ================= */
   *act(b, id){
-    const m = b.m, v = b.v, N = this.N(b);
+    const m = b.m, v = b.v, N = this.N(b); v.bond = 0;   // 拉著一起睡：撐到自己下一次出手為止
     if (v.rech){ v.rech = 0; this.msg(`${N}還在喘，動不了！`); return; }
     // 睡著、結冰
     if (m.st === 'slp'){ if (m.sl > 0){ m.sl--; this.e('zzz', {side: b.side, p: b.p}); this.msg(`${N}睡得很熟。`); this.cancel(b); return; } this.cure(b, `${N}醒來了！`); }
@@ -347,7 +348,7 @@ class Battle {
     if (v.fln){ this.msg(`${N}嚇到了，動不了！`); this.cancel(b); return; }
     if (v.cnf){
       v.cnf--; if (v.cnf <= 0){ v.cnf = 0; this.msg(`${N}清醒過來了！`); }
-      else { this.e('cnf', {side: b.side, p: b.p}); this.msg(`${N}混亂中……`, 'quick'); if (this.chance(33)){ const n = Math.floor(Math.floor((2 * m.lv / 5 + 2) * 40 * this.st(b, 'atk') / this.st(b, 'def')) / 50) + 2; this.msg('搞不清楚狀況，打到自己了！'); this.hurt(b, n, 'self'); this.cancel(b); if (m.hp <= 0) this.faint(b); return; } }
+      else { this.e('cnf', {side: b.side, p: b.p}); this.msg(`${N}混亂中……`, 'quick'); if (this.chance(33)){ const n = Math.floor(Math.floor((Math.floor(2 * m.lv / 5) + 2) * 40 * this.st(b, 'atk') / this.st(b, 'def')) / 50) + 2; this.msg('搞不清楚狀況，打到自己了！'); this.hurt(b, n, 'self'); this.cancel(b); if (m.hp <= 0) this.faint(b); return; } }
     }
     if (m.st === 'par' && this.chance(25)){ this.e('par', {side: b.side, p: b.p}); this.msg(`${N}身體麻麻的，動不了！`); this.cancel(b); return; }
     let mv = M.MOVES[id]; const o = this.other(b);
@@ -364,7 +365,7 @@ class Battle {
     }
     if (second){ v.charge = null; if (v.semi){ v.semi = ''; this.e('chg', {side: b.side, p: b.p, k: ''}); } }
     this.e('use', {side: b.side, p: b.p, id}); this.msg(`${N}使出了${mv.n}！`, 'move');
-    yield* this.doMove(b, o, mv);
+    this.snd = !!mv.fl.snd; yield* this.doMove(b, o, mv); this.snd = false;
     if (b.m.hp > 0) this.checkBerry(b); if (o && o.m.hp > 0) this.checkBerry(o);
   }
   cancel(b){ if (b.v.charge){ b.v.charge = null; if (b.v.semi){ b.v.semi = ''; this.e('chg', {side: b.side, p: b.p, k: ''}); } } b.v.rampage = null; b.v.ramp = null; }
@@ -404,8 +405,8 @@ class Battle {
       if (this.o.demo && o.side === 1) n = Math.min(n, Math.max(1, o.m.hp - Math.ceil(o.base.hp * .3)));   // 示範怎麼抓：不會不小心打倒
       if (n >= o.m.hp && o.m.hp >= o.base.hp && o.base.hp > 1){ if (o.ab === 'sturdy') save = 'ab'; else if (this.item(o) === 'sash') save = 'it'; if (save) n = o.m.hp - 1; }
       this.e('hit', {side: o.side, p: o.p, k: r.k, crit: r.crit, big: n >= o.base.hp / 3});
-      if (n > 0) this.setHp(o, o.m.hp - n, 'hit'); sum += n; cnt++;
-      if (mv.k === 'p'){ o.v.took = (o.v.took || 0) + n; o.v.tby = b; }
+      if (n > 0) n = -this.setHp(o, o.m.hp - n, 'hit'); sum += n; cnt++;   // 吸血、反傷照真的少掉的體力算，打倒弱的不會多痛
+      if (mv.k === 'p'){ o.v.took = n; o.v.tby = b; }
       if (r.crit) this.msg(this.dbl ? `打中${this.N(o)}的要害了！` : '打中要害了！');
       if (save === 'ab'){ this.abil(o); this.msg(`${this.N(o)}很耐摔，撐住了！`); }
       if (save === 'it'){ o.m.it = ''; this.msg(`${this.N(o)}靠不服輸頭帶撐住了！`); }
@@ -468,6 +469,7 @@ class Battle {
       if (!o || o.m.hp <= 0){ this.fail(); return; }
       if (o.v.semi){ this.miss(b, o, mv); return; }
       if (o.v.prot && !sp.includes('roar')){ this.e('block', {side: o.side, p: o.p}); this.msg(`${this.N(o)}躲在被窩裡，沒有打到！`); return; }
+      if (b.ab === 'prank' && o.t.includes('da')){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
       if (mv.fl.pow && o.t.includes('gr')){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
       if (mv.id === 'twave' && !M.eff('el', o.t)){ A(); this.msg(`對${this.N(o)}沒有效果……`); return; }
       if (!this.hits(b, o, mv)){ this.miss(b, o, mv); return; }
@@ -481,7 +483,7 @@ class Battle {
     if (mv.heal || sp.includes('weatherheal')){ if (b.m.hp >= b.base.hp){ this.fail(`${N}的體力已經是滿的！`); return; } A(); const k = mv.heal ? mv.heal / 100 : this.wx === 'sun' ? 2 / 3 : this.wx ? 1 / 4 : 1 / 2; this.heal(b, b.base.hp * k); this.msg(`${N}回了體力！`); return; }
     for (const s of sp) switch (s){
       case 'protect': if (this.lastUp(b, o) || M.R() > Math.pow(1 / 3, v.protN || 0)){ v.protN = 0; this.fail(); } else { v.prot = 1; v.protN = (v.protN || 0) + 1; A(); this.msg(`${N}躲進被窩了！`); } return;
-      case 'sub': { const c = Math.floor(b.base.hp / 4); if (v.sub || b.m.hp <= c){ this.fail(); return; } A(); this.hurt(b, c, 'cost'); v.sub = c + 1; v.bind = null; this.e('sub', {side: b.side, p: b.p, on: 1}); this.msg(`${N}做了一個枕頭替身！`); return; }
+      case 'sub': { const c = Math.floor(b.base.hp / 4); if (v.sub || b.m.hp <= c){ this.fail(); return; } A(); this.hurt(b, c, 'cost'); v.sub = c; v.bind = null; this.e('sub', {side: b.side, p: b.p, on: 1}); this.msg(`${N}做了一個枕頭替身！`); return; }
       case 'focus': if (v.focus){ this.fail(); return; } A(); v.focus = 1; this.msg(`${N}很專心！`); return;
       case 'yawn': if (o.v.yawn || !this.canSt(o, 'slp') || o.v.sub){ this.fail(); return; } A(); o.v.yawn = 2; this.msg(`${this.N(o)}開始想睡了……`); return;
       case 'roar': {
@@ -506,7 +508,7 @@ class Battle {
 
   /* ================= 回合結束 ================= */
   *endTurn(){
-    const live = () => this.on().sort((x, y) => this.st(y, 'spe') - this.st(x, 'spe'));
+    const live = () => this.on().filter(b => !b.late).sort((x, y) => this.st(y, 'spe') - this.st(x, 'spe'));
     // 天氣
     if (this.wx && this.wxN > 0 && --this.wxN === 0){ this.msg(M.WX[this.wx].off); this.wx = this.o.wx || ''; if (this.wx) this.wxN = -1; this.e('wx', {w: this.wx}); }
     if (this.wx === 'sand') for (const b of live()){ if (b.t.some(t => t === 'ro' || t === 'gd' || t === 'st') || b.ab === 'sandrun' || b.ab === 'callsand' || b.v.semi === 'dig') continue; this.hurt(b, b.base.hp / 16, 'sand'); this.msg(`沙塵暴吹得${this.N(b)}好痛！`, 'quick'); if (b.m.hp <= 0) this.faint(b); }
@@ -528,7 +530,7 @@ class Battle {
       if (b.m.st === 'slp'){ if (v.nmare){ this.hurt(b, max / 4, 'dream'); this.msg(`${N}正在做惡夢！`, 'quick'); } if (ok() && bd){ this.abil(bd); this.hurt(b, max / 8, 'dream'); this.msg(`${N}睡得很不安穩！`, 'quick'); } if (!ok()){ this.faint(b); continue; } }
       if (v.bind){ const q = this.binder(b); if (--v.bind.n <= 0 || !q || q.m.hp <= 0){ this.msg(`${N}從${M.MOVES[v.bind.id].n}裡逃出來了！`); v.bind = null; } else { this.hurt(b, max / 8, 'bind'); this.msg(`${N}被${M.MOVES[v.bind.id].n}困住，很難受！`, 'quick'); if (!ok()){ this.faint(b); continue; } } }
       if (v.yawn && --v.yawn <= 0){ v.yawn = 0; if (this.canSt(b, 'slp')) this.give(b, 'slp', null); }
-      if (v.encore && --v.encore.n <= 0){ v.encore = null; this.msg(`${N}不用再一直用同一招了。`, 'quick'); }
+      if (v.encore && (--v.encore.n <= 0 || !b.m.mv.some(q => q.id === v.encore.id && q.pp > 0))){ v.encore = null; this.msg(`${N}不用再一直用同一招了。`, 'quick'); }
       if (v.taunt && --v.taunt <= 0){ v.taunt = 0; this.msg(`${N}氣消了。`, 'quick'); }
       if (b.ab === 'shed' && b.m.st && this.chance(33)){ this.abil(b); this.cure(b, `${N}脫了一層皮，舒服了！`); }
       if (b.ab === 'faster' && b.n > 0 && b.sg.spe < 6){ this.abil(b); this.boost(b, 'spe', 1); }
@@ -621,7 +623,7 @@ class Battle {
       if (o.v.semi || mv.sp === 'sucker' && this.chance(40)) s *= .4;
       return s;
     }
-    const hp = b.m.hp / b.base.hp, oh = o.m.hp / o.base.hp, sp = mv.sp || '';
+    const hp = b.m.hp / b.base.hp, oh = o.m.hp / o.base.hp, sp = mv.sp || ''; if (b.ab === 'prank' && o.t.includes('da') && !M.toSelf(mv)) return 0;
     if (mv.st.length){ const st = mv.st[0][0]; if (!this.canSt(o, st, b) || o.v.sub || mv.fl.pow && o.t.includes('gr') || st === 'par' && !M.eff('el', o.t) && mv.id === 'twave') return 0; return (st === 'slp' ? .62 : st === 'cnf' ? .32 : .45) * mv.ac / 100 * (oh > .4 ? 1 : .4); }
     if (mv.heal || sp === 'weatherheal') return hp < .5 ? .75 : 0;
     if (sp === 'rest') return hp < .35 && !b.m.st ? .6 : 0;

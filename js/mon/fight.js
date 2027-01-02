@@ -162,7 +162,7 @@ const wantSwitch = async () => { if (M.FAST) return -1; await U.say(`${O.trn}接
 
 /* 打完之後：抓到的登記、進化、回到地圖 */
 async function after(x){
-  const G = M.G; if (x.res === 'catch' && x.cm && !x.demo) await M.caught(x.cm); await x.back(); if (x.res !== 'lose') for (const m of x.ups) await M.tryEvo(m); if (M.lowHp) M.lowHp(false);
+  const G = M.G; if (x.res === 'catch' && x.cm && !x.demo) await M.caught(x.cm); await x.back(); if (x.res !== 'lose' && !x.demo && G.party.length && !G.party.some(M.alive)){ const m = G.party[0]; m.hp = 1; await U.fade(false, null, 200); await U.say(`${nm(m)}聽到打贏了，又慢慢站了起來。`, {bt: 1}); U.hideBox(); } if (x.res !== 'lose') for (const m of x.ups) await M.tryEvo(m); if (M.lowHp) M.lowHp(false);
 }
 /* 進化：可以按 B 停 */
 M.tryEvo = async (m, item) => { const to = item || (m.hp > 0 ? M.evoTo(m, 'lv', M.night() ? 'night' : 'day') : 0); if (!to) return false; const was = M.mode, S = M.scene, G = M.G; let stop = false; await U.fade(true, null, 200); M.bgm('evo'); S.reset(); S.big = {a: m.no, b: to, ka: 1, kb: 0, w: 0, sh: m.sh}; M.mode = 'battle'; U.keep(1); const pn = U.push(item ? '<div class="m-wt"></div>' : `<div class="m-evb"><button type="button" data-f="stop">${U.ic('x')}<span>先不要進化</span></button></div>`, {cls: 'm-waitp', key: k => { if (!item && k === 'b'){ stop = true; return true; } }, click: () => { stop = true; }}); await U.fade(false, null, 200); const old = nm(m); await U.say(`咦……${old}的樣子怪怪的……`, {bt: 1, auto: 900}); U.hideBox(); const ok = await S.evolve(m, to, () => stop); U.set(pn, '<div class="m-wt"></div>');
