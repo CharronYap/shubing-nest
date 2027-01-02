@@ -115,7 +115,8 @@ function paint0(p){
 }
 const TDk = () => (M.W && M.W.T ? M.W.T * D : 48 * D) / 48 / 48;
 C.setBg = async p => { C.place = p; size(); const r = paint(p); bg = r.cv; C.key = W + 'x' + H; if (r.wait){ await Promise.race([r.wait, M.wait(900)]); bg = paint(p).cv; } };
-function repaint(){ C.key = W + 'x' + H; bg = paint(C.place).cv; }
+// 對戰中轉手機：樹和房子要照新的大小重新準備，準備好了再畫一次
+function repaint(){ C.key = W + 'x' + H; const r = paint(C.place); bg = r.cv; if (r.wait) r.wait.then(() => { if (bg === r.cv) bg = paint(C.place).cv; }); }
 
 /* ---------- 夢獸、訓練家 ---------- */
 const TN = {};
