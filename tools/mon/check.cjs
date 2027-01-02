@@ -3,10 +3,10 @@
 const path = require('path'), fs = require('fs'), dir = path.join(__dirname, '..', '..', 'js', 'mon');
 global.document = {}; global.addEventListener = () => {}; const warn = []; console.warn = (...a) => warn.push(a.join(' '));
 const M = require('./load.cjs')('pics', 'art', 'obj', 'icons', 'people', 'tiles'); M.ui = {};
-for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5', 'story6', 'picnic']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
+for (const f of ['world', 'extra', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'story', 'story2', 'story3', 'story4', 'story5', 'story6', 'pins', 'picnic']) if (fs.existsSync(path.join(dir, f + '.js'))) require(path.join(dir, f + '.js'));
 M.G = {fl: {}, badge: [], lead: 'sloth', opt: {}, party: [], bag: {}, been: {}, got: {}, seen: {}}; M.phase = 'day';
 const err = [], note = [], ROLLS = [], bad = s => err.push(s);
-const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra|picnic)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+const src = fs.readdirSync(dir).filter(f => /^(map|story|world|fight|menu|extra|picnic|pins)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const D = {u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0]};
 const maps = ['out', ...Object.keys(M.ROOM)], get = id => M.mapOf(id); maps.forEach(get); M.applySw(get('out'));
 
@@ -31,7 +31,7 @@ new Set([...src.matchAll(/M\.ST\.(\w+)/g)].map(q => q[1])).forEach(k => { if (!M
 [...src.matchAll(/give\('(\w+)'/g)].forEach(q => { if (!M.ITEMS[q[1]]) bad(`劇情給的道具 ${q[1]} 不存在`); });
 [...src.matchAll(/\bit: '(\w+)'/g)].forEach(q => { if (!M.ITEMS[q[1]]) bad(`帶的道具 ${q[1]} 不存在`); });
 { // 每一樣道具都要有地方拿：只寫在對手身上、只拿來判斷的不算
-  const menu = fs.readFileSync(path.join(dir, 'menu.js'), 'utf8'), use = (fs.readdirSync(dir).filter(f => /^(map|story|extra|picnic)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') + menu.match(/M\.stockOf = .*/)[0]).replace(/\bit: '\w+'|[=!]== '\w+'|(hasItem|addItem)\('\w+'\)/g, '');
+  const menu = fs.readFileSync(path.join(dir, 'menu.js'), 'utf8'), use = (fs.readdirSync(dir).filter(f => /^(map|story|extra|picnic|pins)/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') + menu.match(/M\.stockOf = .*/)[0]).replace(/\bit: '\w+'|[=!]== '\w+'|(hasItem|addItem)\('\w+'\)/g, '');
   for (const k in M.ITEMS) if (!use.includes(`'${k}'`) && !(k.startsWith('pil_') && use.includes("'pil_' +"))) bad(`【${M.ITEMS[k].n}${M.ITEMS[k].tm ? '　' + M.MOVES[M.ITEMS[k].tm].n : ''}】哪裡都拿不到`);
   for (const k in M.TR) (M.TR[k].m || []).concat(M.TR[k].m2 || []).forEach(q => { if (q[2] && q[2].it && !M.ITEMS[q[2].it]) bad(`訓練家 ${k} 的夢獸帶著不存在的 ${q[2].it}`); });
 }

@@ -107,7 +107,7 @@ const eggStage = no => U.stage(`<div class="m-egg">${EGG(M.TYPES[M.DEX[no].t[0]]
 M.hatch = async g => {
   const m = G().egg.m; G().egg = null; await g.emote('me', '!'); await g.say('手上的蛋動了一下。……又動了一下。'); await U.fade(true, '#fff6da', 260); const el = eggStage(m.no); M.bgm('evo'); await U.fade(false, '#fff6da', 260);
   if (!M.FAST && !M.calm()) for (const k of [5, 8, 12]){ M.sfx('shake'); await el.animate([{transform: 'rotate(0)'}, {transform: `rotate(${-k}deg)`}, {transform: `rotate(${k}deg)`}, {transform: 'rotate(0)'}], {duration: 420, easing: 'ease-in-out'}).finished.catch(() => {}); await g.wait(360); }
-  M.sfx('evo2'); U.flash('#fff', 500); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + m.no); await g.say(`【${M.DEX[m.no].n}】孵出來了！`); await M.ST.nick(g, m); m.d = today(); const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[m.no].n}記到圖鑑裡了！`); if (r.box) await M.boxed(m); U.stage(null); W.music(); W.follow(1); M.save(1);
+  M.sfx('evo2'); U.flash('#fff', 500); U.stage(`<div class="m-one"><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${M.DEX[m.no].n}</b></div>`, 'pick'); M.bgm('caught'); M.sfx('cry:' + m.no); await g.say(`【${M.DEX[m.no].n}】孵出來了！`); await M.ST.nick(g, m); m.d = today(); await M.pinAll(g, 'e', {l: [m], once: 1, t: '有一小片蛋殼，黏在牠身上。看起來好像一枚別針。'}); const r = M.catchMon(m); if (r.first) await g.say(`${M.DEX[m.no].n}記到圖鑑裡了！`); if (r.box) await M.boxed(m); U.stage(null); W.music(); W.follow(1); M.save(1);
 };
 ACT.nurse = async (g, e) => {
   const o = {who: 'granny'}, n = '毯子奶奶', A = G().care, say = s => g.say(s, n, o);
@@ -133,7 +133,7 @@ M.trade = async (g, o) => {
   const a = P[i]; if (a.it){ M.addItem(a.it, 1); U.toast(`把${M.ITEMS[a.it].n}收進包包了。`); a.it = ''; } const b = M.make(o.no, a.lv, {iv: [24, 26, 24, 26, 24, 26], fr: 120, sh: 0}); b.nick = o.nick; b.it = o.it || ''; b.ball = 'good'; b.at = '跟' + o.n + '交換'; b.d = today();
   U.hideBox(); await U.fade(true, '#d9ecff', 300); const s = U.stage(`<div class="m-trd"><i class="a">${M.imgTag(a.no, {sh: a.sh, b: 1})}</i><i class="b">${M.imgTag(b.no)}</i></div>`, 'pick'), [x, y] = ['.a', '.b'].map(k => s.querySelector(k)); y.style.opacity = 0; await U.fade(false, '#d9ecff', 300); M.sfx('cry:' + a.no); await g.say(`${nm(a)}，要好好睡喔。`); M.sfx('warp');
   if (!M.FAST && !M.calm()){ await x.animate([{transform: 'none', opacity: 1}, {transform: 'translate(120%,-90%) scale(.3)', opacity: 0}], {duration: 900, easing: 'ease-in', fill: 'forwards'}).finished.catch(() => {}); y.style.opacity = 1; await y.animate([{transform: 'translate(-120%,-90%) scale(.3)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 900, easing: 'ease-out'}).finished.catch(() => {}); } else { x.style.opacity = 0; y.style.opacity = 1; }
-  P[i] = b; const first = !G().got[b.no]; M.see(b.no); G().got[b.no] = 1; M.setF('tr_' + o.id); M.sfx('get'); M.sfx('cry:' + b.no); await g.say(`${B}【${nm(b)}】來了！`); if (first) await g.say(`${B}記到圖鑑裡了！`); await U.fade(true, '#d9ecff', 240); U.stage(null); W.follow(1); await U.fade(false, '#d9ecff', 240); for (const t of o.ok) await g.say(t, o.n, w); M.save(1);
+  P[i] = b; const first = !G().got[b.no]; M.see(b.no); G().got[b.no] = 1; M.setF('tr_' + o.id); M.sfx('get'); M.sfx('cry:' + b.no); await g.say(`${B}【${nm(b)}】來了！`); if (first) await g.say(`${B}記到圖鑑裡了！`); await U.fade(true, '#d9ecff', 240); U.stage(null); W.follow(1); await U.fade(false, '#d9ecff', 240); for (const t of o.ok) await g.say(t, o.n, w); await M.pinAll(g, 'x', {l: [b], once: 1, t: '牠身上別著一枚小小的別針。是出門之前，別上去的。'}); M.save(1);
 };
 
 /* ================= 夾娃娃機 =================
@@ -179,7 +179,7 @@ M.dreamRun = async g => {
     const r = await M.trainer('dreamt', null, {again: 'dreamt', noLose: 1, place: bp, run: 0}); G().party.forEach(M.heal); await U.fade(true, '#2b2440', 200);
     if (r !== 'win'){ const b = F('dsn'); M.setF('dsn', 0); await g.say('……啊。醒了。'); await U.fade(false, '#2b2440', 500); W.music(); W.follow(1); await g.say(`這次連贏 ${b} 場。最長的一次是 ${F('dsb') || 0} 場。`); break; }
     const k = n + 1; M.setF('dsn', k); if (k > F('dsb')) M.setF('dsb', k); M.save(1); M.bgm('dream');
-    if (k % 7 === 0){ await g.give('gold', 1, {t: '夢裡的地上，有一顆【純金鈕扣】。'}); await g.give('ppup', 1); } else if (k % 3 === 0) await g.give(k % 2 ? 'dream' : 'quilt', 1, {t: k % 2 ? '雲裡面掉出一顆【夢夢糖】！' : '雲摺一摺，變成一條【大棉被】！'});
+    if (k % 7 === 0){ await g.give('gold', 1, {t: '夢裡的地上，有一顆【純金鈕扣】。'}); await g.give('ppup', 1); if (k >= 14) await M.pinAll(g, 'd', {t: '枕頭下面，有幾枚小小的別針。摸起來還有一點涼。'}); } else if (k % 3 === 0) await g.give(k % 2 ? 'dream' : 'quilt', 1, {t: k % 2 ? '雲裡面掉出一顆【夢夢糖】！' : '雲摺一摺，變成一條【大棉被】！'});
     if (!await g.ask(`連贏 ${k} 場了。還要繼續做夢嗎？`, null, {yes: '再一場', no: '先醒來'})){ await U.fade(false, '#2b2440', 500); W.music(); W.follow(1); await g.say('醒來了。下次睡著，會從這裡接著做夢。'); break; }
   }
   M.save(1);

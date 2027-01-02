@@ -126,7 +126,7 @@ ST.knit = async (g, e) => {
   const N = '阿嬤', s = t => g.say(t, N, {who: 'granny'});
   if (!F('knit0')){ g.set('knit0'); await s('哎呀，有人來了。年輕人，你有沒有看到我的毛線球？'); await s('圍巾織到一半，球就滾走了。一路滾，一路滾，滾到床底下來了。'); await s('下面那個梯子，阿嬤下不去。你幫我看一看好不好？'); return s('球很大，用推的，拉不回來喔。推歪了也沒關係，旁邊有繩子，拉一下就會滾回去。'); }
   if (!F('rlc')) return s('你聽，咕嚕嚕的。……下面好像有人玩得很開心。');
-  if (!F('rlg')){ await s('找到了嗎？……咦，球呢？'); await g.say('（跟阿嬤說了一半。另外一半，是封口費。）'); await s('喔，是貓啊。那就好。毛線球本來就是要給貓玩的。'); await s('剩下的線，阿嬤織了一條小的。本來要給孫子，結果他一轉眼，就戴不下了。'); await s('你帶的那些孩子，也有還會再長大的吧。給他們戴，才不會冷。'); await g.give('scarf'); g.set('rlg'); M.save(1); return; }
+  if (!F('rlg')){ await s('找到了嗎？……咦，球呢？'); await g.say('（跟阿嬤說了一半。另外一半，是封口費。）'); await s('喔，是貓啊。那就好。毛線球本來就是要給貓玩的。'); await s('剩下的線，阿嬤織了一條小的。本來要給孫子，結果他一轉眼，就戴不下了。'); await s('你帶的那些孩子，也有還會再長大的吧。給他們戴，才不會冷。'); await g.give('scarf'); g.set('rlg'); await M.pinAll(g, 'k', {t: '剩下的一小段線，阿嬤打成了幾個小小的結，縫在別針上。'}); M.save(1); return; }
   return s('圍巾織好了。孫子說，上面有貓的味道。');
 };
 // 最裡面：貓咪老師在「巡邏」
@@ -174,7 +174,7 @@ ST.seesaw = async g => {
   const r = await M.trainer('saw', null, {again: 'saw', noLose: 1, ally: {k, m: swTeam(k, lv, 3), ai: 3, iv: 20}}); G().party.forEach(M.heal); M.sawV = M.sawV ? 0 : 1; W.refresh(); g.music();
   if (r !== 'win'){ M.sfx('bump'); await g.say('砰。屁股有一點痛。\n可是四個人都在笑。'); return M.save(1); }
   await g.say(SW[d][1], d); if (day) await g.give(M.dayPick('saw', ['dream', 'quilt', 'feast', 'ppup', 'honeypot']), 1, {t: null});
-  if (!F('sw_' + k)){ g.set('sw_' + k); M.sfx('get'); await g.say(`${M.DOLL[d].n}在紙上蓋了一個腳印。\n（${ST.sawN()}／8）`); if (ST.sawN() === 8 && !F('sw8')){ g.set('sw8'); await g.say('八個格子，都蓋滿了。'); await g.say('紙的最下面，多了一行歪歪的字：\n「下次八個人一起坐。」'); await g.give('sweet'); await g.say('……坐得下嗎。', 'sloth'); } }
+  if (!F('sw_' + k)){ g.set('sw_' + k); M.sfx('get'); await g.say(`${M.DOLL[d].n}在紙上蓋了一個腳印。\n（${ST.sawN()}／8）`); if (ST.sawN() === 8 && !F('sw8')){ g.set('sw8'); await g.say('八個格子，都蓋滿了。'); await g.say('紙的最下面，多了一行歪歪的字：\n「下次八個人一起坐。」'); await g.give('sweet'); await g.say('……坐得下嗎。', 'sloth'); await M.pinAll(g, 'b', {t: '印泥盒的底下，還有幾枚小小的別針。'}); } }
   M.save(1);
 };
 })(globalThis.MON = globalThis.MON || {});

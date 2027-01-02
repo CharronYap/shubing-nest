@@ -95,6 +95,10 @@ M.useOn = (id, m, mi) => {
   return no;
 };
 
+/* ---------- 別針 ---------- m.pn 有哪些（一枚一個字）、m.tt 哪一枚當稱呼。發的人在 pins.js */
+M.hasPin = (m, c) => (m.pn || '').includes(c);
+M.addPin = (m, c) => { if (!M.PINS[c] || M.hasPin(m, c)) return false; m.pn = (m.pn || '') + c; return true; };
+M.pinT = m => m.tt && M.PINS[m.tt] && M.hasPin(m, m.tt) ? M.PINS[m.tt].t : '';
 /* ---------- 一次補滿 ----------
    只先算：P 這一隊用包包 bag 裡的東西補到最好，要用哪些（use）、補完的樣子（team，照隊伍順序）、還差幾隻（left）。布丁是娃娃給的，不拿來用 */
 const MED = () => Object.keys(M.ITEMS).filter(id => M.ITEMS[id].g === 'med' && id !== 'pudding');
@@ -114,14 +118,14 @@ M.healPlan = (P, bag) => {
 /* ---------- 存檔用的短字串 ---------- */
 const enc = s => String(s == null ? '' : s).replace(/[|~,]/g, '');
 M.pack = m => [m.u, m.no, enc(m.nick), m.lv, m.xp, m.iv.map(v => v.toString(32)).join(''), m.ev.some(Boolean) ? m.ev.join('.') : '', m.na, m.ab, m.it || '', m.mv.map(q => `${q.id}.${q.pp}${q.up ? '.' + q.up : ''}`).join(','),
-  m.hp, m.st + (m.sl ? m.sl : ''), m.fr, m.sh ? 1 : '', m.ball === 'ball' ? '' : m.ball, m.at, m.al, m.d].join('|');
+  m.hp, m.st + (m.sl ? m.sl : ''), m.fr, m.sh ? 1 : '', m.ball === 'ball' ? '' : m.ball, m.at, m.al, m.d, m.pn || '', m.tt || ''].join('|').replace(/\|+$/, '');
 M.unpack = s => {
   if (typeof s !== 'string') return null;
   const f = s.split('|'), no = +f[1]; if (!M.DEX[no]) return null;
   const st = /^([a-z]*)(\d*)$/.exec(f[12] || '') || [];
   const m = {u: f[0] || M.uid(), no, nick: f[2] || '', lv: M.clamp(+f[3] || 1, 1, 100), xp: +f[4] || 0, iv: M.STATS.map((_, i) => { const v = parseInt((f[5] || '')[i], 32); return v >= 0 ? v : 0; }), ev: (() => { const e = (f[6] || '').split('.').map(Number); return M.STATS.map((_, i) => e[i] || 0); })(),
     na: M.clamp(+f[7] || 0, 0, 24), ab: +f[8] || 0, it: M.ITEMS[f[9]] ? f[9] : '', mv: (f[10] || '').split(',').map(x => { const [id, pp, up] = x.split('.'); return M.MOVES[id] ? {id, pp: +pp || 0, up: +up || 0} : null; }).filter(Boolean).slice(0, 4),
-    hp: +f[11] || 0, st: M.STATUS[st[1]] ? st[1] : '', sl: +st[2] || 0, fr: +f[13] || 0, sh: +f[14] || 0, ball: M.ITEMS[f[15]] ? f[15] : 'ball', at: f[16] || '', al: +f[17] || 1, d: f[18] || ''};
+    hp: +f[11] || 0, st: M.STATUS[st[1]] ? st[1] : '', sl: +st[2] || 0, fr: +f[13] || 0, sh: +f[14] || 0, ball: M.ITEMS[f[15]] ? f[15] : 'ball', at: f[16] || '', al: +f[17] || 1, d: f[18] || '', pn: [...new Set(f[19] || '')].filter(c => M.PINS[c]).join(''), tt: M.PINS[f[20]] ? f[20] : ''};
   if (!m.mv.length) m.mv = M.movesAt(no, m.lv).map(M.mkMove);
   const lo = M.xpAt(no, m.lv); if (m.xp < lo) m.xp = lo;
   m.hp = M.clamp(m.hp, 0, M.maxHp(m)); return m;

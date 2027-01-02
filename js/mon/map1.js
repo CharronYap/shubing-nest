@@ -36,7 +36,7 @@ area('nest', {n: '小窩鎮', sub: '每天都從賴床開始', at: [0, 0], th: '
   item: [['candy', 21, 18, 1], ['ball', 8, 20 - 3, 1, 1]],
   trg: [{x: 10, y: 1, w: 4, h: 1, if: '!mine', wall: 1, run: g => M.ST.stopNorth(g)}, {x: 14, y: 14, w: 7, h: 2, if: 'mine&!rival1', run: g => M.ST.rival1(g)}, {x: 14, y: 14, w: 7, h: 1, if: 'mine&!rival1', run: g => M.ST.rival1(g)}]});
 room('nestA', {n: '兔子家', w: 9, h: 8, fl: 'wood', wl: '#e2f0fb', ex: 4, bgm: 'town', obj: [['kitchen', 0, 2], ['shelf', 4, 2, 1], ['clock', 6, 1], ['tablec', 3, 5, 0], ['stool', 2, 5, 0], ['stool', 5, 5, 1], ['bed', 7, 2, 1], ['mat', 4, 7, 0]],
-  npc: [{k: 'granny', x: 6, y: 5, d: 'l', mv: 't', t: ['夢獸就是夢做成的喔。', '好夢會變成夢獸，掉在草叢裡。所以大家才要好好睡覺。']}, {k: 'kidf', x: 2, y: 4, d: 'd', mv: 'w', t: ['【相剋】是什麼你知道嗎？', '水會把火澆熄，火會把草燒掉，草會把水喝光光。', '18 種全部在圖鑑裡面查得到，我都用偷看的。']}]});
+  npc: [{k: 'granny', x: 6, y: 5, d: 'l', mv: 't', run: (g, e) => M.ST.pins(g, e)}, {k: 'kidf', x: 2, y: 4, d: 'd', mv: 'w', t: ['【相剋】是什麼你知道嗎？', '水會把火澆熄，火會把草燒掉，草會把水喝光光。', '18 種全部在圖鑑裡面查得到，我都用偷看的。']}]});
 room('nestB', {n: '熊家', w: 9, h: 8, fl: 'wood', wl: '#e8f5da', ex: 4, bgm: 'town', obj: [['tv', 1, 2], ['sofa', 0, 4, 2], ['fridge', 6, 2], ['drawer', 7, 2], ['pic', 4, 1, 2], ['plant', 8, 6], ['mat', 4, 7, 0], ['rug', 3, 4, 1]],
   npc: [{k: 'bearm', x: 5, y: 4, d: 'l', mv: 't', t: ['夢獸跟人一樣，累了就要睡覺。', '鎮上的【休息站】可以讓牠們睡一下，醒來就全滿了。不用錢。']}, {k: 'bearf', x: 7, y: 5, d: 'u', mv: 't', run: async g => { if (M.F('bearball')) return g.say('路上小心。累了就回來，不丟臉。', '熊媽媽', {who: 'bearf'}); await g.say('要出遠門嗎？這個帶著。', '熊媽媽', {who: 'bearf'}); await g.give('cocoa', 3); g.set('bearball'); }}]});
 

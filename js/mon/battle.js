@@ -41,7 +41,7 @@ class Battle {
   isAI(b){ return b.side === 1; }
   lastUp(b, o){ return !!(o && o.mvd); }
   who2(){ return ''; }
-  outMsg(b, how){ return b.side ? (this.wild ? '' : `${this.S[1].name}派出了${M.nameOf(b.m)}！`) : how === 'start' || how === 'next' ? `就決定是你了，${M.nameOf(b.m)}！` : `上吧，${M.nameOf(b.m)}！`; }
+  outMsg(b, how){ return b.side ? (this.wild ? '' : `${this.S[1].name}派出了${M.nameOf(b.m)}！`) : how === 'start' || how === 'next' ? `就決定是你了，${M.pinT(b.m)}${M.nameOf(b.m)}！` : `上吧，${M.pinT(b.m)}${M.nameOf(b.m)}！`; }
   sendOut(side, i, how){
     const S = this.S[side], b = S.b = this.mk(side, i); b.n = 0; b.late = how === 'next';   // late：有人倒下才補上來的，這回合剩下的沙塵暴那些不算牠
     if (side === 0) this.used.add(i);

@@ -70,7 +70,7 @@ ST.morning = async g => {
   const p = 'piggy', [x, y] = M.loc('cloud', 12, 16); g.set('hqok'); G().party.forEach(M.heal); M.W.enter('out', x, y, 'u', {quiet: 1}); const e = g.add('piggy', x + 2, y, 'l', {id: 'pig'}); await Promise.race([M.W.wait, g.wait(1500)]); await g.wait(500); await U.fade(false, '#1c1838', 700);
   await g.say('隔天早上。'); M.sfx('m:bell'); await g.shake(600); await g.say('「噹————」\n每個鎮的大鐘，在同一個早上，全部都響了。'); g.face('me', e); g.face(e, 'me');
   await g.say('不是我要講啦。', p); await g.say('睡覺這個東西，成本零元，賺的……算不出來。', p); await g.say('一百分。', p); await g.say('鐘都還回去了。運費我出的。你看看，多貴。……好啦好啦，本來就應該還。', p); await g.say('失眠團今天開始改名叫【早睡團】。九點熄燈，遲到的扣鈕扣。', p);
-  await g.say('這個給你。不是謝禮，是投資。', p); await g.money(5000); await g.give('honeypot', 3); await g.say('……不用還啦。', p); await g.say('喔對，守【冠軍之路】的人也睡飽了，東邊的路開了。去啦去啦。', p); await ST.lead(g, p, '你要出去玩的話，也可以帶本博士去。我很會殺價。'); await U.fade(true, null, 260); g.rm(e); M.W.refresh(); await U.fade(false, null, 260); g.music(); M.save(1);
+  await g.say('這個給你。不是謝禮，是投資。', p); await g.money(5000); await g.give('honeypot', 3); await g.say('……不用還啦。', p); await g.say('喔對，守【冠軍之路】的人也睡飽了，東邊的路開了。去啦去啦。', p); await M.pinAll(g, 'g', {t: '火腿從口袋裡拿出一把小別針。說是關燈的人，都有份。'}); await ST.lead(g, p, '你要出去玩的話，也可以帶本博士去。我很會殺價。'); await U.fade(true, null, 260); g.rm(e); M.W.refresh(); await U.fade(false, null, 260); g.music(); M.save(1);
 };
 ST.bossLate = async g => {
   const p = 'piggy'; if (ST.caseTalk && await ST.caseTalk(g, p)) return; if (G().lead === p){ if (F('bk') && await g.ask('桌上放著自己的簿子。要看嗎？')) return ST.bank(g); } else if (!F('bk0')) return ST.bank(g); else if (await g.ask('欸，來了喔。簿子要不要拿出來？', p, {yes: '放鈕扣、拿鈕扣', no: F('hof') ? '不是這個' : '聊聊天'})) return ST.bank(g); if (F('hof') && await g.ask('不是我要講啦，冠軍了喔。再打一場？我出場費算你便宜。', p)){ await g.say('好，計分重新開始！', p); const r = await M.trainer('re_piggy', g.E('piggy'), {again: 1}); if (r === 'win') await g.say('……九十九分。一分是怕你驕傲。', p); return; }
@@ -95,23 +95,47 @@ const E4 = {
   e4d: {pre: ['你來了。我是楓，四天王的最後一個。', '葉子變紅，不是因為老了。是因為準備好要睡一整個冬天。', '睡之前，要好好燒一次。來吧。'], win: ['上面，就是冠軍的房間。', '……先提醒你，有點亂。小心腳下的彈珠。'], aft: '上去吧。上面有個孩子等你等很久了。', re: '葉子又紅了。再燒一次？', ra: '好暖和。可以睡了。'},
 };
 ST.e4 = async (g, e, id) => {
-  const D = E4[id], X = T[id], N = X.n, o = {who: X.k}; if (F('t_' + id)){ if (F('hof') && await g.ask(D.re, N, o)){ const r = await M.trainer('re_' + id, e, {again: 1}); if (r === 'win') await g.say(D.ra, N, o); return; } return g.say(F('hof') ? D.ra : D.aft, N, o); }
+  const D = E4[id], X = T[id], N = X.n, o = {who: X.k}, bit = 2 << 'abcd'.indexOf(id[2]); if (F('t_' + id)){ if (F('lgr') && !(F('lgr') & bit)){ await g.say(AGN[id][0], N, o); if (await M.trainer('re_' + id, e, {again: 1}) !== 'win') return; M.setF('lgr', F('lgr') | bit); M.sfx('switch'); await g.say(AGN[id][1], N, o); M.save(1); return; } if (F('hof') && await g.ask(D.re, N, o)){ const r = await M.trainer('re_' + id, e, {again: 1}); if (r === 'win') await g.say(D.ra, N, o); return; } return g.say(F('hof') ? D.ra : D.aft, N, o); }
   for (const s of D.pre) await g.say(s, N, o); await M.trainer(id, e); if (!F('t_' + id)) return; M.W.refresh(); M.sfx('switch'); for (const s of D.win) await g.say(s, N, o); M.save(1);
 };
 /* ================= 冠軍：龍龍 ================= */
 ST.champ = async (g, e) => {
-  const p = 'dino'; if (F('t_dino')){ if (ST.leafEnd && await ST.leafEnd(g, e)) return; if (!F('hof')) return g.say('快去快去！名人堂在樓上！貓咪老師在等你！牠說牠沒有在等！', p); if (await g.ask('嘿嘿！又來了！要不要再打一場？我有新的計畫喔！', p)){ const r = await M.trainer('re_dino', e, {again: 1}); await g.say(r === 'win' ? '計畫三十八也失敗了！沒關係，我還有三十九！' : '嘿嘿嘿！計畫成功！再來再來！', p); } else await g.say('那我繼續想計畫。……窗戶真的不是我弄的。', p); return; }
+  const p = 'dino'; if (F('t_dino')){ if (ST.leafEnd && await ST.leafEnd(g, e)) return; if (!F('hof') || F('lgr') === 63) return g.say('快去快去！名人堂在樓上！貓咪老師在等你！牠說牠沒有在等！', p); if (F('lgr')) return ST.champ2(g, e); if (await g.ask('嘿嘿！又來了！要不要再打一場？我有新的計畫喔！', p)){ const r = await M.trainer('re_dino', e, {again: 1}); await g.say(r === 'win' ? '計畫三十八也失敗了！沒關係，我還有三十九！' : '嘿嘿嘿！計畫成功！再來再來！', p); } else await g.say('那我繼續想計畫。……窗戶真的不是我弄的。', p); return; }
   if (!F('dino1')){ g.set('dino1'); await g.say('欸欸欸！有人來了！快快快，把紙箱藏起來！', p); await g.hop(e); await g.say('……來不及了！嘿嘿！', p); await g.say('歡迎歡迎！我就是冠軍，龍龍！', p); await g.say('……窗戶破了。', 'sloth'); await g.emote(e, '!'); await g.say('真的不是我！是球自己要出去的！', p); await g.say('我跟你說，我在這裡等了好久喔。大家都爬到一半，就回去睡覺了。', p); await g.say('四天王又叫我不要亂丟紙飛機。好無聊。', p); await g.say('所以！我有一個計畫！第三十七號！', p); await g.say('「打贏我的人，要當我的朋友。打輸的人，也要當我的朋友。」怎麼樣！', p); await g.say('……兩個都一樣。', 'sloth'); }
   await g.say('對啊！吼～～～開始囉！', p); await M.trainer('dino', e); if (!F('t_dino')) return; M.W.refresh();
   await g.say('我跟你說，我一點都不難過喔。', p); await g.emote(e, 'dots', 900); await g.say('……一點點。可是，更多的是開心。', p); await g.say('因為終於有人，陪我玩到最後了。', p); await g.say('後面的樓梯開了！去【名人堂】！你的夢獸要記在裡面！', p); await g.say('然後下來再跟我玩！約好了喔！吼～', p); M.save(1);
 };
 /* ================= 名人堂 ================= */
-ST.hallIn = async g => { if (!F('t_dino') || F('hof')) return; await g.walk('me', 'uuuu'); await ST.hall(g); };
+/* 再登記一次（通關後）：星星塔大廳的人說好了就開始，四位打完、龍龍打完，換現在這一隊進名人堂。lgr 1＝開始了、2 4 8 16＝四位、32＝龍龍。累了可以下去休息，打過的不用再打 */
+const AGN = {
+  e4a: ['哈囉哈囉～又要登記呀？這次帶了誰呢？', '黏～不住～。下一位是栗子喔。'], e4b: ['……重複掛號。請簽收。', '……已投遞。下一站，雪球。'],
+  e4c: ['又爬上來啦。手冰不冰？先打一場，會暖起來。', '暖和了吧。楓在上面等你。'], e4d: ['葉子又紅了一次。你也又來了一次。', '真好。去吧。那孩子在上面，等得跳來跳去。']};
+const lgLeft = () => ['a', 'b', 'c', 'd'].filter((_, i) => !(F('lgr') & 2 << i)).map(k => T['e4' + k].n);
+ST.again = async g => {
+  const o = {who: 'acef'}, s = t => g.say(t, '塔的人', o); if (!F('hof')){ await s('樓上是四天王的房間，一間接一間。'); return s('打贏的房間會記得你，累了隨時可以下來休息。……我們不想看到有人累倒在樓梯上。'); }
+  if (F('lgr')){ const l = lgLeft(); if (F('lgr') === 63) return s('就差最後一步了。名人堂的機器，已經在暖機了。'); await s(l.length ? `還有${l.join('、')}，再來是龍龍。慢慢來，不用趕。` : '四位都打完了！剩下龍龍。聽說他又有新計畫了。'); if (await g.ask('這一次，要先不登記了嗎？', null, {yes: '先不要了', no: '繼續'})){ M.setF('lgr', 0); await s('沒關係。想登記的時候，再來說一聲。'); M.save(1); } return; }
+  await s('冠軍，歡迎回來！四天王又睡飽了。'); if (!await g.ask('要從一樓再走一次，把【現在這一隊】登記到名人堂嗎？')) return s('好的。單獨找誰打一場，也可以直接上去。');
+  M.setF('lgr', 1); await s('那就從麻糬開始。四位都打贏，再去找龍龍。'); await s('累了可以下來休息，打過的不用重打。'); M.save(1);
+};
+ST.champ2 = async (g, e) => {
+  const p = 'dino', l = lgLeft(); if (l.length) return g.say(`欸欸欸！你漏掉${l.join('、')}了！先去找他們！這個順序是我排的，排了好久！`, p);
+  await g.say('又來了！嘿嘿！計畫第四十二號！', p); await g.say('「一直玩，玩到有人想睡覺為止。」開始！', p); if (await M.trainer('re_dino', e, {again: 1}) !== 'win') return g.say('嘿嘿嘿！四十二號成功了！可是你還可以再來！真的！', p);
+  M.setF('lgr', 63); M.setF('hofrun'); M.W.refresh(); await g.say('輸了！可是好好玩！', p); await g.say('快上去快上去！那台機器，從早上就一直嗶嗶叫！', p); M.save(1);
+};
+ST.hall2 = async g => {
+  const p = 'nyanko', P = G().party, n = (G().hof || 1) + 1, old = String(G().hofT || '').split('|').map(x => x.split(':')[0]), nw = P.filter(m => !old.includes(String(m.no))).length, me = M.DOLL[M.G.lead];
+  M.bgm('hall'); g.face('me', 'u'); await g.say(n === 2 ? '又是你。……本大爺又剛好在附近。' : n === 3 ? '第三次。這裡有幾階樓梯，本大爺已經會背了。' : M.pick(['又來了。本大爺的點心才吃到一半。', '你們再來幾次，機器的按鈕就要磨平了。', '……本大爺只是在這裡睡午覺。這裡很安靜。本來很安靜。']), p);
+  await g.say(nw === P.length ? '整隊都換了。這幾個，本大爺也順便記一下。' : nw ? '多了幾張新的臉。站過來一點，機器照不到。' : '還是同一隊。……感情這麼好。哼。', p);
+  await U.fade(true, '#fff6da', 420); U.stage(`<div class="m-hf all"><i></i><div class="gp">${P.map(m => `<span>${M.imgTag(m.no, {sh: m.sh})}</span>`).join('')}</div><img class="me" src="${M.dollSrc(M.G.lead)}" alt=""><b>${me.n}和朋友們</b><small>第 ${n} 次　走了 ${G().steps.toLocaleString()} 步　圖鑑 ${M.dexN()} 種</small></div>`, 'hof'); M.sfx('get'); await U.fade(false, '#fff6da', 420); await g.say(`嗶嗶。第 ${n} 次登記完成。\n「恭喜。還是請去睡覺。」`); await U.fade(true, '#fff6da', 300); U.stage(null); await U.fade(false, '#fff6da', 300);
+  G().hof = n; G().hofT = P.map(m => [m.no, m.lv, m.sh ? 1 : 0, m.nick || ''].join(':')).join('|'); M.setF('lgr', 0); M.setF('hofrun', 0); await M.pinAll(g, 'c', {t: '機器叮了一聲，又掉出幾枚小小的別針。'}); if (!M.did('t_hall')){ M.done('t_hall'); await g.say('這個拿去。本大爺吃不下了。', p); await g.give(M.dayPick('hall', ['dream', 'ppup', 'honeypot', 'gold'])); }
+  await g.say('好了。樓梯很長，本大爺走前面。……不是怕你跌倒。', p); P.forEach(M.heal); await U.fade(true, '#1c1838', 500); M.W.enter('tw1', 9, 5, 'd', {quiet: 1}); await Promise.race([M.W.wait, g.wait(1500)]); M.save(1); await U.fade(false, '#1c1838', 500); g.music();
+};
+ST.hallIn = async g => { if (F('lgr') === 63 && F('hof')){ await g.walk('me', 'uuuu'); return ST.hall2(g); } if (!F('t_dino') || F('hof')) return; await g.walk('me', 'uuuu'); await ST.hall(g); };
 ST.hall = async g => {
-  if (F('hof')) return; const p = 'nyanko', P = G().party, me = M.DOLL[M.G.lead]; M.bgm('hall'); g.face('me', 'u'); await g.say('哼。來了。', p); await g.emote('me', '!'); await g.say('本大爺只是剛好在附近。從研究所走上來，剛好。', p); await g.say('……爬了三百二十一階。麻煩死了。', p); await g.say('站好。夢獸也站好。這台機器會把你們記下來。', p);
+  if (F('hof')) return F('lgr') === 63 ? ST.hall2(g) : undefined; const p = 'nyanko', P = G().party, me = M.DOLL[M.G.lead]; M.bgm('hall'); g.face('me', 'u'); await g.say('哼。來了。', p); await g.emote('me', '!'); await g.say('本大爺只是剛好在附近。從研究所走上來，剛好。', p); await g.say('……爬了三百二十一階。麻煩死了。', p); await g.say('站好。夢獸也站好。這台機器會把你們記下來。', p);
   await U.fade(true, '#fff6da', 420); for (const m of P){ const d = M.DEX[m.no]; U.stage(`<div class="m-hf"><i></i><div class="pc">${M.imgTag(m.no, {sh: m.sh})}</div><b>${U.esc(M.nameOf(m))}</b><span>${d.t.map(t => U.type(t)).join('')}</span></div>`, 'hof'); await U.fade(false, '#fff6da', 260); M.sfx('cry:' + m.no); await g.say(`【${M.nameOf(m)}】　Lv.${m.lv}\n在「${m.at || '某個地方'}」成為朋友。`); await U.fade(true, '#fff6da', 220); }
   U.stage(`<div class="m-hf all"><i></i><div class="gp">${P.map(m => `<span>${M.imgTag(m.no, {sh: m.sh})}</span>`).join('')}</div><img class="me" src="${M.dollSrc(M.G.lead)}" alt=""><b>${me.n}和朋友們</b><small>走了 ${G().steps.toLocaleString()} 步　${M.fmtT(G().sec)}　圖鑑 ${M.dexN()} 種</small></div>`, 'hof'); M.sfx('get'); await U.fade(false, '#fff6da', 420); await g.say('嗶嗶。登記完成。\n「恭喜。請去睡覺。」'); await U.fade(true, '#fff6da', 300); U.stage(null); await U.fade(false, '#fff6da', 300);
-  G().hof = (G().hof || 0) + 1; G().hofT = P.map(m => [m.no, m.lv, m.sh ? 1 : 0, m.nick || ''].join(':')).join('|'); g.set('hof'); await g.say('……恭喜。', p); await g.say('說完了。不要一直看本大爺。', p); await g.say('回家吧。你眼睛都快閉起來了。', p); if (!F('hofcoin')){ g.set('hofcoin'); ST.coins(100); } g.set('lead_dino'); g.set('lead_nyanko');
+  G().hof = (G().hof || 0) + 1; G().hofT = P.map(m => [m.no, m.lv, m.sh ? 1 : 0, m.nick || ''].join(':')).join('|'); g.set('hof'); await g.say('……恭喜。', p); await M.pinAll(g, 'c', {t: '機器叮了一聲，掉出幾枚小小的別針。'}); await g.say('說完了。不要一直看本大爺。', p); await g.say('回家吧。你眼睛都快閉起來了。', p); if (!F('hofcoin')){ g.set('hofcoin'); ST.coins(100); } g.set('lead_dino'); g.set('lead_nyanko');
   await U.fade(true, '#1c1838', 900); await ST.credits(g); const b = g.E('prof2'); if (b) g.rm(b); G().party.forEach(M.heal); G().back = {map: 'out', x: 5, y: 8}; G().rest = null; M.W.enter('home2', 2, 4, 'd', {quiet: 1}); await Promise.race([M.W.wait, g.wait(1500)]); M.save(1); await U.fade(false, '#1c1838', 1200); await g.emote('me', 'zz', 900); await g.say('……嗯？', 'sloth'); await g.say('睡過頭了。……還好。', 'sloth'); await g.say('枕頭旁邊有一張新的紙條。是小窩主人的字。'); await g.say('「辛苦了。飯在鍋子裡，先睡沒關係。」'); await g.say('……喔。', 'sloth'); await g.say('（可以換龍龍和貓咪老師當主角了。打贏過的館主和四天王，都可以再打一次。\n貓咪老師好像有話想說，有空去研究所看看。）'); g.music(); M.save(1);
 };
 /* ================= 片尾 ================= */
