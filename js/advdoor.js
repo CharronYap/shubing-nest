@@ -1,5 +1,5 @@
 /* ================= 出門冒險的入口（2026-12-05；2026-12-26 整個換成「夢獸」，企劃 docs/夢獸企劃_1227.md） =================
-   小窩一打開只載這個小檔：出門地圖點「冒險小路」（js/outmap.js 叫 advGo），點了才去抓 css/mon.css、js/mon/ 那一疊和兩個小字型（合起來約 540 KB），抓過一次就不用再抓。
+   小窩一打開只載這個小檔：出門地圖點「冒險小路」（js/outmap.js 叫 advGo），點了才去抓 css/mon.css、js/mon/ 那一疊和兩個小字型（合起來約 680 KB），抓過一次就不用再抓。
    夢獸自己是一個地方（window.MON，全部的東西都掛在上面），小窩這邊不多別的按鈕；存檔在 S.album.mon（js/mon/main.js）。去朋友家（VISIT）的時候不開。
    街上的店門口會站抓到的夢獸（js/stwlife.js），那邊只要圖，用 advPics() 抓前面五個檔就好（約 60 KB）。
    以前那一套冒險（js/adv.js、advdata.js、advface.js、advmud.js、advfx.js、css/adv.css）還留著，已經不載了；它的存檔 S.album.adv 也不動。 */
