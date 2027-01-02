@@ -14,7 +14,8 @@ const maps = ['out', ...Object.keys(M.ROOM)], get = id => M.mapOf(id); maps.forE
 const okWho = k => M.LOOK[k] || M.isDoll(k);
 for (const [id, t] of Object.entries(M.TR)){
   if (!okWho(t.k)) bad(`訓練家 ${id}：沒有這個長相 ${t.k}`); if (!t.m || !t.m.length) bad(`訓練家 ${id}：沒有隊伍`); if (t.p == null) bad(`訓練家 ${id}：沒寫給多少錢`);
-  (t.m || []).forEach(([n, l, x = {}]) => { if (!M.DEX[n]) bad(`訓練家 ${id}：沒有 ${n} 號`); if (!(l > 0 && l <= 100)) bad(`訓練家 ${id}：等級 ${l}`); (x.mv || []).forEach(q => { if (!M.MOVES[q]) bad(`訓練家 ${id}：沒有招式 ${q}`); }); if (x.it && !M.ITEMS[x.it]) bad(`訓練家 ${id}：沒有道具 ${x.it}`); const d = M.DEX[n]; if (d && d.from){ const p = M.DEX[d.from].to, need = p && p[1] === 'lv' ? p[2] : 0; if (typeof need === 'number' && l < need) note.push(`訓練家 ${id}：${d.n} ${l} 級，要 ${need} 級才會進化成牠`); } });
+  if (t.dbl && !t.k2) bad(`訓練家 ${id}：雙打沒有第二個人`); if (t.k2 && !okWho(t.k2)) bad(`訓練家 ${id}：沒有這個長相 ${t.k2}`); if (t.dbl && (t.m || []).length + (t.m2 || []).length < 2) bad(`訓練家 ${id}：雙打不到兩隻`);
+  (t.m || []).concat(t.m2 || []).forEach(([n, l, x = {}]) => { if (!M.DEX[n]) bad(`訓練家 ${id}：沒有 ${n} 號`); if (!(l > 0 && l <= 100)) bad(`訓練家 ${id}：等級 ${l}`); (x.mv || []).forEach(q => { if (!M.MOVES[q]) bad(`訓練家 ${id}：沒有招式 ${q}`); }); if (x.it && !M.ITEMS[x.it]) bad(`訓練家 ${id}：沒有道具 ${x.it}`); const d = M.DEX[n]; if (d && d.from){ const p = M.DEX[d.from].to, need = p && p[1] === 'lv' ? p[2] : 0; if (typeof need === 'number' && l < need) note.push(`訓練家 ${id}：${d.n} ${l} 級，要 ${need} 級才會進化成牠`); } });
   if (!new RegExp(`tr: '${id}'|trainer\\('${id}'|'re_' \\+|trainer\\(d,`).test(src)) note.push(`訓練家 ${id} 沒有人用`); (t.items || []).forEach(q => { if (!M.ITEMS[q]) bad(`訓練家 ${id}：沒有道具 ${q}`); });
 }
 for (const id of maps){

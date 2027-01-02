@@ -193,8 +193,8 @@ M.rollEnc = l => { let s = 0; l.forEach(r => { s += r[3]; }); let q = Math.rando
 /* 訓練家看到了 */
 function sight(){
   const p = W.p, m = W.map; if (!M.G.party.some(q => q.hp > 0)) return false;
-  for (const e of W.ents){ const n = e.n; if (!n || !n.tr || M.F('t_' + n.tr) || n.nosee || e.mv) continue; const R = n.see || 5, dx = p.x - e.x, dy = p.y - e.y, [vx, vy] = DV[e.d]; const k = vx ? dx * vx : dy * vy; if (k < 1 || k > R || (vx ? dy : dx)) continue; let ok = true; for (let i = 1; i < k; i++) if (M.solidAt(m, e.x + vx * i, e.y + vy * i) || (M.TER[m.get(e.x + vx * i, e.y + vy * i)] || {}).w && m.get(e.x, e.y) !== '~'){ ok = false; break; } if (!ok) continue;
-    W.path = null; p.slide = 0; M.run(async g => { M.sfx('spot'); M.bgm('spot'); await g.emote(e, '!'); for (let i = 1; i < k; i++) await g.walk(e, e.d, {thru: 1}); p.d = OP[e.d]; await M.trainer(n.tr, e); }); return true; }
+  for (const e of W.ents){ const n = e.n; if (!n || !n.tr || M.F('t_' + n.tr) || n.nosee || e.mv || (M.TR[n.tr] || {}).dbl && M.G.party.filter(q => q.hp > 0).length < 2) continue; const R = n.see || 5, dx = p.x - e.x, dy = p.y - e.y, [vx, vy] = DV[e.d]; const k = vx ? dx * vx : dy * vy; if (k < 1 || k > R || (vx ? dy : dx)) continue; let ok = true; for (let i = 1; i < k; i++) if (M.solidAt(m, e.x + vx * i, e.y + vy * i) || (M.TER[m.get(e.x + vx * i, e.y + vy * i)] || {}).w && m.get(e.x, e.y) !== '~'){ ok = false; break; } if (!ok) continue;
+    W.path = null; p.slide = 0; M.run(async g => { const mt = W.ents.find(q => q !== e && q.n && q.n.tr === n.tr); M.sfx('spot'); M.bgm('spot'); if (mt){ mt.d = e.d; g.emote(mt, '!'); } await g.emote(e, '!'); for (let i = 1; i < k; i++) await Promise.all([g.walk(e, e.d, {thru: 1}), mt && !M.solidAt(m, mt.x + vx, mt.y + vy) && g.walk(mt, mt.d, {thru: 1})]); p.d = OP[e.d]; await M.trainer(n.tr, e); }); return true; }
   return false;
 }
 // 路人沒事會轉頭、走兩步
@@ -213,7 +213,7 @@ M.onA = async quiet => {
 };
 async function talk(g, e){
   const n = e.n; if (!n.stay) e.d = OP[W.p.d]; if (n.tr && !M.F('t_' + n.tr)) return M.trainer(n.tr, e); if (n.tr && M.canRe(n.tr) && M.G.party.some(q => q.hp > 0) && await M.rematch(g, e)) return; if (n.run) return n.run(g, e); if (n.act) return M.ACT[n.act](g, e, n);
-  let t = n.t; if (n.tr){ const T = M.TR[n.tr]; t = T.aft || t; } if (typeof t === 'function') t = t(M.G); if (!t) return; for (const s of [].concat(t)) await g.say(s, n.nm || (M.isDoll(n.k) ? n.k : null), {who: n.k});
+  let t = n.t; if (n.tr){ const T = M.TR[n.tr]; t = n.two && T.aft2 || T.aft || t; } if (typeof t === 'function') t = t(M.G); if (!t) return; for (const s of [].concat(t)) await g.say(s, n.nm || (M.isDoll(n.k) ? n.k : null), {who: n.k});
 }
 M.onB = () => {}; 
 M.onDir = k => { const p = W.p; if (!p || p.mv || W.busy || U.talking()) return; W.path = null; };

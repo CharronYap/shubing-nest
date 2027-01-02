@@ -21,8 +21,14 @@ ST.espr = async (g, e) => {
   const N = '濃縮', o = {who: 'espr'}; g.face(e, 'me');
   if (F('t_espr')) return g.say(F('hqok') ? '我……現在……講話……變慢了。……好舒服。' : '那塊傳送板會到樓梯前面。……慢慢走。', N, o);
   await g.say('你來了你來了你來了你好慢我等了三天不對五天不對今天是幾號——', N, o); await g.say('我是濃縮濃縮的濃縮一杯抵三杯所以我一天有七十二個小時很厲害吧很厲害吧！', N, o); await g.say('……你要不要坐一下。', 'sloth'); await g.say('坐下會睡著睡著會做夢做夢就輸了來來來快點快點快點！', N, o);
-  await M.trainer('espr', e); if (!F('t_espr')) return; M.W.refresh(); await g.say('……好安靜。', N, o); await g.say('腦袋裡一直有人在講話。現在沒有了。', N, o); await g.say('那個……這個給你。電梯用的。', N, o); await g.give('card');
-  await g.say('老大在頂樓。他其實……算了。你自己去看。', N, o); await g.say('……欸。你是不是，也可以跟他說，睡一下沒關係。', N, o); M.save(1);
+  // 美式又喝一杯追上來：兩個打一個？皮蛋不准（雙打，皮蛋當夥伴）
+  const A = '美式', oa = {who: 'amer'}, p = 'dog', sl = F('espr1'); M.W.follow(1); await g.to('me', 15, 13); g.face('me', 'u'); g.face(e, 'd'); await g.cam(14, 12, 420); M.sfx('warp'); const a = g.add('amer', 14, 12, 'u', {id: 'amer3'}); await g.to(a, 14, 11); g.face(a, 'd');
+  if (!sl){ await g.say('……等一下。呼。我用跑的上來的。', A, oa); g.face(e, a); await g.say('你不是輸了嗎你不是在休息嗎你走錯間了嗎！', N, o); await g.say('我又喝了一杯。第二十二杯。……兩個一起上，總可以了吧。', A, oa); g.face(e, 'd'); await g.say('……兩個啊。', 'sloth'); await g.say('……我只有一個。', 'sloth'); }
+  M.sfx('warp'); const d = g.add(p, 14, 12, 'd', {id: 'riv'}); M.bgm('rival'); await g.hop(d); if (!sl) await g.say('汪！！{me}！找到你了！這個板子好好玩！踩下去就咻——！我踩了九次！', p); await g.to(d, 14, 13); g.face(d, 'u'); await g.emote(d, '!'); await g.say(sl ? '又是兩個打一個！不可以！我來了！汪！' : '……咦？兩個打一個？不可以！那樣不公平！', p);
+  if (!sl){ g.set('espr1'); g.face(d, 'me'); await g.say('我跟你一隊！我想跟你一隊想好久了！真的啦！\n（翻譯：想好久了。）', p); await g.say('……好啊。', 'sloth'); } await ST.snack(g, '先吃這個！吃完我們兩個一起衝！'); g.face(d, 'u'); await g.say('好好好兩個對兩個這樣剛好快點快點快點！', N, o);
+  await M.trainer('espr', e, {ally: {k: p, m: [[25, 41], [12, 41], [ST.rivMon(1), 42]], ai: 2, iv: 20}}); if (!F('t_espr')){ [a, d].forEach(g.rm); M.W.cam.lock = null; return; } M.W.refresh(); await g.cam(14, 12, 60); g.face(d, 'me'); await g.hop(d); await g.say('贏了！贏了贏了贏了！我們兩個超強的！汪！', p); g.face(d, 'u'); await g.say('……好安靜。', N, o); await g.say('腦袋裡一直有人在講話。現在沒有了。', N, o); await g.say('那個……這個給你。電梯用的。', N, o); await g.give('card');
+  await g.say('老大在頂樓。他其實……算了。你自己去看。', N, o); await g.say('……欸。你是不是，也可以跟他說，睡一下沒關係。', N, o);
+  await g.say('……我先下去了。不是去睡覺喔。是去把眼睛閉起來上班。', A, oa); await g.to(a, 14, 12); M.sfx('warp'); g.rm(a); g.face(d, 'me'); await g.say('{me}你上去！我在這裡幫你看門！誰都不准過！', p); await g.emote(d, 'dots', 800); await g.say('……可是，我可以再踩一次那個板子嗎！一次就好！', p); await g.to(d, 14, 12); await g.hop(d); M.sfx('warp'); g.rm(d); await g.cam(null, null, 300); await g.say('「咻——！」\n……遠遠的地方，又傳來一聲「咻——！」'); g.music(); M.save(1);
 };
 /* ---------- 頂樓：邪惡豬排博士 ---------- */
 ST.boss = async (g, e) => {
@@ -76,7 +82,7 @@ ST.nosleep = async (g, e) => {
 
 /* ================= 皮蛋最後一戰 ================= */
 ST.rival4 = async g => {
-  const me = M.W.p, p = 'dog', e = await ST.rivalIn(g, 0, -6); await g.say('汪！汪汪汪！{me}！', p); await g.to(e, me.x, me.y - 1, {ms: 110}); g.face('me', 'u'); g.face(e, 'd'); await g.say('我就知道你會來！我等了一個小時！跑了四十圈！', p); await g.say('我現在每天都有睡！睡十個小時！我真的變強了！真的！', p); await g.say('最後一次！在塔前面比！比完我們就、就……還是好朋友！汪！', p); await ST.snack(g, '先等一下！你爬上來很累對不對！一起吃完再比！這樣才公平！');
+  const me = M.W.p, p = 'dog', e = await ST.rivalIn(g, 0, -6); await g.say('汪！汪汪汪！{me}！', p); await g.to(e, me.x, me.y - 1, {ms: 110}); g.face('me', 'u'); g.face(e, 'd'); await g.say('我就知道你會來！我等了一個小時！跑了四十圈！', p); await g.say('我現在每天都有睡！睡十個小時！我真的變強了！真的！', p); if (F('espr1')) await g.say('上次我們一隊，超好玩的！可是今天要當對手！對手也好玩！', p); await g.say('最後一次！在塔前面比！比完我們就、就……還是好朋友！汪！', p); await ST.snack(g, '先等一下！你爬上來很累對不對！一起吃完再比！這樣才公平！');
   T.rival4.m[4] = [ST.rivMon(2), 47]; await M.trainer('rival4', e); if (!F('t_rival4')){ g.rm(e); return; }
   g.set('rival4'); await g.say('……輸了。', p); await g.emote(e, 'dots', 900); await g.say('可是一點都不難過！為什麼！', p); await g.say('因為你好強！你是我朋友！朋友很強，就是我也很強！汪！', p); await g.say('……嗯。', 'sloth'); await g.give('fullset', 2); await g.say('上面就是【星星塔】！冠軍是龍龍！牠超強！可是牠房間超亂！', p); await g.say('我在下面幫你加油！我會一直叫！塔頂也聽得到！', p); await ST.lead(g, p, '以後也可以換我走前面！我超會走前面！'); await g.walk(e, 'uuuuuuu', {ms: 100, ghost: 1}); g.rm(e); g.music(); M.save(1);
 };

@@ -87,4 +87,43 @@ ST.wake = async (g, e) => {
   if (!id) return 0; await s('咦，這個……！這個不是石頭喔。'); await s('這個是睡著了。睡了……大概一億年吧。'); if (!await g.ask('我可以叫醒它。要交給我嗎？', N, o)){ await s('好。想叫醒它的時候再來。它不急。都睡這麼久了。'); return 1; }
   M.addItem(id, -1); g.set('fosw', FOS[id][1]); M.sfx('item2'); await g.say(`把【${FOS[id][2]}】交給了助手。`); await s('要等一下下。你去外面走一走再回來。'); await s('（小聲）起床囉——。'); M.save(1); return 1;
 };
+
+/* ================= 蹺蹺板（雙打；通關後，雲朵百貨 2 樓） =================
+   選一隻娃娃當夥伴，對面是另外兩隻。輸了不扣東西。跟每一隻都一起贏過一次，紙上會蓋滿八個腳印。 */
+// 每隻四句：當夥伴、一起贏、當對手、輸給你
+const SW = {
+  egg: ['蛤，要站起來喔。……你出力，我坐著就好。', '贏了喔。……那可以躺了吧。', '好麻煩。要打快點打。', '好累。'],
+  platy: ['咦。選鴨比嗎。……鴨比坐這一邊，你坐那一邊。', '咦，贏了。鴨比的石頭，借你摸一下。', '鴨比帶了三顆石頭來。重的那邊會贏，對嗎。', '……翹起來了。好高喔。'],
+  moodeng: ['哼！！是你說要的喔！！我才沒有在等！！', '看到沒有！！我們跳得最高！！', '我要一屁股坐下去！！你會飛起來！！', '再一次！！剛剛那次不算！！'],
+  snoopy: ['王牌飛行員，需要一個副駕駛。就是你。', '任務完成。……沒有人鼓掌嗎。', '那是一個風很大的下午。蹺蹺板的另一頭，坐著我們的敵人。', '這一章寫得不好。回去重寫。'],
+  dog: ['汪！選我！我就知道你會選我！', '贏了！再一次！再一次再一次再一次！', '汪！今天我在對面！看我看我！', '汪嗚……可是好好玩！'],
+  piggy: ['不是我要講啦，選我，你的眼光九十分。', '我早就說了吧。點心一人一半。……好啦，你六我四。', '我跟你講，蹺蹺板就是比誰重。我不會輸。', '……這個蹺蹺板，是不是沒有上油。'],
+  nyanko: ['本大爺只是路過。……坐一下而已。有沒有饅頭。', '哼。本大爺一隻手就夠了。', '這個位置歸本大爺。那個位置也是。', '今天就放你們一馬。'],
+  dino: ['嘿嘿，我有一個計畫。等一下你就知道了。', '吼～！計畫成功！……其實沒有計畫啦。', '欸欸，你那邊有一片葉子喔。真的不是我放的。', '被發現了，快跑！'],
+  sloth: ['……好啊。我坐好了，再叫你。', '……贏了嗎。我剛剛好像睡著了一下。', '……我會慢慢打喔。', '……好高喔。看得到雲。'],
+};
+const SWK = Object.keys(SW).filter(k => k !== 'sloth'), PAW = '<svg viewBox="0 0 24 24"><g fill="#ff7a9a"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="4.500" cy="10" r="2.600"/><circle cx="9.500" cy="6" r="2.800"/><circle cx="14.500" cy="6" r="2.800"/><circle cx="19.500" cy="10" r="2.600"/></g></svg>';
+// 把娃娃旁邊的空白切掉，才坐得到板子上
+const tight = src => new Promise(ok => { const i = new Image(); i.onerror = () => ok(src); i.onload = () => { try { const c = document.createElement('canvas'), x = c.getContext('2d'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight; x.drawImage(i, 0, 0); const a = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let k = 3, n = 0; k < a.length; k += 4, n++) if (a[k] > 40){ const u = n % w, v = n / w | 0; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; } const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); ok(o.toDataURL('image/webp', .92)); } catch (e) { ok(src); } }; i.src = src; });
+ST.sawN = () => SWK.filter(k => F('sw_' + k)).length;
+const swTeam = (k, lv, n) => { const S = M.TR['re_' + k] || (k === 'nyanko' ? M.TR.sail_cat : M.TR.re_dino), hi = Math.max(...S.m.map(q => q[1])); return S.m.slice(-n).map(([no, l, x]) => [no, Math.max(1, lv - Math.min(3, hi - l)), x || {}]); };
+// 選一隻娃娃（八張臉）
+const pickDoll = () => new Promise(ok => {
+  if (M.FAST){ ok(SWK.find(k => !F('sw_' + k)) || SWK[0]); return; }   // 自動玩家
+  const end = k => { U.pop(p); U.hideBox(); ok(k); };
+  const p = U.push(`<div class="m-dls">${SWK.map((k, i) => { const d = M.swapDoll(k); return `<button type="button" data-f="d:${k}" ${i ? '' : 'data-1'} ${F('sw_' + k) ? 'class="on"' : ''}><img src="${M.dollSrc(d, 1)}" alt=""><b>${M.DOLL[d].n}</b>${F('sw_' + k) ? `<i>${PAW}</i>` : ''}</button>`; }).join('')}</div><div class="m-mvb"><button type="button" class="bk" data-f="back">${U.ic('back')}<span>返回</span></button></div>`, {cls: 'm-dlp', back: () => end(null), click: (t, k, v) => end(k === 'd' ? v : null)});
+});
+ST.seesaw = async g => {
+  if (!F('hof')) return g.say('蹺蹺板。一個人坐，就只是一張斜斜的椅子。');
+  if (!F('sw0')){ g.set('sw0'); await g.say('蹺蹺板的旁邊，貼了一張紙。'); await g.say('「兩個人一組。先掉下來的那一組輸。\n不可以生氣。輸的人先選點心。」'); await g.say('下面有八個空空的格子，旁邊放著一盒印泥。'); }
+  await U.say('要跟誰一組？', {hold: 1}); const k = await pickDoll(); if (!k) return; const d = M.swapDoll(k), rest = SWK.filter(q => q !== k), a = rest.splice(Math.floor(M.R() * rest.length), 1)[0], b = M.pick(rest), A = M.swapDoll(a), B = M.swapDoll(b), lv = Math.min(100, Math.max(50, ...G().party.map(m => m.lv))), day = !M.did('t_saw');
+  await U.fade(true, '#fff0f4', 260); G().party.forEach(M.heal); const [ia, ib] = await Promise.all([tight(M.dollSrc(d, 1)), tight(M.dollSrc(G().lead, 1))]); U.stage(`<div class="m-ssw"><div class="pk"><div class="rd"><img src="${ia}" alt=""><img src="${ib}" alt=""></div><svg viewBox="0 0 300 40"><path d="M6 12h288v16H6z" fill="#ff9ab8" stroke="#4a3550" stroke-width="5" stroke-linejoin="round"/><path d="M14 20h272" stroke="#fff" stroke-width="3" stroke-dasharray="9 8"/></svg></div><svg class="bs" viewBox="0 0 90 70"><path d="M45 6l36 58H9z" fill="#8fc6f5" stroke="#4a3550" stroke-width="5" stroke-linejoin="round"/></svg></div>`, 'pick'); M.bgm('ride'); await U.fade(false, '#fff0f4', 260); M.sfx('jump');
+  await g.say(SW[d][0], d); U.stage(null);
+  M.TR.saw = {k: A, n: M.DOLL[A].n, k2: B, n2: M.DOLL[B].n, dbl: 1, m: swTeam(a, lv, 3), m2: swTeam(b, lv, 3), p: day ? 60 : 15, iv: 20, ai: 3, nore: 1, bgm: 'leader', pre: [SW[A][2], '2:' + SW[B][2]], end: [SW[A][3], '2:' + SW[B][3]]};
+  const r = await M.trainer('saw', null, {again: 'saw', noLose: 1, ally: {k, m: swTeam(k, lv, 3), ai: 3, iv: 20}}); G().party.forEach(M.heal); M.sawV = M.sawV ? 0 : 1; W.refresh(); g.music();
+  if (r !== 'win'){ M.sfx('bump'); await g.say('砰。屁股有一點痛。\n可是四個人都在笑。'); return M.save(1); }
+  await g.say(SW[d][1], d); if (day) await g.give(M.dayPick('saw', ['dream', 'quilt', 'feast', 'ppup', 'honeypot']), 1, {t: null});
+  if (!F('sw_' + k)){ g.set('sw_' + k); M.sfx('get'); await g.say(`${M.DOLL[d].n}在紙上蓋了一個腳印。\n（${ST.sawN()}／8）`); if (ST.sawN() === 8 && !F('sw8')){ g.set('sw8'); await g.say('八個格子，都蓋滿了。'); await g.say('紙的最下面，多了一行歪歪的字：\n「下次八個人一起坐。」'); await g.give('sweet'); await g.say('……坐得下嗎。', 'sloth'); } }
+  M.save(1);
+};
 })(globalThis.MON = globalThis.MON || {});

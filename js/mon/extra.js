@@ -29,7 +29,7 @@ M.reLv = () => F('hof') ? 72 : F('hqok') ? 56 : [16, 24, 32, 42, 52][Math.min(4,
 M.reTeam = (id, up = 0) => { const T = M.TR[id], hi = Math.max(...T.m.map(q => q[1])), my = Math.max(5, ...G().party.map(m => m.lv)), lv = Math.max(hi + 1, Math.min(my - 1 + up, M.reLv())); return T.m.map(([no, l, x]) => { const L = Math.max(l + 1, lv - Math.min(6, hi - l)); return [M.grown(no, L), L, x && x.it ? {it: x.it} : {}]; }); };
 // 回 true＝有比（或輸了），false＝今天先不要，繼續講平常的話
 M.rematch = async (g, e) => {
-  const id = e.n.tr, T = M.TR[id], n = (M.TCLASS[T.k] || '') + T.n, w = {who: T.k}; if (!await g.ask(AGAIN[sid(id + M.dayN()) % AGAIN.length], n, Object.assign({yes: '好啊，來比', no: '今天先不要'}, w))) return false;
+  const id = e.n.tr, T = M.TR[id], n = (T.cl2 === '' ? '' : T.cl != null ? T.cl : M.TCLASS[T.k] || '') + T.n, w = {who: T.k}; if (!await g.ask(AGAIN[sid(id + M.dayN()) % AGAIN.length], n, Object.assign({yes: '好啊，來比', no: '今天先不要'}, w))) return false;
   M.TR.again = Object.assign({}, T, {m: M.reTeam(id), pre: null, end: T.end}); if (await M.trainer('again', e, {again: id}) === 'win') await g.say(BYE[sid(id + 'b' + M.dayN()) % BYE.length], n, w); return true;
 };
 

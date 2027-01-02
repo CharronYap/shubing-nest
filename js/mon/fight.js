@@ -126,7 +126,7 @@ M.fight = async o => {
   const G = M.G, T = o.tr ? (typeof o.tr === 'string' ? M.TR[o.tr] : o.tr) : null; O = Object.assign({}, o, {wild: !!o.wild}); let foe, wm = null;
   if (o.wild){ wm = o.wild.lv ? o.wild : M.make(o.wild[0], o.wild[1], o.mk); if (o.where !== 'gift' && !o.wild.lv) wm.it = wm.it || wildItem(wm.no); foe = {mons: [wm], ai: o.legend ? 2 : 0}; }
   else { const cl = M.TCLASS[T.k] || ''; O.trk = o.k || T.k; O.trn = M.isDoll(O.trk) ? M.DOLL[O.trk].n : (T.cl != null ? T.cl : cl) + T.n; foe = {mons: T.m.map(q => mkFoe(q, T)), name: O.trn + (T.n2 && !T.m2 ? `和${T.n2}` : ''), ai: T.ai == null ? 1 : T.ai, items: T.items || [], last: T.last || ''}; }
-  const dbl = !!(T && T.dbl), al = o.ally || null; O.dbl = dbl; if (dbl && T.m2){ foe.split = foe.mons.length; foe.names = [O.trn, name2(T)]; foe.mons = foe.mons.concat(T.m2.map(q => mkFoe(q, T))); }
+  const dbl = !!(T && T.dbl), al = o.ally ? Object.assign({}, o.ally) : null; if (al && M.isDoll(al.k)){ al.k = M.swapDoll(al.k); al.n = M.DOLL[al.k].n; } O.dbl = dbl; if (dbl && T.m2){ foe.split = foe.mons.length; foe.names = [O.trn, name2(T)]; foe.mons = foe.mons.concat(T.m2.map(q => mkFoe(q, T))); }
   const demo = o.demo, party = (demoN = 0, demo) ? [M.make(25, 15, {iv: [20, 20, 20, 20, 20, 20]})] : G.party, was = M.mode, me = demo ? 'nyanko' : G.lead;
   const fed = !demo && T && typeof fedAdv === 'function' ? (() => { try { return fedAdv(G.lead); } catch (e) { return null; } })() : null;   // 主角今天在小窩吃飽飽（js/food.js）：跟人對戰才有
   const big = o.legend || T && (T.big || M.isDoll(O.trk)); if (T || o.legend) party.forEach(() => 0);
@@ -149,7 +149,7 @@ M.fight = async o => {
 };
 /* 兩個人一起的訓練家：k2／n2＝第二個人，m2＝第二個人自己的隊伍（沒有就是兩個人共用 m）。說的話前面寫「2:」＝第二個人說的 */
 const name2 = T => T.n2 ? (M.isDoll(T.k2) ? M.DOLL[T.k2].n : (T.cl2 != null ? T.cl2 : M.TCLASS[T.k2] || '') + T.n2) : '';
-const trSay = (s, T, n, w, f) => s.startsWith('2:') ? f(s.slice(2), name2(T) || n, T.k2) : f(s, n, w);
+const trSay = (s, T, n, w, f) => s.startsWith('2:') ? f(s.slice(2), M.isDoll(T.k2) ? T.k2 : name2(T) || n, T.k2) : f(s, n, w);
 M.trSay = trSay;
 const wildItem = no => { const r = Math.random(), t = M.DEX[no].t[0]; return r < .04 ? 'nut' : r < .055 ? 'pil_' + t : r < .07 ? 'sequin' : ''; };
 function mkFoe(q, T){ const [no, lv, x = {}] = q; const iv = T.iv == null ? (T.big ? 22 : 9) : T.iv; const m = M.make(no, lv, {iv: M.STATS.map(() => iv), mv: x.mv, it: x.it || '', sh: 0, na: x.na == null ? undefined : x.na, ab: x.ab || 0, ev: T.big ? M.STATS.map(k => Math.min(60, lv)) : undefined}); return m; }
@@ -182,7 +182,7 @@ const hope = () => { if (typeof hopeHit === 'function') try { hopeHit('adv', [M.
 M.wild = async (no, lv, o = {}) => { const x = await M.fight(Object.assign({wild: typeof no === 'object' ? no : [no, lv]}, o)); if (x.res === 'win') { coins(); if (!M.FAST) await M.wait(420); } hope(); await after(x); if (x.res === 'lose') await M.lost(); else { M.W.music(); M.W.follow(1); await U.fade(false, null, 240); } M.save(1); return x.res; };
 /* 訓練家：贏了給錢、立旗標。o.again＝再比一次（extra.js），不動第一次的旗標，只記今天比過了 */
 M.trainer = async (id, e, o = {}) => {
-  const T = M.TR[id], G = M.G, g = M.g, n = M.isDoll(T.k) ? T.k : (M.TCLASS[T.k] || '') + T.n; if (T.dbl && !o.ally && G.party.filter(m => m.hp > 0).length < 2){ for (const s of [].concat(T.one || '我們是兩個人一起打的！你也要帶兩隻有精神的夢獸來喔。')) await trSay(s, T, n, T.k, (t, a, w) => g.say(t, a, {who: w})); return 'no'; } for (const s of [].concat(T.pre || [])) await trSay(s, T, n, T.k, (t, a, w) => g.say(t, a, {who: w})); U.hideBox(); const ag = typeof o.again === 'string' ? o.again : '', lost = ag ? 0 : M.F('x_' + id), x = await M.fight(Object.assign({tr: id, k: e && typeof e.k === 'string' ? e.k : T.k, help: lost > 1 ? Math.min(4, lost - 1) : 0}, o)); if (!ag) M.setF('x_' + id, x.res === 'win' ? 0 : x.res === 'lose' ? lost + 1 : lost);
+  const T = M.TR[id], G = M.G, g = M.g, n = M.isDoll(T.k) ? T.k : (T.cl2 === '' ? '' : T.cl != null ? T.cl : M.TCLASS[T.k] || '') + T.n; if (T.dbl && !o.ally && G.party.filter(m => m.hp > 0).length < 2){ for (const s of [].concat(T.one || '我們是兩個人一起打的！你也要帶兩隻有精神的夢獸來喔。')) await trSay(s, T, n, T.k, (t, a, w) => g.say(t, a, {who: w})); return 'no'; } for (const s of [].concat(T.pre || [])) await trSay(s, T, n, T.k, (t, a, w) => g.say(t, a, {who: w})); if (T.dbl){ const k = o.ally ? 'dbla' : 'dblt'; if (!M.F(k)){ M.setF(k); await g.say(o.ally ? '【雙打】：你派一隻，旁邊的夥伴也派一隻。\n夥伴的夢獸會自己想要做什麼。' : '【雙打】：兩隻夢獸一起上場。\n先幫左邊的選，再幫右邊的選。'); } } U.hideBox(); const ag = typeof o.again === 'string' ? o.again : '', lost = ag ? 0 : M.F('x_' + id), x = await M.fight(Object.assign({tr: id, k: e && typeof e.k === 'string' ? e.k : T.k, help: lost > 1 ? Math.min(4, lost - 1) : 0}, o)); if (!ag) M.setF('x_' + id, x.res === 'win' ? 0 : x.res === 'lose' ? lost + 1 : lost);
   if (x.res === 'win'){ const p = M.prize(x.T.m.concat(x.T.m2 || []).map(q => ({lv: q[1]})), T.p) * (G.party.some(m => m.it === 'purse') ? 2 : 1); if (p){ G.money += p; M.sfx('coin'); U.keep(1); await U.say(`拿到 ${p.toLocaleString()} 顆鈕扣！`, {bt: 1}); U.keep(0); } if (!ag) M.setF('t_' + id); M.done('t_' + (ag || id)); coins(); }
   hope(); await after(x); if (x.res === 'lose' && !o.noLose) await M.lost(); else { M.W.music(); M.W.follow(1); await U.fade(false, null, 240); } M.save(1); return x.res;
 };
